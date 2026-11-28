@@ -1,0 +1,304 @@
+const STATISTICS_KEY = 'blackout.statistics';
+const STATISTICS_SESSION_KEY = 'blackout.session';
+const STATISTICS_METRICS = ['flightTime', 'barrelsDestroyed', 'cratesDestroyed', 'powerupsCollected', 'cannonShots', 'rocketsFired', 'missilesAvoided', 'damageTaken', 'completedWaves', 'damageFreeWaves', 'lowHealthWaves', 'cannonOnlyWaves', 'rocketOnlyWaves'];
+const STATISTICS_MAXIMA = ['score', 'highestWave', 'bestCannonStreak', 'bestRocketStreak'];
+const STATISTICS_ENEMIES = ['tank', 'drone', 'artillery', 'kamikaze', 'aa', 'rocketSemi', 'boss', 'commander'];
+
+class StatisticsApiError extends Error {
+    constructor(status) {
+        super(`Statistics API: HTTP ${status}`);
+        this.status = status;
+    }
+}
+
+function validStatisticsUser(user) {
+    return user && typeof user.id === 'string' && /^[a-f0-9-]{36}$/.test(user.id)
+        && typeof user.username === 'string' && /^[A-Za-z0-9_-]{3,32}$/.test(user.username);
+}
+
+function validStatisticsRun(run) {
+    return run && typeof run.id === 'string' && /^[a-f0-9-]{36}$/.test(run.id) && Number.isSafeInteger(run.sequence) && run.sequence >= 0
+        && ['easy', 'normal', 'hard'].includes(run.difficulty) && typeof run.finished === 'boolean' && [0, 1].includes(run.deaths)
+        && [...STATISTICS_METRICS, ...STATISTICS_MAXIMA].every(key => Number.isFinite(run[key]) && run[key] >= 0)
+        && Number.isFinite(run.lowestHealthPercent) && run.lowestHealthPercent >= 0 && run.lowestHealthPercent <= 100
+        && run.kills && Object.entries(run.kills).every(([key, value]) => STATISTICS_ENEMIES.includes(key) && Number.isSafeInteger(value) && value >= 0);
+}
+
+export function createStatistics(runtime) {
+    const { $, g, read, write, t, settings } = runtime;
+    const localMock = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
+    const api = localMock ? 'http://127.0.0.1:8765' : null;
+    let profiles = read(STATISTICS_KEY, { version: 2, profiles: {} });
+    const migrate = profiles?.version === 1 && profiles.profiles && typeof profiles.profiles === 'object' && !Array.isArray(profiles.profiles);
+    if (migrate) {
+        for (const profile of Object.values(profiles.profiles)) {
+            if (!Array.isArray(profile?.runs)) continue;
+            for (const run of profile.runs) {
+                if (run && typeof run === 'object' && !Object.hasOwn(run, 'missilesAvoided')) run.missilesAvoided = 0;
+            }
+        }
+        profiles.version = 2;
+    }
+    if (!profiles || profiles.version !== 2 || !profiles.profiles || typeof profiles.profiles !== 'object' || Array.isArray(profiles.profiles)
+        || !Object.values(profiles.profiles).every(profile => profile && Array.isArray(profile.runs) && profile.runs.every(validStatisticsRun))) {
+        console.warn('Invalid saved statistics');
+        profiles = { version: 2, profiles: {} };
+        runtime.announce(t('statistics.title'), t('statistics.invalid'), '', 5);
+    }
+    let account = null, token = null, active = null, wave = null, elapsed = 0, syncing = false, authenticating = false, storageWarning = false;
+    let identityChosen = false, pendingIdentity = null;
+    g.playerName = '';
+    let cannonStreak = 0, rocketStreak = 0;
+    const status = $('statistics-status');
+    const accountStatus = $('account-status');
+    const profile = () => profiles.profiles[account?.id ?? 'anonymous'] ??= { runs: [] };
+    function persist() {
+        if (!write(STATISTICS_KEY, profiles) && !storageWarning) {
+            storageWarning = true; console.warn('Unable to persist statistics');
+            runtime.announce(t('statistics.title'), t('statistics.storage'), '', 5);
+        }
+    }
+    function totals() {
+        const result = { runs: 0, deaths: 0, kills: 0, lowestHealthPercent: 100 };
+        for (const key of [...STATISTICS_METRICS, ...STATISTICS_MAXIMA]) result[key] = 0;
+        for (const run of profile().runs) {
+            result.runs++; result.deaths += run.deaths;
+            result.kills += Object.values(run.kills).reduce((sum, value) => sum + value, 0);
+            for (const key of STATISTICS_METRICS) result[key] += run[key];
+            for (const key of STATISTICS_MAXIMA) result[key] = Math.max(result[key], run[key]);
+            result.lowestHealthPercent = Math.min(result.lowestHealthPercent, run.lowestHealthPercent);
+        }
+        return result;
+    }
+    function renderStatistics() {
+        $('statistics-profile').textContent = account ? t('statistics.signedIn', { name: account.username }) : t('statistics.anonymous');
+        $('statistics-auth').hidden = Boolean(account);
+        $('statistics-account-open').hidden = Boolean(account);
+        $('statistics-account-open').disabled = Boolean(active) || authenticating;
+        $('statistics-signout').hidden = !account;
+        $('statistics-sync').hidden = !account;
+        $('statistics-auth-note').textContent = t(api ? 'statistics.mock' : 'statistics.noBackend');
+        const locked = Boolean(active) || authenticating;
+        $('statistics-login').disabled = locked || !api;
+        $('statistics-register').disabled = locked || !api;
+        $('statistics-signout').disabled = locked || syncing;
+        $('statistics-sync').disabled = syncing;
+        $('account-anonymous').disabled = authenticating || Boolean(active);
+        const result = totals(), list = $('statistics-values');
+        list.replaceChildren();
+        for (const [key, value] of Object.entries(result)) {
+            const label = document.createElement('dt'), number = document.createElement('dd');
+            label.textContent = t(`statistics.${key}`);
+            number.textContent = key === 'flightTime' ? runtime.clock(value) : value.toLocaleString(settings.language, { maximumFractionDigits: 1 });
+            list.append(label, number);
+        }
+        for (const type of STATISTICS_ENEMIES) {
+            const label = document.createElement('dt'), number = document.createElement('dd');
+            label.textContent = `${t('statistics.kills')} / ${type.toUpperCase()}`;
+            number.textContent = profile().runs.reduce((sum, run) => sum + (run.kills[type] ?? 0), 0).toLocaleString(settings.language);
+            list.append(label, number);
+        }
+    }
+    async function request(path, options = {}) {
+        const controller = new AbortController(), timeout = setTimeout(() => controller.abort(), 8000);
+        try {
+            const response = await fetch(`${api}${path}`, {
+                ...options, signal: controller.signal, headers: {
+                    ...(options.body ? { 'Content-Type': 'application/json' } : {}), ...(token ? { Authorization: `Bearer ${token}` } : {})
+                }, cache: 'no-store'
+            });
+            if (!response.ok) throw new StatisticsApiError(response.status);
+            return await response.json();
+        } finally { clearTimeout(timeout); }
+    }
+    async function syncStatistics() {
+        if (!account || syncing) return;
+        syncing = true; status.textContent = t('statistics.syncing'); renderStatistics();
+        try {
+            // PUT replaces a run snapshot; retries never add its counters twice.
+            for (const run of profile().runs) {
+                if (run.syncedSequence === run.sequence) continue;
+                const snapshot = JSON.parse(JSON.stringify(run));
+                delete snapshot.syncedSequence;
+                await request(`/statistics/runs/${run.id}`, { method: 'PUT', body: JSON.stringify(snapshot) });
+                run.syncedSequence = snapshot.sequence; persist();
+            }
+            const data = await request('/statistics');
+            if (!Array.isArray(data.runs) || !data.runs.every(validStatisticsRun)) throw new Error('Invalid statistics response');
+            const runs = profile().runs;
+            for (const incoming of data.runs) {
+                const index = runs.findIndex(run => run.id === incoming.id);
+                if (index < 0) runs.push({ ...incoming, syncedSequence: incoming.sequence });
+                else if (runs[index].sequence < incoming.sequence) runs[index] = { ...incoming, syncedSequence: incoming.sequence };
+            }
+            persist(); status.textContent = t('statistics.synced');
+        } catch (error) {
+            console.warn('Unable to synchronize statistics', error);
+            status.textContent = t('statistics.syncError');
+        } finally { syncing = false; renderStatistics(); }
+    }
+    async function authenticate(register) {
+        if (active || authenticating || !api || !$('statistics-auth').reportValidity()) return;
+        authenticating = true; accountStatus.textContent = t('statistics.syncing'); renderStatistics();
+        try {
+            const result = await request(register ? '/auth/register' : '/auth/login', {
+                method: 'POST', body: JSON.stringify({
+                    username: $('statistics-username').value.trim(), password: $('statistics-password').value
+                })
+            });
+            if (typeof result.token !== 'string' || !/^[A-Za-z0-9_-]{32,128}$/.test(result.token) || !validStatisticsUser(result.user)) throw new Error('Invalid authentication response');
+            if (active) throw new Error('Cannot change account during a run');
+            account = result.user; token = result.token; g.playerName = account.username; $('statistics-password').value = '';
+            if (!write(STATISTICS_SESSION_KEY, { token })) {
+                console.warn('Unable to save login session');
+                runtime.announce(t('account.title'), t('account.sessionOnly'), '', 5);
+            }
+            await syncStatistics();
+            finishIdentity();
+        } catch (error) {
+            console.warn('Unable to sign in', error); accountStatus.textContent = t('statistics.authError');
+        } finally { authenticating = false; renderStatistics(); }
+    }
+    function finishIdentity() {
+        identityChosen = true;
+        const resolve = pendingIdentity;
+        pendingIdentity = null;
+        if (runtime.dialog.open && !$('account-content').hidden) runtime.closeSettings();
+        resolve?.(true);
+    }
+    async function ensurePlayerIdentity() {
+        if (authenticating) return false;
+        if (identityChosen) return true;
+        accountStatus.textContent = '';
+        const saved = read(STATISTICS_SESSION_KEY, null);
+        if (api && typeof saved?.token === 'string') {
+            authenticating = true; token = saved.token;
+            try {
+                const result = await request('/auth/me');
+                if (!validStatisticsUser(result.user)) throw new Error('Invalid session response');
+                account = result.user; g.playerName = account.username; identityChosen = true;
+                void syncStatistics();
+                return true;
+            } catch (error) {
+                console.warn('Unable to restore login session', error);
+                account = token = null; g.playerName = '';
+                if (error instanceof StatisticsApiError && error.status === 401 && !write(STATISTICS_SESSION_KEY, null)) {
+                    console.warn('Unable to remove expired login session');
+                }
+                accountStatus.textContent = t('account.restoreError');
+            } finally { authenticating = false; }
+        }
+        renderStatistics();
+        runtime.openSettings('account');
+        return await new Promise(resolve => { pendingIdentity = resolve; });
+    }
+    async function signOut() {
+        if (active || syncing || authenticating) return;
+        authenticating = true; renderStatistics();
+        try {
+            if (token) await request('/auth/logout', { method: 'POST' });
+            status.textContent = '';
+        } catch (error) {
+            console.warn('Unable to revoke server session', error);
+            status.textContent = t('account.logoutError');
+        } finally {
+            account = token = null; g.playerName = ''; identityChosen = false; authenticating = false;
+            if (!write(STATISTICS_SESSION_KEY, null)) {
+                console.warn('Unable to remove saved login session');
+                status.textContent = t('account.clearError');
+            }
+            renderStatistics();
+        }
+    }
+    function checkpoint() {
+        if (!active) return;
+        active.score = g.score; active.highestWave = g.wave; active.sequence++;
+        const runs = profile().runs, index = runs.findIndex(run => run.id === active.id);
+        const snapshot = { ...active, kills: { ...active.kills }, syncedSequence: runs[index]?.syncedSequence };
+        if (index < 0) runs.push(snapshot); else runs[index] = snapshot;
+        persist();
+        if (account) void syncStatistics();
+    }
+    function endStatisticsRun(died = false) {
+        if (!active) return;
+        active.finished = true; active.deaths = Number(died); checkpoint(); active = null; wave = null;
+    }
+    function startStatisticsRun() {
+        endStatisticsRun();
+        cannonStreak = rocketStreak = elapsed = 0;
+        if (g.testRange) return;
+        active = { id: crypto.randomUUID(), sequence: 0, difficulty: settings.difficulty, finished: false, deaths: 0, kills: {}, lowestHealthPercent: 100 };
+        for (const key of [...STATISTICS_METRICS, ...STATISTICS_MAXIMA]) active[key] = 0;
+        checkpoint();
+    }
+    function startStatisticsWave() {
+        if (!active) return;
+        wave = { cannon: 0, rocket: 0, damage: 0, lowHealth: false };
+    }
+    function completeStatisticsWave() {
+        if (!active || !wave) return;
+        active.completedWaves++;
+        if (wave.damage === 0) active.damageFreeWaves++;
+        if (wave.lowHealth) active.lowHealthWaves++;
+        const cannonOnly = wave.cannon > 0 && wave.rocket === 0, rocketOnly = wave.rocket > 0 && wave.cannon === 0;
+        if (cannonOnly) active.cannonOnlyWaves++;
+        if (rocketOnly) active.rocketOnlyWaves++;
+        cannonStreak = cannonOnly ? cannonStreak + 1 : 0; rocketStreak = rocketOnly ? rocketStreak + 1 : 0;
+        active.bestCannonStreak = Math.max(active.bestCannonStreak, cannonStreak);
+        active.bestRocketStreak = Math.max(active.bestRocketStreak, rocketStreak);
+        wave = null; checkpoint();
+    }
+    function recordStatistics(type, value = 1) {
+        if (!active || g.testRange) return;
+        if (type === 'kill') { active.kills[value] = (active.kills[value] ?? 0) + 1; return; }
+        if (type === 'cannon' || type === 'rocket') {
+            active[type === 'cannon' ? 'cannonShots' : 'rocketsFired']++;
+            if (wave) wave[type]++;
+        } else if (type === 'damage') {
+            active.damageTaken += value;
+            if (wave) wave.damage += value;
+        } else active[type] += value;
+    }
+    function updateStatistics(dt) {
+        if (!active) return;
+        active.flightTime += dt;
+        const percent = g.player.health / g.player.maxHealth * 100;
+        active.lowestHealthPercent = Math.min(active.lowestHealthPercent, percent);
+        if (wave && percent < 20) wave.lowHealth = true;
+        elapsed += dt;
+        if (elapsed >= 10) { elapsed = 0; checkpoint(); }
+    }
+    function recordStatisticsDamage(amount) {
+        recordStatistics('damage', amount);
+        // Capture fatal and brief low-health hits before healing or the next frame.
+        if (active) {
+            const percent = g.player.health / g.player.maxHealth * 100;
+            active.lowestHealthPercent = Math.min(active.lowestHealthPercent, percent);
+            if (wave && percent < 20) wave.lowHealth = true;
+        }
+    }
+    if (migrate) persist();
+    $('statistics-open').addEventListener('click', () => { renderStatistics(); runtime.openSettings('statistics'); });
+    $('statistics-done').addEventListener('click', () => runtime.closeSettings());
+    $('statistics-auth').addEventListener('submit', event => { event.preventDefault(); void authenticate(false); });
+    $('statistics-register').addEventListener('click', () => void authenticate(true));
+    $('statistics-account-open').addEventListener('click', () => {
+        accountStatus.textContent = ''; renderStatistics(); runtime.openSettings('account');
+    });
+    $('account-anonymous').addEventListener('click', () => {
+        if (authenticating || active) return;
+        $('statistics-password').value = '';
+        finishIdentity();
+    });
+    $('statistics-sync').addEventListener('click', () => void syncStatistics());
+    $('statistics-signout').addEventListener('click', () => void signOut());
+    runtime.dialog.addEventListener('close', () => {
+        $('statistics-password').value = '';
+        const resolve = pendingIdentity;
+        pendingIdentity = null;
+        resolve?.(false);
+    });
+    window.addEventListener('pagehide', () => checkpoint());
+    window.addEventListener('online', () => void syncStatistics());
+    return { startStatisticsRun, endStatisticsRun, startStatisticsWave, completeStatisticsWave, recordStatistics, recordStatisticsDamage, updateStatistics, renderStatistics, ensurePlayerIdentity };
+}

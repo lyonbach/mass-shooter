@@ -28,6 +28,7 @@ function updateHud(){
   if(boss){$('boss-fill').style.width=`${clamp(boss.health/boss.maxHealth*100,0,100)}%`;$('boss-label').textContent=t(boss.specialBoss?'hud.commander':'hud.boss');}
 }
 function showUpgrades(){
+  runtime.completeStatisticsWave();
   g.bullets=[];g.bannerTime=0;$('announcement').classList.remove('visible');
   const available=UPGRADES.filter(u=>(runtime.upgrades[u.id]||0)<u.max&&(u.id!=='repair'||g.player.health<g.player.maxHealth*.8));
   runtime.choices=available.map(value=>({value,sort:Math.random()})).sort((a,b)=>a.sort-b.sort).slice(0,3).map(item=>item.value);
@@ -52,6 +53,7 @@ function selectUpgrade(id){
 function pause(){if(g.state!=='playing')return;runtime.setState('paused','pause-panel');runtime.focusPanel('resume');}
 async function resume(){if(g.state!=='paused'||dialog.open)return;await sound.init();runtime.setState('playing');canvas.focus({preventScroll:true});}
 function endGame(){
+  runtime.endStatisticsRun(true);
   const previous=g.best;g.best=Math.max(g.best,g.score);write('blackout.best',g.best);
   runtime.explosion(g.player.x,g.player.y,140);g.bannerTime=0;$('announcement').classList.remove('visible');$('boss-hud').hidden=true;
   $('record-label').textContent=t(g.score>previous?'record.new':'record.again');
@@ -68,18 +70,18 @@ function updateSettingsUI(){
 }
 function toggleMute(){settings.muted=!settings.muted;sound.init();sound.configure();saveSettings();updateSettingsUI();}
 function openSettings(view='settings'){
-  if(dialog.open&&view!=='callsign')return;
+  if(dialog.open&&view!=='account')return;
   const help=view==='help';
-  const callsign=view==='callsign';
+  const account=view==='account';
   const hall=view==='hall';
-  $('settings-content').hidden=help||callsign||hall;$('help-content').hidden=!help;$('callsign-content').hidden=!callsign;$('hall-content').hidden=!hall;
-  const kicker=hall?'scores.hall':help?'manual.title':'settings.kicker',close=hall?'scores.close':help?'help.close':'settings.close';
+  const statistics=view==='statistics';
+  $('settings-content').hidden=help||account||hall||statistics;$('help-content').hidden=!help;$('account-content').hidden=!account;$('hall-content').hidden=!hall;$('statistics-content').hidden=!statistics;
+  const kicker=account?'account.title':statistics?'statistics.title':hall?'scores.hall':help?'manual.title':'settings.kicker',close=hall?'scores.close':help?'help.close':'settings.close';
   $('dialog-kicker').dataset.i18n=kicker;$('dialog-kicker').textContent=t(kicker);
   $('settings-close').dataset.i18nAria=close;$('settings-close').setAttribute('aria-label',t(close));
-  dialog.setAttribute('aria-labelledby',hall?'hall-title':callsign?'callsign-title':help?'help-title':'settings-title');
-  if(callsign)runtime.prepareCallsign();
+  dialog.setAttribute('aria-labelledby',account?'account-title':statistics?'statistics-title':hall?'hall-title':help?'help-title':'settings-title');
   if(!dialog.open){runtime.settingsPaused=g.state==='playing';if(runtime.settingsPaused)runtime.pause();dialog.showModal();}
-  if(callsign)$('callsign-input').focus();
+  if(account)$('statistics-username').focus();
   sound.init();
 }
 function closeSettings(){dialog.close();if(runtime.settingsPaused){runtime.settingsPaused=false;runtime.resume();}}

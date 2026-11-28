@@ -419,6 +419,29 @@ const translations = {
     'callsign.note':'2–16 characters: letters, numbers, spaces, _ or -. Saved in this browser. Published only when you submit a score.',
     'callsign.invalid':'Enter 2–16 characters, starting with a letter or number. Use letters, numbers, spaces, _ or -.',
     'scores.hall':'HALL OF FAME','scores.close':'Close hall of fame',
+    'statistics.title':'STATISTICS / ACCOUNT','statistics.anonymous':'Anonymous profile — this browser only','statistics.signedIn':'Signed in as {name}',
+    'statistics.note':'Test Range is excluded. Anonymous statistics stay in this browser; account statistics are separate. Sign in before starting a run.',
+    'statistics.mock':'Local development mock only. Use a test password, never a real password.',
+    'account.title':'PILOT SIGN-IN','account.callsign':'Callsign (3–32 letters, numbers, _ or -)','account.anonymous':'PLAY ANONYMOUSLY',
+    'account.note':'Your callsign is your account username. The game saves a session token for automatic sign-in, not your password.',
+    'account.sessionOnly':'The session could not be saved. You will need to sign in again after reloading.',
+    'account.restoreError':'Automatic sign-in failed. Sign in again or play anonymously.',
+    'account.logoutError':'Signed out locally, but the server session could not be revoked.',
+    'account.clearError':'The saved session could not be removed. Clear browser storage to prevent automatic sign-in.',
+    'scores.signIn':'Sign in before starting a run to submit its score.',
+    'statistics.noBackend':'Account sync is not deployed yet. You can still play anonymously and save local statistics.',
+    'statistics.username':'Username (3–32 letters, numbers, _ or -)','statistics.password':'Test password (10–128 characters)',
+    'statistics.login':'SIGN IN','statistics.register':'CREATE ACCOUNT','statistics.signout':'SIGN OUT','statistics.sync':'SYNC STATISTICS',
+    'statistics.syncing':'Connecting…','statistics.synced':'Statistics synchronized.','statistics.syncError':'Sync failed. Statistics remain saved locally; use Sync to retry.',
+    'statistics.authError':'Sign-in failed. Check credentials, username availability and the local mock server.',
+    'statistics.storage':'Browser storage unavailable. Statistics are kept in this session only.','statistics.invalid':'Saved statistics are invalid and could not be loaded.',
+    'statistics.runs':'Runs started','statistics.deaths':'Deaths','statistics.kills':'Kills','statistics.flightTime':'Flight time',
+    'statistics.score':'Best score','statistics.highestWave':'Highest wave','statistics.barrelsDestroyed':'Barrels destroyed','statistics.cratesDestroyed':'Crates destroyed',
+    'statistics.powerupsCollected':'Power-ups collected','statistics.cannonShots':'Cannon shots','statistics.rocketsFired':'Rockets fired',
+    'statistics.missilesAvoided':'Missiles diverted by flares',
+    'statistics.damageTaken':'Damage taken','statistics.lowestHealthPercent':'Lowest health (%)','statistics.completedWaves':'Completed waves',
+    'statistics.damageFreeWaves':'Damage-free waves','statistics.lowHealthWaves':'Waves survived below 20% health',
+    'statistics.cannonOnlyWaves':'Cannon-only waves','statistics.rocketOnlyWaves':'Rocket-only waves','statistics.bestCannonStreak':'Best cannon-only streak','statistics.bestRocketStreak':'Best rocket-only streak',
     'help.label':'Help','help.close':'Close help',
     'nav.online':'SYSTEM ONLINE','nav.language':'Language','nav.soundOn':'Turn sound on','nav.soundOff':'Turn sound off',
     'mission.sector':'SECTOR 07','mission.heading':'AIR SUPERIORITY IS YOURS.','mission.note':'Retreat is not an option.',
@@ -473,6 +496,29 @@ const translations = {
     'callsign.note':'2–16 karakter: harf, rakam, boşluk, _ veya -. Bu tarayıcıya kaydedilir. Yalnızca puan gönderdiğinde yayınlanır.',
     'callsign.invalid':'Harf veya rakamla başlayan 2–16 karakter gir. Harf, rakam, boşluk, _ veya - kullan.',
     'scores.hall':'ŞEREF TABLOSU','scores.close':'Şeref tablosunu kapat',
+    'statistics.title':'İSTATİSTİK / HESAP','statistics.anonymous':'Anonim profil — yalnızca bu tarayıcı','statistics.signedIn':'Giriş yapılan hesap: {name}',
+    'statistics.note':'Test alanı sayılmaz. Anonim istatistikler bu tarayıcıda kalır; hesap istatistikleri ayrıdır. Uçuşa başlamadan giriş yap.',
+    'statistics.mock':'Yalnızca yerel geliştirme sunucusu. Gerçek şifreni kullanma.',
+    'account.title':'PİLOT GİRİŞİ','account.callsign':'Çağrı adı (3–32 harf, rakam, _ veya -)','account.anonymous':'ANONİM OYNA',
+    'account.note':'Çağrı adın hesabının kullanıcı adıdır. Oyun otomatik giriş için oturum anahtarını kaydeder, şifreni değil.',
+    'account.sessionOnly':'Oturum kaydedilemedi. Sayfa yenilenince tekrar giriş yapmalısın.',
+    'account.restoreError':'Otomatik giriş başarısız. Tekrar giriş yap veya anonim oyna.',
+    'account.logoutError':'Yerel çıkış yapıldı ancak sunucu oturumu iptal edilemedi.',
+    'account.clearError':'Kayıtlı oturum silinemedi. Otomatik girişi önlemek için tarayıcı depolamasını temizle.',
+    'scores.signIn':'Puanını göndermek için uçuşa başlamadan giriş yap.',
+    'statistics.noBackend':'Hesap eşitleme henüz yayında değil. Anonim oynayabilir ve istatistiklerini yerel olarak kaydedebilirsin.',
+    'statistics.username':'Kullanıcı adı (3–32 harf, rakam, _ veya -)','statistics.password':'Test şifresi (10–128 karakter)',
+    'statistics.login':'GİRİŞ YAP','statistics.register':'HESAP OLUŞTUR','statistics.signout':'ÇIKIŞ YAP','statistics.sync':'İSTATİSTİKLERİ EŞİTLE',
+    'statistics.syncing':'Bağlanılıyor…','statistics.synced':'İstatistikler eşitlendi.','statistics.syncError':'Eşitleme başarısız. İstatistikler yerel kayıtta; tekrar eşitlemeyi dene.',
+    'statistics.authError':'Giriş başarısız. Bilgilerini, kullanıcı adını ve yerel sunucuyu kontrol et.',
+    'statistics.storage':'Tarayıcı depolaması kullanılamıyor. İstatistikler yalnızca bu oturumda tutulur.','statistics.invalid':'Kayıtlı istatistikler geçersiz; yüklenemedi.',
+    'statistics.runs':'Başlatılan uçuşlar','statistics.deaths':'Ölümler','statistics.kills':'İmhalar','statistics.flightTime':'Uçuş süresi',
+    'statistics.score':'En iyi puan','statistics.highestWave':'En yüksek dalga','statistics.barrelsDestroyed':'İmha edilen fıçılar','statistics.cratesDestroyed':'İmha edilen kasalar',
+    'statistics.powerupsCollected':'Toplanan güçlendirmeler','statistics.cannonShots':'Top atışları','statistics.rocketsFired':'Atılan roketler',
+    'statistics.missilesAvoided':'Fişekle saptırılan füzeler',
+    'statistics.damageTaken':'Alınan hasar','statistics.lowestHealthPercent':'En düşük sağlık (%)','statistics.completedWaves':'Tamamlanan dalgalar',
+    'statistics.damageFreeWaves':'Hasarsız dalgalar','statistics.lowHealthWaves':'%20 altında hayatta kalınan dalgalar',
+    'statistics.cannonOnlyWaves':'Yalnızca top kullanılan dalgalar','statistics.rocketOnlyWaves':'Yalnızca roket kullanılan dalgalar','statistics.bestCannonStreak':'En iyi top serisi','statistics.bestRocketStreak':'En iyi roket serisi',
     'help.label':'Yardım','help.close':'Yardımı kapat',
     'nav.online':'SİSTEM ÇEVRİMİÇİ','nav.language':'Dil','nav.soundOn':'Sesi aç','nav.soundOff':'Sesi kapat',
     'mission.sector':'SEKTÖR 07','mission.heading':'HAVA ÜSTÜNLÜĞÜ SENDE.','mission.note':'Geri çekilmek bir seçenek değil.',
@@ -527,6 +573,29 @@ const translations = {
     'callsign.note':'2–16 Zeichen: Buchstaben, Zahlen, Leerzeichen, _ oder -. In diesem Browser gespeichert. Veröffentlichung nur beim Senden von Punkten.',
     'callsign.invalid':'Gib 2–16 Zeichen ein, beginnend mit einem Buchstaben oder einer Zahl. Erlaubt: Buchstaben, Zahlen, Leerzeichen, _ oder -.',
     'scores.hall':'RUHMESHALLE','scores.close':'Ruhmeshalle schließen',
+    'statistics.title':'STATISTIK / KONTO','statistics.anonymous':'Anonymes Profil — nur dieser Browser','statistics.signedIn':'Angemeldet als {name}',
+    'statistics.note':'Der Testbereich zählt nicht. Anonyme Statistiken bleiben im Browser; Kontostatistiken sind getrennt. Vor dem Start anmelden.',
+    'statistics.mock':'Nur lokaler Entwicklungsserver. Kein echtes Passwort verwenden.',
+    'account.title':'PILOTENANMELDUNG','account.callsign':'Rufname (3–32 Buchstaben, Zahlen, _ oder -)','account.anonymous':'ANONYM SPIELEN',
+    'account.note':'Dein Rufname ist dein Benutzername. Das Spiel speichert ein Sitzungstoken für die automatische Anmeldung, nicht dein Passwort.',
+    'account.sessionOnly':'Die Sitzung konnte nicht gespeichert werden. Nach dem Neuladen erneut anmelden.',
+    'account.restoreError':'Automatische Anmeldung fehlgeschlagen. Erneut anmelden oder anonym spielen.',
+    'account.logoutError':'Lokal abgemeldet, aber die Serversitzung konnte nicht widerrufen werden.',
+    'account.clearError':'Die gespeicherte Sitzung konnte nicht entfernt werden. Browserspeicher löschen, um automatische Anmeldung zu verhindern.',
+    'scores.signIn':'Vor dem Einsatz anmelden, um dessen Punktzahl zu senden.',
+    'statistics.noBackend':'Kontosynchronisierung ist noch nicht verfügbar. Anonymes Spielen und lokale Statistiken funktionieren weiterhin.',
+    'statistics.username':'Benutzername (3–32 Buchstaben, Zahlen, _ oder -)','statistics.password':'Testpasswort (10–128 Zeichen)',
+    'statistics.login':'ANMELDEN','statistics.register':'KONTO ERSTELLEN','statistics.signout':'ABMELDEN','statistics.sync':'STATISTIK SYNCHRONISIEREN',
+    'statistics.syncing':'Verbindung wird hergestellt…','statistics.synced':'Statistiken synchronisiert.','statistics.syncError':'Synchronisierung fehlgeschlagen. Statistiken bleiben lokal gespeichert; erneut synchronisieren.',
+    'statistics.authError':'Anmeldung fehlgeschlagen. Zugangsdaten, Benutzername und lokalen Server prüfen.',
+    'statistics.storage':'Browserspeicher nicht verfügbar. Statistiken bleiben nur in dieser Sitzung.','statistics.invalid':'Gespeicherte Statistiken sind ungültig und konnten nicht geladen werden.',
+    'statistics.runs':'Gestartete Einsätze','statistics.deaths':'Tode','statistics.kills':'Abschüsse','statistics.flightTime':'Flugzeit',
+    'statistics.score':'Beste Punktzahl','statistics.highestWave':'Höchste Welle','statistics.barrelsDestroyed':'Zerstörte Fässer','statistics.cratesDestroyed':'Zerstörte Kisten',
+    'statistics.powerupsCollected':'Gesammelte Power-ups','statistics.cannonShots':'Kanonenschüsse','statistics.rocketsFired':'Abgefeuerte Raketen',
+    'statistics.missilesAvoided':'Durch Täuschkörper abgelenkte Raketen',
+    'statistics.damageTaken':'Erlittener Schaden','statistics.lowestHealthPercent':'Niedrigste Gesundheit (%)','statistics.completedWaves':'Abgeschlossene Wellen',
+    'statistics.damageFreeWaves':'Schadensfreie Wellen','statistics.lowHealthWaves':'Unter 20% Gesundheit überlebte Wellen',
+    'statistics.cannonOnlyWaves':'Wellen nur mit Kanone','statistics.rocketOnlyWaves':'Wellen nur mit Raketen','statistics.bestCannonStreak':'Beste Kanonenserie','statistics.bestRocketStreak':'Beste Raketenserie',
     'help.label':'Hilfe','help.close':'Hilfe schließen',
     'nav.online':'SYSTEM ONLINE','nav.language':'Sprache','nav.soundOn':'Ton einschalten','nav.soundOff':'Ton ausschalten',
     'mission.sector':'SEKTOR 07','mission.heading':'DIE LUFTHOHEIT GEHÖRT DIR.','mission.note':'Rückzug ist keine Option.',
@@ -581,6 +650,29 @@ const translations = {
     'callsign.note':'2–16 caracteres: letras, números, espacios, _ o -. Se guarda en este navegador. Solo se publica al enviar una puntuación.',
     'callsign.invalid':'Introduce 2–16 caracteres, empezando por una letra o un número. Usa letras, números, espacios, _ o -.',
     'scores.hall':'SALÓN DE LA FAMA','scores.close':'Cerrar salón de la fama',
+    'statistics.title':'ESTADÍSTICAS / CUENTA','statistics.anonymous':'Perfil anónimo — solo este navegador','statistics.signedIn':'Sesión iniciada como {name}',
+    'statistics.note':'El campo de pruebas no cuenta. Las estadísticas anónimas quedan en el navegador; las de cuenta son independientes. Inicia sesión antes de jugar.',
+    'statistics.mock':'Solo servidor local de desarrollo. No uses una contraseña real.',
+    'account.title':'ACCESO DEL PILOTO','account.callsign':'Indicativo (3–32 letras, números, _ o -)','account.anonymous':'JUGAR ANÓNIMAMENTE',
+    'account.note':'Tu indicativo es tu nombre de usuario. El juego guarda un token de sesión para el acceso automático, no tu contraseña.',
+    'account.sessionOnly':'No se pudo guardar la sesión. Inicia sesión otra vez tras recargar.',
+    'account.restoreError':'Falló el acceso automático. Inicia sesión otra vez o juega anónimamente.',
+    'account.logoutError':'Sesión cerrada localmente, pero no se pudo revocar la sesión del servidor.',
+    'account.clearError':'No se pudo eliminar la sesión guardada. Borra el almacenamiento del navegador para evitar el acceso automático.',
+    'scores.signIn':'Inicia sesión antes de jugar para enviar la puntuación.',
+    'statistics.noBackend':'La sincronización de cuentas aún no está disponible. Puedes jugar anónimamente y guardar estadísticas locales.',
+    'statistics.username':'Usuario (3–32 letras, números, _ o -)','statistics.password':'Contraseña de prueba (10–128 caracteres)',
+    'statistics.login':'INICIAR SESIÓN','statistics.register':'CREAR CUENTA','statistics.signout':'CERRAR SESIÓN','statistics.sync':'SINCRONIZAR ESTADÍSTICAS',
+    'statistics.syncing':'Conectando…','statistics.synced':'Estadísticas sincronizadas.','statistics.syncError':'Falló la sincronización. Los datos siguen guardados localmente; vuelve a sincronizar.',
+    'statistics.authError':'Falló el inicio de sesión. Comprueba los datos, el usuario y el servidor local.',
+    'statistics.storage':'Almacenamiento no disponible. Las estadísticas se conservan solo en esta sesión.','statistics.invalid':'Las estadísticas guardadas no son válidas y no pudieron cargarse.',
+    'statistics.runs':'Partidas iniciadas','statistics.deaths':'Muertes','statistics.kills':'Bajas','statistics.flightTime':'Tiempo de vuelo',
+    'statistics.score':'Mejor puntuación','statistics.highestWave':'Oleada más alta','statistics.barrelsDestroyed':'Barriles destruidos','statistics.cratesDestroyed':'Cajas destruidas',
+    'statistics.powerupsCollected':'Mejoras recogidas','statistics.cannonShots':'Disparos de cañón','statistics.rocketsFired':'Cohetes disparados',
+    'statistics.missilesAvoided':'Misiles desviados por bengalas',
+    'statistics.damageTaken':'Daño recibido','statistics.lowestHealthPercent':'Salud mínima (%)','statistics.completedWaves':'Oleadas completadas',
+    'statistics.damageFreeWaves':'Oleadas sin daño','statistics.lowHealthWaves':'Oleadas sobrevividas por debajo del 20% de salud',
+    'statistics.cannonOnlyWaves':'Oleadas solo con cañón','statistics.rocketOnlyWaves':'Oleadas solo con cohetes','statistics.bestCannonStreak':'Mejor racha con cañón','statistics.bestRocketStreak':'Mejor racha con cohetes',
     'help.label':'Ayuda','help.close':'Cerrar ayuda',
     'nav.online':'SISTEMA EN LÍNEA','nav.language':'Idioma','nav.soundOn':'Activar sonido','nav.soundOff':'Desactivar sonido',
     'mission.sector':'SECTOR 07','mission.heading':'LA SUPERIORIDAD AÉREA ES TUYA.','mission.note':'Retirarse no es una opción.',
@@ -635,6 +727,29 @@ const translations = {
     'callsign.note':'2–16 caractères : lettres, chiffres, espaces, _ ou -. Enregistré dans ce navigateur. Publié uniquement lors de l’envoi d’un score.',
     'callsign.invalid':'Saisissez 2–16 caractères, en commençant par une lettre ou un chiffre. Utilisez des lettres, chiffres, espaces, _ ou -.',
     'scores.hall':'TEMPLE DE LA RENOMMÉE','scores.close':'Fermer le temple de la renommée',
+    'statistics.title':'STATISTIQUES / COMPTE','statistics.anonymous':'Profil anonyme — ce navigateur uniquement','statistics.signedIn':'Connecté en tant que {name}',
+    'statistics.note':'Le terrain de test est exclu. Les statistiques anonymes restent dans le navigateur ; celles du compte sont séparées. Connectez-vous avant de jouer.',
+    'statistics.mock':'Serveur local de développement uniquement. N’utilisez pas de vrai mot de passe.',
+    'account.title':'CONNEXION DU PILOTE','account.callsign':'Indicatif (3–32 lettres, chiffres, _ ou -)','account.anonymous':'JOUER ANONYMEMENT',
+    'account.note':'Votre indicatif est votre nom de compte. Le jeu enregistre un jeton de session pour la connexion automatique, pas votre mot de passe.',
+    'account.sessionOnly':'La session n’a pas pu être enregistrée. Reconnectez-vous après rechargement.',
+    'account.restoreError':'Échec de connexion automatique. Reconnectez-vous ou jouez anonymement.',
+    'account.logoutError':'Déconnexion locale effectuée, mais la session du serveur n’a pas pu être révoquée.',
+    'account.clearError':'La session enregistrée n’a pas pu être supprimée. Effacez le stockage du navigateur pour empêcher la connexion automatique.',
+    'scores.signIn':'Connectez-vous avant de jouer pour envoyer le score.',
+    'statistics.noBackend':'La synchronisation des comptes n’est pas encore déployée. Le jeu anonyme et les statistiques locales restent disponibles.',
+    'statistics.username':'Utilisateur (3–32 lettres, chiffres, _ ou -)','statistics.password':'Mot de passe de test (10–128 caractères)',
+    'statistics.login':'SE CONNECTER','statistics.register':'CRÉER UN COMPTE','statistics.signout':'SE DÉCONNECTER','statistics.sync':'SYNCHRONISER',
+    'statistics.syncing':'Connexion…','statistics.synced':'Statistiques synchronisées.','statistics.syncError':'Échec de synchronisation. Les données restent enregistrées localement ; réessayez.',
+    'statistics.authError':'Connexion impossible. Vérifiez les identifiants, le nom et le serveur local.',
+    'statistics.storage':'Stockage indisponible. Les statistiques restent uniquement dans cette session.','statistics.invalid':'Les statistiques enregistrées sont invalides et n’ont pas pu être chargées.',
+    'statistics.runs':'Parties commencées','statistics.deaths':'Morts','statistics.kills':'Éliminations','statistics.flightTime':'Temps de vol',
+    'statistics.score':'Meilleur score','statistics.highestWave':'Vague maximale','statistics.barrelsDestroyed':'Barils détruits','statistics.cratesDestroyed':'Caisses détruites',
+    'statistics.powerupsCollected':'Bonus collectés','statistics.cannonShots':'Tirs de canon','statistics.rocketsFired':'Roquettes tirées',
+    'statistics.missilesAvoided':'Missiles détournés par les leurres',
+    'statistics.damageTaken':'Dégâts subis','statistics.lowestHealthPercent':'Santé minimale (%)','statistics.completedWaves':'Vagues terminées',
+    'statistics.damageFreeWaves':'Vagues sans dégâts','statistics.lowHealthWaves':'Vagues survécues sous 20% de santé',
+    'statistics.cannonOnlyWaves':'Vagues au canon seul','statistics.rocketOnlyWaves':'Vagues aux roquettes seules','statistics.bestCannonStreak':'Meilleure série au canon','statistics.bestRocketStreak':'Meilleure série aux roquettes',
     'help.label':'Aide','help.close':'Fermer l’aide',
     'nav.online':'SYSTÈME EN LIGNE','nav.language':'Langue','nav.soundOn':'Activer le son','nav.soundOff':'Couper le son',
     'mission.sector':'SECTEUR 07','mission.heading':'LA SUPÉRIORITÉ AÉRIENNE EST À VOUS.','mission.note':'Se replier n’est pas une option.',
@@ -3835,7 +3950,14 @@ function createState(){
   function focusPanel(id){requestAnimationFrame(()=>$(id).focus({preventScroll:true}));}
   function announce(tag,title,note='',duration=2.5){$('announcement-tag').textContent=tag;$('announcement-title').textContent=title;$('announcement-note').textContent=note;g.bannerTime=duration;$('announcement').classList.add('visible');}
   function activateMenuMusic(){if(g.state==='ready'||g.state==='over')void sound.init();}
-  async function start(mode='operation'){if(dialog.open||runtime.starting)return;runtime.starting=true;await sound.init();g.testRange=mode==='test'?readTestRange():null;g.player=newPlayer();runtime.upgrades=g.testRange?{...g.testRange.upgrades}:{};applyStartingUpgrades();for(const key of ['enemies','bullets','particles','pickups','explosions','deathBursts','warnings','floaters','decals','props','treadMarks','wreckSmoke'])g[key]=[];g.time=0;g.wave=0;g.score=0;g.kills=0;g.combo=0;g.comboTimer=0;g.shake=0;g.waveWait=-1;g.specialBossPending=false;pointer.x=g.player.x;pointer.y=g.player.y-150;pointer.screenX=null;pointer.screenY=null;runtime.updateCamera(0,true);setState('playing');if(g.testRange){g.wave=1;g.plan=wavePlan(1,settings.difficulty);g.spawnRemaining=0;g.spawnTimer=0;g.map=mapForWave(1);renderer.setMap(g.map);runtime.buildProps();renderer.mapLabel=t(`map.${g.map.layout}`);$('sector-name').textContent=renderer.mapLabel;$('wave').innerHTML='TEST RANGE';sound.setMusicScene('waves');}else runtime.nextWave();runtime.updateHud();canvas.focus({preventScroll:true});runtime.starting=false;}
+  async function start(mode='operation'){
+    if(dialog.open||runtime.starting)return;
+    runtime.starting=true;
+    try{
+      if(mode!=='test'&&!await runtime.ensurePlayerIdentity())return;
+      await sound.init();runtime.endStatisticsRun();g.testRange=mode==='test'?readTestRange():null;g.player=newPlayer();runtime.upgrades=g.testRange?{...g.testRange.upgrades}:{};applyStartingUpgrades();for(const key of ['enemies','bullets','particles','pickups','explosions','deathBursts','warnings','floaters','decals','props','treadMarks','wreckSmoke'])g[key]=[];g.time=0;g.wave=0;g.score=0;g.kills=0;g.combo=0;g.comboTimer=0;g.shake=0;g.waveWait=-1;g.specialBossPending=false;pointer.x=g.player.x;pointer.y=g.player.y-150;pointer.screenX=null;pointer.screenY=null;runtime.updateCamera(0,true);runtime.startStatisticsRun();setState('playing');if(g.testRange){g.wave=1;g.plan=wavePlan(1,settings.difficulty);g.spawnRemaining=0;g.spawnTimer=0;g.map=mapForWave(1);renderer.setMap(g.map);runtime.buildProps();renderer.mapLabel=t(`map.${g.map.layout}`);$('sector-name').textContent=renderer.mapLabel;$('wave').innerHTML='TEST RANGE';sound.setMusicScene('waves');}else runtime.nextWave();runtime.updateHud();canvas.focus({preventScroll:true});
+    }finally{runtime.starting=false;}
+  }
   function applyLanguage(){setLocale(settings.language);document.documentElement.lang=settings.language;document.querySelectorAll('[data-i18n]').forEach(element=>{element.innerHTML=t(element.dataset.i18n);});document.querySelectorAll('[data-i18n-aria]').forEach(element=>element.setAttribute('aria-label',t(element.dataset.i18nAria)));document.querySelectorAll('[data-difficulty]').forEach(button=>{button.textContent=t(`difficulty.${button.dataset.difficulty}`);});$('language').value=settings.language;$('language').setAttribute('aria-label',t('nav.language'));$('settings-open').setAttribute('aria-label',t('settings.label'));$('settings-open').title=t('settings.label');$('fullscreen').setAttribute('aria-label',t('settings.fullscreen'));$('fullscreen').title=t('settings.fullscreen');$('fullscreen-exit').textContent=t('frame.exit');$('sound-toggle').title=`${t(settings.muted?'nav.soundOn':'nav.soundOff')} (M)`;renderer.mapLabel=t(`map.${g.map.layout}`);$('sector-name').textContent=renderer.mapLabel;updateStateText();runtime.updateSettingsUI();runtime.updateHud();}
   function initialize(){new ResizeObserver(resize).observe(arena);resize();applyLanguage();requestAnimationFrame(runtime.frame);}
   return Object.assign(runtime,{newPlayer,readTestRange,applyStartingUpgrades,resize,clearInput,updateStateText,setState,focusPanel,announce,activateMenuMusic,start,applyLanguage,initialize});
@@ -4032,6 +4154,7 @@ function createWaves(runtime){
   const announce=(...args)=>runtime.announce(...args);
 function nextWave(){
   g.wave++;g.plan=wavePlan(g.wave,settings.difficulty);g.spawnRemaining=g.plan.count;g.spawnIndex=0;g.spawnTimer=2.4;g.waveWait=-1;
+  runtime.startStatisticsWave();
   g.specialBossPending=g.plan.specialBoss;
   g.map=mapForWave(g.wave);g.decals=[];g.treadMarks=[];g.wreckSmoke=[];g.particles=g.particles.filter(particle=>!particle.smoke);renderer.setMap(g.map);runtime.buildProps();
   renderer.mapLabel=t(`map.${g.map.layout}`);$('sector-name').textContent=renderer.mapLabel;
@@ -4108,6 +4231,7 @@ function emitMuzzleFume(){
   }
 }
 function gun(){
+  runtime.recordStatistics('cannon');
   const p=g.player,w=WEAPONS.gun,a=p.cannonAngle+(Math.random()-.5)*w.spread,speed=w.speed;
   p.cannonShotIndex=((p.cannonShotIndex||0)+1)%5;
   g.bullets.push({x:p.x+Math.cos(a)*39,y:p.y+Math.sin(a)*39,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,life:w.life,friendly:true,damage:w.damage+(runtime.upgrades.damage||0)*w.damagePerUpgrade,kind:'gun',tracer:g.cannonTracersEnabled!==false&&p.cannonShotIndex===0});
@@ -4120,6 +4244,7 @@ function gun(){
 const rocketRecharge=()=>WEAPONS.rocket.rechargeTime*Math.pow(WEAPONS.rocket.rechargeUpgradeFactor,runtime.upgrades.rockets||0);
 function launchRocket(){
   const p=g.player,w=WEAPONS.rocket;if(g.state!=='playing'||!p.rockets||p.rocketCooldown>0)return;
+  runtime.recordStatistics('rocket');
   let target=null,dist=Infinity;
   for(const e of g.enemies){if(e.health<=0)continue;const d=distance(e,g.touch?p:pointer);if(d<dist){target=e;dist=d;}}
   const a=target?Math.atan2(target.y-p.y,target.x-p.x):p.cannonAngle;
@@ -4169,6 +4294,7 @@ function hitEnemy(e,damage,source='other',origin){
   if(e.health<=0){
     delete e.aaMuzzle;delete e.launchIgnition;delete e.weaponMuzzle;delete e.commanderMuzzle;
     g.kills++;g.combo=g.comboTimer>0?g.combo+1:1;g.comboTimer=4;
+    runtime.recordStatistics('kill',e.specialBoss?'commander':e.type);
     const multiplier=Math.min(5,1+Math.floor(g.combo/3)),points=e.points*multiplier;g.score+=points;
     float(`+${points}${multiplier>1?' ×'+multiplier:''}`,e.x,e.y-35,'#e0efa6',multiplier>1);
     const stats=ENEMIES[e.type];
@@ -4202,7 +4328,9 @@ function hitEnemy(e,damage,source='other',origin){
 }
 function damagePlayer(amount,source='other'){
   const p=g.player;if(p.invulnerable>0||g.state!=='playing')return;
+  const previousHealth=p.health;
   p.health=Math.max(0,p.health-amount*g.plan.damage);p.invulnerable=.65;g.shake=10;g.combo=0;g.comboTimer=0;
+  runtime.recordStatisticsDamage(previousHealth-p.health);
   burst(p.x,p.y,'#f5c78d',14);sound.play(source==='enemyRifle'||source==='enemyGun'?'shot':'damage');
   $('damage-flash').classList.remove('hit');void $('damage-flash').offsetWidth;$('damage-flash').classList.add('hit');
   if(p.health<=25&&p.health>0)runtime.announce(t('hull.repairing'),t('supply.collect'),t('supply.note'),1.8);
@@ -4221,6 +4349,7 @@ function damageProp(prop,damage){
   burst(prop.x,prop.y,prop.type==='sandbags'?'#b9a779':'#c9b27c',3,.2);
   if(prop.health>0)return;
   prop.destroyed=true;prop.scorch=prop.type==='barrel';
+  if(prop.type==='barrel'||prop.type==='crate')runtime.recordStatistics(prop.type==='barrel'?'barrelsDestroyed':'cratesDestroyed');
   if(prop.hostile){g.score+=prop.points;float(`+${prop.points}`,prop.x,prop.y-20,'#e0efa6');}
   if(prop.type!=='barrel')return;
   explosion(prop.x,prop.y,85);
@@ -4303,6 +4432,7 @@ function deployFlares(){
   const missile=incomingMissile();
   if(missile&&Math.random()<FLARE_DEFLECTION_CHANCE){
     missile.decoyed=true;missile.decoyTimer=.85;
+    runtime.recordStatistics('missilesAvoided');
     missile.decoyX=p.x-Math.cos(p.angle)*48;missile.decoyY=p.y-Math.sin(p.angle)*48;
   }
   sound.play('flare');runtime.updateHud();
@@ -4340,6 +4470,7 @@ function emitHelicopterFume(dt){
 }
 function update(dt){
   const p=g.player,W=g.world.width,H=g.world.height;g.time+=dt;g.shake=Math.max(0,g.shake-dt*35);
+  runtime.updateStatistics(dt);
   p.cooldown-=dt;p.invulnerable-=dt;p.dashTime-=dt;p.dashCooldown=Math.max(0,p.dashCooldown-dt);p.flareCooldown=Math.max(0,p.flareCooldown-dt);p.missileAlarm-=dt;p.rocketCooldown-=dt;p.muzzle-=dt;p.muzzleSmoke=Math.max(0,(p.muzzleSmoke||0)-dt);
   const move=movement(),speed=270*Math.pow(1.12,runtime.upgrades.engine||0),response=1-Math.exp(-(Math.hypot(move.x,move.y)>.01?PLAYER_ACCELERATION:PLAYER_DECELERATION)*dt);
   if(p.dashTime<=0){p.vx+=(move.x*speed-p.vx)*response;p.vy+=(move.y*speed-p.vy)*response;}
@@ -4443,7 +4574,7 @@ function update(dt){
   g.pickups=g.pickups.filter(item=>{
     item.life-=dt;const d=distance(item,p);
     if(d<90&&p.health<p.maxHealth){item.x+=(p.x-item.x)*dt*4;item.y+=(p.y-item.y)*dt*4;}
-    if(d<28&&p.health<p.maxHealth){p.health=Math.min(p.maxHealth,p.health+30);float(`+30 ${t('upgrade.repair.detail')}`,p.x,p.y-45);burst(item.x,item.y,'#dbea9b',15);sound.play('pickup');return false;}
+    if(d<28&&p.health<p.maxHealth){runtime.recordStatistics('powerupsCollected');p.health=Math.min(p.maxHealth,p.health+30);float(`+30 ${t('upgrade.repair.detail')}`,p.x,p.y-45);burst(item.x,item.y,'#dbea9b',15);sound.play('pickup');return false;}
     return item.life>0;
   });
   if(!g.testRange&&!g.spawnRemaining&&!g.enemies.length&&!g.warnings.length){
@@ -4491,6 +4622,7 @@ function updateHud(){
   if(boss){$('boss-fill').style.width=`${clamp(boss.health/boss.maxHealth*100,0,100)}%`;$('boss-label').textContent=t(boss.specialBoss?'hud.commander':'hud.boss');}
 }
 function showUpgrades(){
+  runtime.completeStatisticsWave();
   g.bullets=[];g.bannerTime=0;$('announcement').classList.remove('visible');
   const available=UPGRADES.filter(u=>(runtime.upgrades[u.id]||0)<u.max&&(u.id!=='repair'||g.player.health<g.player.maxHealth*.8));
   runtime.choices=available.map(value=>({value,sort:Math.random()})).sort((a,b)=>a.sort-b.sort).slice(0,3).map(item=>item.value);
@@ -4515,6 +4647,7 @@ function selectUpgrade(id){
 function pause(){if(g.state!=='playing')return;runtime.setState('paused','pause-panel');runtime.focusPanel('resume');}
 async function resume(){if(g.state!=='paused'||dialog.open)return;await sound.init();runtime.setState('playing');canvas.focus({preventScroll:true});}
 function endGame(){
+  runtime.endStatisticsRun(true);
   const previous=g.best;g.best=Math.max(g.best,g.score);write('blackout.best',g.best);
   runtime.explosion(g.player.x,g.player.y,140);g.bannerTime=0;$('announcement').classList.remove('visible');$('boss-hud').hidden=true;
   $('record-label').textContent=t(g.score>previous?'record.new':'record.again');
@@ -4531,18 +4664,18 @@ function updateSettingsUI(){
 }
 function toggleMute(){settings.muted=!settings.muted;sound.init();sound.configure();saveSettings();updateSettingsUI();}
 function openSettings(view='settings'){
-  if(dialog.open&&view!=='callsign')return;
+  if(dialog.open&&view!=='account')return;
   const help=view==='help';
-  const callsign=view==='callsign';
+  const account=view==='account';
   const hall=view==='hall';
-  $('settings-content').hidden=help||callsign||hall;$('help-content').hidden=!help;$('callsign-content').hidden=!callsign;$('hall-content').hidden=!hall;
-  const kicker=hall?'scores.hall':help?'manual.title':'settings.kicker',close=hall?'scores.close':help?'help.close':'settings.close';
+  const statistics=view==='statistics';
+  $('settings-content').hidden=help||account||hall||statistics;$('help-content').hidden=!help;$('account-content').hidden=!account;$('hall-content').hidden=!hall;$('statistics-content').hidden=!statistics;
+  const kicker=account?'account.title':statistics?'statistics.title':hall?'scores.hall':help?'manual.title':'settings.kicker',close=hall?'scores.close':help?'help.close':'settings.close';
   $('dialog-kicker').dataset.i18n=kicker;$('dialog-kicker').textContent=t(kicker);
   $('settings-close').dataset.i18nAria=close;$('settings-close').setAttribute('aria-label',t(close));
-  dialog.setAttribute('aria-labelledby',hall?'hall-title':callsign?'callsign-title':help?'help-title':'settings-title');
-  if(callsign)runtime.prepareCallsign();
+  dialog.setAttribute('aria-labelledby',account?'account-title':statistics?'statistics-title':hall?'hall-title':help?'help-title':'settings-title');
   if(!dialog.open){runtime.settingsPaused=g.state==='playing';if(runtime.settingsPaused)runtime.pause();dialog.showModal();}
-  if(callsign)$('callsign-input').focus();
+  if(account)$('statistics-username').focus();
   sound.init();
 }
 function closeSettings(){dialog.close();if(runtime.settingsPaused){runtime.settingsPaused=false;runtime.resume();}}
@@ -4609,32 +4742,6 @@ $('touch-dash').addEventListener('pointerdown',event=>{event.preventDefault();g.
   return {pointerPosition};
 }
 
-// game/profile.js
-function createProfile(runtime){
-  const {$,g,read,write,t}=runtime,input=$('callsign-input'),error=$('callsign-error');
-  const normalize=value=>value.normalize('NFC').trim().replace(/\s+/gu,' ');
-  const valid=value=>[...value].length>=2&&[...value].length<=16&&/^[\p{L}\p{N}][\p{L}\p{M}\p{N} _-]*$/u.test(value);
-  const stored=read('blackout.playerName','');
-  g.playerName=typeof stored==='string'&&valid(normalize(stored))?normalize(stored):'';
-  function prepareCallsign(){
-    input.value=g.playerName;input.removeAttribute('aria-invalid');error.textContent='';
-  }
-  input.addEventListener('input',()=>{input.removeAttribute('aria-invalid');error.textContent='';});
-  $('callsign-form').addEventListener('submit',event=>{
-    event.preventDefault();
-    const name=normalize(input.value);
-    if(!valid(name)){
-      error.textContent=t('callsign.invalid');input.setAttribute('aria-invalid','true');input.focus();return;
-    }
-    g.playerName=name;
-    const saved=write('blackout.playerName',name);
-    runtime.closeSettings();
-    if(!saved)runtime.announce(t('callsign.label'),t('callsign.sessionOnly'),'',5);
-  });
-  $('callsign-edit').addEventListener('click',()=>runtime.openSettings('callsign'));
-  return {prepareCallsign};
-}
-
 // game/scores.js
 const SCORES_URL='https://ltb22rfjxf66txpe2jlgzomwkm0qyqbo.lambda-url.eu-central-1.on.aws/scores';
 
@@ -4676,14 +4783,14 @@ function createScores(runtime){
   function showScores(){
     run={score:g.score,attempted:false,pending:false};
     $('scores-section').hidden=Boolean(g.testRange);
-    submit.disabled=false;$('score-submit-status').textContent='';
+    submit.disabled=!g.playerName;$('score-submit-status').textContent=g.playerName?'':t('scores.signIn');
     list.replaceChildren();
     if(!g.testRange)void loadScores();
   }
 
   async function submitScore(){
     if(g.state!=='over'||g.testRange||!run||run.attempted||run.pending)return;
-    if(!g.playerName){runtime.openSettings('callsign');return;}
+    if(!g.playerName)return;
     const current=run,name=g.playerName;
     current.pending=true;current.attempted=true;submit.disabled=true;
     $('score-submit-status').textContent=t('scores.sending');
@@ -4717,6 +4824,312 @@ function createScores(runtime){
   return {showScores};
 }
 
+// game/statistics.js
+const STATISTICS_KEY = 'blackout.statistics';
+const STATISTICS_SESSION_KEY = 'blackout.session';
+const STATISTICS_METRICS = ['flightTime', 'barrelsDestroyed', 'cratesDestroyed', 'powerupsCollected', 'cannonShots', 'rocketsFired', 'missilesAvoided', 'damageTaken', 'completedWaves', 'damageFreeWaves', 'lowHealthWaves', 'cannonOnlyWaves', 'rocketOnlyWaves'];
+const STATISTICS_MAXIMA = ['score', 'highestWave', 'bestCannonStreak', 'bestRocketStreak'];
+const STATISTICS_ENEMIES = ['tank', 'drone', 'artillery', 'kamikaze', 'aa', 'rocketSemi', 'boss', 'commander'];
+
+class StatisticsApiError extends Error {
+    constructor(status) {
+        super(`Statistics API: HTTP ${status}`);
+        this.status = status;
+    }
+}
+
+function validStatisticsUser(user) {
+    return user && typeof user.id === 'string' && /^[a-f0-9-]{36}$/.test(user.id)
+        && typeof user.username === 'string' && /^[A-Za-z0-9_-]{3,32}$/.test(user.username);
+}
+
+function validStatisticsRun(run) {
+    return run && typeof run.id === 'string' && /^[a-f0-9-]{36}$/.test(run.id) && Number.isSafeInteger(run.sequence) && run.sequence >= 0
+        && ['easy', 'normal', 'hard'].includes(run.difficulty) && typeof run.finished === 'boolean' && [0, 1].includes(run.deaths)
+        && [...STATISTICS_METRICS, ...STATISTICS_MAXIMA].every(key => Number.isFinite(run[key]) && run[key] >= 0)
+        && Number.isFinite(run.lowestHealthPercent) && run.lowestHealthPercent >= 0 && run.lowestHealthPercent <= 100
+        && run.kills && Object.entries(run.kills).every(([key, value]) => STATISTICS_ENEMIES.includes(key) && Number.isSafeInteger(value) && value >= 0);
+}
+
+function createStatistics(runtime) {
+    const { $, g, read, write, t, settings } = runtime;
+    const localMock = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
+    const api = localMock ? 'http://127.0.0.1:8765' : null;
+    let profiles = read(STATISTICS_KEY, { version: 2, profiles: {} });
+    const migrate = profiles?.version === 1 && profiles.profiles && typeof profiles.profiles === 'object' && !Array.isArray(profiles.profiles);
+    if (migrate) {
+        for (const profile of Object.values(profiles.profiles)) {
+            if (!Array.isArray(profile?.runs)) continue;
+            for (const run of profile.runs) {
+                if (run && typeof run === 'object' && !Object.hasOwn(run, 'missilesAvoided')) run.missilesAvoided = 0;
+            }
+        }
+        profiles.version = 2;
+    }
+    if (!profiles || profiles.version !== 2 || !profiles.profiles || typeof profiles.profiles !== 'object' || Array.isArray(profiles.profiles)
+        || !Object.values(profiles.profiles).every(profile => profile && Array.isArray(profile.runs) && profile.runs.every(validStatisticsRun))) {
+        console.warn('Invalid saved statistics');
+        profiles = { version: 2, profiles: {} };
+        runtime.announce(t('statistics.title'), t('statistics.invalid'), '', 5);
+    }
+    let account = null, token = null, active = null, wave = null, elapsed = 0, syncing = false, authenticating = false, storageWarning = false;
+    let identityChosen = false, pendingIdentity = null;
+    g.playerName = '';
+    let cannonStreak = 0, rocketStreak = 0;
+    const status = $('statistics-status');
+    const accountStatus = $('account-status');
+    const profile = () => profiles.profiles[account?.id ?? 'anonymous'] ??= { runs: [] };
+    function persist() {
+        if (!write(STATISTICS_KEY, profiles) && !storageWarning) {
+            storageWarning = true; console.warn('Unable to persist statistics');
+            runtime.announce(t('statistics.title'), t('statistics.storage'), '', 5);
+        }
+    }
+    function totals() {
+        const result = { runs: 0, deaths: 0, kills: 0, lowestHealthPercent: 100 };
+        for (const key of [...STATISTICS_METRICS, ...STATISTICS_MAXIMA]) result[key] = 0;
+        for (const run of profile().runs) {
+            result.runs++; result.deaths += run.deaths;
+            result.kills += Object.values(run.kills).reduce((sum, value) => sum + value, 0);
+            for (const key of STATISTICS_METRICS) result[key] += run[key];
+            for (const key of STATISTICS_MAXIMA) result[key] = Math.max(result[key], run[key]);
+            result.lowestHealthPercent = Math.min(result.lowestHealthPercent, run.lowestHealthPercent);
+        }
+        return result;
+    }
+    function renderStatistics() {
+        $('statistics-profile').textContent = account ? t('statistics.signedIn', { name: account.username }) : t('statistics.anonymous');
+        $('statistics-auth').hidden = Boolean(account);
+        $('statistics-account-open').hidden = Boolean(account);
+        $('statistics-account-open').disabled = Boolean(active) || authenticating;
+        $('statistics-signout').hidden = !account;
+        $('statistics-sync').hidden = !account;
+        $('statistics-auth-note').textContent = t(api ? 'statistics.mock' : 'statistics.noBackend');
+        const locked = Boolean(active) || authenticating;
+        $('statistics-login').disabled = locked || !api;
+        $('statistics-register').disabled = locked || !api;
+        $('statistics-signout').disabled = locked || syncing;
+        $('statistics-sync').disabled = syncing;
+        $('account-anonymous').disabled = authenticating || Boolean(active);
+        const result = totals(), list = $('statistics-values');
+        list.replaceChildren();
+        for (const [key, value] of Object.entries(result)) {
+            const label = document.createElement('dt'), number = document.createElement('dd');
+            label.textContent = t(`statistics.${key}`);
+            number.textContent = key === 'flightTime' ? runtime.clock(value) : value.toLocaleString(settings.language, { maximumFractionDigits: 1 });
+            list.append(label, number);
+        }
+        for (const type of STATISTICS_ENEMIES) {
+            const label = document.createElement('dt'), number = document.createElement('dd');
+            label.textContent = `${t('statistics.kills')} / ${type.toUpperCase()}`;
+            number.textContent = profile().runs.reduce((sum, run) => sum + (run.kills[type] ?? 0), 0).toLocaleString(settings.language);
+            list.append(label, number);
+        }
+    }
+    async function request(path, options = {}) {
+        const controller = new AbortController(), timeout = setTimeout(() => controller.abort(), 8000);
+        try {
+            const response = await fetch(`${api}${path}`, {
+                ...options, signal: controller.signal, headers: {
+                    ...(options.body ? { 'Content-Type': 'application/json' } : {}), ...(token ? { Authorization: `Bearer ${token}` } : {})
+                }, cache: 'no-store'
+            });
+            if (!response.ok) throw new StatisticsApiError(response.status);
+            return await response.json();
+        } finally { clearTimeout(timeout); }
+    }
+    async function syncStatistics() {
+        if (!account || syncing) return;
+        syncing = true; status.textContent = t('statistics.syncing'); renderStatistics();
+        try {
+            // PUT replaces a run snapshot; retries never add its counters twice.
+            for (const run of profile().runs) {
+                if (run.syncedSequence === run.sequence) continue;
+                const snapshot = JSON.parse(JSON.stringify(run));
+                delete snapshot.syncedSequence;
+                await request(`/statistics/runs/${run.id}`, { method: 'PUT', body: JSON.stringify(snapshot) });
+                run.syncedSequence = snapshot.sequence; persist();
+            }
+            const data = await request('/statistics');
+            if (!Array.isArray(data.runs) || !data.runs.every(validStatisticsRun)) throw new Error('Invalid statistics response');
+            const runs = profile().runs;
+            for (const incoming of data.runs) {
+                const index = runs.findIndex(run => run.id === incoming.id);
+                if (index < 0) runs.push({ ...incoming, syncedSequence: incoming.sequence });
+                else if (runs[index].sequence < incoming.sequence) runs[index] = { ...incoming, syncedSequence: incoming.sequence };
+            }
+            persist(); status.textContent = t('statistics.synced');
+        } catch (error) {
+            console.warn('Unable to synchronize statistics', error);
+            status.textContent = t('statistics.syncError');
+        } finally { syncing = false; renderStatistics(); }
+    }
+    async function authenticate(register) {
+        if (active || authenticating || !api || !$('statistics-auth').reportValidity()) return;
+        authenticating = true; accountStatus.textContent = t('statistics.syncing'); renderStatistics();
+        try {
+            const result = await request(register ? '/auth/register' : '/auth/login', {
+                method: 'POST', body: JSON.stringify({
+                    username: $('statistics-username').value.trim(), password: $('statistics-password').value
+                })
+            });
+            if (typeof result.token !== 'string' || !/^[A-Za-z0-9_-]{32,128}$/.test(result.token) || !validStatisticsUser(result.user)) throw new Error('Invalid authentication response');
+            if (active) throw new Error('Cannot change account during a run');
+            account = result.user; token = result.token; g.playerName = account.username; $('statistics-password').value = '';
+            if (!write(STATISTICS_SESSION_KEY, { token })) {
+                console.warn('Unable to save login session');
+                runtime.announce(t('account.title'), t('account.sessionOnly'), '', 5);
+            }
+            await syncStatistics();
+            finishIdentity();
+        } catch (error) {
+            console.warn('Unable to sign in', error); accountStatus.textContent = t('statistics.authError');
+        } finally { authenticating = false; renderStatistics(); }
+    }
+    function finishIdentity() {
+        identityChosen = true;
+        const resolve = pendingIdentity;
+        pendingIdentity = null;
+        if (runtime.dialog.open && !$('account-content').hidden) runtime.closeSettings();
+        resolve?.(true);
+    }
+    async function ensurePlayerIdentity() {
+        if (authenticating) return false;
+        if (identityChosen) return true;
+        accountStatus.textContent = '';
+        const saved = read(STATISTICS_SESSION_KEY, null);
+        if (api && typeof saved?.token === 'string') {
+            authenticating = true; token = saved.token;
+            try {
+                const result = await request('/auth/me');
+                if (!validStatisticsUser(result.user)) throw new Error('Invalid session response');
+                account = result.user; g.playerName = account.username; identityChosen = true;
+                void syncStatistics();
+                return true;
+            } catch (error) {
+                console.warn('Unable to restore login session', error);
+                account = token = null; g.playerName = '';
+                if (error instanceof StatisticsApiError && error.status === 401 && !write(STATISTICS_SESSION_KEY, null)) {
+                    console.warn('Unable to remove expired login session');
+                }
+                accountStatus.textContent = t('account.restoreError');
+            } finally { authenticating = false; }
+        }
+        renderStatistics();
+        runtime.openSettings('account');
+        return await new Promise(resolve => { pendingIdentity = resolve; });
+    }
+    async function signOut() {
+        if (active || syncing || authenticating) return;
+        authenticating = true; renderStatistics();
+        try {
+            if (token) await request('/auth/logout', { method: 'POST' });
+            status.textContent = '';
+        } catch (error) {
+            console.warn('Unable to revoke server session', error);
+            status.textContent = t('account.logoutError');
+        } finally {
+            account = token = null; g.playerName = ''; identityChosen = false; authenticating = false;
+            if (!write(STATISTICS_SESSION_KEY, null)) {
+                console.warn('Unable to remove saved login session');
+                status.textContent = t('account.clearError');
+            }
+            renderStatistics();
+        }
+    }
+    function checkpoint() {
+        if (!active) return;
+        active.score = g.score; active.highestWave = g.wave; active.sequence++;
+        const runs = profile().runs, index = runs.findIndex(run => run.id === active.id);
+        const snapshot = { ...active, kills: { ...active.kills }, syncedSequence: runs[index]?.syncedSequence };
+        if (index < 0) runs.push(snapshot); else runs[index] = snapshot;
+        persist();
+        if (account) void syncStatistics();
+    }
+    function endStatisticsRun(died = false) {
+        if (!active) return;
+        active.finished = true; active.deaths = Number(died); checkpoint(); active = null; wave = null;
+    }
+    function startStatisticsRun() {
+        endStatisticsRun();
+        cannonStreak = rocketStreak = elapsed = 0;
+        if (g.testRange) return;
+        active = { id: crypto.randomUUID(), sequence: 0, difficulty: settings.difficulty, finished: false, deaths: 0, kills: {}, lowestHealthPercent: 100 };
+        for (const key of [...STATISTICS_METRICS, ...STATISTICS_MAXIMA]) active[key] = 0;
+        checkpoint();
+    }
+    function startStatisticsWave() {
+        if (!active) return;
+        wave = { cannon: 0, rocket: 0, damage: 0, lowHealth: false };
+    }
+    function completeStatisticsWave() {
+        if (!active || !wave) return;
+        active.completedWaves++;
+        if (wave.damage === 0) active.damageFreeWaves++;
+        if (wave.lowHealth) active.lowHealthWaves++;
+        const cannonOnly = wave.cannon > 0 && wave.rocket === 0, rocketOnly = wave.rocket > 0 && wave.cannon === 0;
+        if (cannonOnly) active.cannonOnlyWaves++;
+        if (rocketOnly) active.rocketOnlyWaves++;
+        cannonStreak = cannonOnly ? cannonStreak + 1 : 0; rocketStreak = rocketOnly ? rocketStreak + 1 : 0;
+        active.bestCannonStreak = Math.max(active.bestCannonStreak, cannonStreak);
+        active.bestRocketStreak = Math.max(active.bestRocketStreak, rocketStreak);
+        wave = null; checkpoint();
+    }
+    function recordStatistics(type, value = 1) {
+        if (!active || g.testRange) return;
+        if (type === 'kill') { active.kills[value] = (active.kills[value] ?? 0) + 1; return; }
+        if (type === 'cannon' || type === 'rocket') {
+            active[type === 'cannon' ? 'cannonShots' : 'rocketsFired']++;
+            if (wave) wave[type]++;
+        } else if (type === 'damage') {
+            active.damageTaken += value;
+            if (wave) wave.damage += value;
+        } else active[type] += value;
+    }
+    function updateStatistics(dt) {
+        if (!active) return;
+        active.flightTime += dt;
+        const percent = g.player.health / g.player.maxHealth * 100;
+        active.lowestHealthPercent = Math.min(active.lowestHealthPercent, percent);
+        if (wave && percent < 20) wave.lowHealth = true;
+        elapsed += dt;
+        if (elapsed >= 10) { elapsed = 0; checkpoint(); }
+    }
+    function recordStatisticsDamage(amount) {
+        recordStatistics('damage', amount);
+        // Capture fatal and brief low-health hits before healing or the next frame.
+        if (active) {
+            const percent = g.player.health / g.player.maxHealth * 100;
+            active.lowestHealthPercent = Math.min(active.lowestHealthPercent, percent);
+            if (wave && percent < 20) wave.lowHealth = true;
+        }
+    }
+    if (migrate) persist();
+    $('statistics-open').addEventListener('click', () => { renderStatistics(); runtime.openSettings('statistics'); });
+    $('statistics-done').addEventListener('click', () => runtime.closeSettings());
+    $('statistics-auth').addEventListener('submit', event => { event.preventDefault(); void authenticate(false); });
+    $('statistics-register').addEventListener('click', () => void authenticate(true));
+    $('statistics-account-open').addEventListener('click', () => {
+        accountStatus.textContent = ''; renderStatistics(); runtime.openSettings('account');
+    });
+    $('account-anonymous').addEventListener('click', () => {
+        if (authenticating || active) return;
+        $('statistics-password').value = '';
+        finishIdentity();
+    });
+    $('statistics-sync').addEventListener('click', () => void syncStatistics());
+    $('statistics-signout').addEventListener('click', () => void signOut());
+    runtime.dialog.addEventListener('close', () => {
+        $('statistics-password').value = '';
+        const resolve = pendingIdentity;
+        pendingIdentity = null;
+        resolve?.(false);
+    });
+    window.addEventListener('pagehide', () => checkpoint());
+    window.addEventListener('online', () => void syncStatistics());
+    return { startStatisticsRun, endStatisticsRun, startStatisticsWave, completeStatisticsWave, recordStatistics, recordStatisticsDamage, updateStatistics, renderStatistics, ensurePlayerIdentity };
+}
+
 // game.js
 
 const runtime=createState();
@@ -4725,11 +5138,10 @@ Object.assign(runtime, createWaves(runtime));
 Object.assign(runtime, createLoop(runtime));
 Object.assign(runtime, createCombat(runtime));
 Object.assign(runtime, createUpgrades(runtime));
-Object.assign(runtime, createProfile(runtime));
 Object.assign(runtime, createScores(runtime));
+Object.assign(runtime, createStatistics(runtime));
 Object.assign(runtime, createInput(runtime));
 runtime.initialize();
-if(!runtime.g.playerName)runtime.openSettings('callsign');
 
 // Read-only QA state, opt-in so normal play exposes no debugging interface.
 if(typeof location!=='undefined'&&new URLSearchParams(location.search).has('debug')){

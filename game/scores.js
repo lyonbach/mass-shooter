@@ -38,14 +38,14 @@ export function createScores(runtime){
   function showScores(){
     run={score:g.score,attempted:false,pending:false};
     $('scores-section').hidden=Boolean(g.testRange);
-    submit.disabled=false;$('score-submit-status').textContent='';
+    submit.disabled=!g.playerName;$('score-submit-status').textContent=g.playerName?'':t('scores.signIn');
     list.replaceChildren();
     if(!g.testRange)void loadScores();
   }
 
   async function submitScore(){
     if(g.state!=='over'||g.testRange||!run||run.attempted||run.pending)return;
-    if(!g.playerName){runtime.openSettings('callsign');return;}
+    if(!g.playerName)return;
     const current=run,name=g.playerName;
     current.pending=true;current.attempted=true;submit.disabled=true;
     $('score-submit-status').textContent=t('scores.sending');

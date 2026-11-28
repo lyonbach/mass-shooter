@@ -19,6 +19,7 @@ function emitMuzzleFume(){
   }
 }
 function gun(){
+  runtime.recordStatistics('cannon');
   const p=g.player,w=WEAPONS.gun,a=p.cannonAngle+(Math.random()-.5)*w.spread,speed=w.speed;
   p.cannonShotIndex=((p.cannonShotIndex||0)+1)%5;
   g.bullets.push({x:p.x+Math.cos(a)*39,y:p.y+Math.sin(a)*39,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,life:w.life,friendly:true,damage:w.damage+(runtime.upgrades.damage||0)*w.damagePerUpgrade,kind:'gun',tracer:g.cannonTracersEnabled!==false&&p.cannonShotIndex===0});
@@ -31,6 +32,7 @@ function gun(){
 const rocketRecharge=()=>WEAPONS.rocket.rechargeTime*Math.pow(WEAPONS.rocket.rechargeUpgradeFactor,runtime.upgrades.rockets||0);
 function launchRocket(){
   const p=g.player,w=WEAPONS.rocket;if(g.state!=='playing'||!p.rockets||p.rocketCooldown>0)return;
+  runtime.recordStatistics('rocket');
   let target=null,dist=Infinity;
   for(const e of g.enemies){if(e.health<=0)continue;const d=distance(e,g.touch?p:pointer);if(d<dist){target=e;dist=d;}}
   const a=target?Math.atan2(target.y-p.y,target.x-p.x):p.cannonAngle;
@@ -80,6 +82,7 @@ function hitEnemy(e,damage,source='other',origin){
   if(e.health<=0){
     delete e.aaMuzzle;delete e.launchIgnition;delete e.weaponMuzzle;delete e.commanderMuzzle;
     g.kills++;g.combo=g.comboTimer>0?g.combo+1:1;g.comboTimer=4;
+    runtime.recordStatistics('kill',e.specialBoss?'commander':e.type);
     const multiplier=Math.min(5,1+Math.floor(g.combo/3)),points=e.points*multiplier;g.score+=points;
     float(`+${points}${multiplier>1?' ×'+multiplier:''}`,e.x,e.y-35,'#e0efa6',multiplier>1);
     const stats=ENEMIES[e.type];
@@ -113,7 +116,9 @@ function hitEnemy(e,damage,source='other',origin){
 }
 function damagePlayer(amount,source='other'){
   const p=g.player;if(p.invulnerable>0||g.state!=='playing')return;
+  const previousHealth=p.health;
   p.health=Math.max(0,p.health-amount*g.plan.damage);p.invulnerable=.65;g.shake=10;g.combo=0;g.comboTimer=0;
+  runtime.recordStatisticsDamage(previousHealth-p.health);
   burst(p.x,p.y,'#f5c78d',14);sound.play(source==='enemyRifle'||source==='enemyGun'?'shot':'damage');
   $('damage-flash').classList.remove('hit');void $('damage-flash').offsetWidth;$('damage-flash').classList.add('hit');
   if(p.health<=25&&p.health>0)runtime.announce(t('hull.repairing'),t('supply.collect'),t('supply.note'),1.8);
@@ -132,6 +137,7 @@ function damageProp(prop,damage){
   burst(prop.x,prop.y,prop.type==='sandbags'?'#b9a779':'#c9b27c',3,.2);
   if(prop.health>0)return;
   prop.destroyed=true;prop.scorch=prop.type==='barrel';
+  if(prop.type==='barrel'||prop.type==='crate')runtime.recordStatistics(prop.type==='barrel'?'barrelsDestroyed':'cratesDestroyed');
   if(prop.hostile){g.score+=prop.points;float(`+${prop.points}`,prop.x,prop.y-20,'#e0efa6');}
   if(prop.type!=='barrel')return;
   explosion(prop.x,prop.y,85);
@@ -214,6 +220,7 @@ function deployFlares(){
   const missile=incomingMissile();
   if(missile&&Math.random()<FLARE_DEFLECTION_CHANCE){
     missile.decoyed=true;missile.decoyTimer=.85;
+    runtime.recordStatistics('missilesAvoided');
     missile.decoyX=p.x-Math.cos(p.angle)*48;missile.decoyY=p.y-Math.sin(p.angle)*48;
   }
   sound.play('flare');runtime.updateHud();
@@ -251,6 +258,7 @@ function emitHelicopterFume(dt){
 }
 function update(dt){
   const p=g.player,W=g.world.width,H=g.world.height;g.time+=dt;g.shake=Math.max(0,g.shake-dt*35);
+  runtime.updateStatistics(dt);
   p.cooldown-=dt;p.invulnerable-=dt;p.dashTime-=dt;p.dashCooldown=Math.max(0,p.dashCooldown-dt);p.flareCooldown=Math.max(0,p.flareCooldown-dt);p.missileAlarm-=dt;p.rocketCooldown-=dt;p.muzzle-=dt;p.muzzleSmoke=Math.max(0,(p.muzzleSmoke||0)-dt);
   const move=movement(),speed=270*Math.pow(1.12,runtime.upgrades.engine||0),response=1-Math.exp(-(Math.hypot(move.x,move.y)>.01?PLAYER_ACCELERATION:PLAYER_DECELERATION)*dt);
   if(p.dashTime<=0){p.vx+=(move.x*speed-p.vx)*response;p.vy+=(move.y*speed-p.vy)*response;}
@@ -354,7 +362,7 @@ function update(dt){
   g.pickups=g.pickups.filter(item=>{
     item.life-=dt;const d=distance(item,p);
     if(d<90&&p.health<p.maxHealth){item.x+=(p.x-item.x)*dt*4;item.y+=(p.y-item.y)*dt*4;}
-    if(d<28&&p.health<p.maxHealth){p.health=Math.min(p.maxHealth,p.health+30);float(`+30 ${t('upgrade.repair.detail')}`,p.x,p.y-45);burst(item.x,item.y,'#dbea9b',15);sound.play('pickup');return false;}
+    if(d<28&&p.health<p.maxHealth){runtime.recordStatistics('powerupsCollected');p.health=Math.min(p.maxHealth,p.health+30);float(`+30 ${t('upgrade.repair.detail')}`,p.x,p.y-45);burst(item.x,item.y,'#dbea9b',15);sound.play('pickup');return false;}
     return item.life>0;
   });
   if(!g.testRange&&!g.spawnRemaining&&!g.enemies.length&&!g.warnings.length){

@@ -1,1 +1,4 @@
 /node_modules
+/scripts/.statistics-mock.sqlite3
+/scripts/__pycache__/
+.venv/
