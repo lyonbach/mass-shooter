@@ -32,7 +32,7 @@ export const BADGE_MAPPING = {
     "description": {
       "en": "Shoot and destroy fifty barrels.",
       "de": "Zerstöre fünfzig Fässer.",
-      "tr": "Elli fıçı yok et.",
+      "tr": "Elli fıçıya ateş et ve yok et.",
       "es": "Dispara y destruye cincuenta barriles.",
       "fr": "Détruisez cinquante barils."
     },
@@ -53,7 +53,7 @@ export const BADGE_MAPPING = {
     "description": {
       "en": "Shoot and destroy two hundred fifty barrels.",
       "de": "Schieße und zerstöre zweihundertfünfzig Fässer.",
-      "tr": "İki yüz elli fıçı yok et.",
+      "tr": "İki yüz elli fıçıya ateş et ve yok et.",
       "es": "Dispara y destruye doscientos cincuenta barriles.",
       "fr": "Tirez et détruisez deux cent cinquante barils."
     },
@@ -75,7 +75,7 @@ export const BADGE_MAPPING = {
     "description": {
       "en": "Shoot and destroy five hundred barrels.",
       "de": "Zünde fünfhundert Fässer an.",
-      "tr": "Beş yüz fıçı yok et.",
+      "tr": "Beş yüz fıçıya ateş et ve yok et.",
       "es": "Dispara y destruye quinientos barriles.",
       "fr": "Tirez et détruisez cinq cents barils."
     },
@@ -96,7 +96,7 @@ export const BADGE_MAPPING = {
     "description": {
       "en": "Shoot and destroy ten crates and get power-ups.",
       "de": "Schieße und zerstöre zehn Kisten und erhalte Power-Ups.",
-      "tr": "On sandığı vur ve yok et ve güçlendiriciler kazan.",
+      "tr": "On sandığa ateş et ve yok et ve güçlendiriciler kazan.",
       "es": "Dispara y destruye diez cajas y consigue potenciadores.",
       "fr": "Tirez et détruisez dix caisses et obtenez des bonus."
     },
@@ -117,7 +117,7 @@ export const BADGE_MAPPING = {
     "description": {
       "en": "Shoot and destroy fifty crates and get power-ups.",
       "de": "Schieße und zerstöre fünfzig Kisten und erhalte Power-Ups.",
-      "tr": "Elli sandığı vur ve yok et, güçlendiriciler kazan.",
+      "tr": "Elli sandığa ateş et ve yok et, güçlendiriciler kazan.",
       "es": "Dispara y destruye cincuenta cajas y consigue potenciadores.",
       "fr": "Tirez et détruisez cinquante caisses, obtenez des bonus."
     },
@@ -138,7 +138,7 @@ export const BADGE_MAPPING = {
     "description": {
       "en": "Shoot and destroy one hundred crates and get power-ups.",
       "de": "Schieße und zerstöre hundert Kisten und erhalte Power-Ups.",
-      "tr": "Yüz sandığı vur ve yok et, güçlendiriciler kazan.",
+      "tr": "Yüz sandığa ateş et ve yok et, güçlendiriciler kazan.",
       "es": "Dispara y destruye cien cajas y consigue potenciadores.",
       "fr": "Tirez et détruisez cent caisses et obtenez des bonus."
     },
@@ -160,7 +160,7 @@ export const BADGE_MAPPING = {
     "description": {
       "en": "Shoot and destroy two hundred and fifty crates and get power-ups.",
       "de": "Schieße und zerstöre zweihundertfünfzig Kisten und erhalte Power-Ups.",
-      "tr": "İki yüz elli sandığı vur ve yok et, güçlendiriciler kazan.",
+      "tr": "İki yüz elli sandığa ateş et ve yok et, güçlendiriciler kazan.",
       "es": "Dispara y destruye doscientas cincuenta cajas y consigue potenciadores.",
       "fr": "Tirez et détruisez deux cent cinquante caisses, obtenez des bonus."
     },
@@ -181,7 +181,7 @@ export const BADGE_MAPPING = {
     "description": {
       "en": "Shoot and destroy five hundred crates and get power-ups.",
       "de": "Schieße und zerstöre fünfhundert Kisten und erhalte Power-Ups.",
-      "tr": "Beş yüz sandığı vur ve yok et, güçlendiriciler kazan.",
+      "tr": "Beş yüz sandığa ateş et ve yok et, güçlendiriciler kazan.",
       "es": "Dispara y destruye quinientas cajas y consigue potenciadores.",
       "fr": "Tirez et détruisez cinq cents caisses et obtenez des bonus."
     },
@@ -216,7 +216,7 @@ export const BADGE_MAPPING = {
   "cannoner_private": {
     "name": {
       "en": "Cannoner: Private",
-      "de": "Kanoniere: Privat",
+      "de": "Kanoniere: Soldat",
       "tr": "Tüfekçi: Er",
       "es": "Cañonero: Recluta",
       "fr": "Canonier: Privé"
