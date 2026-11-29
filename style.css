@@ -599,6 +599,7 @@ canvas {
 }
 
 .intro h2 {
+    margin: 15px;
     font-size: clamp(32px, 4.1vw, 63px);
     font-weight: 800;
     line-height: .98;
@@ -608,7 +609,7 @@ canvas {
 .intro h2 em,
 .panel h2 em,
 dialog h2 em {
-    color: var(--lime);
+    color: var(--text);
     font-style: normal
 }
 
@@ -699,14 +700,15 @@ dialog h2 em {
 }
 
 .text-button {
-    border: 0;
-    background: transparent;
+    border: 1px solid #8a99634d;
+    background: #1b271350;
     color: #acb799;
     font-size: 8px;
     letter-spacing: .08em;
     padding: 15px;
     display: block;
-    margin: 7px auto 0
+    margin: 15px auto 0;
+    min-width: 240px;
 }
 
 .text-button:hover {
@@ -1394,7 +1396,7 @@ dialog .primary-button {
     }
 
     .intro h2 {
-        font-size: 47px
+        font-size: 30px
     }
 
     .intro p {

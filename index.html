@@ -127,31 +127,32 @@
                                 id="heat-status">0%</b>
                             <div id="heat-meter" role="progressbar" aria-label="Cannon heat"
                                 data-i18n-aria="hud.cannonHeat" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-                                <i id="heat-fill"></i></div>
+                                <i id="heat-fill"></i>
+                            </div>
                         </div>
                         <div class="ability" id="dash-ability"><kbd>SHIFT</kbd><span data-i18n="hud.dash">DASH</span> <b
                                 id="dash-status">READY</b><i id="dash-fill"></i></div>
                         <div class="ability" id="rocket-ability"><kbd>E</kbd><span data-i18n="hud.rocket">ROCKET</span>
-                            <b id="rocket-status">3 / 3</b><i id="rocket-fill"></i></div>
+                            <b id="rocket-status">3 / 3</b><i id="rocket-fill"></i>
+                        </div>
                     </div>
                 </div>
                 <div class="overlay" id="overlay">
                     <div class="intro" id="intro-panel">
-                        <div class="intro-kicker"><span></span> <span data-i18n="intro.connected">PILOT LINK
+                        <div class="intro-kicker" id="pilot-link" hidden><span></span> <span data-i18n="intro.connected">PILOT LINK
                                 ESTABLISHED</span>
                             <span></span>
                         </div>
-                        <div class="insignia"><svg>
-                                <use href="#i-mark" />
-                            </svg><span>07</span></div>
-                        <h2 id="intro-title"><em>THE SKY IS YOURS.</em></h2>
+                        <h2 id="intro-title" hidden></h2>
+                        <button class="text-button" id="intro-signin" data-i18n="intro.link" title="Sign in">ESTABLISH PILOT LINK</button>
                         <p data-i18n="intro.text">You are behind enemy lines. Fly your helicopter and stop the waves.
                             Get stronger
                             with every sortie.</p>
                         <div class="difficulty" role="group" aria-label="Difficulty" data-i18n-aria="difficulty.label">
                             <button data-difficulty="easy" aria-pressed="false">ROOKIE</button><button
                                 data-difficulty="normal" class="selected" aria-pressed="true">PILOT</button><button
-                                data-difficulty="hard" aria-pressed="false">ACE</button></div>
+                                data-difficulty="hard" aria-pressed="false">ACE</button>
+                        </div>
                         <button class="primary-button" id="start" data-i18n="intro.start">START OPERATION
                             <span>↗</span></button>
                         <button class="text-button" id="hall-open" data-i18n="scores.hall">HALL OF FAME</button>
@@ -260,7 +261,9 @@
                             <span>↗</span></button>
                         <section id="scores-section" aria-labelledby="scores-title">
                             <h3 id="scores-title" data-i18n="scores.title">GLOBAL TOP 10</h3>
-                            <p class="settings-note" data-i18n="scores.notice">Signed-in players' best finished-run scores and callsigns are published automatically when statistics sync. Anonymous runs stay local.</p>
+                            <p class="settings-note" data-i18n="scores.notice">Signed-in players' best finished-run
+                                scores and callsigns are published automatically when statistics sync. Anonymous runs
+                                stay local.</p>
                             <ol id="high-scores" class="high-scores"></ol>
                             <p id="scores-status" class="settings-note" role="status"></p>
                             <button class="text-button" id="scores-refresh" data-i18n="scores.refresh">REFRESH
@@ -288,21 +291,22 @@
                 </div>
                 <div class="damage-flash" id="damage-flash"></div>
             </div>
-            <div class="frame-footer"><span><i></i> 
-                <span id="mission-status">AWAITING FLIGHT CLEARANCE</span></span>
+            <div class="frame-footer"><span><i></i>
+                    <span id="mission-status">AWAITING FLIGHT CLEARANCE</span></span>
                 <span id="flight-time">FLIGHT 00:00</span>
-                <b id="pilot-label"></b></div>
+                <b id="pilot-label"></b>
+            </div>
         </section>
         <!-- <footer class="site-footer"><span>MASS SHOOTER <b>/</b> BLACKOUT PROTOCOL</span><span class="footer-tip" data-i18n="footer.tip">Move. Fire. Survive.</span><span><span data-i18n="footer.signoff">GOOD HUNTING, PILOT.</span> <span class="tiny-mark">✳</span></span></footer> -->
     </main>
-    <dialog id="settings-dialog" aria-labelledby="settings-title">
+    <dialog id="settings-dialog" aria-labelledby="dialog-kicker">
         <div class="dialog-heading"><span class="panel-kicker" id="dialog-kicker" data-i18n="settings.kicker">FLIGHT
                 COMPUTER</span><button class="icon-button" id="settings-close" aria-label="Close settings"
                 data-i18n-aria="settings.close"><svg>
                     <use href="#i-cross" />
                 </svg></button></div>
         <div id="settings-content">
-            <h2 id="settings-title" data-i18n="settings.title">FLIGHT <em>SETTINGS</em></h2><label class="setting"
+            <label class="setting"
                 for="volume"><span data-i18n="settings.volume">Master volume</span><output
                     id="volume-value">60%</output><input id="volume" type="range" min="0" max="100"
                     value="60"></label><label class="setting toggle"><span data-i18n="settings.music">Tactical
@@ -317,11 +321,11 @@
                 data-i18n="settings.done">DONE <span>✓</span></button>
         </div>
         <div id="account-content" hidden>
-            <h2 id="account-title" data-i18n="account.title">PILOT SIGN-IN</h2>
             <p class="settings-note" data-i18n="account.note">Your callsign is your account username. A session token is
                 saved
                 for automatic sign-in; your password is never saved.</p>
-            <p class="settings-note" data-i18n="scores.notice">Signed-in players' best finished-run scores and callsigns are published automatically when statistics sync. Anonymous runs stay local.</p>
+            <p class="settings-note" data-i18n="scores.notice">Signed-in players' best finished-run scores and callsigns
+                are published automatically when statistics sync. Anonymous runs stay local.</p>
             <p id="statistics-auth-note" class="settings-note"></p>
             <form id="statistics-auth">
                 <label class="setting" for="statistics-username" data-i18n="account.callsign">Callsign (3–32 letters,
@@ -343,7 +347,6 @@
                 ANONYMOUSLY</button>
         </div>
         <div id="statistics-content" hidden>
-            <h2 id="statistics-title" data-i18n="statistics.title">STATISTICS / ACCOUNT</h2>
             <p id="statistics-profile" class="settings-note"></p>
             <p class="settings-note" data-i18n="statistics.note">Test Range is excluded. Anonymous statistics stay in
                 this
@@ -356,7 +359,6 @@
             <button class="primary-button" id="statistics-done" data-i18n="settings.done">DONE <span>✓</span></button>
         </div>
         <div id="hall-content" hidden>
-            <h2 id="hall-title" data-i18n="scores.hall">HALL OF FAME</h2>
             <h3 data-i18n="scores.title">GLOBAL TOP 10</h3>
             <ol id="hall-scores" class="high-scores"></ol>
             <p id="hall-status" class="settings-note" role="status"></p>
@@ -364,7 +366,6 @@
             <button class="primary-button" id="hall-done" data-i18n="settings.done">DONE <span>✓</span></button>
         </div>
         <div id="help-content" hidden>
-            <h2 id="help-title" data-i18n="manual.heading">Trust your instincts.</h2>
             <p id="help-version" class="settings-note"></p>
             <div class="help-manual">
                 <div class="control">

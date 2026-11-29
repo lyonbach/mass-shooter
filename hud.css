@@ -21,7 +21,9 @@
 #statistics-values dd { margin: 0; color: var(--lime); text-align: right; }
 #over-panel { max-height: 100%; overflow-y: auto; box-sizing: border-box; }
 #intro-panel { max-height: 100%; min-height: 0; overflow-y: auto; }
-#intro-title { overflow-wrap: anywhere; }
+#intro-title { overflow-wrap: anywhere; margin: 15px; }
+#intro-title em { display: block; margin-top: 12px; font-size: .5em; line-height: 1.3; }
+#intro-signin { display: block; margin: 24px auto; font-size: 18px; }
 #scores-section { margin-top: 24px; padding-top: 18px; border-top: 1px solid #64774a; }
 #scores-title { font-size: 15px; letter-spacing: .08em; }
 .high-scores { max-height: 180px; overflow-y: auto; padding-left: 28px; text-align: left; }
@@ -53,7 +55,7 @@
 .intro-kicker, .intro-note, .panel-kicker, .text-button,
 .results span, .settings-note { font-size: 11px; }
 .intro-note, .settings-note { line-height: 1.6; }
-.difficulty button { font-size: 11px; }
+.difficulty button { font-size: 11px; min-width: 80px;}
 .upgrade-card p { font-size: 12px; }
 .upgrade-card small, .upgrade-card kbd { font-size: 11px; }
 .test-grid label, .test-upgrades-title { font-size: 11px; }
