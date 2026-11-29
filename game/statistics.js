@@ -26,8 +26,9 @@ function validStatisticsRun(run) {
 
 export function createStatistics(runtime) {
     const { $, g, read, write, t, settings } = runtime;
-    const localMock = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
-    const api = localMock ? 'http://127.0.0.1:8765' : 'https://ltb22rfjxf66txpe2jlgzomwkm0qyqbo.lambda-url.eu-central-1.on.aws';
+    const localMock = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
+        && new URLSearchParams(location.search).get('api') !== 'aws';
+    const api = localMock ? 'http://127.0.0.1:8765' : 'https://a6t64sc26dq24stqchpsw46mqy0mgvhu.lambda-url.eu-central-1.on.aws';
     let profiles = read(STATISTICS_KEY, { version: 2, profiles: {} });
     const migrate = profiles?.version === 1 && profiles.profiles && typeof profiles.profiles === 'object' && !Array.isArray(profiles.profiles);
     if (migrate) {
@@ -71,6 +72,7 @@ export function createStatistics(runtime) {
         return result;
     }
     function renderStatistics() {
+        runtime.updatePilotLabel();
         $('statistics-profile').textContent = account ? t('statistics.signedIn', { name: account.username }) : t('statistics.anonymous');
         $('statistics-auth').hidden = Boolean(account);
         $('statistics-account-open').hidden = Boolean(account);

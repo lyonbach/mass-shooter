@@ -826,8 +826,14 @@ dialog h2 em {
     text-overflow: ellipsis
 }
 
-.frame-footer #engine-version {
-    justify-self: end
+.frame-footer #pilot-label {
+    justify-self: end;
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    margin-left: 0
 }
 
 .frame-footer i {

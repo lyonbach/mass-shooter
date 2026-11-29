@@ -4,7 +4,7 @@
 // version-data.js
 // Generated from package.json and Git by scripts/build.mjs. Do not edit.
 const GAME_VERSION = "0.1.0";
-const GAME_REVISION = "e593079";
+const GAME_REVISION = "54a411a";
 
 // enemy-data.js
 // Generated from enemies.csv by scripts/build.mjs. Do not edit.
@@ -475,6 +475,7 @@ const translations = {
     'status.ready':'STANDBY','status.playing':'ACTIVE','status.paused':'PAUSED','status.upgrade':'RESUPPLY','status.over':'SIGNAL LOST',
     'mission.ready':'AWAITING FLIGHT CLEARANCE','mission.playing':'ENGAGEMENT CLEARED · HOLD THE LINE',
     'mission.paused':'AUTOPILOT ENGAGED','mission.upgrade':'FIELD RESUPPLY · SELECT AN UPGRADE','mission.over':'OPERATION ENDED',
+    'pilot.label':'PILOT / {name}','pilot.anonymous':'ANONYMOUS',
     'flight.label':'FLIGHT','dash.ready':'READY','heat.cooling':'COOLING','hull.repairing':'CRITICAL HULL DAMAGE',
     'supply.collect':'COLLECT SUPPLIES','supply.note':'Green supply crates repair your hull.',
     'wave.bossTag':'COMMAND VEHICLE DETECTED','wave.enemyTag':'ENEMY FORCE ON THE MOVE','wave.bossTitle':'GOLIATH INBOUND',
@@ -552,6 +553,7 @@ const translations = {
     'status.ready':'BEKLEMEDE','status.playing':'AKTİF','status.paused':'DURAKLATILDI','status.upgrade':'İKMAL','status.over':'SİNYAL KAYIP',
     'mission.ready':'UÇUŞ İZNİ BEKLENİYOR','mission.playing':'ANGAJMAN SERBEST · HATTI KORU',
     'mission.paused':'OTOPİLOT DEVREDE','mission.upgrade':'SAHA İKMALİ · GELİŞTİRME SEÇ','mission.over':'OPERASYON SONLANDI',
+    'pilot.label':'PİLOT / {name}','pilot.anonymous':'ANONİM',
     'flight.label':'UÇUŞ','dash.ready':'HAZIR','heat.cooling':'SOĞUYOR','hull.repairing':'KRİTİK GÖVDE HASARI',
     'supply.collect':'İKMAL TOPLA','supply.note':'Yeşil ikmal paketleri gövdeyi onarır.',
     'wave.bossTag':'KOMUTA ARACI TESPİT EDİLDİ','wave.enemyTag':'DÜŞMAN HATTI HAREKETLENDİ','wave.bossTitle':'GOLIATH YAKLAŞIYOR',
@@ -629,6 +631,7 @@ const translations = {
     'status.ready':'BEREIT','status.playing':'AKTIV','status.paused':'PAUSIERT','status.upgrade':'NACHSCHUB','status.over':'SIGNAL VERLOREN',
     'mission.ready':'FLUGFREIGABE AUSSTEHEND','mission.playing':'EINSATZ FREIGEGEBEN · LINIE HALTEN',
     'mission.paused':'AUTOPILOT AKTIV','mission.upgrade':'NACHSCHUB · VERBESSERUNG WÄHLEN','mission.over':'OPERATION BEENDET',
+    'pilot.label':'PILOT / {name}','pilot.anonymous':'ANONYM',
     'flight.label':'FLUG','dash.ready':'BEREIT','heat.cooling':'KÜHLT AB','hull.repairing':'KRITISCHER RUMPF-SCHADEN',
     'supply.collect':'NACHSCHUB SAMMELN','supply.note':'Grüne Versorgungskisten reparieren den Rumpf.',
     'wave.bossTag':'KOMMANDOFAHRZEUG ENTDECKT','wave.enemyTag':'FEINDKRÄFTE IN BEWEGUNG','wave.bossTitle':'GOLIATH IM ANFLUG',
@@ -706,6 +709,7 @@ const translations = {
     'status.ready':'EN ESPERA','status.playing':'ACTIVO','status.paused':'PAUSADO','status.upgrade':'REABASTECIMIENTO','status.over':'SEÑAL PERDIDA',
     'mission.ready':'ESPERANDO AUTORIZACIÓN DE VUELO','mission.playing':'COMBATE AUTORIZADO · MANTÉN LA LÍNEA',
     'mission.paused':'PILOTO AUTOMÁTICO ACTIVO','mission.upgrade':'REABASTECIMIENTO · ELIGE UNA MEJORA','mission.over':'OPERACIÓN FINALIZADA',
+    'pilot.label':'PILOTO / {name}','pilot.anonymous':'ANÓNIMO',
     'flight.label':'VUELO','dash.ready':'LISTO','heat.cooling':'ENFRIANDO','hull.repairing':'DAÑO CRÍTICO EN EL CASCO',
     'supply.collect':'RECOGE SUMINISTROS','supply.note':'Las cajas verdes reparan el casco.',
     'wave.bossTag':'VEHÍCULO DE MANDO DETECTADO','wave.enemyTag':'FUERZAS ENEMIGAS EN MOVIMIENTO','wave.bossTitle':'GOLIATH EN CAMINO',
@@ -783,6 +787,7 @@ const translations = {
     'status.ready':'EN ATTENTE','status.playing':'ACTIF','status.paused':'EN PAUSE','status.upgrade':'RAVITAILLEMENT','status.over':'SIGNAL PERDU',
     'mission.ready':'AUTORISATION DE VOL EN ATTENTE','mission.playing':'ENGAGEMENT AUTORISÉ · TENEZ LA LIGNE',
     'mission.paused':'PILOTE AUTOMATIQUE ACTIF','mission.upgrade':'RAVITAILLEMENT · CHOISISSEZ UNE AMÉLIORATION','mission.over':'OPÉRATION TERMINÉE',
+    'pilot.label':'PILOTE / {name}','pilot.anonymous':'ANONYME',
     'flight.label':'VOL','dash.ready':'PRÊT','heat.cooling':'REFROIDISSEMENT','hull.repairing':'DÉGÂTS CRITIQUES À LA CARLINGUE',
     'supply.collect':'RÉCUPÉREZ LE RAVITAILLEMENT','supply.note':'Les caisses vertes réparent la carlingue.',
     'wave.bossTag':'VÉHICULE DE COMMANDEMENT REPÉRÉ','wave.enemyTag':'FORCES ENNEMIES EN MOUVEMENT','wave.bossTitle':'GOLIATH EN APPROCHE',
@@ -4600,6 +4605,11 @@ function update(dt){
 // game/upgrades.js
 function createUpgrades(runtime) {
   const { g, settings, sound, $, dialog, canvas, t, pad, clock, write, saveSettings } = runtime;
+  function updatePilotLabel() {
+    const label = $('pilot-label');
+    label.textContent = t('pilot.label', { name: g.playerName || t('pilot.anonymous') });
+    label.title = label.textContent;
+  }
   function updateHud() {
     const p = g.player, percent = Math.ceil(p.health / p.maxHealth * 100), multiplier = Math.min(5, 1 + Math.floor(g.combo / 3));
     $('wave').innerHTML = `${t('hud.wave')} <b>${pad(g.wave, 2)}</b>`;
@@ -4663,7 +4673,7 @@ function createUpgrades(runtime) {
   function updateSettingsUI() {
     $('help-open').title = t('help.label');
     $('help-version').textContent = t('help.version', { version: GAME_VERSION, revision: GAME_REVISION });
-    $('engine-version').textContent = `V${GAME_VERSION}`;
+    updatePilotLabel();
     $('volume').value = settings.volume * 100; $('volume-value').textContent = `${Math.round(settings.volume * 100)}%`;
     ['music', 'shake', 'effects'].forEach(id => $(id).checked = settings[id]);
     $('sound-toggle').setAttribute('aria-pressed', String(settings.muted)); $('sound-toggle').setAttribute('aria-label', t(settings.muted ? 'nav.soundOn' : 'nav.soundOff')); $('sound-toggle').title = `${t(settings.muted ? 'nav.soundOn' : 'nav.soundOff')} (M)`;
@@ -4686,7 +4696,7 @@ function createUpgrades(runtime) {
     sound.init();
   }
   function closeSettings() { dialog.close(); if (runtime.settingsPaused) { runtime.settingsPaused = false; runtime.resume(); } }
-  return { updateHud, showUpgrades, selectUpgrade, pause, resume, endGame, updateSettingsUI, toggleMute, openSettings, closeSettings };
+  return { updateHud, showUpgrades, selectUpgrade, pause, resume, endGame, updateSettingsUI, updatePilotLabel, toggleMute, openSettings, closeSettings };
 }
 
 // game/input.js
@@ -4837,8 +4847,9 @@ function validStatisticsRun(run) {
 
 function createStatistics(runtime) {
     const { $, g, read, write, t, settings } = runtime;
-    const localMock = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
-    const api = localMock ? 'http://127.0.0.1:8765' : 'https://ltb22rfjxf66txpe2jlgzomwkm0qyqbo.lambda-url.eu-central-1.on.aws';
+    const localMock = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
+        && new URLSearchParams(location.search).get('api') !== 'aws';
+    const api = localMock ? 'http://127.0.0.1:8765' : 'https://a6t64sc26dq24stqchpsw46mqy0mgvhu.lambda-url.eu-central-1.on.aws';
     let profiles = read(STATISTICS_KEY, { version: 2, profiles: {} });
     const migrate = profiles?.version === 1 && profiles.profiles && typeof profiles.profiles === 'object' && !Array.isArray(profiles.profiles);
     if (migrate) {
@@ -4882,6 +4893,7 @@ function createStatistics(runtime) {
         return result;
     }
     function renderStatistics() {
+        runtime.updatePilotLabel();
         $('statistics-profile').textContent = account ? t('statistics.signedIn', { name: account.username }) : t('statistics.anonymous');
         $('statistics-auth').hidden = Boolean(account);
         $('statistics-account-open').hidden = Boolean(account);

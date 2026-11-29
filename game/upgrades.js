@@ -2,6 +2,11 @@ import { clamp, UPGRADES } from '../core.js';
 import { GAME_VERSION, GAME_REVISION } from '../version-data.js';
 export function createUpgrades(runtime) {
   const { g, settings, sound, $, dialog, canvas, t, pad, clock, write, saveSettings } = runtime;
+  function updatePilotLabel() {
+    const label = $('pilot-label');
+    label.textContent = t('pilot.label', { name: g.playerName || t('pilot.anonymous') });
+    label.title = label.textContent;
+  }
   function updateHud() {
     const p = g.player, percent = Math.ceil(p.health / p.maxHealth * 100), multiplier = Math.min(5, 1 + Math.floor(g.combo / 3));
     $('wave').innerHTML = `${t('hud.wave')} <b>${pad(g.wave, 2)}</b>`;
@@ -65,7 +70,7 @@ export function createUpgrades(runtime) {
   function updateSettingsUI() {
     $('help-open').title = t('help.label');
     $('help-version').textContent = t('help.version', { version: GAME_VERSION, revision: GAME_REVISION });
-    $('engine-version').textContent = `V${GAME_VERSION}`;
+    updatePilotLabel();
     $('volume').value = settings.volume * 100; $('volume-value').textContent = `${Math.round(settings.volume * 100)}%`;
     ['music', 'shake', 'effects'].forEach(id => $(id).checked = settings[id]);
     $('sound-toggle').setAttribute('aria-pressed', String(settings.muted)); $('sound-toggle').setAttribute('aria-label', t(settings.muted ? 'nav.soundOn' : 'nav.soundOff')); $('sound-toggle').title = `${t(settings.muted ? 'nav.soundOn' : 'nav.soundOff')} (M)`;
@@ -88,5 +93,5 @@ export function createUpgrades(runtime) {
     sound.init();
   }
   function closeSettings() { dialog.close(); if (runtime.settingsPaused) { runtime.settingsPaused = false; runtime.resume(); } }
-  return { updateHud, showUpgrades, selectUpgrade, pause, resume, endGame, updateSettingsUI, toggleMute, openSettings, closeSettings };
+  return { updateHud, showUpgrades, selectUpgrade, pause, resume, endGame, updateSettingsUI, updatePilotLabel, toggleMute, openSettings, closeSettings };
 }
