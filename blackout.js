@@ -3,8 +3,8 @@
 'use strict';
 // version-data.js
 // Generated from package.json and Git by scripts/build.mjs. Do not edit.
-const GAME_VERSION = "0.2.0";
-const GAME_REVISION = "a64c4a1";
+const GAME_VERSION = "0.2.1";
+const GAME_REVISION = "02d228a";
 
 // enemy-data.js
 // Generated from enemies.csv by scripts/build.mjs. Do not edit.
@@ -5256,7 +5256,7 @@ function createUpgrades(runtime) {
     const account = view === 'account';
     const hall = view === 'hall';
     const statistics = view === 'statistics';
-    dialog.classList.toggle('hall-dialog', hall);
+    dialog.classList.toggle('large-dialog', hall || statistics);
     $('settings-content').hidden = help || account || hall || statistics; $('help-content').hidden = !help; $('account-content').hidden = !account; $('hall-content').hidden = !hall; $('statistics-content').hidden = !statistics;
     const kicker = account ? 'account.title' : statistics ? 'statistics.title' : hall ? 'scores.hall' : help ? 'manual.title' : 'settings.kicker', close = hall ? 'scores.close' : help ? 'help.close' : 'settings.close';
     $('dialog-kicker').dataset.i18n = kicker;
@@ -5314,7 +5314,7 @@ canvas.addEventListener('pointermove',event=>{if(event.pointerType==='touch')ret
 canvas.addEventListener('pointerdown',event=>{
   if(g.state!=='playing')return;
   if(event.pointerType==='touch'){g.touch=true;return;}
-  if(event.button===0){pointerPosition(event);pointer.down=true;runtime.gamePointer=event.pointerId;canvas.setPointerCapture(event.pointerId);canvas.focus({preventScroll:true});sound.init();}
+  if(event.button===0){event.preventDefault();pointerPosition(event);pointer.down=true;runtime.gamePointer=event.pointerId;canvas.setPointerCapture(event.pointerId);canvas.focus({preventScroll:true});sound.init();}
   if(event.button===2){event.preventDefault();runtime.launchRocket();}
 });
 const releaseCanvas=event=>{if(event.pointerId===runtime.gamePointer){pointer.down=false;runtime.gamePointer=null;}};
