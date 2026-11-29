@@ -3,8 +3,8 @@
 'use strict';
 // version-data.js
 // Generated from package.json and Git by scripts/build.mjs. Do not edit.
-const GAME_VERSION = "0.1.1";
-const GAME_REVISION = "3ed337b";
+const GAME_VERSION = "0.1.2";
+const GAME_REVISION = "9e478ea";
 
 // enemy-data.js
 // Generated from enemies.csv by scripts/build.mjs. Do not edit.
@@ -4880,7 +4880,7 @@ function createStatistics(runtime) {
         runtime.announce(t('statistics.title'), t('statistics.invalid'), '', 5);
     }
     let account = null, token = null, active = null, wave = null, elapsed = 0, syncing = false, authenticating = false, storageWarning = false;
-    let identityChosen = false, pendingIdentity = null, syncPending = false;
+    let identityChosen = false, pendingIdentity = null, syncPending = false, restoringSession = null;
     g.playerName = '';
     let cannonStreak = 0, rocketStreak = 0;
     const status = $('statistics-status');
@@ -4915,6 +4915,7 @@ function createStatistics(runtime) {
         $('statistics-sync').hidden = !account;
         $('statistics-auth-note').textContent = localMock ? t('statistics.mock') : '';
         const locked = Boolean(active) || authenticating;
+        $('test-range-start').disabled = authenticating;
         $('statistics-login').disabled = locked || !api;
         $('statistics-register').disabled = locked || !api;
         $('statistics-signout').disabled = locked || syncing;
@@ -5011,13 +5012,11 @@ function createStatistics(runtime) {
         if (runtime.dialog.open && !$('account-content').hidden) runtime.closeSettings();
         resolve?.(true);
     }
-    async function ensurePlayerIdentity() {
-        if (authenticating) return false;
-        if (identityChosen) return true;
-        accountStatus.textContent = '';
+    async function restorePlayerSession() {
         const saved = read(STATISTICS_SESSION_KEY, null);
         if (api && typeof saved?.token === 'string') {
             authenticating = true; token = saved.token;
+            renderStatistics();
             try {
                 const result = await request('/auth/me');
                 if (!validStatisticsUser(result.user)) throw new Error('Invalid session response');
@@ -5031,8 +5030,18 @@ function createStatistics(runtime) {
                     console.warn('Unable to remove expired login session');
                 }
                 accountStatus.textContent = t('account.restoreError');
-            } finally { authenticating = false; }
+            } finally { authenticating = false; renderStatistics(); }
         }
+        return false;
+    }
+    function initializePlayerSession() {
+        if (!restoringSession) restoringSession = restorePlayerSession();
+        return restoringSession;
+    }
+    async function ensurePlayerIdentity() {
+        if (restoringSession) await restoringSession;
+        if (authenticating) return false;
+        if (identityChosen) return true;
         renderStatistics();
         runtime.openSettings('account');
         return await new Promise(resolve => { pendingIdentity = resolve; });
@@ -5148,7 +5157,7 @@ function createStatistics(runtime) {
     });
     window.addEventListener('pagehide', () => checkpoint());
     window.addEventListener('online', () => void syncStatistics());
-    return { statisticsApiUrl: api, startStatisticsRun, endStatisticsRun, startStatisticsWave, completeStatisticsWave, recordStatistics, recordStatisticsDamage, updateStatistics, renderStatistics, ensurePlayerIdentity };
+    return { statisticsApiUrl: api, startStatisticsRun, endStatisticsRun, startStatisticsWave, completeStatisticsWave, recordStatistics, recordStatisticsDamage, updateStatistics, renderStatistics, ensurePlayerIdentity, initializePlayerSession };
 }
 
 // game.js
@@ -5163,6 +5172,7 @@ Object.assign(runtime, createScores(runtime));
 Object.assign(runtime, createStatistics(runtime));
 Object.assign(runtime, createInput(runtime));
 runtime.initialize();
+void runtime.initializePlayerSession();
 
 // Read-only QA state, opt-in so normal play exposes no debugging interface.
 if(typeof location!=='undefined'&&new URLSearchParams(location.search).has('debug')){
