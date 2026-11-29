@@ -97,7 +97,7 @@ export function createUpgrades(runtime) {
     const account = view === 'account';
     const hall = view === 'hall';
     const statistics = view === 'statistics';
-    dialog.classList.toggle('hall-dialog', hall);
+    dialog.classList.toggle('large-dialog', hall || statistics);
     $('settings-content').hidden = help || account || hall || statistics; $('help-content').hidden = !help; $('account-content').hidden = !account; $('hall-content').hidden = !hall; $('statistics-content').hidden = !statistics;
     const kicker = account ? 'account.title' : statistics ? 'statistics.title' : hall ? 'scores.hall' : help ? 'manual.title' : 'settings.kicker', close = hall ? 'scores.close' : help ? 'help.close' : 'settings.close';
     $('dialog-kicker').dataset.i18n = kicker;

@@ -40,7 +40,7 @@ canvas.addEventListener('pointermove',event=>{if(event.pointerType==='touch')ret
 canvas.addEventListener('pointerdown',event=>{
   if(g.state!=='playing')return;
   if(event.pointerType==='touch'){g.touch=true;return;}
-  if(event.button===0){pointerPosition(event);pointer.down=true;runtime.gamePointer=event.pointerId;canvas.setPointerCapture(event.pointerId);canvas.focus({preventScroll:true});sound.init();}
+  if(event.button===0){event.preventDefault();pointerPosition(event);pointer.down=true;runtime.gamePointer=event.pointerId;canvas.setPointerCapture(event.pointerId);canvas.focus({preventScroll:true});sound.init();}
   if(event.button===2){event.preventDefault();runtime.launchRocket();}
 });
 const releaseCanvas=event=>{if(event.pointerId===runtime.gamePointer){pointer.down=false;runtime.gamePointer=null;}};

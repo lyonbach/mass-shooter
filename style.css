@@ -32,6 +32,19 @@ body {
     -webkit-font-smoothing: antialiased
 }
 
+.shell {
+    -webkit-user-select: none;
+    user-select: none
+}
+
+.shell input,
+.shell textarea,
+.shell select,
+.shell [contenteditable="true"] {
+    -webkit-user-select: text;
+    user-select: text
+}
+
 button,
 a,
 input {
