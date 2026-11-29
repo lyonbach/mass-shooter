@@ -18,6 +18,7 @@ Object.assign(runtime, createScores(runtime));
 Object.assign(runtime, createStatistics(runtime));
 Object.assign(runtime, createInput(runtime));
 runtime.initialize();
+void runtime.initializePlayerSession();
 
 // Read-only QA state, opt-in so normal play exposes no debugging interface.
 if(typeof location!=='undefined'&&new URLSearchParams(location.search).has('debug')){
