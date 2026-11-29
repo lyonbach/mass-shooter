@@ -12,7 +12,7 @@ import time
 from typing import Annotated, Literal
 from uuid import UUID, uuid4
 
-from fastapi import Depends, FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, ConfigDict, Field, model_validator
@@ -172,6 +172,22 @@ def statistics(user_id: str = Depends(current_user)):
     with connect() as db:
         rows = db.execute("SELECT snapshot FROM runs WHERE user_id = ?", (user_id,)).fetchall()
     return {"runs": [Run.model_validate_json(row[0]).model_dump(mode="json") for row in rows]}
+
+
+@app.get("/scores")
+def scores(limit: Annotated[int, Query(ge=1, le=100)] = 10):
+    with connect() as db:
+        rows = db.execute(
+            "SELECT users.username, runs.snapshot FROM runs JOIN users ON users.id = runs.user_id"
+        ).fetchall()
+    best = {}
+    for username, snapshot in rows:
+        run = Run.model_validate_json(snapshot)
+        if run.finished:
+            best[username] = max(best.get(username, 0), run.score)
+    ranked = sorted(best.items(), key=lambda entry: (-entry[1], entry[0]))
+    return {"scores": [{"name": name, "score": score} for name, score in ranked[:limit]]}
+
 
 @app.get("/auth/me")
 def me(user_id: str = Depends(current_user)):

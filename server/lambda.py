@@ -1,24 +1,44 @@
 # Currently we use AWS Lambda for serverless deployment
 import base64
+import hashlib
+import hmac
 import json
 import logging
+import math
 import os
+import re
+import secrets
 import time
 import uuid
 
 import boto3
 from boto3.dynamodb.conditions import Key
+from boto3.dynamodb.types import TypeSerializer
 from botocore.exceptions import ClientError
 
 logger = logging.getLogger()
 logger.setLevel(logging.INFO)
 
 table = boto3.resource("dynamodb").Table(os.environ["TABLE_NAME"])
+dynamodb = boto3.client("dynamodb")
+serializer = TypeSerializer()
 
 MAX_SCORE = 10_000_000
+SESSION_LIFETIME = 86400
+PASSWORD_ITERATIONS = 600_000
+STATISTICS_COUNTS = {
+    "sequence", "score", "highestWave", "barrelsDestroyed", "cratesDestroyed",
+    "powerupsCollected", "cannonShots", "rocketsFired", "missilesAvoided",
+    "completedWaves", "damageFreeWaves", "lowHealthWaves", "cannonOnlyWaves",
+    "rocketOnlyWaves", "bestCannonStreak", "bestRocketStreak",
+}
+STATISTICS_AMOUNTS = {"flightTime", "damageTaken", "lowestHealthPercent"}
+STATISTICS_ENEMIES = {
+    "tank", "drone", "artillery", "kamikaze", "aa", "rocketSemi", "boss", "commander",
+}
 
 
-def response(status, data):
+def _response(status, data):
     return {
         "statusCode": status,
         "headers": {
@@ -28,145 +48,369 @@ def response(status, data):
         "body": json.dumps(data),
     }
 
-
-def submit_score(event):
+def _read_request_body(event):
     body = event.get("body") or ""
+
+    if not isinstance(body, str):
+        return None, _response(400, {"error": "Invalid request body"})
 
     if event.get("isBase64Encoded"):
         try:
             body = base64.b64decode(body, validate=True).decode("utf-8")
         except (ValueError, UnicodeDecodeError):
-            return response(400, {"error": "Invalid request body"})
+            return None, _response(400, {"error": "Invalid request body"})
 
     if not isinstance(body, str) or len(body) > 4096:
-        return response(400, {"error": "Invalid or oversized request body"})
+        return None, _response(400, {"error": "Invalid or oversized request body"})
 
     try:
         data = json.loads(body)
     except (ValueError, TypeError):
-        return response(400, {"error": "Body must be valid JSON"})
+        return None, _response(400, {"error": "Body must be valid JSON"})
 
     if not isinstance(data, dict):
-        return response(400, {"error": "Body must be a JSON object"})
+        return None, _response(400, {"error": "Body must be a JSON object"})
 
-    name = data.get("name")
-    score = data.get("score")
+    return data, None
 
-    if not isinstance(name, str):
-        return response(400, {"error": "name must be a string"})
-
-    name = name.strip()
-
-    if not 1 <= len(name) <= 16 or not name.isprintable():
-        return response(
-            400,
-            {"error": "name must contain 1-16 printable characters"},
-        )
-
-    # Use type(...) to reject booleans as well as floats and strings.
-    if type(score) is not int or not 0 <= score <= MAX_SCORE:
-        return response(
-            400,
-            {"error": f"score must be an integer from 0 to {MAX_SCORE}"},
-        )
-
-    submission_id = uuid.uuid4().hex
-    player_key = name.casefold()
+def _get_user_by_username(username):
     try:
-        table.update_item(
-            Key={
-                "leaderboard": "main",
-                "entry": f"player#{player_key}",
-            },
-            UpdateExpression=(
-                "SET #name = :name, #score = :score, updated_at = :now"
-            ),
-            ConditionExpression=(
-                "attribute_not_exists(#score) OR #score < :score"
-            ),
-            ExpressionAttributeNames={
-                "#name": "name",
-                "#score": "score",
-            },
-            ExpressionAttributeValues={
-                ":name": name,
-                ":score": score,
-                ":now": int(time.time()),
-            },
+        response = table.get_item(
+            Key={"pk": f"account#{username.lower()}", "sk": "profile"}
         )
-
     except ClientError as error:
-        if error.response["Error"]["Code"] == "ConditionalCheckFailedException":
-            return response(
-                200,
+        logger.error("DynamoDB error: %s", error)
+        raise
+    return response.get("Item")
+
+def _hash_password(password, salt, iterations):
+    return hashlib.pbkdf2_hmac(
+        "sha256", password.encode("utf-8"), bytes.fromhex(salt), int(iterations)
+    ).hex()
+
+def _hash_token(token):
+    return hashlib.sha256(token.encode("utf-8")).hexdigest()
+
+def _generate_token():
+    token = secrets.token_urlsafe(32)
+    token_hash = _hash_token(token)
+    return token, token_hash
+
+def _get_token_from_event(event):
+    headers = event.get("headers") or {}
+    auth_header = next(
+        (value for name, value in headers.items() if name.lower() == "authorization"),
+        "",
+    )
+    if not isinstance(auth_header, str):
+        return None
+    parts = auth_header.split()
+    if len(parts) != 2 or parts[0].lower() != "bearer":
+        return None
+    return parts[1]
+
+
+def register_account(event):
+    data, error = _read_request_body(event)
+    if error is not None:
+        return error
+
+    username = data.get("username")
+    password = data.get("password")
+    if set(data) != {"username", "password"}:
+        return _response(422, {"error": "Provide only username and password"})
+    if not isinstance(username, str) or not re.fullmatch(r"[A-Za-z0-9_-]{3,32}", username):
+        return _response(
+            422,
+            {"error": "username must contain 3-32 ASCII letters, digits, _ or -"},
+        )
+    if not isinstance(password, str) or not 10 <= len(password) <= 128:
+        return _response(422, {"error": "password must contain 10-128 characters"})
+    try:
+        password_bytes = password.encode("utf-8")
+    except UnicodeEncodeError:
+        return _response(422, {"error": "password must contain valid Unicode characters"})
+
+    username = username.lower()
+    user_id = str(uuid.uuid4())
+    salt = secrets.token_hex(16)
+    password_hash = _hash_password(password, salt, PASSWORD_ITERATIONS)
+    token, token_hash = _generate_token()
+    now = int(time.time())
+    account = {
+        "pk": f"account#{username.lower()}",
+        "sk": "profile",
+        "user_id": user_id,
+        "username": username,
+        "password_salt": salt,
+        "password_hash": password_hash,
+        "password_iterations": PASSWORD_ITERATIONS,
+        "created_at": now,
+    }
+    session = {
+        "pk": f"session#{token_hash}",
+        "sk": "profile",
+        "user_id": user_id,
+        "username": username,
+        "created_at": now,
+        "expires": now + SESSION_LIFETIME,
+    }
+    try:
+        dynamodb.transact_write_items(
+            ClientRequestToken=user_id,
+            TransactItems=[
                 {
-                    "ok": True,
-                    "updated": False,
-                    "message": "Existing best score is equal or higher",
-                },
-            )
+                    "Put": {
+                        "TableName": table.name,
+                        "Item": {key: serializer.serialize(value) for key, value in item.items()},
+                        "ConditionExpression": "attribute_not_exists(#pk) AND attribute_not_exists(#sk)",
+                        "ExpressionAttributeNames": {"#pk": "pk", "#sk": "sk"},
+                    }
+                }
+                for item in (account, session)
+            ],
+        )
+    except ClientError as error:
+        reasons = error.response.get("CancellationReasons", [])
+        if (
+            error.response["Error"]["Code"] == "TransactionCanceledException"
+            and reasons
+            and reasons[0].get("Code") == "ConditionalCheckFailed"
+        ):
+            return _response(409, {"error": "Callsign unavailable"})
         raise
 
-    return response(
-        200,
-        {
-            "ok": True,
-            "updated": True,
-            "name": name,
-            "score": score,
-        },
-    )
+    return _response(200, {"token": token, "user": {"id": user_id, "username": username}})
 
-def get_scores(event):
+def login_account(event):
+    data, error = _read_request_body(event)
+    if error is not None:
+        return error
+    username = data.get("username")
+    if isinstance(username, str):
+        username = username.lower()
+    password = data.get("password")
+
+    if not isinstance(username, str):
+        return _response(422, {"error": "username must be a string"})
+    if not isinstance(password, str):
+        return _response(422, {"error": "password must be a string"})
+
+    username = username.strip()
+    if not 1 <= len(username) <= 32 or not username.isprintable():
+        return _response(422, {"error": "username must contain 1-32 printable characters"})
+
+    if not 10 <= len(password) <= 128:
+        return _response(422, {"error": "password must contain 10-128 characters"})
+
+    user = _get_user_by_username(username)
+    if user is None:
+        return _response(401, {"error": "Invalid username or password"})
+
+    salt = user["password_salt"]
+    stored_hash = user["password_hash"]
+    iterations = user["password_iterations"]
+    password_hash = _hash_password(password, salt, iterations)
+    if not hmac.compare_digest(password_hash, stored_hash):
+        return _response(401, {"error": "Invalid username or password"})
+
+    token, token_hash = _generate_token()
+    now = int(time.time())
+    session = {
+        "pk": f"session#{token_hash}",
+        "sk": "profile",
+        "user_id": user["user_id"],
+        "username": username,
+        "created_at": now,
+        "expires": now + SESSION_LIFETIME,
+    }
+    try:
+        table.put_item(
+            Item=session,
+            ConditionExpression="attribute_not_exists(#pk) AND attribute_not_exists(#sk)",
+            ExpressionAttributeNames={"#pk": "pk", "#sk": "sk"},
+        )
+    except ClientError as error:
+        if error.response["Error"]["Code"] == "ConditionalCheckFailedException":
+            return _response(503, {"error": "Service temporarily unavailable"})
+        raise
+
+    return _response(200, {"token": token, "user": {"id": user["user_id"], "username": username}})
+
+def logout_account(event):
+    token = _get_token_from_event(event)
+    if not token:
+        return _response(401, {"error": "Unauthorized"})
+
+    token_hash = _hash_token(token)
+    try:
+        table.delete_item(
+            Key={"pk": f"session#{token_hash}", "sk": "profile"},
+            ConditionExpression="attribute_exists(#pk) AND attribute_exists(#sk)",
+            ExpressionAttributeNames={"#pk": "pk", "#sk": "sk"},
+        )
+    except ClientError as error:
+        if error.response["Error"]["Code"] == "ConditionalCheckFailedException":
+            return _response(401, {"error": "Unauthorized"})
+        raise
+
+    return _response(200, {"message": "Logged out successfully"})
+
+def _get_session(event):
+    token = _get_token_from_event(event)
+    if not token:
+        return None
+    session = table.get_item(
+        Key={"pk": f"session#{_hash_token(token)}", "sk": "profile"},
+        ConsistentRead=True,
+    ).get("Item")
+    if not session or session["expires"] <= time.time():
+        return None
+    return session
+
+
+def _query_items(partition, prefix):
+    parameters = {
+        "KeyConditionExpression": Key("pk").eq(partition) & Key("sk").begins_with(prefix),
+        "ConsistentRead": True,
+    }
+    items = []
+    while True:
+        result = table.query(**parameters)
+        items.extend(result.get("Items", []))
+        last_key = result.get("LastEvaluatedKey")
+        if not last_key:
+            return items
+        parameters["ExclusiveStartKey"] = last_key
+
+
+def get_current_account(event):
+    session = _get_session(event)
+    if session is None:
+        return _response(401, {"error": "Unauthorized"})
+    return _response(200, {
+        "user": {"id": session["user_id"], "username": session["username"]},
+    })
+
+
+def _get_statistics(event):
+    session = _get_session(event)
+    if session is None:
+        return _response(401, {"error": "Unauthorized"})
+    items = _query_items(f"user#{session['user_id']}", "run#")
+    return _response(200, {"runs": [json.loads(item["snapshot"]) for item in items]})
+
+
+def _get_scores(event):
     parameters = event.get("queryStringParameters") or {}
-
     try:
         limit = int(parameters.get("limit", "10"))
     except (ValueError, TypeError):
-        return response(400, {"error": "limit must be an integer"})
-
+        return _response(400, {"error": "limit must be an integer"})
     if not 1 <= limit <= 100:
-        return response(400, {"error": "limit must be between 1 and 100"})
+        return _response(400, {"error": "limit must be between 1 and 100"})
+    items = _query_items("leaderboard#main", "player#")
+    items.sort(key=lambda item: (-int(item["score"]), item["name"].casefold(), item["sk"]))
+    return _response(200, {"scores": [
+        {"name": item["name"], "score": int(item["score"])} for item in items[:limit]
+    ]})
 
-    query_parameters = {
-        "KeyConditionExpression": (
-            Key("leaderboard").eq("main")
-            & Key("entry").begins_with("player#")
-        ),
-        "ConsistentRead": True,
-    }
 
-    items = []
-
-    while True:
-        result = table.query(**query_parameters)
-        items.extend(result.get("Items", []))
-
-        last_key = result.get("LastEvaluatedKey")
-        if not last_key:
-            break
-
-        query_parameters["ExclusiveStartKey"] = last_key
-
-    items.sort(
-        key=lambda item: (
-            -int(item["score"]),
-            item["name"].casefold(),
+def _publish_best_score(session, data):
+    if not data["finished"]:
+        return
+    try:
+        table.update_item(
+            Key={"pk": "leaderboard#main", "sk": f"player#{session['user_id']}"},
+            UpdateExpression="SET #name = :name, #score = :score",
+            ConditionExpression="attribute_not_exists(#score) OR #score < :score",
+            ExpressionAttributeNames={"#name": "name", "#score": "score"},
+            ExpressionAttributeValues={":name": session["username"], ":score": data["score"]},
         )
-    )
+    except ClientError as error:
+        if error.response["Error"]["Code"] != "ConditionalCheckFailedException":
+            raise
 
-    return response(
-        200,
-        {
-            "scores": [
-                {
-                    "name": item["name"],
-                    "score": int(item["score"]),
-                }
-                for item in items[:limit]
-            ]
-        },
-    )
+
+def put_statistics(event, run_id):
+    session = _get_session(event)
+    if session is None:
+        return _response(401, {"error": "Unauthorized"})
+
+    data, error = _read_request_body(event)
+    if error is not None:
+        return error
+    try:
+        canonical_id = str(uuid.UUID(run_id))
+        body_id = str(uuid.UUID(data.get("id", "")))
+    except (ValueError, TypeError, AttributeError):
+        return _response(422, {"error": "Invalid run ID"})
+    if body_id != canonical_id:
+        return _response(422, {"error": "Run ID mismatch"})
+    data = {**data, "id": canonical_id}
+    fields = STATISTICS_COUNTS | STATISTICS_AMOUNTS | {
+        "id", "difficulty", "finished", "deaths", "kills",
+    }
+    if set(data) != fields:
+        return _response(422, {"error": "Missing or unknown statistics fields"})
+    for key in STATISTICS_COUNTS:
+        if type(data[key]) is not int or not 0 <= data[key] <= 1_000_000_000:
+            return _response(422, {"error": f"{key} must be a non-negative integer up to 1000000000"})
+    for key in STATISTICS_AMOUNTS:
+        value = data[key]
+        maximum = 100 if key == "lowestHealthPercent" else 1_000_000_000
+        if type(value) not in (int, float) or not 0 <= value <= maximum or not math.isfinite(value):
+            return _response(422, {"error": f"Invalid {key}"})
+        data[key] = float(value)
+    if data["difficulty"] not in ("easy", "normal", "hard") or type(data["finished"]) is not bool:
+        return _response(422, {"error": "Invalid difficulty or finished flag"})
+    if type(data["deaths"]) is not int or data["deaths"] not in (0, 1) or (data["deaths"] and not data["finished"]):
+        return _response(422, {"error": "Invalid death count or unfinished fatal run"})
+    kills = data["kills"]
+    if not isinstance(kills, dict) or any(
+        key not in STATISTICS_ENEMIES or type(value) is not int or not 0 <= value <= 1_000_000_000
+        for key, value in kills.items()
+    ):
+        return _response(422, {"error": "Invalid kills by enemy type"})
+    for key in (
+        "damageFreeWaves", "lowHealthWaves", "cannonOnlyWaves", "rocketOnlyWaves",
+        "bestCannonStreak", "bestRocketStreak",
+    ):
+        if data[key] > data["completedWaves"]:
+            return _response(422, {"error": f"{key} exceeds completedWaves"})
+
+    snapshot = json.dumps(data, sort_keys=True, separators=(",", ":"), allow_nan=False)
+    key = {"pk": f"user#{session['user_id']}", "sk": f"run#{canonical_id}"}
+    # Compare-and-swap prevents concurrent requests from replacing a newer snapshot.
+    for _ in range(3):
+        previous = table.get_item(Key=key, ConsistentRead=True).get("Item")
+        if previous:
+            previous_data = json.loads(previous["snapshot"])
+            if previous["sequence"] == data["sequence"] and previous_data != data:
+                return _response(409, {"error": "Conflicting snapshot sequence"})
+            if previous["sequence"] >= data["sequence"]:
+                _publish_best_score(session, previous_data)
+                return _response(200, {"saved": True, "sequence": int(previous["sequence"])})
+            if previous_data["finished"]:
+                return _response(409, {"error": "Run already finished"})
+        parameters = {
+            "Item": {**key, "sequence": data["sequence"], "snapshot": snapshot},
+            "ExpressionAttributeNames": {"#pk": "pk"},
+            "ConditionExpression": "attribute_not_exists(#pk)",
+        }
+        if previous:
+            parameters["ConditionExpression"] = "#sequence = :previous"
+            parameters["ExpressionAttributeValues"] = {":previous": previous["sequence"]}
+            parameters["ExpressionAttributeNames"] = {"#sequence": "sequence"}
+        try:
+            table.put_item(**parameters)
+        except ClientError as error:
+            if error.response["Error"]["Code"] != "ConditionalCheckFailedException":
+                raise
+            continue
+        _publish_best_score(session, data)
+        return _response(200, {"saved": True, "sequence": data["sequence"]})
+    return _response(503, {"error": "Concurrent statistics update; retry the snapshot"})
 
 
 def lambda_handler(event, context):
@@ -179,15 +423,41 @@ def lambda_handler(event, context):
     path = event.get("rawPath", "/").rstrip("/") or "/"
 
     try:
-        if path == "/scores":
-            if method == "POST":
-                return submit_score(event)
+        if path == "/auth/me":
             if method == "GET":
-                return get_scores(event)
-            return response(405, {"error": "Method not allowed"})
+                return get_current_account(event)
+            return _response(405, {"error": "Method not allowed"})
+        if path == "/scores":
+            if method == "GET":
+                return _get_scores(event)
+            return _response(405, {"error": "Method not allowed"})
+        if path == "/auth/register":
+            if method == "POST":
+                return register_account(event)
+            return _response(405, {"error": "Method not allowed"})
 
-        return response(404, {"error": "Not found"})
+        if path == "/auth/login":
+            if method == "POST":
+                return login_account(event)
+            return _response(405, {"error": "Method not allowed"})
+
+        if path == "/auth/logout":
+            if method == "POST":
+                return logout_account(event)
+            return _response(405, {"error": "Method not allowed"})
+
+        if path == "/statistics":
+            if method == "GET":
+                return _get_statistics(event)
+            return _response(405, {"error": "Method not allowed"})
+
+        if path.startswith("/statistics/runs/"):
+            if method == "PUT":
+                return put_statistics(event, path[len("/statistics/runs/"):])
+            return _response(405, {"error": "Method not allowed"})
+
+        return _response(404, {"error": "Not found"})
 
     except ClientError:
         logger.exception("DynamoDB operation failed")
-        return response(503, {"error": "Score service temporarily unavailable"})
+        return _response(503, {"error": "Service temporarily unavailable"})

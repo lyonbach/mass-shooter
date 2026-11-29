@@ -26,7 +26,7 @@
 .high-scores li { padding: 5px 8px; font-size: 13px; }
 .high-scores li span { display: inline-block; max-width: 70%; overflow-wrap: anywhere; vertical-align: top; }
 .high-scores li strong { float: right; }
-#score-submit:disabled, #scores-refresh:disabled, #hall-refresh:disabled { opacity: .5; cursor: default; }
+#scores-refresh:disabled, #hall-refresh:disabled { opacity: .5; cursor: default; }
 .hull-reading strong, .score-hud > strong { font-size: 47px; }
 .hull-reading small { font-size: 16px; }
 .hull-reading > span, .wave-hud > span:last-child, .score-hud > span:last-child { font-size: 12px; }

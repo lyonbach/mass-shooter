@@ -2,7 +2,7 @@ export const languages = { en:'English',tr:'Türkçe',de:'Deutsch',es:'Español'
 
 export const translations = {
   en:{
-    'scores.title':'GLOBAL TOP 10','scores.notice':'Submitting publishes your callsign and score.','scores.submit':'SUBMIT SCORE','scores.refresh':'REFRESH SCORES',
+    'scores.title':'GLOBAL TOP 10','scores.notice':'Signed-in players’ best finished-run scores and callsigns are published automatically when statistics sync. Anonymous runs stay local.','scores.refresh':'REFRESH SCORES',
     'scores.loading':'Loading scores...','scores.empty':'No scores yet.','scores.unavailable':'Scores unavailable. Try refreshing later.','scores.sending':'Submitting score...',
     'scores.saved':'Score submitted.','scores.limited':'Server busy. Score not submitted; submissions are limited.','scores.uncertain':'Submission could not be confirmed. Refresh the list to check; no automatic retry was made.',
     'callsign.sessionOnly':'Browser storage unavailable. Callsign kept for this session only.',
@@ -79,7 +79,7 @@ export const translations = {
     'map.desert':'DESERT FRONT','map.valley':'GREEN VALLEY','map.canyon':'RED ZONE'
   },
   tr:{
-    'scores.title':'DÜNYA İLK 10','scores.notice':'Gönderdiğinde çağrı adın ve puanın herkese açık olur.','scores.submit':'PUANI GÖNDER','scores.refresh':'PUANLARI YENİLE',
+    'scores.title':'DÜNYA İLK 10','scores.notice':'Giriş yapan oyuncuların tamamlanan uçuşlardaki en iyi puanı ve çağrı adı istatistikler eşitlendiğinde otomatik yayınlanır. Anonim uçuşlar yerel kalır.','scores.refresh':'PUANLARI YENİLE',
     'scores.loading':'Puanlar yükleniyor...','scores.empty':'Henüz puan yok.','scores.unavailable':'Puanlara ulaşılamıyor. Daha sonra yenile.','scores.sending':'Puan gönderiliyor...',
     'scores.saved':'Puan gönderildi.','scores.limited':'Sunucu meşgul. Gönderim sınırı nedeniyle puan gönderilemedi.','scores.uncertain':'Gönderim doğrulanamadı. Kontrol etmek için listeyi yenile; otomatik tekrar yapılmadı.',
     'callsign.sessionOnly':'Tarayıcı depolaması kullanılamıyor. Çağrı adı yalnızca bu oturum için saklandı.',
@@ -156,7 +156,7 @@ export const translations = {
     'map.desert':'ÇÖL HATTI','map.valley':'YEŞİL VADİ','map.canyon':'KIZIL BÖLGE'
   },
   de:{
-    'scores.title':'WELTWEITE TOP 10','scores.notice':'Beim Senden werden Rufname und Punktzahl veröffentlicht.','scores.submit':'PUNKTE SENDEN','scores.refresh':'BESTENLISTE AKTUALISIEREN',
+    'scores.title':'WELTWEITE TOP 10','scores.notice':'Beste Punkte abgeschlossener Einsätze und Rufnamen angemeldeter Spieler werden bei der Synchronisierung automatisch veröffentlicht. Anonyme Einsätze bleiben lokal.','scores.refresh':'BESTENLISTE AKTUALISIEREN',
     'scores.loading':'Punkte werden geladen...','scores.empty':'Noch keine Punkte.','scores.unavailable':'Bestenliste nicht verfügbar. Später erneut laden.','scores.sending':'Punkte werden gesendet...',
     'scores.saved':'Punkte gesendet.','scores.limited':'Server ausgelastet. Punkte wegen Anfragelimit nicht gesendet.','scores.uncertain':'Übermittlung nicht bestätigt. Liste zur Prüfung aktualisieren; kein automatischer Neuversuch.',
     'callsign.sessionOnly':'Browserspeicher nicht verfügbar. Rufname nur für diese Sitzung gespeichert.',
@@ -233,7 +233,7 @@ export const translations = {
     'map.desert':'WÜSTENFRONT','map.valley':'GRÜNES TAL','map.canyon':'ROTE ZONE'
   },
   es:{
-    'scores.title':'TOP 10 GLOBAL','scores.notice':'Al enviar se publican tu indicativo y puntuación.','scores.submit':'ENVIAR PUNTUACIÓN','scores.refresh':'ACTUALIZAR PUNTUACIONES',
+    'scores.title':'TOP 10 GLOBAL','scores.notice':'Al sincronizar, se publican automáticamente el indicativo y la mejor puntuación de partidas terminadas de jugadores conectados. Las partidas anónimas quedan locales.','scores.refresh':'ACTUALIZAR PUNTUACIONES',
     'scores.loading':'Cargando puntuaciones...','scores.empty':'Todavía no hay puntuaciones.','scores.unavailable':'Puntuaciones no disponibles. Actualiza más tarde.','scores.sending':'Enviando puntuación...',
     'scores.saved':'Puntuación enviada.','scores.limited':'Servidor ocupado. No se envió la puntuación por el límite de solicitudes.','scores.uncertain':'No se pudo confirmar el envío. Actualiza la lista para comprobarlo; no se reintentó automáticamente.',
     'callsign.sessionOnly':'Almacenamiento no disponible. El indicativo se conserva solo durante esta sesión.',
@@ -310,7 +310,7 @@ export const translations = {
     'map.desert':'FRENTE DEL DESIERTO','map.valley':'VALLE VERDE','map.canyon':'ZONA ROJA'
   },
   fr:{
-    'scores.title':'TOP 10 MONDIAL','scores.notice':'L’envoi publie votre indicatif et votre score.','scores.submit':'ENVOYER LE SCORE','scores.refresh':'ACTUALISER LES SCORES',
+    'scores.title':'TOP 10 MONDIAL','scores.notice':'Le meilleur score des parties terminées et l’indicatif des joueurs connectés sont publiés automatiquement lors de la synchronisation. Les parties anonymes restent locales.','scores.refresh':'ACTUALISER LES SCORES',
     'scores.loading':'Chargement des scores...','scores.empty':'Aucun score pour le moment.','scores.unavailable':'Scores indisponibles. Réessayez plus tard.','scores.sending':'Envoi du score...',
     'scores.saved':'Score envoyé.','scores.limited':'Serveur occupé. Score non envoyé en raison de la limite de requêtes.','scores.uncertain':'Envoi non confirmé. Actualisez la liste pour vérifier ; aucune nouvelle tentative automatique.',
     'callsign.sessionOnly':'Stockage indisponible. Indicatif conservé uniquement pour cette session.',

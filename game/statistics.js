@@ -27,7 +27,7 @@ function validStatisticsRun(run) {
 export function createStatistics(runtime) {
     const { $, g, read, write, t, settings } = runtime;
     const localMock = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
-    const api = localMock ? 'http://127.0.0.1:8765' : null;
+    const api = localMock ? 'http://127.0.0.1:8765' : 'https://ltb22rfjxf66txpe2jlgzomwkm0qyqbo.lambda-url.eu-central-1.on.aws';
     let profiles = read(STATISTICS_KEY, { version: 2, profiles: {} });
     const migrate = profiles?.version === 1 && profiles.profiles && typeof profiles.profiles === 'object' && !Array.isArray(profiles.profiles);
     if (migrate) {
@@ -46,7 +46,7 @@ export function createStatistics(runtime) {
         runtime.announce(t('statistics.title'), t('statistics.invalid'), '', 5);
     }
     let account = null, token = null, active = null, wave = null, elapsed = 0, syncing = false, authenticating = false, storageWarning = false;
-    let identityChosen = false, pendingIdentity = null;
+    let identityChosen = false, pendingIdentity = null, syncPending = false;
     g.playerName = '';
     let cannonStreak = 0, rocketStreak = 0;
     const status = $('statistics-status');
@@ -77,7 +77,7 @@ export function createStatistics(runtime) {
         $('statistics-account-open').disabled = Boolean(active) || authenticating;
         $('statistics-signout').hidden = !account;
         $('statistics-sync').hidden = !account;
-        $('statistics-auth-note').textContent = t(api ? 'statistics.mock' : 'statistics.noBackend');
+        $('statistics-auth-note').textContent = localMock ? t('statistics.mock') : '';
         const locked = Boolean(active) || authenticating;
         $('statistics-login').disabled = locked || !api;
         $('statistics-register').disabled = locked || !api;
@@ -112,7 +112,10 @@ export function createStatistics(runtime) {
         } finally { clearTimeout(timeout); }
     }
     async function syncStatistics() {
-        if (!account || syncing) return;
+        if (!account) return;
+        if (syncing) { syncPending = true; return; }
+        syncPending = false;
+        let succeeded = false, finishedUploaded = false;
         syncing = true; status.textContent = t('statistics.syncing'); renderStatistics();
         try {
             // PUT replaces a run snapshot; retries never add its counters twice.
@@ -121,6 +124,7 @@ export function createStatistics(runtime) {
                 const snapshot = JSON.parse(JSON.stringify(run));
                 delete snapshot.syncedSequence;
                 await request(`/statistics/runs/${run.id}`, { method: 'PUT', body: JSON.stringify(snapshot) });
+                if (snapshot.finished) finishedUploaded = true;
                 run.syncedSequence = snapshot.sequence; persist();
             }
             const data = await request('/statistics');
@@ -132,10 +136,15 @@ export function createStatistics(runtime) {
                 else if (runs[index].sequence < incoming.sequence) runs[index] = { ...incoming, syncedSequence: incoming.sequence };
             }
             persist(); status.textContent = t('statistics.synced');
+            succeeded = true;
         } catch (error) {
             console.warn('Unable to synchronize statistics', error);
             status.textContent = t('statistics.syncError');
-        } finally { syncing = false; renderStatistics(); }
+        } finally {
+            syncing = false; renderStatistics();
+            if (finishedUploaded) runtime.refreshScores();
+            if (succeeded && syncPending) void syncStatistics();
+        }
     }
     async function authenticate(register) {
         if (active || authenticating || !api || !$('statistics-auth').reportValidity()) return;
@@ -300,5 +309,5 @@ export function createStatistics(runtime) {
     });
     window.addEventListener('pagehide', () => checkpoint());
     window.addEventListener('online', () => void syncStatistics());
-    return { startStatisticsRun, endStatisticsRun, startStatisticsWave, completeStatisticsWave, recordStatistics, recordStatisticsDamage, updateStatistics, renderStatistics, ensurePlayerIdentity };
+    return { statisticsApiUrl: api, startStatisticsRun, endStatisticsRun, startStatisticsWave, completeStatisticsWave, recordStatistics, recordStatisticsDamage, updateStatistics, renderStatistics, ensurePlayerIdentity };
 }

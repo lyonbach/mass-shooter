@@ -4,7 +4,7 @@
 // version-data.js
 // Generated from package.json and Git by scripts/build.mjs. Do not edit.
 const GAME_VERSION = "0.1.0";
-const GAME_REVISION = "fcdabc3";
+const GAME_REVISION = "e593079";
 
 // enemy-data.js
 // Generated from enemies.csv by scripts/build.mjs. Do not edit.
@@ -416,7 +416,7 @@ const languages = { en:'English',tr:'Türkçe',de:'Deutsch',es:'Español',fr:'Fr
 
 const translations = {
   en:{
-    'scores.title':'GLOBAL TOP 10','scores.notice':'Submitting publishes your callsign and score.','scores.submit':'SUBMIT SCORE','scores.refresh':'REFRESH SCORES',
+    'scores.title':'GLOBAL TOP 10','scores.notice':'Signed-in players’ best finished-run scores and callsigns are published automatically when statistics sync. Anonymous runs stay local.','scores.refresh':'REFRESH SCORES',
     'scores.loading':'Loading scores...','scores.empty':'No scores yet.','scores.unavailable':'Scores unavailable. Try refreshing later.','scores.sending':'Submitting score...',
     'scores.saved':'Score submitted.','scores.limited':'Server busy. Score not submitted; submissions are limited.','scores.uncertain':'Submission could not be confirmed. Refresh the list to check; no automatic retry was made.',
     'callsign.sessionOnly':'Browser storage unavailable. Callsign kept for this session only.',
@@ -493,7 +493,7 @@ const translations = {
     'map.desert':'DESERT FRONT','map.valley':'GREEN VALLEY','map.canyon':'RED ZONE'
   },
   tr:{
-    'scores.title':'DÜNYA İLK 10','scores.notice':'Gönderdiğinde çağrı adın ve puanın herkese açık olur.','scores.submit':'PUANI GÖNDER','scores.refresh':'PUANLARI YENİLE',
+    'scores.title':'DÜNYA İLK 10','scores.notice':'Giriş yapan oyuncuların tamamlanan uçuşlardaki en iyi puanı ve çağrı adı istatistikler eşitlendiğinde otomatik yayınlanır. Anonim uçuşlar yerel kalır.','scores.refresh':'PUANLARI YENİLE',
     'scores.loading':'Puanlar yükleniyor...','scores.empty':'Henüz puan yok.','scores.unavailable':'Puanlara ulaşılamıyor. Daha sonra yenile.','scores.sending':'Puan gönderiliyor...',
     'scores.saved':'Puan gönderildi.','scores.limited':'Sunucu meşgul. Gönderim sınırı nedeniyle puan gönderilemedi.','scores.uncertain':'Gönderim doğrulanamadı. Kontrol etmek için listeyi yenile; otomatik tekrar yapılmadı.',
     'callsign.sessionOnly':'Tarayıcı depolaması kullanılamıyor. Çağrı adı yalnızca bu oturum için saklandı.',
@@ -570,7 +570,7 @@ const translations = {
     'map.desert':'ÇÖL HATTI','map.valley':'YEŞİL VADİ','map.canyon':'KIZIL BÖLGE'
   },
   de:{
-    'scores.title':'WELTWEITE TOP 10','scores.notice':'Beim Senden werden Rufname und Punktzahl veröffentlicht.','scores.submit':'PUNKTE SENDEN','scores.refresh':'BESTENLISTE AKTUALISIEREN',
+    'scores.title':'WELTWEITE TOP 10','scores.notice':'Beste Punkte abgeschlossener Einsätze und Rufnamen angemeldeter Spieler werden bei der Synchronisierung automatisch veröffentlicht. Anonyme Einsätze bleiben lokal.','scores.refresh':'BESTENLISTE AKTUALISIEREN',
     'scores.loading':'Punkte werden geladen...','scores.empty':'Noch keine Punkte.','scores.unavailable':'Bestenliste nicht verfügbar. Später erneut laden.','scores.sending':'Punkte werden gesendet...',
     'scores.saved':'Punkte gesendet.','scores.limited':'Server ausgelastet. Punkte wegen Anfragelimit nicht gesendet.','scores.uncertain':'Übermittlung nicht bestätigt. Liste zur Prüfung aktualisieren; kein automatischer Neuversuch.',
     'callsign.sessionOnly':'Browserspeicher nicht verfügbar. Rufname nur für diese Sitzung gespeichert.',
@@ -647,7 +647,7 @@ const translations = {
     'map.desert':'WÜSTENFRONT','map.valley':'GRÜNES TAL','map.canyon':'ROTE ZONE'
   },
   es:{
-    'scores.title':'TOP 10 GLOBAL','scores.notice':'Al enviar se publican tu indicativo y puntuación.','scores.submit':'ENVIAR PUNTUACIÓN','scores.refresh':'ACTUALIZAR PUNTUACIONES',
+    'scores.title':'TOP 10 GLOBAL','scores.notice':'Al sincronizar, se publican automáticamente el indicativo y la mejor puntuación de partidas terminadas de jugadores conectados. Las partidas anónimas quedan locales.','scores.refresh':'ACTUALIZAR PUNTUACIONES',
     'scores.loading':'Cargando puntuaciones...','scores.empty':'Todavía no hay puntuaciones.','scores.unavailable':'Puntuaciones no disponibles. Actualiza más tarde.','scores.sending':'Enviando puntuación...',
     'scores.saved':'Puntuación enviada.','scores.limited':'Servidor ocupado. No se envió la puntuación por el límite de solicitudes.','scores.uncertain':'No se pudo confirmar el envío. Actualiza la lista para comprobarlo; no se reintentó automáticamente.',
     'callsign.sessionOnly':'Almacenamiento no disponible. El indicativo se conserva solo durante esta sesión.',
@@ -724,7 +724,7 @@ const translations = {
     'map.desert':'FRENTE DEL DESIERTO','map.valley':'VALLE VERDE','map.canyon':'ZONA ROJA'
   },
   fr:{
-    'scores.title':'TOP 10 MONDIAL','scores.notice':'L’envoi publie votre indicatif et votre score.','scores.submit':'ENVOYER LE SCORE','scores.refresh':'ACTUALISER LES SCORES',
+    'scores.title':'TOP 10 MONDIAL','scores.notice':'Le meilleur score des parties terminées et l’indicatif des joueurs connectés sont publiés automatiquement lors de la synchronisation. Les parties anonymes restent locales.','scores.refresh':'ACTUALISER LES SCORES',
     'scores.loading':'Chargement des scores...','scores.empty':'Aucun score pour le moment.','scores.unavailable':'Scores indisponibles. Réessayez plus tard.','scores.sending':'Envoi du score...',
     'scores.saved':'Score envoyé.','scores.limited':'Serveur occupé. Score non envoyé en raison de la limite de requêtes.','scores.uncertain':'Envoi non confirmé. Actualisez la liste pour vérifier ; aucune nouvelle tentative automatique.',
     'callsign.sessionOnly':'Stockage indisponible. Indicatif conservé uniquement pour cette session.',
@@ -4750,10 +4750,8 @@ $('touch-dash').addEventListener('pointerdown',event=>{event.preventDefault();g.
 }
 
 // game/scores.js
-const SCORES_URL='https://ltb22rfjxf66txpe2jlgzomwkm0qyqbo.lambda-url.eu-central-1.on.aws/scores';
-
 function createScores(runtime){
-  const {$,g,settings,t}=runtime,list=$('high-scores'),status=$('scores-status'),submit=$('score-submit');
+  const {$,g,settings,t}=runtime,list=$('high-scores'),status=$('scores-status');
   const overView={list,status,refresh:$('scores-refresh'),loading:false};
   const hallView={list:$('hall-scores'),status:$('hall-status'),refresh:$('hall-refresh'),loading:false};
   let run=null;
@@ -4766,7 +4764,7 @@ function createScores(runtime){
     status.textContent=t('scores.loading');
     const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),8000);
     try{
-      const response=await fetch(`${SCORES_URL}?limit=10`,{signal:controller.signal,cache:'no-store'});
+      const response=await fetch(`${runtime.statisticsApiUrl}/scores?limit=10`,{signal:controller.signal,cache:'no-store'});
       if(!response.ok)throw new Error(`Score lookup failed: HTTP ${response.status}`);
       const data=await response.json();
       if(!Array.isArray(data.scores)||!data.scores.every(item=>item&&typeof item.name==='string'&&item.name.length<=128&&Number.isSafeInteger(item.score)&&item.score>=0))throw new Error('Invalid leaderboard response');
@@ -4788,39 +4786,18 @@ function createScores(runtime){
   }
 
   function showScores(){
-    run={score:g.score,attempted:false,pending:false};
+    run={};
     $('scores-section').hidden=Boolean(g.testRange);
-    submit.disabled=!g.playerName;$('score-submit-status').textContent=g.playerName?'':t('scores.signIn');
     list.replaceChildren();
     if(!g.testRange)void loadScores();
   }
 
-  async function submitScore(){
-    if(g.state!=='over'||g.testRange||!run||run.attempted||run.pending)return;
-    if(!g.playerName)return;
-    const current=run,name=g.playerName;
-    current.pending=true;current.attempted=true;submit.disabled=true;
-    $('score-submit-status').textContent=t('scores.sending');
-    const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),8000);
-    try{
-      const response=await fetch(SCORES_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,score:current.score}),signal:controller.signal});
-      if(current!==run)return;
-      if(response.status===429){
-        $('score-submit-status').textContent=t('scores.limited');
-        return;
-      }
-      if(!response.ok)throw new Error(`Score submission failed: HTTP ${response.status}`);
-      $('score-submit-status').textContent=t('scores.saved');
-      void loadScores();
-    }catch(error){
-      console.warn('Unable to confirm score submission',error);
-      if(current===run)$('score-submit-status').textContent=t('scores.uncertain');
-    }finally{
-      clearTimeout(timeout);current.pending=false;
-    }
+  function refreshScores(){
+    if(g.state!=='over'||g.testRange)return;
+    run={};
+    void loadScores();
   }
 
-  submit.addEventListener('click',submitScore);
   $('scores-refresh').addEventListener('click',()=>void loadScores());
   $('hall-open').addEventListener('click',()=>{
     runtime.openSettings('hall');
@@ -4828,7 +4805,7 @@ function createScores(runtime){
   });
   $('hall-refresh').addEventListener('click',()=>void loadScores(hallView));
   $('hall-done').addEventListener('click',()=>runtime.closeSettings());
-  return {showScores};
+  return {showScores,refreshScores};
 }
 
 // game/statistics.js
@@ -4861,7 +4838,7 @@ function validStatisticsRun(run) {
 function createStatistics(runtime) {
     const { $, g, read, write, t, settings } = runtime;
     const localMock = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
-    const api = localMock ? 'http://127.0.0.1:8765' : null;
+    const api = localMock ? 'http://127.0.0.1:8765' : 'https://ltb22rfjxf66txpe2jlgzomwkm0qyqbo.lambda-url.eu-central-1.on.aws';
     let profiles = read(STATISTICS_KEY, { version: 2, profiles: {} });
     const migrate = profiles?.version === 1 && profiles.profiles && typeof profiles.profiles === 'object' && !Array.isArray(profiles.profiles);
     if (migrate) {
@@ -4880,7 +4857,7 @@ function createStatistics(runtime) {
         runtime.announce(t('statistics.title'), t('statistics.invalid'), '', 5);
     }
     let account = null, token = null, active = null, wave = null, elapsed = 0, syncing = false, authenticating = false, storageWarning = false;
-    let identityChosen = false, pendingIdentity = null;
+    let identityChosen = false, pendingIdentity = null, syncPending = false;
     g.playerName = '';
     let cannonStreak = 0, rocketStreak = 0;
     const status = $('statistics-status');
@@ -4911,7 +4888,7 @@ function createStatistics(runtime) {
         $('statistics-account-open').disabled = Boolean(active) || authenticating;
         $('statistics-signout').hidden = !account;
         $('statistics-sync').hidden = !account;
-        $('statistics-auth-note').textContent = t(api ? 'statistics.mock' : 'statistics.noBackend');
+        $('statistics-auth-note').textContent = localMock ? t('statistics.mock') : '';
         const locked = Boolean(active) || authenticating;
         $('statistics-login').disabled = locked || !api;
         $('statistics-register').disabled = locked || !api;
@@ -4946,7 +4923,10 @@ function createStatistics(runtime) {
         } finally { clearTimeout(timeout); }
     }
     async function syncStatistics() {
-        if (!account || syncing) return;
+        if (!account) return;
+        if (syncing) { syncPending = true; return; }
+        syncPending = false;
+        let succeeded = false, finishedUploaded = false;
         syncing = true; status.textContent = t('statistics.syncing'); renderStatistics();
         try {
             // PUT replaces a run snapshot; retries never add its counters twice.
@@ -4955,6 +4935,7 @@ function createStatistics(runtime) {
                 const snapshot = JSON.parse(JSON.stringify(run));
                 delete snapshot.syncedSequence;
                 await request(`/statistics/runs/${run.id}`, { method: 'PUT', body: JSON.stringify(snapshot) });
+                if (snapshot.finished) finishedUploaded = true;
                 run.syncedSequence = snapshot.sequence; persist();
             }
             const data = await request('/statistics');
@@ -4966,10 +4947,15 @@ function createStatistics(runtime) {
                 else if (runs[index].sequence < incoming.sequence) runs[index] = { ...incoming, syncedSequence: incoming.sequence };
             }
             persist(); status.textContent = t('statistics.synced');
+            succeeded = true;
         } catch (error) {
             console.warn('Unable to synchronize statistics', error);
             status.textContent = t('statistics.syncError');
-        } finally { syncing = false; renderStatistics(); }
+        } finally {
+            syncing = false; renderStatistics();
+            if (finishedUploaded) runtime.refreshScores();
+            if (succeeded && syncPending) void syncStatistics();
+        }
     }
     async function authenticate(register) {
         if (active || authenticating || !api || !$('statistics-auth').reportValidity()) return;
@@ -5134,7 +5120,7 @@ function createStatistics(runtime) {
     });
     window.addEventListener('pagehide', () => checkpoint());
     window.addEventListener('online', () => void syncStatistics());
-    return { startStatisticsRun, endStatisticsRun, startStatisticsWave, completeStatisticsWave, recordStatistics, recordStatisticsDamage, updateStatistics, renderStatistics, ensurePlayerIdentity };
+    return { statisticsApiUrl: api, startStatisticsRun, endStatisticsRun, startStatisticsWave, completeStatisticsWave, recordStatistics, recordStatisticsDamage, updateStatistics, renderStatistics, ensurePlayerIdentity };
 }
 
 // game.js
