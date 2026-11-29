@@ -18,6 +18,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 DATABASE = Path(os.environ.get("BLACKOUT_STATISTICS_DB", Path(__file__).with_name(".statistics-mock.sqlite3")))
+BADGE_RULES = json.loads((Path(__file__).resolve().parent.parent / "server/badge-rules.json").read_text(encoding="utf-8"))
 app = FastAPI(title="Blackout statistics LOCAL MOCK")
 app.add_middleware(
     CORSMiddleware,
@@ -54,6 +55,11 @@ with connect() as db:
         CREATE TABLE IF NOT EXISTS runs (
             user_id TEXT NOT NULL REFERENCES users(id), id TEXT NOT NULL,
             sequence INTEGER NOT NULL, snapshot TEXT NOT NULL,
+            PRIMARY KEY (user_id, id)
+        );
+        CREATE TABLE IF NOT EXISTS badges (
+            user_id TEXT NOT NULL REFERENCES users(id), id TEXT NOT NULL,
+            earned_at INTEGER NOT NULL, run_id TEXT NOT NULL, rule_version INTEGER NOT NULL,
             PRIMARY KEY (user_id, id)
         );
     """)
@@ -171,22 +177,44 @@ def login(credentials: Credentials):
 def statistics(user_id: str = Depends(current_user)):
     with connect() as db:
         rows = db.execute("SELECT snapshot FROM runs WHERE user_id = ?", (user_id,)).fetchall()
-    return {"runs": [Run.model_validate_json(row[0]).model_dump(mode="json") for row in rows]}
+        badges = get_badges(db, user_id)
+    return {"runs": [Run.model_validate_json(row[0]).model_dump(mode="json") for row in rows], "badges": badges}
+
+
+def get_badges(db, user_id):
+    return [
+        {"id": badge_id, "earnedAt": earned_at}
+        for badge_id, earned_at in db.execute(
+            "SELECT id, earned_at FROM badges WHERE user_id = ? ORDER BY id", (user_id,)
+        )
+    ]
+
+
+def award_badges(db, user_id, run):
+    for rule in BADGE_RULES:
+        if getattr(run, rule["metric"]) >= rule["threshold"]:
+            db.execute(
+                """INSERT INTO badges VALUES (?, ?, ?, ?, 1)
+                   ON CONFLICT(user_id, id) DO NOTHING""",
+                (user_id, rule["id"], int(time.time()), str(run.id)),
+            )
 
 
 @app.get("/scores")
 def scores(limit: Annotated[int, Query(ge=1, le=100)] = 10):
     with connect() as db:
         rows = db.execute(
-            "SELECT users.username, runs.snapshot FROM runs JOIN users ON users.id = runs.user_id"
+            "SELECT users.id, users.username, runs.snapshot FROM runs JOIN users ON users.id = runs.user_id"
         ).fetchall()
-    best = {}
-    for username, snapshot in rows:
-        run = Run.model_validate_json(snapshot)
-        if run.finished:
-            best[username] = max(best.get(username, 0), run.score)
-    ranked = sorted(best.items(), key=lambda entry: (-entry[1], entry[0]))
-    return {"scores": [{"name": name, "score": score} for name, score in ranked[:limit]]}
+        best = {}
+        for user_id, username, snapshot in rows:
+            run = Run.model_validate_json(snapshot)
+            if run.finished and (user_id not in best or run.score > best[user_id]["score"]):
+                best[user_id] = {"name": username, "score": run.score}
+        ranked = sorted(best.items(), key=lambda entry: (-entry[1]["score"], entry[1]["name"], entry[0]))
+        return {"scores": [
+            {**entry, "badges": get_badges(db, user_id)} for user_id, entry in ranked[:limit]
+        ]}
 
 
 @app.get("/auth/me")
@@ -226,6 +254,7 @@ def save_run(run_id: UUID, run: Run, user_id: str = Depends(current_user)):
             if previous[0] == run.sequence and previous_snapshot != snapshot:
                 raise HTTPException(409, "Conflicting snapshot sequence")
             if previous[0] >= run.sequence:
+                award_badges(db, user_id, previous_run)
                 return {"saved": True, "sequence": previous[0]}
             if previous_run.finished:
                 raise HTTPException(409, "Run already finished")
@@ -235,4 +264,5 @@ def save_run(run_id: UUID, run: Run, user_id: str = Depends(current_user)):
                SET sequence = excluded.sequence, snapshot = excluded.snapshot""",
             (user_id, str(run_id), run.sequence, snapshot),
         )
+        award_badges(db, user_id, run)
     return {"saved": True, "sequence": run.sequence}

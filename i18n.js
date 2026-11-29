@@ -2,7 +2,7 @@ export const languages = { en: 'English', tr: 'Türkçe', de: 'Deutsch', es: 'Es
 
 export const translations = {
   en: {
-    'scores.title': 'GLOBAL TOP 10', 'scores.notice': 'Signed-in players’ best finished-run scores and callsigns are published automatically when statistics sync. Anonymous runs stay local.', 'scores.refresh': 'REFRESH SCORES',
+    'scores.title': 'GLOBAL TOP 10', 'scores.notice': 'Signed-in players’ best finished-run scores, callsigns and earned badges are published automatically when statistics sync. Anonymous runs stay local.', 'scores.refresh': 'REFRESH SCORES',
     'scores.loading': 'Loading scores...', 'scores.empty': 'No scores yet.', 'scores.unavailable': 'Scores unavailable. Try refreshing later.', 'scores.sending': 'Submitting score...',
     'scores.saved': 'Score submitted.', 'scores.limited': 'Server busy. Score not submitted; submissions are limited.', 'scores.uncertain': 'Submission could not be confirmed. Refresh the list to check; no automatic retry was made.',
     'callsign.sessionOnly': 'Browser storage unavailable. Callsign kept for this session only.',
@@ -10,6 +10,11 @@ export const translations = {
     'callsign.note': '2–16 characters: letters, numbers, spaces, _ or -. Saved in this browser. Published only when you submit a score.',
     'callsign.invalid': 'Enter 2–16 characters, starting with a letter or number. Use letters, numbers, spaces, _ or -.',
     'scores.hall': 'HALL OF FAME', 'scores.close': 'Close hall of fame',
+    'badges.title': 'YOUR BADGES', 'badges.signIn': 'Sign in before flying to earn permanent badges across devices.',
+    'badges.note': 'Badges are permanent and public. Barrel totals and consecutive weapon-only waves must be achieved within one run. Test Range is excluded.',
+    'badges.loading': 'Loading badges...', 'badges.syncError': 'Badge sync failed. Refresh to retry.', 'badges.artError': 'Artwork unavailable. Refresh to retry.',
+    'badges.collected': '{count} / {total} available badges earned', 'badges.view': 'VIEW BADGES ({count})',
+    'badges.earned': 'Earned {date}', 'badges.locked': 'NOT YET EARNED', 'badges.unavailable': 'UNAVAILABLE — crate power-ups are coming later',
     'statistics.title': 'STATISTICS / ACCOUNT', 'statistics.anonymous': 'Anonymous profile — this browser only', 'statistics.signedIn': 'Signed in as {name}',
     'statistics.note': 'Test Range is excluded. Anonymous statistics stay in this browser; account statistics are separate. Sign in before starting a run.',
     'statistics.mock': 'Local development mock only. Use a test password, never a real password.',
@@ -80,7 +85,7 @@ export const translations = {
     'map.desert': 'DESERT FRONT', 'map.valley': 'GREEN VALLEY', 'map.canyon': 'RED ZONE'
   },
   tr: {
-    'scores.title': 'DÜNYA İLK 10', 'scores.notice': 'Giriş yapan oyuncuların tamamlanan uçuşlardaki en iyi puanı ve çağrı adı istatistikler eşitlendiğinde otomatik yayınlanır. Anonim uçuşlar yerel kalır.', 'scores.refresh': 'PUANLARI YENİLE',
+    'scores.title': 'DÜNYA İLK 10', 'scores.notice': 'Giriş yapan oyuncuların tamamlanan uçuşlardaki en iyi puanı, çağrı adı ve kazanılan rozetleri istatistikler eşitlendiğinde otomatik yayınlanır. Anonim uçuşlar yerel kalır.', 'scores.refresh': 'PUANLARI YENİLE',
     'scores.loading': 'Puanlar yükleniyor...', 'scores.empty': 'Henüz puan yok.', 'scores.unavailable': 'Puanlara ulaşılamıyor. Daha sonra yenile.', 'scores.sending': 'Puan gönderiliyor...',
     'scores.saved': 'Puan gönderildi.', 'scores.limited': 'Sunucu meşgul. Gönderim sınırı nedeniyle puan gönderilemedi.', 'scores.uncertain': 'Gönderim doğrulanamadı. Kontrol etmek için listeyi yenile; otomatik tekrar yapılmadı.',
     'callsign.sessionOnly': 'Tarayıcı depolaması kullanılamıyor. Çağrı adı yalnızca bu oturum için saklandı.',
@@ -88,6 +93,11 @@ export const translations = {
     'callsign.note': '2–16 karakter: harf, rakam, boşluk, _ veya -. Bu tarayıcıya kaydedilir. Yalnızca puan gönderdiğinde yayınlanır.',
     'callsign.invalid': 'Harf veya rakamla başlayan 2–16 karakter gir. Harf, rakam, boşluk, _ veya - kullan.',
     'scores.hall': 'ŞEREF TABLOSU', 'scores.close': 'Şeref tablosunu kapat',
+    'badges.title': 'ROZETLERİN', 'badges.signIn': 'Kalıcı rozetler kazanmak ve farklı cihazlarda kullanmak için uçuş öncesi giriş yap.',
+    'badges.note': 'Rozetler kalıcıdır ve herkese açıktır. Fıçı sayıları ve yalnızca tek silahla art arda geçilen dalgalar tek uçuşta tamamlanmalıdır. Test alanı sayılmaz.',
+    'badges.loading': 'Rozetler yükleniyor...', 'badges.syncError': 'Rozet eşitleme başarısız. Yenileyerek tekrar dene.', 'badges.artError': 'Görsel yüklenemedi. Yenileyerek tekrar dene.',
+    'badges.collected': '{count} / {total} mevcut rozet kazanıldı', 'badges.view': 'ROZETLERİ GÖR ({count})',
+    'badges.earned': 'Kazanılma: {date}', 'badges.locked': 'HENÜZ KAZANILMADI', 'badges.unavailable': 'KULLANILAMIYOR — sandık güçlendirmeleri daha sonra gelecek',
     'statistics.title': 'İSTATİSTİK / HESAP', 'statistics.anonymous': 'Anonim profil — yalnızca bu tarayıcı', 'statistics.signedIn': 'Giriş yapılan hesap: {name}',
     'statistics.note': 'Test alanı sayılmaz. Anonim istatistikler bu tarayıcıda kalır; hesap istatistikleri ayrıdır. Uçuşa başlamadan giriş yap.',
     'statistics.mock': 'Yalnızca yerel geliştirme sunucusu. Gerçek şifreni kullanma.',
@@ -158,7 +168,7 @@ export const translations = {
     'map.desert': 'ÇÖL HATTI', 'map.valley': 'YEŞİL VADİ', 'map.canyon': 'KIZIL BÖLGE'
   },
   de: {
-    'scores.title': 'WELTWEITE TOP 10', 'scores.notice': 'Beste Punkte abgeschlossener Einsätze und Rufnamen angemeldeter Spieler werden bei der Synchronisierung automatisch veröffentlicht. Anonyme Einsätze bleiben lokal.', 'scores.refresh': 'BESTENLISTE AKTUALISIEREN',
+    'scores.title': 'WELTWEITE TOP 10', 'scores.notice': 'Beste Punkte abgeschlossener Einsätze, Rufnamen und verdiente Abzeichen angemeldeter Spieler werden bei der Synchronisierung automatisch veröffentlicht. Anonyme Einsätze bleiben lokal.', 'scores.refresh': 'BESTENLISTE AKTUALISIEREN',
     'scores.loading': 'Punkte werden geladen...', 'scores.empty': 'Noch keine Punkte.', 'scores.unavailable': 'Bestenliste nicht verfügbar. Später erneut laden.', 'scores.sending': 'Punkte werden gesendet...',
     'scores.saved': 'Punkte gesendet.', 'scores.limited': 'Server ausgelastet. Punkte wegen Anfragelimit nicht gesendet.', 'scores.uncertain': 'Übermittlung nicht bestätigt. Liste zur Prüfung aktualisieren; kein automatischer Neuversuch.',
     'callsign.sessionOnly': 'Browserspeicher nicht verfügbar. Rufname nur für diese Sitzung gespeichert.',
@@ -166,6 +176,11 @@ export const translations = {
     'callsign.note': '2–16 Zeichen: Buchstaben, Zahlen, Leerzeichen, _ oder -. In diesem Browser gespeichert. Veröffentlichung nur beim Senden von Punkten.',
     'callsign.invalid': 'Gib 2–16 Zeichen ein, beginnend mit einem Buchstaben oder einer Zahl. Erlaubt: Buchstaben, Zahlen, Leerzeichen, _ oder -.',
     'scores.hall': 'RUHMESHALLE', 'scores.close': 'Ruhmeshalle schließen',
+    'badges.title': 'DEINE ABZEICHEN', 'badges.signIn': 'Melde dich vor dem Flug an, um dauerhafte Abzeichen auf allen Geräten zu verdienen.',
+    'badges.note': 'Abzeichen sind dauerhaft und öffentlich. Fasszahlen und aufeinanderfolgende Wellen mit nur einer Waffe gelten innerhalb eines Einsatzes. Das Testgelände zählt nicht.',
+    'badges.loading': 'Abzeichen werden geladen...', 'badges.syncError': 'Abzeichen konnten nicht synchronisiert werden. Zum Wiederholen aktualisieren.', 'badges.artError': 'Grafik nicht verfügbar. Zum Wiederholen aktualisieren.',
+    'badges.collected': '{count} / {total} verfügbare Abzeichen verdient', 'badges.view': 'ABZEICHEN ANSEHEN ({count})',
+    'badges.earned': 'Verdient am {date}', 'badges.locked': 'NOCH NICHT VERDIENT', 'badges.unavailable': 'NICHT VERFÜGBAR — Kisten-Power-ups kommen später',
     'statistics.title': 'STATISTIK / KONTO', 'statistics.anonymous': 'Anonymes Profil — nur dieser Browser', 'statistics.signedIn': 'Angemeldet als {name}',
     'statistics.note': 'Der Testbereich zählt nicht. Anonyme Statistiken bleiben im Browser; Kontostatistiken sind getrennt. Vor dem Start anmelden.',
     'statistics.mock': 'Nur lokaler Entwicklungsserver. Kein echtes Passwort verwenden.',
@@ -236,7 +251,7 @@ export const translations = {
     'map.desert': 'WÜSTENFRONT', 'map.valley': 'GRÜNES TAL', 'map.canyon': 'ROTE ZONE'
   },
   es: {
-    'scores.title': 'TOP 10 GLOBAL', 'scores.notice': 'Al sincronizar, se publican automáticamente el indicativo y la mejor puntuación de partidas terminadas de jugadores conectados. Las partidas anónimas quedan locales.', 'scores.refresh': 'ACTUALIZAR PUNTUACIONES',
+    'scores.title': 'TOP 10 GLOBAL', 'scores.notice': 'Al sincronizar, se publican automáticamente el indicativo, la mejor puntuación de partidas terminadas y las insignias ganadas de jugadores conectados. Las partidas anónimas quedan locales.', 'scores.refresh': 'ACTUALIZAR PUNTUACIONES',
     'scores.loading': 'Cargando puntuaciones...', 'scores.empty': 'Todavía no hay puntuaciones.', 'scores.unavailable': 'Puntuaciones no disponibles. Actualiza más tarde.', 'scores.sending': 'Enviando puntuación...',
     'scores.saved': 'Puntuación enviada.', 'scores.limited': 'Servidor ocupado. No se envió la puntuación por el límite de solicitudes.', 'scores.uncertain': 'No se pudo confirmar el envío. Actualiza la lista para comprobarlo; no se reintentó automáticamente.',
     'callsign.sessionOnly': 'Almacenamiento no disponible. El indicativo se conserva solo durante esta sesión.',
@@ -244,6 +259,11 @@ export const translations = {
     'callsign.note': '2–16 caracteres: letras, números, espacios, _ o -. Se guarda en este navegador. Solo se publica al enviar una puntuación.',
     'callsign.invalid': 'Introduce 2–16 caracteres, empezando por una letra o un número. Usa letras, números, espacios, _ o -.',
     'scores.hall': 'SALÓN DE LA FAMA', 'scores.close': 'Cerrar salón de la fama',
+    'badges.title': 'TUS INSIGNIAS', 'badges.signIn': 'Inicia sesión antes de volar para ganar insignias permanentes en todos tus dispositivos.',
+    'badges.note': 'Las insignias son permanentes y públicas. Los barriles y las oleadas consecutivas con una sola arma deben lograrse en una partida. El campo de pruebas no cuenta.',
+    'badges.loading': 'Cargando insignias...', 'badges.syncError': 'No se pudieron sincronizar las insignias. Actualiza para reintentar.', 'badges.artError': 'Imagen no disponible. Actualiza para reintentar.',
+    'badges.collected': '{count} / {total} insignias disponibles ganadas', 'badges.view': 'VER INSIGNIAS ({count})',
+    'badges.earned': 'Ganada el {date}', 'badges.locked': 'AÚN NO GANADA', 'badges.unavailable': 'NO DISPONIBLE — los potenciadores de cajas llegarán después',
     'statistics.title': 'ESTADÍSTICAS / CUENTA', 'statistics.anonymous': 'Perfil anónimo — solo este navegador', 'statistics.signedIn': 'Sesión iniciada como {name}',
     'statistics.note': 'El campo de pruebas no cuenta. Las estadísticas anónimas quedan en el navegador; las de cuenta son independientes. Inicia sesión antes de jugar.',
     'statistics.mock': 'Solo servidor local de desarrollo. No uses una contraseña real.',
@@ -314,7 +334,7 @@ export const translations = {
     'map.desert': 'FRENTE DEL DESIERTO', 'map.valley': 'VALLE VERDE', 'map.canyon': 'ZONA ROJA'
   },
   fr: {
-    'scores.title': 'TOP 10 MONDIAL', 'scores.notice': 'Le meilleur score des parties terminées et l’indicatif des joueurs connectés sont publiés automatiquement lors de la synchronisation. Les parties anonymes restent locales.', 'scores.refresh': 'ACTUALISER LES SCORES',
+    'scores.title': 'TOP 10 MONDIAL', 'scores.notice': 'Le meilleur score des parties terminées, l’indicatif et les insignes gagnés des joueurs connectés sont publiés automatiquement lors de la synchronisation. Les parties anonymes restent locales.', 'scores.refresh': 'ACTUALISER LES SCORES',
     'scores.loading': 'Chargement des scores...', 'scores.empty': 'Aucun score pour le moment.', 'scores.unavailable': 'Scores indisponibles. Réessayez plus tard.', 'scores.sending': 'Envoi du score...',
     'scores.saved': 'Score envoyé.', 'scores.limited': 'Serveur occupé. Score non envoyé en raison de la limite de requêtes.', 'scores.uncertain': 'Envoi non confirmé. Actualisez la liste pour vérifier ; aucune nouvelle tentative automatique.',
     'callsign.sessionOnly': 'Stockage indisponible. Indicatif conservé uniquement pour cette session.',
@@ -322,6 +342,11 @@ export const translations = {
     'callsign.note': '2–16 caractères : lettres, chiffres, espaces, _ ou -. Enregistré dans ce navigateur. Publié uniquement lors de l’envoi d’un score.',
     'callsign.invalid': 'Saisissez 2–16 caractères, en commençant par une lettre ou un chiffre. Utilisez des lettres, chiffres, espaces, _ ou -.',
     'scores.hall': 'TEMPLE DE LA RENOMMÉE', 'scores.close': 'Fermer le temple de la renommée',
+    'badges.title': 'VOS INSIGNES', 'badges.signIn': 'Connectez-vous avant de voler pour gagner des insignes permanents sur tous vos appareils.',
+    'badges.note': 'Les insignes sont permanents et publics. Les barils et les vagues consécutives avec une seule arme doivent être accomplis dans une partie. Le terrain d’essai est exclu.',
+    'badges.loading': 'Chargement des insignes...', 'badges.syncError': 'Échec de synchronisation des insignes. Actualisez pour réessayer.', 'badges.artError': 'Image indisponible. Actualisez pour réessayer.',
+    'badges.collected': '{count} / {total} insignes disponibles gagnés', 'badges.view': 'VOIR LES INSIGNES ({count})',
+    'badges.earned': 'Gagné le {date}', 'badges.locked': 'PAS ENCORE GAGNÉ', 'badges.unavailable': 'INDISPONIBLE — les bonus des caisses arriveront plus tard',
     'statistics.title': 'STATISTIQUES / COMPTE', 'statistics.anonymous': 'Profil anonyme — ce navigateur uniquement', 'statistics.signedIn': 'Connecté en tant que {name}',
     'statistics.note': 'Le terrain de test est exclu. Les statistiques anonymes restent dans le navigateur ; celles du compte sont séparées. Connectez-vous avant de jouer.',
     'statistics.mock': 'Serveur local de développement uniquement. N’utilisez pas de vrai mot de passe.',

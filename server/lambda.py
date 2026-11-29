@@ -37,6 +37,25 @@ STATISTICS_ENEMIES = {
     "tank", "drone", "artillery", "kamikaze", "aa", "rocketSemi", "boss", "commander",
 }
 
+BADGE_RULES = [
+    {"id": "barrel_buster", "metric": "barrelsDestroyed", "threshold": 10},
+    {"id": "keg_crusher", "metric": "barrelsDestroyed", "threshold": 50},
+    {"id": "inferno_architect", "metric": "barrelsDestroyed", "threshold": 250},
+    {"id": "pyromaniac", "metric": "barrelsDestroyed", "threshold": 500},
+    {"id": "death_and_back", "metric": "lowHealthWaves", "threshold": 1},
+    {"id": "untouchable", "metric": "damageFreeWaves", "threshold": 1},
+    {"id": "cannoner_private", "metric": "bestCannonStreak", "threshold": 1},
+    {"id": "cannoner_sergeant", "metric": "bestCannonStreak", "threshold": 5},
+    {"id": "cannoner_colonel", "metric": "bestCannonStreak", "threshold": 10},
+    {"id": "cannoner_major", "metric": "bestCannonStreak", "threshold": 20},
+    {"id": "cannoner_general", "metric": "bestCannonStreak", "threshold": 30},
+    {"id": "rocketeer_commando", "metric": "bestRocketStreak", "threshold": 1},
+    {"id": "rocketeer_pilot", "metric": "bestRocketStreak", "threshold": 5},
+    {"id": "rocketeer_bombardier", "metric": "bestRocketStreak", "threshold": 10},
+    {"id": "rocketeer_warhead", "metric": "bestRocketStreak", "threshold": 20},
+    {"id": "rocketeer_armageddon", "metric": "bestRocketStreak", "threshold": 30}
+]
+
 
 def _response(status, data):
     return {
@@ -298,7 +317,39 @@ def _get_statistics(event):
     if session is None:
         return _response(401, {"error": "Unauthorized"})
     items = _query_items(f"user#{session['user_id']}", "run#")
-    return _response(200, {"runs": [json.loads(item["snapshot"]) for item in items]})
+    return _response(200, {
+        "runs": [json.loads(item["snapshot"]) for item in items],
+        "badges": _get_badges(session["user_id"]),
+    })
+
+
+def _get_badges(user_id):
+    return [
+        {"id": item["badge_id"], "earnedAt": int(item["earned_at"])}
+        for item in _query_items(f"user#{user_id}", "badge#")
+    ]
+
+
+def _award_badges(session, data):
+    for rule in BADGE_RULES:
+        if data[rule["metric"]] < rule["threshold"]:
+            continue
+        try:
+            table.put_item(
+                Item={
+                    "pk": f"user#{session['user_id']}",
+                    "sk": f"badge#{rule['id']}",
+                    "badge_id": rule["id"],
+                    "earned_at": int(time.time()),
+                    "rule_version": 1,
+                    "run_id": data["id"],
+                },
+                ConditionExpression="attribute_not_exists(#pk)",
+                ExpressionAttributeNames={"#pk": "pk"},
+            )
+        except ClientError as error:
+            if error.response["Error"]["Code"] != "ConditionalCheckFailedException":
+                raise
 
 
 def _get_scores(event):
@@ -312,7 +363,10 @@ def _get_scores(event):
     items = _query_items("leaderboard#main", "player#")
     items.sort(key=lambda item: (-int(item["score"]), item["name"].casefold(), item["sk"]))
     return _response(200, {"scores": [
-        {"name": item["name"], "score": int(item["score"])} for item in items[:limit]
+        {
+            "name": item["name"], "score": int(item["score"]),
+            "badges": _get_badges(item["sk"].removeprefix("player#")),
+        } for item in items[:limit]
     ]})
 
 
@@ -389,6 +443,7 @@ def put_statistics(event, run_id):
             if previous["sequence"] == data["sequence"] and previous_data != data:
                 return _response(409, {"error": "Conflicting snapshot sequence"})
             if previous["sequence"] >= data["sequence"]:
+                _award_badges(session, previous_data)
                 _publish_best_score(session, previous_data)
                 return _response(200, {"saved": True, "sequence": int(previous["sequence"])})
             if previous_data["finished"]:
@@ -408,6 +463,7 @@ def put_statistics(event, run_id):
             if error.response["Error"]["Code"] != "ConditionalCheckFailedException":
                 raise
             continue
+        _award_badges(session, data)
         _publish_best_score(session, data)
         return _response(200, {"saved": True, "sequence": data["sequence"]})
     return _response(503, {"error": "Concurrent statistics update; retry the snapshot"})

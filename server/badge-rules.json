@@ -1,0 +1,18 @@
+[
+    {"id": "barrel_buster", "metric": "barrelsDestroyed", "threshold": 10},
+    {"id": "keg_crusher", "metric": "barrelsDestroyed", "threshold": 50},
+    {"id": "inferno_architect", "metric": "barrelsDestroyed", "threshold": 250},
+    {"id": "pyromaniac", "metric": "barrelsDestroyed", "threshold": 500},
+    {"id": "death_and_back", "metric": "lowHealthWaves", "threshold": 1},
+    {"id": "untouchable", "metric": "damageFreeWaves", "threshold": 1},
+    {"id": "cannoner_private", "metric": "bestCannonStreak", "threshold": 1},
+    {"id": "cannoner_sergeant", "metric": "bestCannonStreak", "threshold": 5},
+    {"id": "cannoner_colonel", "metric": "bestCannonStreak", "threshold": 10},
+    {"id": "cannoner_major", "metric": "bestCannonStreak", "threshold": 20},
+    {"id": "cannoner_general", "metric": "bestCannonStreak", "threshold": 30},
+    {"id": "rocketeer_commando", "metric": "bestRocketStreak", "threshold": 1},
+    {"id": "rocketeer_pilot", "metric": "bestRocketStreak", "threshold": 5},
+    {"id": "rocketeer_bombardier", "metric": "bestRocketStreak", "threshold": 10},
+    {"id": "rocketeer_warhead", "metric": "bestRocketStreak", "threshold": 20},
+    {"id": "rocketeer_armageddon", "metric": "bestRocketStreak", "threshold": 30}
+]

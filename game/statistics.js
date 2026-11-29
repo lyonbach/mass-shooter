@@ -1,3 +1,5 @@
+import { validBadgeAwards } from './badges.js';
+
 const STATISTICS_KEY = 'blackout.statistics';
 const STATISTICS_SESSION_KEY = 'blackout.session';
 const STATISTICS_METRICS = ['flightTime', 'barrelsDestroyed', 'cratesDestroyed', 'powerupsCollected', 'cannonShots', 'rocketsFired', 'missilesAvoided', 'damageTaken', 'completedWaves', 'damageFreeWaves', 'lowHealthWaves', 'cannonOnlyWaves', 'rocketOnlyWaves'];
@@ -72,6 +74,7 @@ export function createStatistics(runtime) {
         return result;
     }
     function renderStatistics() {
+        runtime.updateBadgeAccount(account?.id ?? null);
         runtime.updatePilotLabel();
         $('statistics-profile').textContent = account ? t('statistics.signedIn', { name: account.username }) : t('statistics.anonymous');
         $('statistics-auth').hidden = Boolean(account);
@@ -119,11 +122,13 @@ export function createStatistics(runtime) {
         if (!account) return;
         if (syncing) { syncPending = true; return; }
         syncPending = false;
-        let succeeded = false, finishedUploaded = false;
+        let succeeded = false, finishedUploaded = false, badgesChanged = false;
+        const syncAccount = account, currentProfile = profile();
         syncing = true; status.textContent = t('statistics.syncing'); renderStatistics();
+        runtime.setBadgeSyncState('loading');
         try {
             // PUT replaces a run snapshot; retries never add its counters twice.
-            for (const run of profile().runs) {
+            for (const run of currentProfile.runs) {
                 if (run.syncedSequence === run.sequence) continue;
                 const snapshot = JSON.parse(JSON.stringify(run));
                 delete snapshot.syncedSequence;
@@ -132,21 +137,24 @@ export function createStatistics(runtime) {
                 run.syncedSequence = snapshot.sequence; persist();
             }
             const data = await request('/statistics');
-            if (!Array.isArray(data.runs) || !data.runs.every(validStatisticsRun)) throw new Error('Invalid statistics response');
-            const runs = profile().runs;
+            if (!Array.isArray(data.runs) || !data.runs.every(validStatisticsRun) || !validBadgeAwards(data.badges)) throw new Error('Invalid statistics response');
+            if (account !== syncAccount) throw new Error('Account changed during synchronization');
+            const runs = currentProfile.runs;
             for (const incoming of data.runs) {
                 const index = runs.findIndex(run => run.id === incoming.id);
                 if (index < 0) runs.push({ ...incoming, syncedSequence: incoming.sequence });
                 else if (runs[index].sequence < incoming.sequence) runs[index] = { ...incoming, syncedSequence: incoming.sequence };
             }
+            badgesChanged = runtime.setBadgeAwards(syncAccount.id, data.badges);
             persist(); status.textContent = t('statistics.synced');
             succeeded = true;
         } catch (error) {
             console.warn('Unable to synchronize statistics', error);
             status.textContent = t('statistics.syncError');
+            runtime.setBadgeSyncState('error');
         } finally {
             syncing = false; renderStatistics();
-            if (finishedUploaded) runtime.refreshScores();
+            if (finishedUploaded || badgesChanged) runtime.refreshScores();
             if (succeeded && syncPending) void syncStatistics();
         }
     }
@@ -324,5 +332,5 @@ export function createStatistics(runtime) {
     });
     window.addEventListener('pagehide', () => checkpoint());
     window.addEventListener('online', () => void syncStatistics());
-    return { statisticsApiUrl: api, startStatisticsRun, endStatisticsRun, startStatisticsWave, completeStatisticsWave, recordStatistics, recordStatisticsDamage, updateStatistics, renderStatistics, ensurePlayerIdentity, initializePlayerSession };
+    return { statisticsApiUrl: api, syncStatistics, startStatisticsRun, endStatisticsRun, startStatisticsWave, completeStatisticsWave, recordStatistics, recordStatisticsDamage, updateStatistics, renderStatistics, ensurePlayerIdentity, initializePlayerSession };
 }
