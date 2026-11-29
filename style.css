@@ -805,15 +805,29 @@ dialog h2 em {
 }
 
 .frame-footer {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    column-gap: 12px;
     font-size: 7px;
     height: 30px;
     color: #7f8c71
 }
 
 .frame-footer>span:first-child {
+    min-width: 0;
     display: flex;
     align-items: center;
     gap: 7px
+}
+
+.frame-footer #mission-status {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis
+}
+
+.frame-footer #engine-version {
+    justify-self: end
 }
 
 .frame-footer i {
