@@ -3,9 +3,20 @@ import { GAME_VERSION, GAME_REVISION } from '../version-data.js';
 export function createUpgrades(runtime) {
   const { g, settings, sound, $, dialog, canvas, t, pad, clock, write, saveSettings } = runtime;
   function updatePilotLabel() {
+    $('pilot-link').hidden = !g.playerName;
     const label = $('pilot-label');
     label.textContent = t('pilot.label', { name: g.playerName || t('pilot.anonymous') });
     label.title = label.textContent;
+    const heading = $('intro-title'), message = document.createElement('em');
+    heading.hidden = !g.playerName;
+    $('intro-signin').hidden = Boolean(g.playerName);
+    $('intro-signin').title = t('intro.signIn');
+    message.textContent = t('intro.personalized');
+    if (g.playerName) {
+      heading.replaceChildren(document.createTextNode(`${g.playerName},`), message);
+    } else {
+      heading.replaceChildren();
+    }
   }
   function updateHud() {
     const p = g.player, percent = Math.ceil(p.health / p.maxHealth * 100), multiplier = Math.min(5, 1 + Math.floor(g.combo / 3));
@@ -85,9 +96,10 @@ export function createUpgrades(runtime) {
     const statistics = view === 'statistics';
     $('settings-content').hidden = help || account || hall || statistics; $('help-content').hidden = !help; $('account-content').hidden = !account; $('hall-content').hidden = !hall; $('statistics-content').hidden = !statistics;
     const kicker = account ? 'account.title' : statistics ? 'statistics.title' : hall ? 'scores.hall' : help ? 'manual.title' : 'settings.kicker', close = hall ? 'scores.close' : help ? 'help.close' : 'settings.close';
-    $('dialog-kicker').dataset.i18n = kicker; $('dialog-kicker').textContent = t(kicker);
-    $('settings-close').dataset.i18nAria = close; $('settings-close').setAttribute('aria-label', t(close));
-    dialog.setAttribute('aria-labelledby', account ? 'account-title' : statistics ? 'statistics-title' : hall ? 'hall-title' : help ? 'help-title' : 'settings-title');
+    $('dialog-kicker').dataset.i18n = kicker;
+    $('dialog-kicker').textContent = t(kicker);
+    $('settings-close').dataset.i18nAria = close;
+    $('settings-close').setAttribute('aria-label', t(close));
     if (!dialog.open) { runtime.settingsPaused = g.state === 'playing'; if (runtime.settingsPaused) runtime.pause(); dialog.showModal(); }
     if (account) $('statistics-username').focus();
     sound.init();

@@ -77,6 +77,7 @@ export function createStatistics(runtime) {
         $('statistics-auth').hidden = Boolean(account);
         $('statistics-account-open').hidden = Boolean(account);
         $('statistics-account-open').disabled = Boolean(active) || authenticating;
+        $('intro-signin').disabled = Boolean(active) || authenticating;
         $('statistics-signout').hidden = !account;
         $('statistics-sync').hidden = !account;
         $('statistics-auth-note').textContent = localMock ? t('statistics.mock') : '';
@@ -293,9 +294,12 @@ export function createStatistics(runtime) {
     $('statistics-done').addEventListener('click', () => runtime.closeSettings());
     $('statistics-auth').addEventListener('submit', event => { event.preventDefault(); void authenticate(false); });
     $('statistics-register').addEventListener('click', () => void authenticate(true));
-    $('statistics-account-open').addEventListener('click', () => {
+    function openAccount() {
+        if (active || authenticating) return;
         accountStatus.textContent = ''; renderStatistics(); runtime.openSettings('account');
-    });
+    }
+    $('statistics-account-open').addEventListener('click', openAccount);
+    $('intro-signin').addEventListener('click', openAccount);
     $('account-anonymous').addEventListener('click', () => {
         if (authenticating || active) return;
         $('statistics-password').value = '';
