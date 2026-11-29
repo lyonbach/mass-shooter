@@ -7,6 +7,7 @@ import { createUpgrades } from './game/upgrades.js';
 import { createLoop } from './game/loop.js';
 import { createScores } from './game/scores.js';
 import { createStatistics } from './game/statistics.js';
+import { createBadges } from './game/badges.js';
 
 const runtime=createState();
 Object.assign(runtime, createEntities(runtime));
@@ -14,6 +15,7 @@ Object.assign(runtime, createWaves(runtime));
 Object.assign(runtime, createLoop(runtime));
 Object.assign(runtime, createCombat(runtime));
 Object.assign(runtime, createUpgrades(runtime));
+Object.assign(runtime, createBadges(runtime));
 Object.assign(runtime, createScores(runtime));
 Object.assign(runtime, createStatistics(runtime));
 Object.assign(runtime, createInput(runtime));

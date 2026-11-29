@@ -3,8 +3,8 @@
 'use strict';
 // version-data.js
 // Generated from package.json and Git by scripts/build.mjs. Do not edit.
-const GAME_VERSION = "0.1.2";
-const GAME_REVISION = "9e478ea";
+const GAME_VERSION = "0.2.0";
+const GAME_REVISION = "a64c4a1";
 
 // enemy-data.js
 // Generated from enemies.csv by scripts/build.mjs. Do not edit.
@@ -411,12 +411,543 @@ const WEAPON_DATA = {
   }
 };
 
+// badge-data.js
+// Generated from badge mapping and server rules by scripts/build.mjs. Do not edit.
+const BADGE_MAPPING = {
+  "barrel_buster": {
+    "name": {
+      "en": "Barrel Buster",
+      "de": "Fassknacker",
+      "tr": "Fıçıcıbaşı",
+      "es": "Rompe Barriles",
+      "fr": "Casseur de Barils"
+    },
+    "description": {
+      "en": "Shoot and destroy ten barrels.",
+      "de": "Schieße und zerstöre zehn Fässer.",
+      "tr": "On fıçıya ateş et ve yok et.",
+      "es": "Dispara y destruye diez barriles.",
+      "fr": "Tirez et détruisez dix barils."
+    },
+    "media": {
+      "icon": "barrel_buster_1.png",
+      "coordinates": "0, -80",
+      "scale": 1
+    }
+  },
+  "keg_crusher": {
+    "name": {
+      "en": "Keg Crusher",
+      "de": "Fasszerstörer",
+      "tr": "Fıçı Ezici",
+      "es": "Triturador de Barriles",
+      "fr": "Écraseur de Barils"
+    },
+    "description": {
+      "en": "Shoot and destroy fifty barrels.",
+      "de": "Zerstöre fünfzig Fässer.",
+      "tr": "Elli fıçı yok et.",
+      "es": "Dispara y destruye cincuenta barriles.",
+      "fr": "Détruisez cinquante barils."
+    },
+    "media": {
+      "icon": "keg_crusher_1.png",
+      "coordinates": "-20, -100",
+      "scale": 0.7
+    }
+  },
+  "inferno_architect": {
+    "name": {
+      "en": "Inferno Architect",
+      "de": "Inferno Architekt",
+      "tr": "Cehennem Mimarı",
+      "es": "Arquitecto del Infierno",
+      "fr": "Architecte de l'Enfer"
+    },
+    "description": {
+      "en": "Shoot and destroy two hundred fifty barrels.",
+      "de": "Schieße und zerstöre zweihundertfünfzig Fässer.",
+      "tr": "İki yüz elli fıçı yok et.",
+      "es": "Dispara y destruye doscientos cincuenta barriles.",
+      "fr": "Tirez et détruisez deux cent cinquante barils."
+    },
+    "media": {
+      "icon": "inferno_architect.png",
+      "coordinates": "0, -90",
+      "scale": 0.85,
+      "flipped": true
+    }
+  },
+  "pyromaniac": {
+    "name": {
+      "en": "Pyromaniac",
+      "de": "Pyromane",
+      "tr": "Ateş Delisi",
+      "es": "Pirómano",
+      "fr": "Pyromane"
+    },
+    "description": {
+      "en": "Shoot and destroy five hundred barrels.",
+      "de": "Zünde fünfhundert Fässer an.",
+      "tr": "Beş yüz fıçı yok et.",
+      "es": "Dispara y destruye quinientos barriles.",
+      "fr": "Tirez et détruisez cinq cents barils."
+    },
+    "media": {
+      "icon": "pyromaniac.png",
+      "coordinates": "0, -80",
+      "scale": 0.85
+    }
+  },
+  "birthday_kid": {
+    "name": {
+      "en": "Birthday Kid",
+      "de": "Geburtstagskind",
+      "tr": "Doğum Günü Çocuğu",
+      "es": "Niño Cumpleañero",
+      "fr": "Enfant d'anniversaire"
+    },
+    "description": {
+      "en": "Shoot and destroy ten crates and get power-ups.",
+      "de": "Schieße und zerstöre zehn Kisten und erhalte Power-Ups.",
+      "tr": "On sandığı vur ve yok et ve güçlendiriciler kazan.",
+      "es": "Dispara y destruye diez cajas y consigue potenciadores.",
+      "fr": "Tirez et détruisez dix caisses et obtenez des bonus."
+    },
+    "media": {
+      "icon": "birthday_kid.png",
+      "coordinates": "0, -50",
+      "scale": 0.9
+    }
+  },
+  "crate_pirate": {
+    "name": {
+      "en": "Crate Pirate",
+      "de": "Kistenpirat",
+      "tr": "Sandık Korsanı",
+      "es": "Pirata de Cajas",
+      "fr": "Pirate de Caisses"
+    },
+    "description": {
+      "en": "Shoot and destroy fifty crates and get power-ups.",
+      "de": "Schieße und zerstöre fünfzig Kisten und erhalte Power-Ups.",
+      "tr": "Elli sandığı vur ve yok et, güçlendiriciler kazan.",
+      "es": "Dispara y destruye cincuenta cajas y consigue potenciadores.",
+      "fr": "Tirez et détruisez cinquante caisses, obtenez des bonus."
+    },
+    "media": {
+      "icon": "crate_pirate.png",
+      "coordinates": "0, -70",
+      "scale": 0.85
+    }
+  },
+  "supply_officer": {
+    "name": {
+      "en": "Supply Officer",
+      "de": "Versorgungsoffizier",
+      "tr": "Levazım Subayı",
+      "es": "Oficial de Suministros",
+      "fr": "Officier des Approvisionnements"
+    },
+    "description": {
+      "en": "Shoot and destroy one hundred crates and get power-ups.",
+      "de": "Schieße und zerstöre hundert Kisten und erhalte Power-Ups.",
+      "tr": "Yüz sandığı vur ve yok et, güçlendiriciler kazan.",
+      "es": "Dispara y destruye cien cajas y consigue potenciadores.",
+      "fr": "Tirez et détruisez cent caisses et obtenez des bonus."
+    },
+    "media": {
+      "icon": "supply_officer.png",
+      "coordinates": "0, -60",
+      "scale": 0.8,
+      "flipped": true
+    }
+  },
+  "cargo_crusher": {
+    "name": {
+      "en": "Cargo Crusher",
+      "de": "Frachtzerstörer",
+      "tr": "Kargo Manyağı",
+      "es": "Triturador de Carga",
+      "fr": "Broyeur de Cargaison"
+    },
+    "description": {
+      "en": "Shoot and destroy two hundred and fifty crates and get power-ups.",
+      "de": "Schieße und zerstöre zweihundertfünfzig Kisten und erhalte Power-Ups.",
+      "tr": "İki yüz elli sandığı vur ve yok et, güçlendiriciler kazan.",
+      "es": "Dispara y destruye doscientas cincuenta cajas y consigue potenciadores.",
+      "fr": "Tirez et détruisez deux cent cinquante caisses, obtenez des bonus."
+    },
+    "media": {
+      "icon": "cargo_crusher.png",
+      "coordinates": "0, -100",
+      "scale": 0.8
+    }
+  },
+  "loot_king": {
+    "name": {
+      "en": "Loot King",
+      "de": "Beute König",
+      "tr": "Ganimet Kralı",
+      "es": "Rey del Botín",
+      "fr": "Roi du Butin"
+    },
+    "description": {
+      "en": "Shoot and destroy five hundred crates and get power-ups.",
+      "de": "Schieße und zerstöre fünfhundert Kisten und erhalte Power-Ups.",
+      "tr": "Beş yüz sandığı vur ve yok et, güçlendiriciler kazan.",
+      "es": "Dispara y destruye quinientas cajas y consigue potenciadores.",
+      "fr": "Tirez et détruisez cinq cents caisses et obtenez des bonus."
+    },
+    "media": {
+      "icon": "loot_king.png",
+      "coordinates": "0, -100",
+      "scale": 0.8,
+      "flipped": true
+    }
+  },
+  "death_and_back": {
+    "name": {
+      "en": "Death and Back",
+      "tr": "Ölümden Dön",
+      "de": "Dem Tod Entronnen",
+      "es": "Salvarse por los Pelos",
+      "fr": "Friser la mort"
+    },
+    "description": {
+      "en": "Get the health lower than 20% and survive the level.",
+      "de": "Lass die Gesundheit unter 20% fallen und überlebe das Level.",
+      "tr": "Bir defa canı %20'nin altına düşür ve seviyeyi bitir.",
+      "es": "Baja la salud por debajo del 20% y sobrevive el nivel.",
+      "fr": "Réduisez la santé à moins de 20% et survivez au niveau."
+    },
+    "media": {
+      "icon": "death_and_back.png",
+      "coordinates": "0, -30",
+      "scale": 1.15
+    }
+  },
+  "cannoner_private": {
+    "name": {
+      "en": "Cannoner: Private",
+      "de": "Kanoniere: Privat",
+      "tr": "Tüfekçi: Er",
+      "es": "Cañonero: Recluta",
+      "fr": "Canonier: Privé"
+    },
+    "description": {
+      "en": "Survive the level only using the cannon.",
+      "de": "Überlebe das Level nur mit der Kanone.",
+      "tr": "Seviyeyi yalnızca top kullanarak geç.",
+      "es": "Sobrevive el nivel usando solo el cañón.",
+      "fr": "Survivez au niveau en n'utilisant que le canon."
+    },
+    "media": {
+      "icon": "cannoner_private.png",
+      "coordinates": "0, -60",
+      "scale": 1
+    }
+  },
+  "cannoner_sergeant": {
+    "name": {
+      "en": "Cannoner: Sergeant",
+      "de": "Kanoniere: Sergeant",
+      "tr": "Tüfekçi: Çavuş",
+      "es": "Cañonero: Sargento",
+      "fr": "Canonier: Sergent"
+    },
+    "description": {
+      "en": "Survive 5 subsequent levels only using the cannon.",
+      "de": "Überlebe 5 aufeinanderfolgende Level nur mit der Kanone.",
+      "tr": "Art arda 5 seviyeyi yalnızca top kullanarak geç.",
+      "es": "Sobrevive 5 niveles consecutivos usando solo el cañón.",
+      "fr": "Survivez à 5 niveaux consécutifs en n'utilisant que le canon."
+    },
+    "media": {
+      "icon": "cannoner_sargeant.png",
+      "coordinates": "-20, -50",
+      "scale": 1.1
+    }
+  },
+  "cannoner_colonel": {
+    "name": {
+      "en": "Cannoner: Colonel",
+      "de": "Kanoniere: Oberst",
+      "tr": "Tüfekçi: Albay",
+      "es": "Cañonero: Coronel",
+      "fr": "Canonier: Colonel"
+    },
+    "description": {
+      "en": "Survive 10 subsequent levels only using the cannon.",
+      "de": "Überlebe 10 aufeinanderfolgende Level nur mit der Kanone.",
+      "tr": "Art arda 10 seviyeyi yalnızca top kullanarak geç.",
+      "es": "Sobrevive 10 niveles consecutivos usando solo el cañón.",
+      "fr": "Survivez à 10 niveaux consécutifs en n'utilisant que le canon."
+    },
+    "media": {
+      "icon": "cannoner_colonel.png",
+      "coordinates": "0, -60",
+      "scale": 1.1
+    }
+  },
+  "cannoner_major": {
+    "name": {
+      "en": "Cannoner: Major",
+      "de": "Kanoniere: Major",
+      "tr": "Tüfekçi: Binbaşı",
+      "es": "Cañonero: Mayor",
+      "fr": "Canonier: Major"
+    },
+    "description": {
+      "en": "Survive 20 subsequent levels only using the cannon.",
+      "de": "Überlebe 20 aufeinanderfolgende Level nur mit der Kanone.",
+      "tr": "Art arda 20 seviyeyi yalnızca top kullanarak geç.",
+      "es": "Sobrevive 20 niveles consecutivos usando solo el cañón.",
+      "fr": "Survivez à 20 niveaux consécutifs en n'utilisant que le canon."
+    },
+    "media": {
+      "icon": "cannoner_major.png",
+      "coordinates": "0, -55",
+      "scale": 1
+    }
+  },
+  "cannoner_general": {
+    "name": {
+      "en": "Cannoner: General",
+      "de": "Kanoniere: General",
+      "tr": "Tüfekçi: General",
+      "es": "Cañonero: General",
+      "fr": "Canonier: Général"
+    },
+    "description": {
+      "en": "Survive 30 subsequent levels only using the cannon.",
+      "de": "Überlebe 30 aufeinanderfolgende Level nur mit der Kanone.",
+      "tr": "Art arda 30 seviyeyi yalnızca top kullanarak geç.",
+      "es": "Sobrevive 30 niveles consecutivos usando solo el cañón.",
+      "fr": "Survivez à 30 niveaux consécutifs en n'utilisant que le canon."
+    },
+    "media": {
+      "icon": "cannoner_general.png",
+      "coordinates": "-20, -35",
+      "scale": 1.15
+    }
+  },
+  "rocketeer_commando": {
+    "name": {
+      "en": "Rocketeer: Commando",
+      "de": "Raketenmann: Kommandant",
+      "tr": "Roketçi: Komando",
+      "es": "Cohetero: Comando",
+      "fr": "Fusée: Commando"
+    },
+    "description": {
+      "en": "Survive the level only using the rockets.",
+      "de": "Überlebe das Level nur mit der Rakete.",
+      "tr": "Seviyeyi yalnızca roket kullanarak geç.",
+      "es": "Sobrevive el nivel usando solo el cohete.",
+      "fr": "Survivez au niveau en n'utilisant que la fusée."
+    },
+    "media": {
+      "icon": "rocketeer_commando.png",
+      "coordinates": "-30, -30",
+      "scale": 1.15
+    }
+  },
+  "rocketeer_pilot": {
+    "name": {
+      "en": "Rocketeer: Pilot",
+      "de": "Raketenmann: Pilot",
+      "tr": "Roketçi: Pilot",
+      "es": "Cohetero: Piloto",
+      "fr": "Fusée: Pilote"
+    },
+    "description": {
+      "en": "Survive 5 subsequent levels only using the rocket.",
+      "de": "Überlebe 5 aufeinanderfolgende Level nur mit der Rakete.",
+      "tr": "Art arda 5 seviyeyi yalnızca roket kullanarak geç.",
+      "es": "Sobrevive 5 niveles consecutivos usando solo el cohete.",
+      "fr": "Survivez à 5 niveaux consécutifs en n'utilisant que la fusée."
+    },
+    "media": {
+      "icon": "rocketeer_pilot.png",
+      "coordinates": "-60, -80",
+      "scale": 1.05
+    }
+  },
+  "rocketeer_bombardier": {
+    "name": {
+      "en": "Rocketeer: Bombardier",
+      "de": "Raketenmann: Bombardier",
+      "tr": "Roketçi: Bombacı",
+      "es": "Cohetero: Bombardero",
+      "fr": "Fusée: Bombardier"
+    },
+    "description": {
+      "en": "Survive 10 subsequent levels only using the rocket.",
+      "de": "Überlebe 10 aufeinanderfolgende Level nur mit der Rakete.",
+      "tr": "Art arda 10 seviyeyi yalnızca roket kullanarak geç.",
+      "es": "Sobrevive 10 niveles consecutivos usando solo el cohete.",
+      "fr": "Survivez à 10 niveaux consécutifs en n'utilisant que la fusée."
+    },
+    "media": {
+      "icon": "rocketeer_bombardier.png",
+      "coordinates": "-10, -100",
+      "scale": 1.05
+    }
+  },
+  "rocketeer_warhead": {
+    "name": {
+      "en": "Rocketeer: Warhead",
+      "de": "Raketenmann: Sprengkopf",
+      "tr": "Roketçi: Savaş Başlığı",
+      "es": "Cohetero: Cabeza Nuclear",
+      "fr": "Fusée: Ogive"
+    },
+    "description": {
+      "en": "Survive 20 subsequent levels only using the rocket.",
+      "de": "Überlebe 20 aufeinanderfolgende Level nur mit der Rakete.",
+      "tr": "Art arda 20 seviyeyi yalnızca roket kullanarak geç.",
+      "es": "Sobrevive 20 niveles consecutivos usando solo el cohete.",
+      "fr": "Survivez à 20 niveaux consécutifs en n'utilisant que la fusée."
+    },
+    "media": {
+      "icon": "rocketeer_warhead.png",
+      "coordinates": "-25, -70",
+      "scale": 1.15
+    }
+  },
+  "rocketeer_armageddon": {
+    "name": {
+      "en": "Rocketeer: Armageddon",
+      "de": "Raketenmann: Armageddon",
+      "tr": "Roketçi: Kıyamet",
+      "es": "Cohetero: Armagedón",
+      "fr": "Fusée: Armageddon"
+    },
+    "description": {
+      "en": "Survive 30 subsequent levels only using the rocket.",
+      "de": "Überlebe 30 aufeinanderfolgende Level nur mit der Rakete.",
+      "tr": "Art arda 30 seviyeyi yalnızca roket kullanarak geç.",
+      "es": "Sobrevive 30 niveles consecutivos usando solo el cohete.",
+      "fr": "Survivez à 30 niveaux consécutifs en n'utilisant que la fusée."
+    },
+    "media": {
+      "icon": "rocketeer_armageddon.png",
+      "coordinates": "0, -65",
+      "scale": 1.05
+    }
+  },
+  "untouchable": {
+    "name": {
+      "en": "Untouchable",
+      "de": "Unantastbar",
+      "tr": "Dokunulmaz",
+      "es": "Intocable",
+      "fr": "Intouchable"
+    },
+    "description": {
+      "en": "Complete a level without taking any damage.",
+      "de": "Schließe ein Level ab, ohne Schaden zu nehmen.",
+      "tr": "Hiç hasar almadan bir seviyeyi tamamla.",
+      "es": "Completa un nivel sin recibir daño.",
+      "fr": "Terminez un niveau sans subir de dégâts."
+    },
+    "media": {
+      "icon": "untouchable.png",
+      "coordinates": "-30, -35",
+      "scale": 1
+    }
+  }
+};
+const BADGE_RULES = [
+  {
+    "id": "barrel_buster",
+    "metric": "barrelsDestroyed",
+    "threshold": 10
+  },
+  {
+    "id": "keg_crusher",
+    "metric": "barrelsDestroyed",
+    "threshold": 50
+  },
+  {
+    "id": "inferno_architect",
+    "metric": "barrelsDestroyed",
+    "threshold": 250
+  },
+  {
+    "id": "pyromaniac",
+    "metric": "barrelsDestroyed",
+    "threshold": 500
+  },
+  {
+    "id": "death_and_back",
+    "metric": "lowHealthWaves",
+    "threshold": 1
+  },
+  {
+    "id": "untouchable",
+    "metric": "damageFreeWaves",
+    "threshold": 1
+  },
+  {
+    "id": "cannoner_private",
+    "metric": "bestCannonStreak",
+    "threshold": 1
+  },
+  {
+    "id": "cannoner_sergeant",
+    "metric": "bestCannonStreak",
+    "threshold": 5
+  },
+  {
+    "id": "cannoner_colonel",
+    "metric": "bestCannonStreak",
+    "threshold": 10
+  },
+  {
+    "id": "cannoner_major",
+    "metric": "bestCannonStreak",
+    "threshold": 20
+  },
+  {
+    "id": "cannoner_general",
+    "metric": "bestCannonStreak",
+    "threshold": 30
+  },
+  {
+    "id": "rocketeer_commando",
+    "metric": "bestRocketStreak",
+    "threshold": 1
+  },
+  {
+    "id": "rocketeer_pilot",
+    "metric": "bestRocketStreak",
+    "threshold": 5
+  },
+  {
+    "id": "rocketeer_bombardier",
+    "metric": "bestRocketStreak",
+    "threshold": 10
+  },
+  {
+    "id": "rocketeer_warhead",
+    "metric": "bestRocketStreak",
+    "threshold": 20
+  },
+  {
+    "id": "rocketeer_armageddon",
+    "metric": "bestRocketStreak",
+    "threshold": 30
+  }
+];
+
 // i18n.js
 const languages = { en: 'English', tr: 'Türkçe', de: 'Deutsch', es: 'Español', fr: 'Français' };
 
 const translations = {
   en: {
-    'scores.title': 'GLOBAL TOP 10', 'scores.notice': 'Signed-in players’ best finished-run scores and callsigns are published automatically when statistics sync. Anonymous runs stay local.', 'scores.refresh': 'REFRESH SCORES',
+    'scores.title': 'GLOBAL TOP 10', 'scores.notice': 'Signed-in players’ best finished-run scores, callsigns and earned badges are published automatically when statistics sync. Anonymous runs stay local.', 'scores.refresh': 'REFRESH SCORES',
     'scores.loading': 'Loading scores...', 'scores.empty': 'No scores yet.', 'scores.unavailable': 'Scores unavailable. Try refreshing later.', 'scores.sending': 'Submitting score...',
     'scores.saved': 'Score submitted.', 'scores.limited': 'Server busy. Score not submitted; submissions are limited.', 'scores.uncertain': 'Submission could not be confirmed. Refresh the list to check; no automatic retry was made.',
     'callsign.sessionOnly': 'Browser storage unavailable. Callsign kept for this session only.',
@@ -424,6 +955,11 @@ const translations = {
     'callsign.note': '2–16 characters: letters, numbers, spaces, _ or -. Saved in this browser. Published only when you submit a score.',
     'callsign.invalid': 'Enter 2–16 characters, starting with a letter or number. Use letters, numbers, spaces, _ or -.',
     'scores.hall': 'HALL OF FAME', 'scores.close': 'Close hall of fame',
+    'badges.title': 'YOUR BADGES', 'badges.signIn': 'Sign in before flying to earn permanent badges across devices.',
+    'badges.note': 'Badges are permanent and public. Barrel totals and consecutive weapon-only waves must be achieved within one run. Test Range is excluded.',
+    'badges.loading': 'Loading badges...', 'badges.syncError': 'Badge sync failed. Refresh to retry.', 'badges.artError': 'Artwork unavailable. Refresh to retry.',
+    'badges.collected': '{count} / {total} available badges earned', 'badges.view': 'VIEW BADGES ({count})',
+    'badges.earned': 'Earned {date}', 'badges.locked': 'NOT YET EARNED', 'badges.unavailable': 'UNAVAILABLE — crate power-ups are coming later',
     'statistics.title': 'STATISTICS / ACCOUNT', 'statistics.anonymous': 'Anonymous profile — this browser only', 'statistics.signedIn': 'Signed in as {name}',
     'statistics.note': 'Test Range is excluded. Anonymous statistics stay in this browser; account statistics are separate. Sign in before starting a run.',
     'statistics.mock': 'Local development mock only. Use a test password, never a real password.',
@@ -494,7 +1030,7 @@ const translations = {
     'map.desert': 'DESERT FRONT', 'map.valley': 'GREEN VALLEY', 'map.canyon': 'RED ZONE'
   },
   tr: {
-    'scores.title': 'DÜNYA İLK 10', 'scores.notice': 'Giriş yapan oyuncuların tamamlanan uçuşlardaki en iyi puanı ve çağrı adı istatistikler eşitlendiğinde otomatik yayınlanır. Anonim uçuşlar yerel kalır.', 'scores.refresh': 'PUANLARI YENİLE',
+    'scores.title': 'DÜNYA İLK 10', 'scores.notice': 'Giriş yapan oyuncuların tamamlanan uçuşlardaki en iyi puanı, çağrı adı ve kazanılan rozetleri istatistikler eşitlendiğinde otomatik yayınlanır. Anonim uçuşlar yerel kalır.', 'scores.refresh': 'PUANLARI YENİLE',
     'scores.loading': 'Puanlar yükleniyor...', 'scores.empty': 'Henüz puan yok.', 'scores.unavailable': 'Puanlara ulaşılamıyor. Daha sonra yenile.', 'scores.sending': 'Puan gönderiliyor...',
     'scores.saved': 'Puan gönderildi.', 'scores.limited': 'Sunucu meşgul. Gönderim sınırı nedeniyle puan gönderilemedi.', 'scores.uncertain': 'Gönderim doğrulanamadı. Kontrol etmek için listeyi yenile; otomatik tekrar yapılmadı.',
     'callsign.sessionOnly': 'Tarayıcı depolaması kullanılamıyor. Çağrı adı yalnızca bu oturum için saklandı.',
@@ -502,6 +1038,11 @@ const translations = {
     'callsign.note': '2–16 karakter: harf, rakam, boşluk, _ veya -. Bu tarayıcıya kaydedilir. Yalnızca puan gönderdiğinde yayınlanır.',
     'callsign.invalid': 'Harf veya rakamla başlayan 2–16 karakter gir. Harf, rakam, boşluk, _ veya - kullan.',
     'scores.hall': 'ŞEREF TABLOSU', 'scores.close': 'Şeref tablosunu kapat',
+    'badges.title': 'ROZETLERİN', 'badges.signIn': 'Kalıcı rozetler kazanmak ve farklı cihazlarda kullanmak için uçuş öncesi giriş yap.',
+    'badges.note': 'Rozetler kalıcıdır ve herkese açıktır. Fıçı sayıları ve yalnızca tek silahla art arda geçilen dalgalar tek uçuşta tamamlanmalıdır. Test alanı sayılmaz.',
+    'badges.loading': 'Rozetler yükleniyor...', 'badges.syncError': 'Rozet eşitleme başarısız. Yenileyerek tekrar dene.', 'badges.artError': 'Görsel yüklenemedi. Yenileyerek tekrar dene.',
+    'badges.collected': '{count} / {total} mevcut rozet kazanıldı', 'badges.view': 'ROZETLERİ GÖR ({count})',
+    'badges.earned': 'Kazanılma: {date}', 'badges.locked': 'HENÜZ KAZANILMADI', 'badges.unavailable': 'KULLANILAMIYOR — sandık güçlendirmeleri daha sonra gelecek',
     'statistics.title': 'İSTATİSTİK / HESAP', 'statistics.anonymous': 'Anonim profil — yalnızca bu tarayıcı', 'statistics.signedIn': 'Giriş yapılan hesap: {name}',
     'statistics.note': 'Test alanı sayılmaz. Anonim istatistikler bu tarayıcıda kalır; hesap istatistikleri ayrıdır. Uçuşa başlamadan giriş yap.',
     'statistics.mock': 'Yalnızca yerel geliştirme sunucusu. Gerçek şifreni kullanma.',
@@ -572,7 +1113,7 @@ const translations = {
     'map.desert': 'ÇÖL HATTI', 'map.valley': 'YEŞİL VADİ', 'map.canyon': 'KIZIL BÖLGE'
   },
   de: {
-    'scores.title': 'WELTWEITE TOP 10', 'scores.notice': 'Beste Punkte abgeschlossener Einsätze und Rufnamen angemeldeter Spieler werden bei der Synchronisierung automatisch veröffentlicht. Anonyme Einsätze bleiben lokal.', 'scores.refresh': 'BESTENLISTE AKTUALISIEREN',
+    'scores.title': 'WELTWEITE TOP 10', 'scores.notice': 'Beste Punkte abgeschlossener Einsätze, Rufnamen und verdiente Abzeichen angemeldeter Spieler werden bei der Synchronisierung automatisch veröffentlicht. Anonyme Einsätze bleiben lokal.', 'scores.refresh': 'BESTENLISTE AKTUALISIEREN',
     'scores.loading': 'Punkte werden geladen...', 'scores.empty': 'Noch keine Punkte.', 'scores.unavailable': 'Bestenliste nicht verfügbar. Später erneut laden.', 'scores.sending': 'Punkte werden gesendet...',
     'scores.saved': 'Punkte gesendet.', 'scores.limited': 'Server ausgelastet. Punkte wegen Anfragelimit nicht gesendet.', 'scores.uncertain': 'Übermittlung nicht bestätigt. Liste zur Prüfung aktualisieren; kein automatischer Neuversuch.',
     'callsign.sessionOnly': 'Browserspeicher nicht verfügbar. Rufname nur für diese Sitzung gespeichert.',
@@ -580,6 +1121,11 @@ const translations = {
     'callsign.note': '2–16 Zeichen: Buchstaben, Zahlen, Leerzeichen, _ oder -. In diesem Browser gespeichert. Veröffentlichung nur beim Senden von Punkten.',
     'callsign.invalid': 'Gib 2–16 Zeichen ein, beginnend mit einem Buchstaben oder einer Zahl. Erlaubt: Buchstaben, Zahlen, Leerzeichen, _ oder -.',
     'scores.hall': 'RUHMESHALLE', 'scores.close': 'Ruhmeshalle schließen',
+    'badges.title': 'DEINE ABZEICHEN', 'badges.signIn': 'Melde dich vor dem Flug an, um dauerhafte Abzeichen auf allen Geräten zu verdienen.',
+    'badges.note': 'Abzeichen sind dauerhaft und öffentlich. Fasszahlen und aufeinanderfolgende Wellen mit nur einer Waffe gelten innerhalb eines Einsatzes. Das Testgelände zählt nicht.',
+    'badges.loading': 'Abzeichen werden geladen...', 'badges.syncError': 'Abzeichen konnten nicht synchronisiert werden. Zum Wiederholen aktualisieren.', 'badges.artError': 'Grafik nicht verfügbar. Zum Wiederholen aktualisieren.',
+    'badges.collected': '{count} / {total} verfügbare Abzeichen verdient', 'badges.view': 'ABZEICHEN ANSEHEN ({count})',
+    'badges.earned': 'Verdient am {date}', 'badges.locked': 'NOCH NICHT VERDIENT', 'badges.unavailable': 'NICHT VERFÜGBAR — Kisten-Power-ups kommen später',
     'statistics.title': 'STATISTIK / KONTO', 'statistics.anonymous': 'Anonymes Profil — nur dieser Browser', 'statistics.signedIn': 'Angemeldet als {name}',
     'statistics.note': 'Der Testbereich zählt nicht. Anonyme Statistiken bleiben im Browser; Kontostatistiken sind getrennt. Vor dem Start anmelden.',
     'statistics.mock': 'Nur lokaler Entwicklungsserver. Kein echtes Passwort verwenden.',
@@ -650,7 +1196,7 @@ const translations = {
     'map.desert': 'WÜSTENFRONT', 'map.valley': 'GRÜNES TAL', 'map.canyon': 'ROTE ZONE'
   },
   es: {
-    'scores.title': 'TOP 10 GLOBAL', 'scores.notice': 'Al sincronizar, se publican automáticamente el indicativo y la mejor puntuación de partidas terminadas de jugadores conectados. Las partidas anónimas quedan locales.', 'scores.refresh': 'ACTUALIZAR PUNTUACIONES',
+    'scores.title': 'TOP 10 GLOBAL', 'scores.notice': 'Al sincronizar, se publican automáticamente el indicativo, la mejor puntuación de partidas terminadas y las insignias ganadas de jugadores conectados. Las partidas anónimas quedan locales.', 'scores.refresh': 'ACTUALIZAR PUNTUACIONES',
     'scores.loading': 'Cargando puntuaciones...', 'scores.empty': 'Todavía no hay puntuaciones.', 'scores.unavailable': 'Puntuaciones no disponibles. Actualiza más tarde.', 'scores.sending': 'Enviando puntuación...',
     'scores.saved': 'Puntuación enviada.', 'scores.limited': 'Servidor ocupado. No se envió la puntuación por el límite de solicitudes.', 'scores.uncertain': 'No se pudo confirmar el envío. Actualiza la lista para comprobarlo; no se reintentó automáticamente.',
     'callsign.sessionOnly': 'Almacenamiento no disponible. El indicativo se conserva solo durante esta sesión.',
@@ -658,6 +1204,11 @@ const translations = {
     'callsign.note': '2–16 caracteres: letras, números, espacios, _ o -. Se guarda en este navegador. Solo se publica al enviar una puntuación.',
     'callsign.invalid': 'Introduce 2–16 caracteres, empezando por una letra o un número. Usa letras, números, espacios, _ o -.',
     'scores.hall': 'SALÓN DE LA FAMA', 'scores.close': 'Cerrar salón de la fama',
+    'badges.title': 'TUS INSIGNIAS', 'badges.signIn': 'Inicia sesión antes de volar para ganar insignias permanentes en todos tus dispositivos.',
+    'badges.note': 'Las insignias son permanentes y públicas. Los barriles y las oleadas consecutivas con una sola arma deben lograrse en una partida. El campo de pruebas no cuenta.',
+    'badges.loading': 'Cargando insignias...', 'badges.syncError': 'No se pudieron sincronizar las insignias. Actualiza para reintentar.', 'badges.artError': 'Imagen no disponible. Actualiza para reintentar.',
+    'badges.collected': '{count} / {total} insignias disponibles ganadas', 'badges.view': 'VER INSIGNIAS ({count})',
+    'badges.earned': 'Ganada el {date}', 'badges.locked': 'AÚN NO GANADA', 'badges.unavailable': 'NO DISPONIBLE — los potenciadores de cajas llegarán después',
     'statistics.title': 'ESTADÍSTICAS / CUENTA', 'statistics.anonymous': 'Perfil anónimo — solo este navegador', 'statistics.signedIn': 'Sesión iniciada como {name}',
     'statistics.note': 'El campo de pruebas no cuenta. Las estadísticas anónimas quedan en el navegador; las de cuenta son independientes. Inicia sesión antes de jugar.',
     'statistics.mock': 'Solo servidor local de desarrollo. No uses una contraseña real.',
@@ -728,7 +1279,7 @@ const translations = {
     'map.desert': 'FRENTE DEL DESIERTO', 'map.valley': 'VALLE VERDE', 'map.canyon': 'ZONA ROJA'
   },
   fr: {
-    'scores.title': 'TOP 10 MONDIAL', 'scores.notice': 'Le meilleur score des parties terminées et l’indicatif des joueurs connectés sont publiés automatiquement lors de la synchronisation. Les parties anonymes restent locales.', 'scores.refresh': 'ACTUALISER LES SCORES',
+    'scores.title': 'TOP 10 MONDIAL', 'scores.notice': 'Le meilleur score des parties terminées, l’indicatif et les insignes gagnés des joueurs connectés sont publiés automatiquement lors de la synchronisation. Les parties anonymes restent locales.', 'scores.refresh': 'ACTUALISER LES SCORES',
     'scores.loading': 'Chargement des scores...', 'scores.empty': 'Aucun score pour le moment.', 'scores.unavailable': 'Scores indisponibles. Réessayez plus tard.', 'scores.sending': 'Envoi du score...',
     'scores.saved': 'Score envoyé.', 'scores.limited': 'Serveur occupé. Score non envoyé en raison de la limite de requêtes.', 'scores.uncertain': 'Envoi non confirmé. Actualisez la liste pour vérifier ; aucune nouvelle tentative automatique.',
     'callsign.sessionOnly': 'Stockage indisponible. Indicatif conservé uniquement pour cette session.',
@@ -736,6 +1287,11 @@ const translations = {
     'callsign.note': '2–16 caractères : lettres, chiffres, espaces, _ ou -. Enregistré dans ce navigateur. Publié uniquement lors de l’envoi d’un score.',
     'callsign.invalid': 'Saisissez 2–16 caractères, en commençant par une lettre ou un chiffre. Utilisez des lettres, chiffres, espaces, _ ou -.',
     'scores.hall': 'TEMPLE DE LA RENOMMÉE', 'scores.close': 'Fermer le temple de la renommée',
+    'badges.title': 'VOS INSIGNES', 'badges.signIn': 'Connectez-vous avant de voler pour gagner des insignes permanents sur tous vos appareils.',
+    'badges.note': 'Les insignes sont permanents et publics. Les barils et les vagues consécutives avec une seule arme doivent être accomplis dans une partie. Le terrain d’essai est exclu.',
+    'badges.loading': 'Chargement des insignes...', 'badges.syncError': 'Échec de synchronisation des insignes. Actualisez pour réessayer.', 'badges.artError': 'Image indisponible. Actualisez pour réessayer.',
+    'badges.collected': '{count} / {total} insignes disponibles gagnés', 'badges.view': 'VOIR LES INSIGNES ({count})',
+    'badges.earned': 'Gagné le {date}', 'badges.locked': 'PAS ENCORE GAGNÉ', 'badges.unavailable': 'INDISPONIBLE — les bonus des caisses arriveront plus tard',
     'statistics.title': 'STATISTIQUES / COMPTE', 'statistics.anonymous': 'Profil anonyme — ce navigateur uniquement', 'statistics.signedIn': 'Connecté en tant que {name}',
     'statistics.note': 'Le terrain de test est exclu. Les statistiques anonymes restent dans le navigateur ; celles du compte sont séparées. Connectez-vous avant de jouer.',
     'statistics.mock': 'Serveur local de développement uniquement. N’utilisez pas de vrai mot de passe.',
@@ -4685,6 +5241,8 @@ function createUpgrades(runtime) {
     $('help-open').title = t('help.label');
     $('help-version').textContent = t('help.version', { version: GAME_VERSION, revision: GAME_REVISION });
     updatePilotLabel();
+    runtime.renderBadges?.();
+    runtime.renderHallScores?.();
     $('volume').value = settings.volume * 100; $('volume-value').textContent = `${Math.round(settings.volume * 100)}%`;
     ['music', 'shake', 'effects'].forEach(id => $(id).checked = settings[id]);
     $('sound-toggle').setAttribute('aria-pressed', String(settings.muted)); $('sound-toggle').setAttribute('aria-label', t(settings.muted ? 'nav.soundOn' : 'nav.soundOff')); $('sound-toggle').title = `${t(settings.muted ? 'nav.soundOn' : 'nav.soundOff')} (M)`;
@@ -4693,10 +5251,12 @@ function createUpgrades(runtime) {
   function toggleMute() { settings.muted = !settings.muted; sound.init(); sound.configure(); saveSettings(); updateSettingsUI(); }
   function openSettings(view = 'settings') {
     if (dialog.open && view !== 'account') return;
+    runtime.hideBadgeZoom?.();
     const help = view === 'help';
     const account = view === 'account';
     const hall = view === 'hall';
     const statistics = view === 'statistics';
+    dialog.classList.toggle('hall-dialog', hall);
     $('settings-content').hidden = help || account || hall || statistics; $('help-content').hidden = !help; $('account-content').hidden = !account; $('hall-content').hidden = !hall; $('statistics-content').hidden = !statistics;
     const kicker = account ? 'account.title' : statistics ? 'statistics.title' : hall ? 'scores.hall' : help ? 'manual.title' : 'settings.kicker', close = hall ? 'scores.close' : help ? 'help.close' : 'settings.close';
     $('dialog-kicker').dataset.i18n = kicker;
@@ -4771,17 +5331,249 @@ $('touch-dash').addEventListener('pointerdown',event=>{event.preventDefault();g.
   return {pointerPosition};
 }
 
+// game/badges.js
+
+function validBadgeAwards(awards) {
+    return Array.isArray(awards) && awards.length <= BADGE_RULES.length
+        && new Set(awards.map(award => award?.id)).size === awards.length
+        && awards.every(award => award && BADGE_RULES.some(rule => rule.id === award.id)
+            && Number.isSafeInteger(award.earnedAt) && award.earnedAt >= 0 && award.earnedAt <= 8_640_000_000_000);
+}
+
+function createBadges(runtime) {
+    const { $, settings, t } = runtime;
+    const rules = new Map(BADGE_RULES.map(rule => [rule.id, rule]));
+    const cache = new Map(), waiting = new Map();
+    let modulePromise, accountId = null, awards = null, syncState = '', rendered = '';
+    let zoom = null;
+    const zoomPreview = document.createElement('div');
+    zoomPreview.className = 'badge-zoom';
+    zoomPreview.hidden = true;
+    zoomPreview.setAttribute('aria-hidden', 'true');
+    runtime.dialog.append(zoomPreview);
+    const observer = new IntersectionObserver(entries => {
+        for (const entry of entries) {
+            if (!entry.isIntersecting) continue;
+            observer.unobserve(entry.target);
+            const draw = waiting.get(entry.target);
+            waiting.delete(entry.target);
+            void draw?.();
+        }
+    });
+    const translate = labels => labels[settings.language] ?? labels.en ?? '';
+    function pruneThumbnails() {
+        if (zoom && !zoom.frame.isConnected) hideBadgeZoom();
+        for (const target of waiting.keys()) {
+            if (target.isConnected) continue;
+            observer.unobserve(target);
+            waiting.delete(target);
+        }
+    }
+    function thumbnail(id, locale, size) {
+        const key = `${id}/${locale}/${size}`;
+        if (!cache.has(key)) {
+            if (!modulePromise) {
+                modulePromise = import(new URL('assets/badges/badge.js', document.baseURI).href)
+                    .catch(error => { modulePromise = null; throw error; });
+            }
+            const promise = modulePromise
+                .then(({ Badge }) => new Badge({ ...BADGE_MAPPING[id], id }).draw(locale, { width: size, height: size }))
+                .catch(error => { cache.delete(key); throw error; });
+            cache.set(key, promise);
+        }
+        return cache.get(key);
+    }
+    function copyThumbnail(source) {
+        const canvas = document.createElement('canvas');
+        canvas.width = source.width; canvas.height = source.height;
+        canvas.lang = source.lang;
+        canvas.setAttribute('role', 'img');
+        canvas.setAttribute('aria-label', source.getAttribute('aria-label'));
+        const context = canvas.getContext('2d');
+        if (!context) throw new Error('Could not create a badge thumbnail context');
+        context.drawImage(source, 0, 0);
+        return canvas;
+    }
+    function hideBadgeZoom() {
+        zoom = null;
+        zoomPreview.hidden = true;
+        zoomPreview.replaceChildren();
+    }
+    function earnedLabel(award) {
+        return t('badges.earned', {
+            date: new Date(award.earnedAt * 1000).toLocaleDateString(settings.language)
+        });
+    }
+    async function showBadgeZoom(frame, id, locale, award) {
+        if (!runtime.dialog.open || $('hall-content').hidden || !frame.isConnected || locale !== settings.language) return;
+        const current = { frame, locale };
+        zoom = current;
+        const image = document.createElement('div'), description = document.createElement('p'), date = document.createElement('time');
+        image.className = 'badge-zoom-artwork';
+        image.textContent = t('badges.loading');
+        description.className = 'badge-zoom-description';
+        description.textContent = translate(BADGE_MAPPING[id].description);
+        date.className = 'badge-zoom-date';
+        date.dateTime = new Date(award.earnedAt * 1000).toISOString();
+        date.textContent = earnedLabel(award);
+        zoomPreview.replaceChildren(image, date, description);
+        zoomPreview.hidden = false;
+        const rect = frame.getBoundingClientRect(), preview = zoomPreview.getBoundingClientRect();
+        const margin = 16, width = document.documentElement.clientWidth, height = window.innerHeight;
+        let left = rect.right + margin;
+        if (left + preview.width > width - margin) left = rect.left - preview.width - margin;
+        if (left < margin) left = rect.left + rect.width / 2 - preview.width / 2;
+        zoomPreview.style.left = `${Math.max(margin, Math.min(left, width - preview.width - margin))}px`;
+        zoomPreview.style.top = `${Math.max(margin, Math.min(rect.top + rect.height / 2 - preview.height / 2, height - preview.height - margin))}px`;
+        try {
+            const source = await thumbnail(id, locale, 640);
+            if (zoom !== current || !frame.isConnected) return;
+            image.replaceChildren(copyThumbnail(source));
+        } catch (error) {
+            console.warn(`Unable to enlarge badge ${id}`, error);
+            if (zoom === current) image.textContent = t('badges.artError');
+        }
+    }
+    function artwork(id, size, award) {
+        const frame = document.createElement('div'), locale = settings.language;
+        frame.className = 'badge-artwork';
+        frame.style.width = frame.style.height = `${size}px`;
+        frame.tabIndex = 0;
+        frame.setAttribute('role', 'img');
+        frame.setAttribute('aria-label', [translate(BADGE_MAPPING[id].name), translate(BADGE_MAPPING[id].description)].filter(Boolean).join('. '));
+        frame.addEventListener('pointerenter', event => {
+            if (event.pointerType !== 'touch') void showBadgeZoom(frame, id, locale, award);
+        });
+        frame.addEventListener('pointerleave', () => {
+            if (zoom?.frame === frame && document.activeElement !== frame) hideBadgeZoom();
+        });
+        frame.addEventListener('focus', () => void showBadgeZoom(frame, id, locale, award));
+        frame.addEventListener('blur', () => {
+            if (zoom?.frame === frame) hideBadgeZoom();
+        });
+        waiting.set(frame, async () => {
+            try {
+                const source = await thumbnail(id, locale, size);
+                if (!frame.isConnected || locale !== settings.language) return;
+                frame.replaceChildren(copyThumbnail(source));
+            } catch (error) {
+                console.warn(`Unable to render badge ${id}`, error);
+                if (frame.isConnected && locale === settings.language) {
+                    frame.classList.add('badge-artwork-error');
+                    frame.textContent = t('badges.artError');
+                }
+            }
+        });
+        observer.observe(frame);
+        return frame;
+    }
+    function badgeCard(id, award) {
+        const definition = BADGE_MAPPING[id], rule = rules.get(id);
+        const card = document.createElement('article'), name = document.createElement('h4');
+        const state = document.createElement('small');
+        card.className = `badge-card${award ? ' earned' : ' locked'}`;
+        name.textContent = translate(definition.name);
+        state.textContent = award ? earnedLabel(award) : t(rule ? 'badges.locked' : 'badges.unavailable');
+        if (award) card.append(artwork(id, 128, award));
+        card.append(name, state);
+        return card;
+    }
+    function renderBadges(force = false) {
+        if (zoom && zoom.locale !== settings.language) hideBadgeZoom();
+        if ($('hall-content').hidden || !runtime.dialog.open) return;
+        const signature = JSON.stringify([accountId, settings.language, awards]);
+        $('badges-note').textContent = t(accountId ? 'badges.note' : 'badges.signIn');
+        $('badges-status').textContent = accountId ? t(syncState === 'error' ? 'badges.syncError'
+            : syncState === 'loading' || awards === null ? 'badges.loading' : 'badges.collected', {
+                count: awards?.length ?? 0, total: BADGE_RULES.length
+            }) : '';
+        if (!force && signature === rendered) return;
+        rendered = signature;
+        const list = $('your-badges');
+        list.replaceChildren();
+        if (accountId && awards !== null) {
+            const acquired = new Map(awards.map(award => [award.id, award]));
+            for (const id of Object.keys(BADGE_MAPPING)) list.append(badgeCard(id, acquired.get(id)));
+        }
+        pruneThumbnails();
+    }
+    function updateBadgeAccount(id) {
+        if (accountId !== id) {
+            accountId = id; awards = null; syncState = ''; rendered = '';
+            $('your-badges').replaceChildren();
+            pruneThumbnails();
+        }
+        renderBadges();
+    }
+    function setBadgeAwards(id, incoming) {
+        if (id !== accountId) return false;
+        if (!validBadgeAwards(incoming)) throw new Error('Invalid badge awards response');
+        const next = incoming.map(award => ({ id: award.id, earnedAt: award.earnedAt })).sort((a, b) => a.id.localeCompare(b.id));
+        const changed = awards !== null && JSON.stringify(awards) !== JSON.stringify(next);
+        awards = next; syncState = ''; renderBadges();
+        return changed;
+    }
+    function setBadgeSyncState(state) { syncState = state; renderBadges(); }
+    function addScoreBadges(row, incoming) {
+        if (!incoming.length) return;
+        const ranked = [...incoming].sort((a, b) => b.earnedAt - a.earnedAt || a.id.localeCompare(b.id));
+        const previews = document.createElement('div');
+        previews.className = 'badge-previews';
+        for (const award of ranked.slice(0, 3)) previews.append(artwork(award.id, 48, award));
+        const details = document.createElement('details'), summary = document.createElement('summary');
+        details.className = 'pilot-badges';
+        summary.textContent = t('badges.view', { count: incoming.length });
+        details.append(summary);
+        details.addEventListener('toggle', () => {
+            if (!details.open && zoom && details.contains(zoom.frame)) hideBadgeZoom();
+            if (!details.open || details.childElementCount > 1) return;
+            const collection = document.createElement('div');
+            collection.className = 'badge-collection';
+            for (const award of ranked) collection.append(badgeCard(award.id, award));
+            details.append(collection);
+            pruneThumbnails();
+        });
+        const heading = row.querySelector('.hall-score-heading');
+        heading.insertBefore(previews, heading.lastElementChild);
+        row.append(details);
+    }
+    runtime.dialog.addEventListener('close', hideBadgeZoom);
+    runtime.dialog.addEventListener('scroll', hideBadgeZoom, true);
+    window.addEventListener('resize', hideBadgeZoom);
+    return { updateBadgeAccount, setBadgeAwards, setBadgeSyncState, renderBadges, addScoreBadges, pruneThumbnails, hideBadgeZoom };
+}
+
 // game/scores.js
+
 function createScores(runtime){
   const {$,g,settings,t}=runtime,list=$('high-scores'),status=$('scores-status');
   const overView={list,status,refresh:$('scores-refresh'),loading:false};
-  const hallView={list:$('hall-scores'),status:$('hall-status'),refresh:$('hall-refresh'),loading:false};
-  let run=null;
+  const hallView={list:$('hall-scores'),status:$('hall-status'),refresh:$('hall-refresh'),loading:false,pending:false};
+  let run=null,hallScores=[],hallLanguage=null;
+
+  function renderRows(view,entries){
+    if(view===hallView)hallLanguage=settings.language;
+    view.list.replaceChildren();
+    for(const entry of entries.slice(0,10)){
+      const row=document.createElement('li'),name=document.createElement('span'),score=document.createElement('strong');
+      name.textContent=entry.name;score.textContent=entry.score.toLocaleString(settings.language);
+      if(view===hallView){
+        const heading=document.createElement('div');heading.className='hall-score-heading';
+        heading.append(name,score);row.append(heading);
+        runtime.addScoreBadges(row,entry.badges);
+      }else row.append(name,score);
+      view.list.append(row);
+    }
+    runtime.pruneThumbnails();
+  }
+  function renderHallScores(){
+    if(hallLanguage!==settings.language&&!$('hall-content').hidden&&runtime.dialog.open)renderRows(hallView,hallScores);
+  }
 
   async function loadScores(view=overView){
-    if(view.loading)return;
+    if(view.loading){if(view===hallView)view.pending=true;return;}
     view.loading=true;view.refresh.disabled=true;
-    const {list,status}=view;
+    const {status}=view;
     const current=run;
     status.textContent=t('scores.loading');
     const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),8000);
@@ -4789,14 +5581,10 @@ function createScores(runtime){
       const response=await fetch(`${runtime.statisticsApiUrl}/scores?limit=10`,{signal:controller.signal,cache:'no-store'});
       if(!response.ok)throw new Error(`Score lookup failed: HTTP ${response.status}`);
       const data=await response.json();
-      if(!Array.isArray(data.scores)||!data.scores.every(item=>item&&typeof item.name==='string'&&item.name.length<=128&&Number.isSafeInteger(item.score)&&item.score>=0))throw new Error('Invalid leaderboard response');
+      if(!Array.isArray(data.scores)||!data.scores.every(item=>item&&typeof item.name==='string'&&item.name.length<=128&&Number.isSafeInteger(item.score)&&item.score>=0&&validBadgeAwards(item.badges)))throw new Error('Invalid leaderboard response');
       if(view===overView&&current!==run)return;
-      list.replaceChildren();
-      for(const entry of data.scores.slice(0,10)){
-        const row=document.createElement('li'),name=document.createElement('span'),score=document.createElement('strong');
-        name.textContent=entry.name;score.textContent=entry.score.toLocaleString(settings.language);
-        row.append(name,score);list.append(row);
-      }
+      if(view===hallView)hallScores=data.scores;
+      renderRows(view,data.scores);
       status.textContent=data.scores.length?'':t('scores.empty');
     }catch(error){
       console.warn('Unable to load leaderboard',error);
@@ -4804,6 +5592,7 @@ function createScores(runtime){
     }finally{
       clearTimeout(timeout);view.loading=false;view.refresh.disabled=false;
       if(view===overView&&current!==run&&g.state==='over')void loadScores();
+      if(view===hallView&&view.pending){view.pending=false;void loadScores(view);}
     }
   }
 
@@ -4815,6 +5604,7 @@ function createScores(runtime){
   }
 
   function refreshScores(){
+    if(!$('hall-content').hidden&&runtime.dialog.open)void loadScores(hallView);
     if(g.state!=='over'||g.testRange)return;
     run={};
     void loadScores();
@@ -4823,14 +5613,22 @@ function createScores(runtime){
   $('scores-refresh').addEventListener('click',()=>void loadScores());
   $('hall-open').addEventListener('click',()=>{
     runtime.openSettings('hall');
+    renderHallScores();
+    runtime.renderBadges(true);
+    void runtime.syncStatistics();
     void loadScores(hallView);
   });
-  $('hall-refresh').addEventListener('click',()=>void loadScores(hallView));
+  $('hall-refresh').addEventListener('click',()=>{
+    runtime.renderBadges(true);
+    void runtime.syncStatistics();
+    void loadScores(hallView);
+  });
   $('hall-done').addEventListener('click',()=>runtime.closeSettings());
-  return {showScores,refreshScores};
+  return {showScores,refreshScores,renderHallScores};
 }
 
 // game/statistics.js
+
 const STATISTICS_KEY = 'blackout.statistics';
 const STATISTICS_SESSION_KEY = 'blackout.session';
 const STATISTICS_METRICS = ['flightTime', 'barrelsDestroyed', 'cratesDestroyed', 'powerupsCollected', 'cannonShots', 'rocketsFired', 'missilesAvoided', 'damageTaken', 'completedWaves', 'damageFreeWaves', 'lowHealthWaves', 'cannonOnlyWaves', 'rocketOnlyWaves'];
@@ -4905,6 +5703,7 @@ function createStatistics(runtime) {
         return result;
     }
     function renderStatistics() {
+        runtime.updateBadgeAccount(account?.id ?? null);
         runtime.updatePilotLabel();
         $('statistics-profile').textContent = account ? t('statistics.signedIn', { name: account.username }) : t('statistics.anonymous');
         $('statistics-auth').hidden = Boolean(account);
@@ -4952,11 +5751,13 @@ function createStatistics(runtime) {
         if (!account) return;
         if (syncing) { syncPending = true; return; }
         syncPending = false;
-        let succeeded = false, finishedUploaded = false;
+        let succeeded = false, finishedUploaded = false, badgesChanged = false;
+        const syncAccount = account, currentProfile = profile();
         syncing = true; status.textContent = t('statistics.syncing'); renderStatistics();
+        runtime.setBadgeSyncState('loading');
         try {
             // PUT replaces a run snapshot; retries never add its counters twice.
-            for (const run of profile().runs) {
+            for (const run of currentProfile.runs) {
                 if (run.syncedSequence === run.sequence) continue;
                 const snapshot = JSON.parse(JSON.stringify(run));
                 delete snapshot.syncedSequence;
@@ -4965,21 +5766,24 @@ function createStatistics(runtime) {
                 run.syncedSequence = snapshot.sequence; persist();
             }
             const data = await request('/statistics');
-            if (!Array.isArray(data.runs) || !data.runs.every(validStatisticsRun)) throw new Error('Invalid statistics response');
-            const runs = profile().runs;
+            if (!Array.isArray(data.runs) || !data.runs.every(validStatisticsRun) || !validBadgeAwards(data.badges)) throw new Error('Invalid statistics response');
+            if (account !== syncAccount) throw new Error('Account changed during synchronization');
+            const runs = currentProfile.runs;
             for (const incoming of data.runs) {
                 const index = runs.findIndex(run => run.id === incoming.id);
                 if (index < 0) runs.push({ ...incoming, syncedSequence: incoming.sequence });
                 else if (runs[index].sequence < incoming.sequence) runs[index] = { ...incoming, syncedSequence: incoming.sequence };
             }
+            badgesChanged = runtime.setBadgeAwards(syncAccount.id, data.badges);
             persist(); status.textContent = t('statistics.synced');
             succeeded = true;
         } catch (error) {
             console.warn('Unable to synchronize statistics', error);
             status.textContent = t('statistics.syncError');
+            runtime.setBadgeSyncState('error');
         } finally {
             syncing = false; renderStatistics();
-            if (finishedUploaded) runtime.refreshScores();
+            if (finishedUploaded || badgesChanged) runtime.refreshScores();
             if (succeeded && syncPending) void syncStatistics();
         }
     }
@@ -5157,7 +5961,7 @@ function createStatistics(runtime) {
     });
     window.addEventListener('pagehide', () => checkpoint());
     window.addEventListener('online', () => void syncStatistics());
-    return { statisticsApiUrl: api, startStatisticsRun, endStatisticsRun, startStatisticsWave, completeStatisticsWave, recordStatistics, recordStatisticsDamage, updateStatistics, renderStatistics, ensurePlayerIdentity, initializePlayerSession };
+    return { statisticsApiUrl: api, syncStatistics, startStatisticsRun, endStatisticsRun, startStatisticsWave, completeStatisticsWave, recordStatistics, recordStatisticsDamage, updateStatistics, renderStatistics, ensurePlayerIdentity, initializePlayerSession };
 }
 
 // game.js
@@ -5168,6 +5972,7 @@ Object.assign(runtime, createWaves(runtime));
 Object.assign(runtime, createLoop(runtime));
 Object.assign(runtime, createCombat(runtime));
 Object.assign(runtime, createUpgrades(runtime));
+Object.assign(runtime, createBadges(runtime));
 Object.assign(runtime, createScores(runtime));
 Object.assign(runtime, createStatistics(runtime));
 Object.assign(runtime, createInput(runtime));

@@ -82,6 +82,8 @@ export function createUpgrades(runtime) {
     $('help-open').title = t('help.label');
     $('help-version').textContent = t('help.version', { version: GAME_VERSION, revision: GAME_REVISION });
     updatePilotLabel();
+    runtime.renderBadges?.();
+    runtime.renderHallScores?.();
     $('volume').value = settings.volume * 100; $('volume-value').textContent = `${Math.round(settings.volume * 100)}%`;
     ['music', 'shake', 'effects'].forEach(id => $(id).checked = settings[id]);
     $('sound-toggle').setAttribute('aria-pressed', String(settings.muted)); $('sound-toggle').setAttribute('aria-label', t(settings.muted ? 'nav.soundOn' : 'nav.soundOff')); $('sound-toggle').title = `${t(settings.muted ? 'nav.soundOn' : 'nav.soundOff')} (M)`;
@@ -90,10 +92,12 @@ export function createUpgrades(runtime) {
   function toggleMute() { settings.muted = !settings.muted; sound.init(); sound.configure(); saveSettings(); updateSettingsUI(); }
   function openSettings(view = 'settings') {
     if (dialog.open && view !== 'account') return;
+    runtime.hideBadgeZoom?.();
     const help = view === 'help';
     const account = view === 'account';
     const hall = view === 'hall';
     const statistics = view === 'statistics';
+    dialog.classList.toggle('hall-dialog', hall);
     $('settings-content').hidden = help || account || hall || statistics; $('help-content').hidden = !help; $('account-content').hidden = !account; $('hall-content').hidden = !hall; $('statistics-content').hidden = !statistics;
     const kicker = account ? 'account.title' : statistics ? 'statistics.title' : hall ? 'scores.hall' : help ? 'manual.title' : 'settings.kicker', close = hall ? 'scores.close' : help ? 'help.close' : 'settings.close';
     $('dialog-kicker').dataset.i18n = kicker;

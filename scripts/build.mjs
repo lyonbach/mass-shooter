@@ -12,6 +12,20 @@ const revision = gitRevision.status === 0 ? gitRevision.stdout.trim() : 'unversi
 if (gitRevision.status !== 0) console.warn('Git revision unavailable; marking this build as unversioned.', gitRevision.error?.message ?? gitRevision.stderr.trim());
 await writeFile(new URL('version-data.js', root), `// Generated from package.json and Git by scripts/build.mjs. Do not edit.\nexport const GAME_VERSION = ${JSON.stringify(version)};\nexport const GAME_REVISION = ${JSON.stringify(revision)};\n`);
 await buildSounds(root);
+const badgeMapping = JSON.parse(await readFile(new URL('assets/badges/badge_mapping.json', root), 'utf8'));
+const badgeRules = JSON.parse(await readFile(new URL('server/badge-rules.json', root), 'utf8'));
+const lambdaSource = await readFile(new URL('server/lambda.py', root), 'utf8');
+const embeddedBadgeRules = lambdaSource.match(/^BADGE_RULES = (\[[\s\S]*?^\])/m)?.[1];
+if (!embeddedBadgeRules || JSON.stringify(JSON.parse(embeddedBadgeRules)) !== JSON.stringify(badgeRules))
+  throw new Error('Lambda BADGE_RULES must match server/badge-rules.json');
+const badgeIds = new Set();
+for (const rule of badgeRules) {
+  if (!Object.hasOwn(badgeMapping, rule.id) || badgeIds.has(rule.id) ||
+    !['barrelsDestroyed', 'lowHealthWaves', 'damageFreeWaves', 'bestCannonStreak', 'bestRocketStreak'].includes(rule.metric) ||
+    !Number.isSafeInteger(rule.threshold) || rule.threshold < 1) throw new Error(`Invalid badge rule: ${rule.id}`);
+  badgeIds.add(rule.id);
+}
+await writeFile(new URL('badge-data.js', root), `// Generated from badge mapping and server rules by scripts/build.mjs. Do not edit.\nexport const BADGE_MAPPING = ${JSON.stringify(badgeMapping, null, 2)};\nexport const BADGE_RULES = ${JSON.stringify(badgeRules, null, 2)};\n`);
 const csv = (await readFile(new URL('enemies.csv', root), 'utf8')).trim().split(/\r?\n/);
 const columns = csv.shift().split(',');
 const expected = 'type,health,healthPerWave,speed,speedMultiplier,points,radius,scale,stopDistance,contactDamage,spawnWave,spawnModulo,spawnRemainder,projectileDamage,projectileSpeed,projectileSpeedPerWave,projectileSpeedCap,projectileLife,fireInterval,fireWaveReduction,fireWaveReductionCap,fireRandom,initialCooldown,initialRandom,spread,shotCount,explosionRadius,warningDelay,warningSpread,burstInterval,rocketTurn,rocketAcceleration,rocketMaxSpeed,easyInterval,normalInterval,hardInterval,speedPerWave,speedWaveCap,strafeSpeed,turnRate,turretRate,deathExplosion';
@@ -85,7 +99,7 @@ await writeFile(new URL('enemy-data.js', root), data);
 const audioFiles = ['audio/sound-data.js', 'audio/core/engine.js', 'audio/core/primitives.js', 'audio/core/effect.js',
   'audio/effects/gun-shot.js', 'audio/effects/enemy-shots.js', 'audio/effects/impacts.js', 'audio/effects/explosion.js',
   'audio/effects/rocket.js', 'audio/effects/ui.js', 'audio/effects/rotor.js', 'audio/music/index.js', 'audio/music/player.js', 'audio/index.js'];
-const files = ['version-data.js', 'enemy-data.js', 'level-data.js', 'weapon-data.js', 'i18n.js', 'core.js', 'environment.js', ...audioFiles, 'audio.js', 'renderer.js', 'game/constants.js', 'game/vehicles.js', 'game/guns.js', 'game/state.js', 'game/entities.js', 'game/waves.js', 'game/loop.js', 'game/combat.js', 'game/upgrades.js', 'game/input.js', 'game/scores.js', 'game/statistics.js', 'game.js'];
+const files = ['version-data.js', 'enemy-data.js', 'level-data.js', 'weapon-data.js', 'badge-data.js', 'i18n.js', 'core.js', 'environment.js', ...audioFiles, 'audio.js', 'renderer.js', 'game/constants.js', 'game/vehicles.js', 'game/guns.js', 'game/state.js', 'game/entities.js', 'game/waves.js', 'game/loop.js', 'game/combat.js', 'game/upgrades.js', 'game/input.js', 'game/badges.js', 'game/scores.js', 'game/statistics.js', 'game.js'];
 const modules = [];
 for (const file of files) {
   const source = (await readFile(new URL(file, root), 'utf8'))
