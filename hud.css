@@ -21,6 +21,7 @@
 #statistics-values dd { margin: 0; color: var(--lime); text-align: right; }
 #over-panel { max-height: 100%; overflow-y: auto; box-sizing: border-box; }
 #intro-panel { max-height: 100%; min-height: 0; overflow-y: auto; }
+#intro-title { overflow-wrap: anywhere; }
 #scores-section { margin-top: 24px; padding-top: 18px; border-top: 1px solid #64774a; }
 #scores-title { font-size: 15px; letter-spacing: .08em; }
 .high-scores { max-height: 180px; overflow-y: auto; padding-left: 28px; text-align: left; }

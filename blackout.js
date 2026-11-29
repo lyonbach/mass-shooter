@@ -4,7 +4,7 @@
 // version-data.js
 // Generated from package.json and Git by scripts/build.mjs. Do not edit.
 const GAME_VERSION = "0.1.0";
-const GAME_REVISION = "54a411a";
+const GAME_REVISION = "3f9c141";
 
 // enemy-data.js
 // Generated from enemies.csv by scripts/build.mjs. Do not edit.
@@ -435,7 +435,7 @@ const translations = {
     'account.clearError':'The saved session could not be removed. Clear browser storage to prevent automatic sign-in.',
     'scores.signIn':'Sign in before starting a run to submit its score.',
     'statistics.noBackend':'Account sync is not deployed yet. You can still play anonymously and save local statistics.',
-    'statistics.username':'Username (3–32 letters, numbers, _ or -)','statistics.password':'Test password (10–128 characters)',
+    'statistics.username':'Username (3–32 letters, numbers, _ or -)','statistics.password':'Password (10–128 characters)',
     'statistics.login':'SIGN IN','statistics.register':'CREATE ACCOUNT','statistics.signout':'SIGN OUT','statistics.sync':'SYNC STATISTICS',
     'statistics.syncing':'Connecting…','statistics.synced':'Statistics synchronized.','statistics.syncError':'Sync failed. Statistics remain saved locally; use Sync to retry.',
     'statistics.authError':'Sign-in failed. Check credentials, username availability and the local mock server.',
@@ -454,7 +454,7 @@ const translations = {
     'hud.hull':'HULL STATUS','hud.healthy':'HEALTHY','hud.damaged':'DAMAGED','hud.critical':'CRITICAL','hud.threat':'THREAT LEVEL',
     'hud.wave':'WAVE','hud.scanning':'SCANNING AREA','hud.hostiles':'HOSTILES REMAIN','hud.score':'OPERATION SCORE','hud.best':'BEST','hud.combo':'KILL STREAK',
     'hud.boss':'GOLIATH / ARMORED COMMAND VEHICLE','hud.base':'FORWARD OPERATING BASE','hud.cannonHeat':'CANNON HEAT','hud.dash':'DASH','hud.rocket':'ROCKET',
-    'intro.connected':'PILOT LINK ESTABLISHED','intro.title':'THE NIGHT IS YOURS.<br><em>THE SKY IS YOURS.</em>',
+    'intro.connected':'PILOT LINK ESTABLISHED','intro.title':'THE SKY IS YOURS.','intro.personalized':'MAKE THE SKY YOURS.',
     'intro.text':'You are behind enemy lines. Fly your helicopter and stop the waves. Get stronger with every sortie.',
     'difficulty.label':'Difficulty','difficulty.easy':'ROOKIE','difficulty.normal':'PILOT','difficulty.hard':'ACE',
     'intro.start':'START OPERATION <span>↗</span>','intro.objective':'OBJECTIVE: SURVIVE / COMMANDER EVERY 5 WAVES',
@@ -513,7 +513,7 @@ const translations = {
     'account.clearError':'Kayıtlı oturum silinemedi. Otomatik girişi önlemek için tarayıcı depolamasını temizle.',
     'scores.signIn':'Puanını göndermek için uçuşa başlamadan giriş yap.',
     'statistics.noBackend':'Hesap eşitleme henüz yayında değil. Anonim oynayabilir ve istatistiklerini yerel olarak kaydedebilirsin.',
-    'statistics.username':'Kullanıcı adı (3–32 harf, rakam, _ veya -)','statistics.password':'Test şifresi (10–128 karakter)',
+    'statistics.username':'Kullanıcı adı (3–32 harf, rakam, _ veya -)','statistics.password':'Şifre (10–128 karakter)',
     'statistics.login':'GİRİŞ YAP','statistics.register':'HESAP OLUŞTUR','statistics.signout':'ÇIKIŞ YAP','statistics.sync':'İSTATİSTİKLERİ EŞİTLE',
     'statistics.syncing':'Bağlanılıyor…','statistics.synced':'İstatistikler eşitlendi.','statistics.syncError':'Eşitleme başarısız. İstatistikler yerel kayıtta; tekrar eşitlemeyi dene.',
     'statistics.authError':'Giriş başarısız. Bilgilerini, kullanıcı adını ve yerel sunucuyu kontrol et.',
@@ -532,7 +532,7 @@ const translations = {
     'hud.hull':'GÖVDE DURUMU','hud.healthy':'SAĞLAM','hud.damaged':'HASARLI','hud.critical':'KRİTİK','hud.threat':'TEHDİT SEVİYESİ',
     'hud.wave':'DALGA','hud.scanning':'BÖLGE TARANIYOR','hud.hostiles':'DÜŞMAN KALDI','hud.score':'OPERASYON PUANI','hud.best':'REKOR','hud.combo':'İMHA SERİSİ',
     'hud.boss':'GOLIATH / AĞIR ZIRHLI KOMUTA ARACI','hud.base':'İLERİ HAREKÂT ÜSSÜ','hud.cannonHeat':'TOP ISISI','hud.dash':'KAÇIŞ','hud.rocket':'ROKET',
-    'intro.connected':'PİLOT BAĞLANTISI KURULDU','intro.title':'GECE SENİN.<br><em>GÖKYÜZÜ SENİN.</em>',
+    'intro.connected':'PİLOT BAĞLANTISI KURULDU','intro.title':'GÖKYÜZÜ SENİN.','intro.personalized':'GÖKYÜZÜNE HÜKMET.',
     'intro.text':'Düşman hattının gerisindesin. Helikopterini uçur ve dalgaları durdur. Her sortide daha da güçlen.',
     'difficulty.label':'Zorluk','difficulty.easy':'ÇAYLAK','difficulty.normal':'PİLOT','difficulty.hard':'AS',
     'intro.start':'OPERASYONU BAŞLAT <span>↗</span>','intro.objective':'HEDEF: HAYATTA KAL / HER 5. DALGADA KOMUTAN',
@@ -591,7 +591,7 @@ const translations = {
     'account.clearError':'Die gespeicherte Sitzung konnte nicht entfernt werden. Browserspeicher löschen, um automatische Anmeldung zu verhindern.',
     'scores.signIn':'Vor dem Einsatz anmelden, um dessen Punktzahl zu senden.',
     'statistics.noBackend':'Kontosynchronisierung ist noch nicht verfügbar. Anonymes Spielen und lokale Statistiken funktionieren weiterhin.',
-    'statistics.username':'Benutzername (3–32 Buchstaben, Zahlen, _ oder -)','statistics.password':'Testpasswort (10–128 Zeichen)',
+    'statistics.username':'Benutzername (3–32 Buchstaben, Zahlen, _ oder -)','statistics.password':'Passwort (10–128 Zeichen)',
     'statistics.login':'ANMELDEN','statistics.register':'KONTO ERSTELLEN','statistics.signout':'ABMELDEN','statistics.sync':'STATISTIK SYNCHRONISIEREN',
     'statistics.syncing':'Verbindung wird hergestellt…','statistics.synced':'Statistiken synchronisiert.','statistics.syncError':'Synchronisierung fehlgeschlagen. Statistiken bleiben lokal gespeichert; erneut synchronisieren.',
     'statistics.authError':'Anmeldung fehlgeschlagen. Zugangsdaten, Benutzername und lokalen Server prüfen.',
@@ -610,7 +610,7 @@ const translations = {
     'hud.hull':'RUMPFSTATUS','hud.healthy':'UNVERSEHRT','hud.damaged':'BESCHÄDIGT','hud.critical':'KRITISCH','hud.threat':'BEDROHUNGSSTUFE',
     'hud.wave':'WELLE','hud.scanning':'GEBIET WIRD GESCANNT','hud.hostiles':'FEINDE VERBLEIBEN','hud.score':'EINSATZPUNKTE','hud.best':'REKORD','hud.combo':'ABSCHUSSERIE',
     'hud.boss':'GOLIATH / ARMIERTES KOMMANDOFAHRZEUG','hud.base':'VORGESCHOBENER STÜTZPUNKT','hud.cannonHeat':'KANONENHITZE','hud.dash':'AUSWEICHEN','hud.rocket':'RAKETE',
-    'intro.connected':'PILOTENVERBINDUNG HERGESTELLT','intro.title':'DIE NACHT GEHÖRT DIR.<br><em>DER HIMMEL GEHÖRT DIR.</em>',
+    'intro.connected':'PILOTENVERBINDUNG HERGESTELLT','intro.title':'DER HIMMEL GEHÖRT DIR.','intro.personalized':'EROBERE DEN HIMMEL.',
     'intro.text':'Du bist hinter den feindlichen Linien. Fliege deinen Hubschrauber und halte die Wellen auf. Werde mit jedem Einsatz stärker.',
     'difficulty.label':'Schwierigkeit','difficulty.easy':'NEULING','difficulty.normal':'PILOT','difficulty.hard':'ASS',
     'intro.start':'OPERATION STARTEN <span>↗</span>','intro.objective':'ZIEL: ÜBERLEBEN / KOMMANDANT ALLE 5 WELLEN',
@@ -669,7 +669,7 @@ const translations = {
     'account.clearError':'No se pudo eliminar la sesión guardada. Borra el almacenamiento del navegador para evitar el acceso automático.',
     'scores.signIn':'Inicia sesión antes de jugar para enviar la puntuación.',
     'statistics.noBackend':'La sincronización de cuentas aún no está disponible. Puedes jugar anónimamente y guardar estadísticas locales.',
-    'statistics.username':'Usuario (3–32 letras, números, _ o -)','statistics.password':'Contraseña de prueba (10–128 caracteres)',
+    'statistics.username':'Usuario (3–32 letras, números, _ o -)','statistics.password':'Contraseña (10–128 caracteres)',
     'statistics.login':'INICIAR SESIÓN','statistics.register':'CREAR CUENTA','statistics.signout':'CERRAR SESIÓN','statistics.sync':'SINCRONIZAR ESTADÍSTICAS',
     'statistics.syncing':'Conectando…','statistics.synced':'Estadísticas sincronizadas.','statistics.syncError':'Falló la sincronización. Los datos siguen guardados localmente; vuelve a sincronizar.',
     'statistics.authError':'Falló el inicio de sesión. Comprueba los datos, el usuario y el servidor local.',
@@ -688,7 +688,7 @@ const translations = {
     'hud.hull':'ESTADO DEL CASCO','hud.healthy':'EN BUEN ESTADO','hud.damaged':'DAÑADO','hud.critical':'CRÍTICO','hud.threat':'NIVEL DE AMENAZA',
     'hud.wave':'OLEADA','hud.scanning':'ESCANEANDO ZONA','hud.hostiles':'HOSTILES RESTANTES','hud.score':'PUNTUACIÓN','hud.best':'RÉCORD','hud.combo':'RACHA DE BAJAS',
     'hud.boss':'GOLIATH / VEHÍCULO DE MANDO BLINDADO','hud.base':'BASE DE OPERACIONES AVANZADA','hud.cannonHeat':'TEMPERATURA DEL CAÑÓN','hud.dash':'EVADE','hud.rocket':'COHETE',
-    'intro.connected':'ENLACE DE PILOTO ESTABLECIDO','intro.title':'LA NOCHE ES TUYA.<br><em>EL CIELO ES TUYO.</em>',
+    'intro.connected':'ENLACE DE PILOTO ESTABLECIDO','intro.title':'EL CIELO ES TUYO.','intro.personalized':'CONQUISTA EL CIELO.',
     'intro.text':'Estás tras las líneas enemigas. Pilota tu helicóptero y detén las oleadas. Hazte más fuerte en cada salida.',
     'difficulty.label':'Dificultad','difficulty.easy':'NOVATO','difficulty.normal':'PILOTO','difficulty.hard':'AS',
     'intro.start':'INICIAR OPERACIÓN <span>↗</span>','intro.objective':'OBJETIVO: SOBREVIVE / COMANDANTE CADA 5 OLEADAS',
@@ -747,7 +747,7 @@ const translations = {
     'account.clearError':'La session enregistrée n’a pas pu être supprimée. Effacez le stockage du navigateur pour empêcher la connexion automatique.',
     'scores.signIn':'Connectez-vous avant de jouer pour envoyer le score.',
     'statistics.noBackend':'La synchronisation des comptes n’est pas encore déployée. Le jeu anonyme et les statistiques locales restent disponibles.',
-    'statistics.username':'Utilisateur (3–32 lettres, chiffres, _ ou -)','statistics.password':'Mot de passe de test (10–128 caractères)',
+    'statistics.username':'Utilisateur (3–32 lettres, chiffres, _ ou -)','statistics.password':'Mot de passe (10–128 caractères)',
     'statistics.login':'SE CONNECTER','statistics.register':'CRÉER UN COMPTE','statistics.signout':'SE DÉCONNECTER','statistics.sync':'SYNCHRONISER',
     'statistics.syncing':'Connexion…','statistics.synced':'Statistiques synchronisées.','statistics.syncError':'Échec de synchronisation. Les données restent enregistrées localement ; réessayez.',
     'statistics.authError':'Connexion impossible. Vérifiez les identifiants, le nom et le serveur local.',
@@ -766,7 +766,7 @@ const translations = {
     'hud.hull':'ÉTAT DE LA CARLINGUE','hud.healthy':'INTACTE','hud.damaged':'ENDOMMAGÉE','hud.critical':'CRITIQUE','hud.threat':'NIVEAU DE MENACE',
     'hud.wave':'VAGUE','hud.scanning':'SCAN DE LA ZONE','hud.hostiles':'ENNEMIS RESTANTS','hud.score':'SCORE DE L’OPÉRATION','hud.best':'RECORD','hud.combo':'SÉRIE D’ÉLIMINATIONS',
     'hud.boss':'GOLIATH / VÉHICULE DE COMMANDEMENT BLINDÉ','hud.base':'BASE AVANCÉE','hud.cannonHeat':'CHALEUR DU CANON','hud.dash':'ESQUIVE','hud.rocket':'ROQUETTE',
-    'intro.connected':'LIAISON PILOTE ÉTABLIE','intro.title':'LA NUIT EST À VOUS.<br><em>LE CIEL EST À VOUS.</em>',
+    'intro.connected':'LIAISON PILOTE ÉTABLIE','intro.title':'LE CIEL EST À VOUS.','intro.personalized':'CONQUÉREZ LE CIEL.',
     'intro.text':'Vous êtes derrière les lignes ennemies. Pilotez votre hélicoptère et arrêtez les vagues. Renforcez-vous à chaque sortie.',
     'difficulty.label':'Difficulté','difficulty.easy':'DÉBUTANT','difficulty.normal':'PILOTE','difficulty.hard':'AS',
     'intro.start':'LANCER L’OPÉRATION <span>↗</span>','intro.objective':'OBJECTIF : SURVIVRE / COMMANDANT TOUS LES 5 ASSAUTS',
@@ -4609,6 +4609,13 @@ function createUpgrades(runtime) {
     const label = $('pilot-label');
     label.textContent = t('pilot.label', { name: g.playerName || t('pilot.anonymous') });
     label.title = label.textContent;
+    const heading = $('intro-title'), message = document.createElement('em');
+    message.textContent = t(g.playerName ? 'intro.personalized' : 'intro.title');
+    if (g.playerName) {
+      heading.replaceChildren(document.createTextNode(`${g.playerName},`), document.createElement('br'), message);
+    } else {
+      heading.replaceChildren(message);
+    }
   }
   function updateHud() {
     const p = g.player, percent = Math.ceil(p.health / p.maxHealth * 100), multiplier = Math.min(5, 1 + Math.floor(g.combo / 3));

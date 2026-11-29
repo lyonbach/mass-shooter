@@ -6,6 +6,13 @@ export function createUpgrades(runtime) {
     const label = $('pilot-label');
     label.textContent = t('pilot.label', { name: g.playerName || t('pilot.anonymous') });
     label.title = label.textContent;
+    const heading = $('intro-title'), message = document.createElement('em');
+    message.textContent = t(g.playerName ? 'intro.personalized' : 'intro.title');
+    if (g.playerName) {
+      heading.replaceChildren(document.createTextNode(`${g.playerName},`), document.createElement('br'), message);
+    } else {
+      heading.replaceChildren(message);
+    }
   }
   function updateHud() {
     const p = g.player, percent = Math.ceil(p.health / p.maxHealth * 100), multiplier = Math.min(5, 1 + Math.floor(g.combo / 3));
