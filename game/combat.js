@@ -6,7 +6,7 @@ export { updateDroneVisual } from './vehicles.js';
 export function createCombat(runtime){
   const {g,settings,sound,keys,pointer,$,t}=runtime;
   const burst=(...args)=>runtime.burst(...args),explosion=(...args)=>runtime.explosion(...args),float=(...args)=>runtime.float(...args);
-  const positionalAudio=source=>{const p=g.player,distanceToSource=distance(source,p);return {pan:clamp((source.x-p.x)/(g.world.width*.35),-1,1),gain:clamp(1-distanceToSource/(g.world.width*.7),.15,1)};};
+  const positionalAudio=source=>{const p=g.player,distanceToSource=distance(source,p),width=g.viewport.width;return {pan:clamp((source.x-p.x)/(width*.35),-1,1),gain:clamp(1-distanceToSource/(width*.7),.15,1)};};
 // Dark gunpowder fume is left in the world at the barrel tip, drifting forward then lingering.
 function emitMuzzleFume(){
   const p=g.player,reduced=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -26,7 +26,7 @@ function gun(){
   p.cooldown=w.cooldown*Math.pow(w.cooldownUpgradeFactor,runtime.upgrades.fireRate||0);p.muzzle=w.muzzleTime;p.muzzleSmoke=WEAPON_MUZZLE_TIME;
   p.heat=Math.min(1,p.heat+w.heatPerShot);
   if(p.heat>=1){p.overheated=true;float(t('heat.cooling'),p.x,p.y-55,'#ffb586',true);}
-  sound.play('shot',p.x/g.world.width*1.4-.7);
+  sound.play('shot',(p.x-g.camera.x)*g.camera.zoom/g.viewport.width*1.4-.7);
   emitMuzzleFume();
 }
 const rocketRecharge=()=>WEAPONS.rocket.rechargeTime*Math.pow(WEAPONS.rocket.rechargeUpgradeFactor,runtime.upgrades.rockets||0);
@@ -55,10 +55,11 @@ function movement(){
 function updateCamera(dt,instant=false){
   const {width:W,height:H}=g.world,camera=g.camera,p=g.player;
   camera.zoom=matchMedia('(prefers-reduced-motion: reduce)').matches?1:1.08;
-  const x=clamp(p.x-W/(2*camera.zoom),0,W-W/camera.zoom),y=clamp(p.y-H/(2*camera.zoom),0,H-H/camera.zoom);
+  const width=g.viewport.width/camera.zoom,height=g.viewport.height/camera.zoom;
+  const x=clamp(p.x-width/2,0,W-width),y=clamp(p.y-height/2,0,H-height);
   const response=instant?1:1-Math.exp(-3*dt);
-  camera.x=clamp(camera.x+(x-camera.x)*response,0,W-W/camera.zoom);
-  camera.y=clamp(camera.y+(y-camera.y)*response,0,H-H/camera.zoom);
+  camera.x=clamp(camera.x+(x-camera.x)*response,0,W-width);
+  camera.y=clamp(camera.y+(y-camera.y)*response,0,H-height);
   if(pointer.screenX!==null){pointer.x=camera.x+pointer.screenX/camera.zoom;pointer.y=camera.y+pointer.screenY/camera.zoom;}
 }
 function hitEnemy(e,damage,source='other',origin){
@@ -286,17 +287,18 @@ function update(dt){
   if(g.testRange){
     if(g.enemies.length<g.testRange.maxActive){g.spawnTimer-=dt;if(g.spawnTimer<=0){runtime.spawnEnemy(g.testRange.enemy);g.spawnTimer=g.testRange.interval;}}
   }else if(g.spawnRemaining>0){g.spawnTimer-=dt;if(g.spawnTimer<=0){runtime.spawnEnemy();g.spawnRemaining--;g.spawnTimer=g.plan.interval;}}
+  const field=g.testRange?{left:0,top:60,right:W,bottom:H}:{left:g.camera.x,top:g.camera.y+60,right:g.camera.x+g.viewport.width/g.camera.zoom,bottom:g.camera.y+g.viewport.height/g.camera.zoom};
   for(const e of g.enemies){
     if(e.health<=0)continue;e.hit=Math.max(0,e.hit-dt);
     const stats=ENEMIES[e.type],a=Math.atan2(p.y-e.y,p.x-e.x),goal=groundGoal(e,p);
     const reduced=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-    e.movingVehicle.move(e,{target:p,goal,enemies:g.enemies,time:g.time,dt,resolveMove:groundMove,world:g.world,treadMarks:g.treadMarks,reduced});
+    e.movingVehicle.move(e,{target:p,goal,enemies:g.enemies,time:g.time,dt,resolveMove:groundMove,world:g.world,field,treadMarks:g.treadMarks,reduced});
     if(e.gun)e.gun.update(e,a,dt);
     else{
       e.turret=turn(e.turret,a,dt*stats.turretRate);
       e.cooldown-=dt;e.charge=clamp(1-e.cooldown/.7,0,1);
     }
-    if(e.gun&&e.cooldown<=0&&e.x>0&&e.x<W&&e.y>60&&e.y<H)fireEnemy(e);
+    if(e.gun&&e.cooldown<=0&&e.x>field.left&&e.x<field.right&&e.y>field.top&&e.y<field.bottom)fireEnemy(e);
     if(distance(e,p)<e.radius+22){if(e.movingVehicle.contactDetonation)hitEnemy(e,e.health);else damagePlayer(stats.contactDamage);}
     if(g.state!=='playing')return;
   }

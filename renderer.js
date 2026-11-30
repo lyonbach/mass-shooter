@@ -213,11 +213,11 @@ export class Renderer {
     if (powered) { path(c, [[-ROCKET_NOZZLE_OFFSET, -2], [-19, 0], [-ROCKET_NOZZLE_OFFSET, 2]], '#ff9b48'); path(c, [[-ROCKET_NOZZLE_OFFSET, -1], [-15, 0], [-ROCKET_NOZZLE_OFFSET, 1]], '#fff1aa'); }
     c.restore();
   }
-  resize(world, rect, map) {
+  resize(world, rect, map, viewport = world) {
     this.world = world;
     const dpr = Math.min(window.devicePixelRatio || 1, this.settings.effects ? 2 : 1.3);
     this.canvas.width = Math.round(rect.width * dpr); this.canvas.height = Math.round(rect.height * dpr);
-    this.scale = this.canvas.width / world.width;
+    this.scale = this.canvas.width / viewport.width;
     this.terrain = document.createElement('canvas'); this.terrain.width = Math.ceil(world.width); this.terrain.height = Math.ceil(world.height);
     this.setMap(map);
   }
@@ -427,7 +427,7 @@ export class Renderer {
   weather(c, g, t, dt) {
     const env = this.env; if (!this.settings.effects || !env || env.weather.type === 'none' || !env.weather.intensity) return;
     const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches, time = reduced ? 0 : t;
-    const { type, intensity, wind } = env.weather, cam = g.camera, W = g.world.width, H = g.world.height, zoom = cam.zoom || 1;
+    const { type, intensity, wind } = env.weather, cam = g.camera, W = g.viewport.width, H = g.viewport.height, zoom = cam.zoom || 1;
     const left = cam.x, top = cam.y, vw = W / zoom, vh = H / zoom;
     c.save();
     if (type === 'fog' || type === 'dust') {
@@ -1101,8 +1101,8 @@ export class Renderer {
     this.smoke(c, p, alpha);
   }
   draw(g, dt) {
-    const c = this.ctx, W = g.world.width, H = g.world.height, t = g.visualTime, camera = g.camera, zoom = camera.zoom;
-    c.setTransform(this.scale, 0, 0, this.scale, 0, 0); c.clearRect(0, 0, W, H);
+    const c = this.ctx, W = g.world.width, H = g.world.height, vw = g.viewport.width, vh = g.viewport.height, t = g.visualTime, camera = g.camera, zoom = camera.zoom;
+    c.setTransform(this.scale, 0, 0, this.scale, 0, 0); c.clearRect(0, 0, vw, vh);
     c.setTransform(this.scale * zoom, 0, 0, this.scale * zoom, -camera.x * this.scale * zoom, -camera.y * this.scale * zoom);
     c.save(); if (g.state !== 'over' && this.settings.shake && g.shake > 0) { c.translate((Math.random() - .5) * g.shake, (Math.random() - .5) * g.shake); }
     c.drawImage(this.terrain, 0, 0, W, H);
@@ -1129,7 +1129,7 @@ export class Renderer {
     for (const e of g.enemies) this.commanderSpotlight(c, e, g.player);
     for (const e of g.enemies) this.enemy(c, e, t);
     for (const p of g.particles) if (p.screenSmoke) this.screenSmoke(c, p, SCREEN_SMOKE_RENDER.front);
-    if (g.state === 'ready') { this.enemy(c, { x: W * .7, y: H * .73, angle: -2.2, type: 'tank', health: 3, maxHealth: 3 }, t); this.enemy(c, { x: W * .87, y: H * .57, angle: -2.5, type: 'tank', health: 3, maxHealth: 3 }, t); }
+    if (g.state === 'ready') { this.enemy(c, { x: camera.x + vw * .7 / zoom, y: camera.y + vh * .73 / zoom, angle: -2.2, type: 'tank', health: 3, maxHealth: 3 }, t); this.enemy(c, { x: camera.x + vw * .87 / zoom, y: camera.y + vh * .57 / zoom, angle: -2.5, type: 'tank', health: 3, maxHealth: 3 }, t); }
     for (const b of g.bullets) {
       if (b.kind === 'rocket' || b.kind === 'enemyRocket') this.missile(c, b);
       else if (b.friendly && b.kind === 'gun' && b.tracer) this.gunProjectile(c, b);
@@ -1148,14 +1148,14 @@ export class Renderer {
     for (const e of g.explosions) { const progress = 1 - e.life / e.maxLife; c.globalAlpha = (1 - progress) * .75; c.strokeStyle = '#ffcf8b'; c.lineWidth = 3 * (1 - progress); c.beginPath(); c.arc(e.x, e.y, e.size * progress, 0, TAU); c.stroke(); if (progress < .4) { const flash = c.createRadialGradient(e.x, e.y, 0, e.x, e.y, e.size * .6); flash.addColorStop(0, '#fff6c9aa'); flash.addColorStop(1, '#ffc06b00'); c.fillStyle = flash; c.fillRect(e.x - e.size, e.y - e.size, e.size * 2, e.size * 2); } } c.globalAlpha = 1;
     for (const f of g.floaters) { c.globalAlpha = clamp(f.life, 0, 1); c.font = `bold ${f.big ? 19 : 12}px monospace`; c.fillStyle = f.color; c.textAlign = 'center'; c.fillText(f.text, f.x, f.y); } c.globalAlpha = 1;
     // Enemy arrival indicators give the pilot time to react.
-    if (g.state === 'playing') for (const e of g.enemies) { const left = camera.x, right = left + W / zoom, top = camera.y, bottom = top + H / zoom; if (e.x < left + 15 || e.x > right - 15 || e.y < top + 15 || e.y > bottom - 15) { const x = clamp(e.x, left + 18, right - 18), y = clamp(e.y, top + 100 / zoom, bottom - 70 / zoom); c.save(); c.translate(x, y); c.rotate(Math.atan2(e.y - (top + H / (2 * zoom)), e.x - (left + W / (2 * zoom)))); path(c, [[6, 0], [-5, -5], [-5, 5]], '#efaa76'); c.restore(); } }
+    if (g.state === 'playing') for (const e of g.enemies) { const left = camera.x, right = left + vw / zoom, top = camera.y, bottom = top + vh / zoom; if (e.x < left + 15 || e.x > right - 15 || e.y < top + 15 || e.y > bottom - 15) { const x = clamp(e.x, left + 18, right - 18), y = clamp(e.y, top + 100 / zoom, bottom - 70 / zoom); c.save(); c.translate(x, y); c.rotate(Math.atan2(e.y - (top + vh / (2 * zoom)), e.x - (left + vw / (2 * zoom)))); path(c, [[6, 0], [-5, -5], [-5, 5]], '#efaa76'); c.restore(); } }
     c.restore();
     c.setTransform(this.scale, 0, 0, this.scale, 0, 0);
     if (g.state === 'playing' && !g.touch) {
       const x = (g.pointer.x - camera.x) * zoom, y = (g.pointer.y - camera.y) * zoom; c.save(); c.translate(x, y); c.strokeStyle = '#f1f6c3bb'; c.lineWidth = 1; c.beginPath(); c.arc(0, 0, 12, 0, TAU); c.moveTo(-21, 0); c.lineTo(-7, 0); c.moveTo(7, 0); c.lineTo(21, 0); c.moveTo(0, -21); c.lineTo(0, -7); c.moveTo(0, 7); c.lineTo(0, 21); c.stroke(); ellipse(c, 0, 0, 1.5, 1.5, '#f6f7c5'); c.restore();
     }
-    if (g.state === 'playing' && W > 1000) {
-      const x = 95, y = H - 100, r = 44, sweep = t * 1.3 % TAU;
+    if (g.state === 'playing' && vw > 1000) {
+      const x = 95, y = vh - 100, r = 44, sweep = t * 1.3 % TAU;
       c.save(); c.translate(x, y);
       ellipse(c, 0, 0, r, r, '#111f12dd');
       c.beginPath(); c.arc(0, 0, r, 0, TAU); c.clip();
