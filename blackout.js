@@ -4,7 +4,7 @@
 // version-data.js
 // Generated from package.json and Git by scripts/build.mjs. Do not edit.
 const GAME_VERSION = "0.2.2";
-const GAME_REVISION = "43b5f56";
+const GAME_REVISION = "60b1142";
 
 // enemy-data.js
 // Generated from enemies.csv by scripts/build.mjs. Do not edit.
