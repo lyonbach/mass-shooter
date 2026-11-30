@@ -1,10 +1,12 @@
 import { seededRandom, clamp } from './core.js';
+import { BIOMES, PROP_TYPES } from './biomes/index.js';
+export { PROP_TYPES } from './biomes/index.js';
 
 // An environment describes everything about a battlefield except the enemies:
 // lighting, weather, terrain detail, water, roads, compounds and props.
 // Coordinates are fractions of the world size so any mode (waves, missions or a
 // future generator) can supply its own spec through `map.environment`.
-// Missing fields fall back to the per-layout defaults below.
+// Missing fields fall back to the biome's defaults.
 export const TIME_OF_DAY = {
   day: { tint: '#fff2cc', tintAlpha: 0, vignette: .22, shadow: [6, 8] },
   dawn: { tint: '#ffb87a', tintAlpha: .11, vignette: .3, shadow: [13, 6] },
@@ -12,12 +14,6 @@ export const TIME_OF_DAY = {
   night: { tint: '#0b1a3a', tintAlpha: .3, vignette: .5, shadow: [4, 5] }
 };
 export const WEATHER_TYPES = ['none', 'dust', 'fog', 'rain'];
-export const PROP_TYPES = {
-  crate: { health: 2, radius: 11, points: 25 },
-  barrel: { health: 1, radius: 8, explosive: true, points: 40 },
-  sandbags: { health: 4, radius: 14, points: 15 }
-};
-
 // Solid footprints inside a compound, in its local units: [x, y, width, height]. Keep in step with Renderer.compound.
 export const COMPOUND_BUILDINGS = [[-100, -82, 108, 62], [25, -80, 84, 116], [-100, 0, 62, 82], [-19, 62, 94, 48]];
 export const COMPOUND_TILT = .08;
@@ -34,45 +30,17 @@ const BASE = {
   rivers: [],
   lakes: []
 };
-const MAIN_ROAD = {
-  desert: [[-.05, .68], [.24, .43], [.43, .9], [.65, .61], [.84, .36], [.91, .56], [1.06, .24]],
-  valley: [[-.05, .25], [.3, .15], [.45, .65], [.72, .5], [.9, .4], [.85, .75], [1.06, .8]],
-  canyon: [[.2, -.09], [.6, .15], [.28, .42], [.52, .65], [.7, .85], [.83, .65], [.91, 1.11]]
-};
-const LAYOUTS = {
-  desert: {
-    time: 'day', weather: { type: 'dust', intensity: .5, wind: [38, 6] },
-    density: { rocks: 1, vegetation: .8, craters: 1.2, props: 1 }, vegetation: ['scrub', 'cactus'],
-    landing: [.35, .37],
-    compounds: [[.8, .2, .84], [.14, .8, .72], [.52, .3, .5], [.68, .68, .48]],
-    lakes: [[.2, .2, .05, .045, -.3]]
-  },
-  valley: {
-    time: 'dawn', weather: { type: 'fog', intensity: .5, wind: [10, 3] },
-    density: { rocks: .6, vegetation: 1.5, craters: .4, props: 1 }, vegetation: ['tree', 'pine', 'scrub'],
-    landing: [.68, .22],
-    compounds: [[.78, .76, .84], [.38, .24, .72], [.17, .7, .5], [.57, .52, .48]],
-    rivers: [{ pts: [[.1, -.07], [.3, .2], [.06, .54], [.32, 1.07]], width: 105 }],
-    lakes: [[.5, .86, .06, .04, .2]]
-  },
-  canyon: {
-    time: 'dusk', weather: { type: 'dust', intensity: .35, wind: [55, 12] },
-    density: { rocks: 1.6, vegetation: .5, craters: .9, props: 1 }, vegetation: ['deadtree', 'scrub'],
-    landing: [.24, .68],
-    compounds: [[.72, .25, .84], [.53, .82, .72], [.17, .32, .5], [.84, .65, .48]]
-  }
-};
-
 // Merge order: base defaults, layout defaults, then the level's own overrides.
 export function environmentFor(map) {
-  const layout = LAYOUTS[map.layout] || LAYOUTS.desert;
+  const biome = BIOMES[map.layout] || BIOMES.desert, layout = biome.environment;
   const own = map.environment || {};
   const env = {
     ...BASE, ...layout, ...own,
     weather: { ...BASE.weather, ...layout.weather, ...own.weather },
-    density: { ...BASE.density, ...layout.density, ...own.density }
+    density: { ...BASE.density, ...layout.density, ...own.density },
+    propPlacement: { ...biome.props.placement, ...own.propPlacement }
   };
-  const main = { pts: MAIN_ROAD[map.layout] || MAIN_ROAD.desert, curve: true, width: 76, shoulder: 105, surface: '#343f3288', edge: '#9a96754a', centre: true };
+  const main = { pts: biome.mainRoad, curve: true, width: 76, shoulder: 105, surface: '#343f3288', edge: '#9a96754a', centre: true };
   const secondary = { pts: [[.72, -.04], [.72, .4], [.84, .48]], curve: false, width: 39, shoulder: 53, surface: '#424c3877', edge: '#9a967530', centre: false };
   if (!own.roads) env.roads = [main, secondary];
   env.time = TIME_OF_DAY[env.time] ? env.time : 'day';
@@ -233,6 +201,16 @@ export function environmentGeometry(env, W, H, seed = 1) {
   return { roads, rivers, lakes, compounds, landing, bridges, trees, buildings, blocked, inWater, inBuilding, onBridge };
 }
 
+function pickEnvironmentProp(pool, roll) {
+  const total = pool.reduce((sum, entry) => sum + entry.weight, 0);
+  let weight = 0;
+  for (const entry of pool) {
+    weight += entry.weight;
+    if (roll < weight / total) return entry.type;
+  }
+  throw new Error('Invalid prop pool weights');
+}
+
 // Props are neutral by default; a mission may set `hostile` so destroying one awards its points.
 // Seeded props: clusters beside compounds and along the main road.
 // The same seed always yields the same layout, so missions can replay a map.
@@ -240,6 +218,7 @@ export function generateProps(env, W, H, seed = 1, geometry = environmentGeometr
   const r = seededRandom((seed ^ 0x9e3779b9) >>> 0), props = [];
   const occupied = geometryBuckets([], p => ({ left: p.x - p.radius, top: p.y - p.radius, right: p.x + p.radius, bottom: p.y + p.radius }), 64);
   const density = clamp(env.density.props, 0, 3);
+  const placement = env.propPlacement;
   const place = (type, x, y, rot = r() * Math.PI * 2, avoidRoads = true) => {
     if (geometry.blocked(x, y, { margin: PROP_TYPES[type].radius, roads: avoidRoads })) return;
     if (occupied.near(x, y, PROP_TYPES[type].radius + 3).some(p => Math.hypot(p.x - x, p.y - y) < p.radius + PROP_TYPES[type].radius + 3)) return;
@@ -248,25 +227,28 @@ export function generateProps(env, W, H, seed = 1, geometry = environmentGeometr
     occupied.add(props[props.length - 1]);
   };
   for (const compound of geometry.compounds) {
-    const count = Math.round((3 + r() * 3) * density);
+    const count = Math.round((placement.compoundCount.min + r() * placement.compoundCount.extra) * density);
     for (let i = 0; i < count; i++) {
       const a = r() * Math.PI * 2, d = (150 + r() * 50) * compound.scale + 12, x = compound.x + Math.cos(a) * d, y = compound.y + Math.sin(a) * d;
       const roll = r();
-      const type = roll < .4 ? 'crate' : roll < .7 ? 'barrel' : 'sandbags';
+      const type = pickEnvironmentProp(placement.compoundPool, roll);
       place(type, x, y, a + Math.PI / 2);
-      if (type === 'crate' && r() > .5) place('crate', x + 17, y + 3);
-      if (type === 'barrel') { place('barrel', x + 15, y + 6); if (r() > .6) place('barrel', x + 5, y + 17); }
+      for (const companion of PROP_TYPES[type].cluster ?? []) {
+        const chance = companion.chance ?? 1;
+        if (chance === 1 || r() > 1 - chance)
+          place(companion.type ?? type, x + companion.offset[0], y + companion.offset[1]);
+      }
     }
   }
   const road = geometry.roads[0];
   if (road) {
-    const count = Math.round(7 * density);
+    const count = Math.round(placement.roadCount * density);
     for (let i = 0; i < count; i++) {
       const index = 2 + Math.floor(r() * (road.points.length - 4)), [x, y] = road.points[index], [nx, ny] = road.points[index + 1];
       const angle = Math.atan2(ny - y, nx - x), side = r() > .5 ? 1 : -1, offset = road.shoulder / 2 + 14 + r() * 16;
       const px = x - Math.sin(angle) * offset * side, py = y + Math.cos(angle) * offset * side;
       const roll = r();
-      place(roll < .5 ? 'barrel' : roll < .8 ? 'crate' : 'sandbags', px, py, angle);
+      place(pickEnvironmentProp(placement.roadPool, roll), px, py, angle);
     }
   }
   return props;

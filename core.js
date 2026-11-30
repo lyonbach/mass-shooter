@@ -29,15 +29,20 @@ export function segmentHitsCircle(ax, ay, bx, by, cx, cy, radius) {
   const t = clamp(((cx - ax) * dx + (cy - ay) * dy) / (dx * dx + dy * dy || 1), 0, 1);
   return Math.hypot(ax + dx * t - cx, ay + dy * t - cy) <= radius;
 }
-export function wavePlan(wave, difficulty = 'normal') {
+export function wavePlan(wave, difficulty = 'normal', reinforcements = null) {
   const factor = { easy: 0.8, normal: 1, hard: 1.2 }[difficulty] || 1;
   const boss = wave % 5 === 0;
   const specialBoss=wave===COMMANDER.wave;
-  return { count: boss&&!specialBoss ? 5 + Math.floor(wave / 2) : Math.round((4 + wave * 2) * factor),specialBoss,
+  const plan = { count: boss&&!specialBoss ? 5 + Math.floor(wave / 2) : Math.round((4 + wave * 2) * factor),specialBoss,
     interval: Math.max(0.4, 1.6 - wave * 0.065), boss,
     health: 1 + Math.floor((wave - 1) / 5) * 0.18,
     damage: ({ easy: 0.7, normal: 1, hard: 1.3 }[difficulty] || 1) * 1.1,
     scoreMultiplier: DIFFICULTY_SCORE_MULTIPLIERS[difficulty] || 1 };
+  if(reinforcements){
+    const {count=boss&&!specialBoss?4+wave*2:4+wave*4,interval=2,batchSize=5,maxActive=28}=reinforcements;
+    Object.assign(plan,{count:Math.round(count*factor),interval,batchSize,maxActive});
+  }
+  return plan;
 }
 export function enemyType(wave, index) {
   for (const type of ['rocketSemi','aa','kamikaze','artillery','drone']) {

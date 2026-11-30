@@ -4,7 +4,7 @@
 // version-data.js
 // Generated from package.json and Git by scripts/build.mjs. Do not edit.
 const GAME_VERSION = "0.2.4";
-const GAME_REVISION = "fde8e7f";
+const GAME_REVISION = "f04f5ee";
 
 // enemy-data.js
 // Generated from enemies.csv by scripts/build.mjs. Do not edit.
@@ -324,7 +324,356 @@ const LEVEL_DATA = [
       "#947952",
       "#5a6046"
     ],
-    "accent": "#e5bf76"
+    "accent": "#e5bf76",
+    "environment": {
+      "time": "day",
+      "weather": {
+        "type": "none",
+        "intensity": 0
+      }
+    },
+    "reinforcements": {
+      "count": 12,
+      "interval": 2.8,
+      "batchSize": 3,
+      "maxActive": 12
+    }
+  },
+  {
+    "name": "DUST PATROL",
+    "layout": "desert",
+    "seed": 8123,
+    "colors": [
+      "#b69362",
+      "#947952",
+      "#5a6046"
+    ],
+    "accent": "#e5bf76",
+    "environment": {
+      "time": "day",
+      "weather": {
+        "type": "dust",
+        "intensity": 0.7
+      }
+    },
+    "reinforcements": {
+      "count": 16,
+      "interval": 2.8,
+      "batchSize": 3,
+      "maxActive": 12
+    }
+  },
+  {
+    "name": "DAWN STRIKE",
+    "layout": "desert",
+    "seed": 9419,
+    "colors": [
+      "#b69362",
+      "#947952",
+      "#5a6046"
+    ],
+    "accent": "#e5bf76",
+    "environment": {
+      "time": "dawn",
+      "weather": {
+        "type": "none",
+        "intensity": 0
+      }
+    },
+    "reinforcements": {
+      "count": 20,
+      "interval": 2.8,
+      "batchSize": 3,
+      "maxActive": 12
+    }
+  },
+  {
+    "name": "SAND VEIL",
+    "layout": "desert",
+    "seed": 10531,
+    "colors": [
+      "#b69362",
+      "#947952",
+      "#5a6046"
+    ],
+    "accent": "#e5bf76",
+    "environment": {
+      "time": "dawn",
+      "weather": {
+        "type": "fog",
+        "intensity": 0.7
+      }
+    },
+    "reinforcements": {
+      "count": 24,
+      "interval": 2.8,
+      "batchSize": 3,
+      "maxActive": 12
+    }
+  },
+  {
+    "name": "BLACK DUNES",
+    "layout": "desert",
+    "seed": 11777,
+    "colors": [
+      "#b69362",
+      "#947952",
+      "#5a6046"
+    ],
+    "accent": "#e5bf76",
+    "environment": {
+      "time": "night",
+      "weather": {
+        "type": "dust",
+        "intensity": 0.7
+      }
+    },
+    "reinforcements": {
+      "count": 14,
+      "interval": 2.8,
+      "batchSize": 3,
+      "maxActive": 12
+    }
+  },
+  {
+    "name": "HIGH SUN",
+    "layout": "desert",
+    "seed": 13417,
+    "colors": [
+      "#b69362",
+      "#947952",
+      "#5a6046"
+    ],
+    "accent": "#e5bf76",
+    "environment": {
+      "time": "day",
+      "weather": {
+        "type": "none",
+        "intensity": 0
+      }
+    },
+    "reinforcements": {
+      "count": 30,
+      "interval": 2.4,
+      "batchSize": 4,
+      "maxActive": 20
+    }
+  },
+  {
+    "name": "DUNE RUN",
+    "layout": "desert",
+    "seed": 14843,
+    "colors": [
+      "#b69362",
+      "#947952",
+      "#5a6046"
+    ],
+    "accent": "#e5bf76",
+    "environment": {
+      "time": "day",
+      "weather": {
+        "type": "dust",
+        "intensity": 0.7
+      }
+    },
+    "reinforcements": {
+      "count": 34,
+      "interval": 2.4,
+      "batchSize": 4,
+      "maxActive": 20
+    }
+  },
+  {
+    "name": "DESERT SQUALL",
+    "layout": "desert",
+    "seed": 16057,
+    "colors": [
+      "#b69362",
+      "#947952",
+      "#5a6046"
+    ],
+    "accent": "#e5bf76",
+    "environment": {
+      "time": "dusk",
+      "weather": {
+        "type": "rain",
+        "intensity": 0.7
+      }
+    },
+    "reinforcements": {
+      "count": 38,
+      "interval": 2.4,
+      "batchSize": 4,
+      "maxActive": 20
+    }
+  },
+  {
+    "name": "MORNING MIST",
+    "layout": "desert",
+    "seed": 17389,
+    "colors": [
+      "#b69362",
+      "#947952",
+      "#5a6046"
+    ],
+    "accent": "#e5bf76",
+    "environment": {
+      "time": "dawn",
+      "weather": {
+        "type": "fog",
+        "intensity": 0.7
+      }
+    },
+    "reinforcements": {
+      "count": 42,
+      "interval": 2.4,
+      "batchSize": 4,
+      "maxActive": 20
+    }
+  },
+  {
+    "name": "NIGHT RAID",
+    "layout": "desert",
+    "seed": 18671,
+    "colors": [
+      "#b69362",
+      "#947952",
+      "#5a6046"
+    ],
+    "accent": "#e5bf76",
+    "environment": {
+      "time": "night",
+      "weather": {
+        "type": "none",
+        "intensity": 0
+      }
+    },
+    "reinforcements": {
+      "count": 22,
+      "interval": 2.4,
+      "batchSize": 4,
+      "maxActive": 20
+    }
+  },
+  {
+    "name": "STORM FRONT",
+    "layout": "desert",
+    "seed": 19993,
+    "colors": [
+      "#b69362",
+      "#947952",
+      "#5a6046"
+    ],
+    "accent": "#e5bf76",
+    "environment": {
+      "time": "day",
+      "weather": {
+        "type": "rain",
+        "intensity": 0.7
+      }
+    },
+    "reinforcements": {
+      "count": 48,
+      "interval": 2,
+      "batchSize": 5,
+      "maxActive": 28
+    }
+  },
+  {
+    "name": "SUNSET RUN",
+    "layout": "desert",
+    "seed": 21313,
+    "colors": [
+      "#b69362",
+      "#947952",
+      "#5a6046"
+    ],
+    "accent": "#e5bf76",
+    "environment": {
+      "time": "dusk",
+      "weather": {
+        "type": "none",
+        "intensity": 0
+      }
+    },
+    "reinforcements": {
+      "count": 52,
+      "interval": 2,
+      "batchSize": 5,
+      "maxActive": 28
+    }
+  },
+  {
+    "name": "LOW VISIBILITY",
+    "layout": "desert",
+    "seed": 22651,
+    "colors": [
+      "#b69362",
+      "#947952",
+      "#5a6046"
+    ],
+    "accent": "#e5bf76",
+    "environment": {
+      "time": "dusk",
+      "weather": {
+        "type": "fog",
+        "intensity": 0.7
+      }
+    },
+    "reinforcements": {
+      "count": 56,
+      "interval": 2,
+      "batchSize": 5,
+      "maxActive": 28
+    }
+  },
+  {
+    "name": "DUST SIEGE",
+    "layout": "desert",
+    "seed": 23981,
+    "colors": [
+      "#b69362",
+      "#947952",
+      "#5a6046"
+    ],
+    "accent": "#e5bf76",
+    "environment": {
+      "time": "dusk",
+      "weather": {
+        "type": "dust",
+        "intensity": 0.7
+      }
+    },
+    "reinforcements": {
+      "count": 60,
+      "interval": 2,
+      "batchSize": 5,
+      "maxActive": 28
+    }
+  },
+  {
+    "name": "FINAL APPROACH",
+    "layout": "desert",
+    "seed": 25303,
+    "colors": [
+      "#b69362",
+      "#947952",
+      "#5a6046"
+    ],
+    "accent": "#e5bf76",
+    "environment": {
+      "time": "night",
+      "weather": {
+        "type": "dust",
+        "intensity": 0.7
+      }
+    },
+    "reinforcements": {
+      "count": 60,
+      "interval": 2,
+      "batchSize": 5,
+      "maxActive": 28
+    }
   },
   {
     "name": "GREEN VALLEY",
@@ -335,7 +684,13 @@ const LEVEL_DATA = [
       "#426e63",
       "#294c50"
     ],
-    "accent": "#83d2aa"
+    "accent": "#83d2aa",
+    "reinforcements": {
+      "count": 64,
+      "interval": 2,
+      "batchSize": 5,
+      "maxActive": 28
+    }
   },
   {
     "name": "RED ZONE",
@@ -346,7 +701,13 @@ const LEVEL_DATA = [
       "#885552",
       "#51485a"
     ],
-    "accent": "#f1a984"
+    "accent": "#f1a984",
+    "reinforcements": {
+      "count": 68,
+      "interval": 2,
+      "batchSize": 5,
+      "maxActive": 28
+    }
   },
   {
     "name": "NIGHT WATCH",
@@ -364,6 +725,12 @@ const LEVEL_DATA = [
         "type": "rain",
         "intensity": 0.7
       }
+    },
+    "reinforcements": {
+      "count": 72,
+      "interval": 2,
+      "batchSize": 5,
+      "maxActive": 28
     }
   }
 ];
@@ -1479,15 +1846,20 @@ function segmentHitsCircle(ax, ay, bx, by, cx, cy, radius) {
   const t = clamp(((cx - ax) * dx + (cy - ay) * dy) / (dx * dx + dy * dy || 1), 0, 1);
   return Math.hypot(ax + dx * t - cx, ay + dy * t - cy) <= radius;
 }
-function wavePlan(wave, difficulty = 'normal') {
+function wavePlan(wave, difficulty = 'normal', reinforcements = null) {
   const factor = { easy: 0.8, normal: 1, hard: 1.2 }[difficulty] || 1;
   const boss = wave % 5 === 0;
   const specialBoss=wave===COMMANDER.wave;
-  return { count: boss&&!specialBoss ? 5 + Math.floor(wave / 2) : Math.round((4 + wave * 2) * factor),specialBoss,
+  const plan = { count: boss&&!specialBoss ? 5 + Math.floor(wave / 2) : Math.round((4 + wave * 2) * factor),specialBoss,
     interval: Math.max(0.4, 1.6 - wave * 0.065), boss,
     health: 1 + Math.floor((wave - 1) / 5) * 0.18,
     damage: ({ easy: 0.7, normal: 1, hard: 1.3 }[difficulty] || 1) * 1.1,
     scoreMultiplier: DIFFICULTY_SCORE_MULTIPLIERS[difficulty] || 1 };
+  if(reinforcements){
+    const {count=boss&&!specialBoss?4+wave*2:4+wave*4,interval=2,batchSize=5,maxActive=28}=reinforcements;
+    Object.assign(plan,{count:Math.round(count*factor),interval,batchSize,maxActive});
+  }
+  return plan;
 }
 function enemyType(wave, index) {
   for (const type of ['rocketSemi','aa','kamikaze','artillery','drone']) {
@@ -1511,13 +1883,152 @@ const UPGRADES = [
   { id: 'repair', icon: '+', title: 'Field Repairs', description: 'Fully repairs the hull.', detail: 'FULL REPAIR', max: Infinity },
 ];
 
+// biomes/shared/props.js
+const SHARED_PROP_TYPES = {
+  crate: {
+    health: 2, radius: 11, points: 25, debrisColor: '#4a3a26', statistic: 'cratesDestroyed',
+    cluster: [{ offset: [17, 3], chance: .5 }],
+    draw(c, p, { flash, damaged }) {
+      const r = p.radius; c.fillStyle = flash ? '#e8d9aa' : '#7a6240'; c.fillRect(-r, -r, r * 2, r * 2); c.fillStyle = flash ? '#fff1c8' : '#95794e'; c.fillRect(-r + 2, -r + 2, r * 2 - 4, r * 2 - 4);
+      c.strokeStyle = '#5a4630'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(-r + 2, -r + 2); c.lineTo(r - 2, r - 2); c.moveTo(r - 2, -r + 2); c.lineTo(-r + 2, r - 2); c.stroke();
+      c.strokeStyle = '#4b3a27'; c.lineWidth = 1; c.strokeRect(-r, -r, r * 2, r * 2);
+      if (damaged) { c.strokeStyle = '#1a140c'; c.beginPath(); c.moveTo(-r * .6, -r); c.lineTo(-r * .2, 0); c.lineTo(-r * .7, r * .5); c.stroke(); }
+    }
+  },
+  barrel: {
+    health: 1, radius: 8, explosive: true, explosionRadius: 85, explosionDamage: 40, chainDamage: 2,
+    points: 40, debrisColor: '#3a3d36', roundShadow: true, statistic: 'barrelsDestroyed',
+    cluster: [{ offset: [15, 6] }, { offset: [5, 17], chance: .4 }],
+    draw(c, p, { flash, ellipse }) {
+      const r = p.radius; c.rotate(-p.rot);
+      ellipse(c, 0, 0, r, r, flash ? '#ff9d80' : '#9c3d2e'); ellipse(c, 0, 0, r * .78, r * .78, flash ? '#ffd0b0' : '#c25a44');
+      c.strokeStyle = '#5c2118'; c.lineWidth = 1; c.beginPath(); c.arc(0, 0, r * .5, 0, Math.PI * 2); c.stroke();
+      c.fillStyle = '#e6c04a'; c.fillRect(-r * .35, -1, r * .7, 2);
+    }
+  },
+  sandbags: {
+    health: 4, radius: 14, points: 15, debrisColor: '#6e654a', hitColor: '#b9a779',
+    draw(c, p, { flash, ellipse }) {
+      const r = p.radius;
+      for (let i = 0; i < 3; i++) { const x = -r + i * r * .67; ellipse(c, x + r * .34, -2, r * .42, r * .34, flash ? '#e8dcb4' : '#a89868'); ellipse(c, x + r * .34, 3, r * .42, r * .3, flash ? '#f4ecc8' : '#b8a878'); }
+      c.strokeStyle = '#6c6044'; c.lineWidth = 1; c.beginPath(); c.moveTo(-r, 0.5); c.lineTo(r, 0.5); c.stroke();
+    }
+  }
+};
+
+const SHARED_PROP_PLACEMENT = {
+  compoundCount: { min: 3, extra: 3 },
+  roadCount: 7,
+  compoundPool: [{ type: 'crate', weight: 4 }, { type: 'barrel', weight: 3 }, { type: 'sandbags', weight: 3 }],
+  roadPool: [{ type: 'barrel', weight: 5 }, { type: 'crate', weight: 3 }, { type: 'sandbags', weight: 2 }]
+};
+
+// biomes/desert/props.js
+
+const DESERT_PROPS = {
+  types: {},
+  placement: { ...SHARED_PROP_PLACEMENT }
+};
+
+// biomes/desert/config.js
+
+const DESERT_BIOME = {
+  mainRoad: [[-.05, .68], [.24, .43], [.43, .9], [.65, .61], [.84, .36], [.91, .56], [1.06, .24]],
+  environment: {
+    time: 'day', weather: { type: 'dust', intensity: .5, wind: [38, 6] },
+    density: { rocks: 1, vegetation: .8, craters: 1.2, props: 1 }, vegetation: ['scrub', 'cactus'],
+    landing: [.35, .37],
+    compounds: [[.8, .2, .84], [.14, .8, .72], [.52, .3, .5], [.68, .68, .48]],
+    lakes: [[.2, .2, .05, .045, -.3]]
+  },
+  props: DESERT_PROPS
+};
+
+// biomes/valley/props.js
+
+const VALLEY_PROPS = {
+  types: {},
+  placement: { ...SHARED_PROP_PLACEMENT }
+};
+
+// biomes/valley/config.js
+
+const VALLEY_BIOME = {
+  mainRoad: [[-.05, .25], [.3, .15], [.45, .65], [.72, .5], [.9, .4], [.85, .75], [1.06, .8]],
+  environment: {
+    time: 'dawn', weather: { type: 'fog', intensity: .5, wind: [10, 3] },
+    density: { rocks: .6, vegetation: 1.5, craters: .4, props: 1 }, vegetation: ['tree', 'pine', 'scrub'],
+    landing: [.68, .22],
+    compounds: [[.78, .76, .84], [.38, .24, .72], [.17, .7, .5], [.57, .52, .48]],
+    rivers: [{ pts: [[.1, -.07], [.3, .2], [.06, .54], [.32, 1.07]], width: 105 }],
+    lakes: [[.5, .86, .06, .04, .2]]
+  },
+  props: VALLEY_PROPS
+};
+
+// biomes/canyon/props.js
+
+const CANYON_PROPS = {
+  types: {},
+  placement: { ...SHARED_PROP_PLACEMENT }
+};
+
+// biomes/canyon/config.js
+
+const CANYON_BIOME = {
+  mainRoad: [[.2, -.09], [.6, .15], [.28, .42], [.52, .65], [.7, .85], [.83, .65], [.91, 1.11]],
+  environment: {
+    time: 'dusk', weather: { type: 'dust', intensity: .35, wind: [55, 12] },
+    density: { rocks: 1.6, vegetation: .5, craters: .9, props: 1 }, vegetation: ['deadtree', 'scrub'],
+    landing: [.24, .68],
+    compounds: [[.72, .25, .84], [.53, .82, .72], [.17, .32, .5], [.84, .65, .48]]
+  },
+  props: CANYON_PROPS
+};
+
+// biomes/index.js
+
+const BIOMES = { desert: DESERT_BIOME, valley: VALLEY_BIOME, canyon: CANYON_BIOME };
+const PROP_TYPES = { ...SHARED_PROP_TYPES };
+
+for (const [biome, config] of Object.entries(BIOMES)) {
+  for (const [type, definition] of Object.entries(config.props.types)) {
+    if (Object.hasOwn(PROP_TYPES, type)) throw new Error(`Duplicate prop type ${type} in ${biome}`);
+    PROP_TYPES[type] = definition;
+  }
+}
+for (const [type, definition] of Object.entries(PROP_TYPES)) {
+  if (!Number.isFinite(definition.health) || definition.health <= 0 || !Number.isFinite(definition.radius) || definition.radius <= 0 ||
+    !Number.isFinite(definition.points) || definition.points < 0 || typeof definition.draw !== 'function')
+    throw new Error(`Invalid prop definition: ${type}`);
+  if (definition.statistic && !['barrelsDestroyed', 'cratesDestroyed'].includes(definition.statistic))
+    throw new Error(`Invalid prop statistic: ${type}`);
+  if (definition.explosive && ![definition.explosionRadius, definition.explosionDamage, definition.chainDamage].every(value => Number.isFinite(value) && value > 0))
+    throw new Error(`Invalid prop explosion: ${type}`);
+  for (const companion of definition.cluster ?? []) {
+    if ((companion.type && !Object.hasOwn(PROP_TYPES, companion.type)) || !Array.isArray(companion.offset) ||
+      companion.offset.length !== 2 || !companion.offset.every(Number.isFinite) ||
+      (companion.chance !== undefined && (!Number.isFinite(companion.chance) || companion.chance < 0 || companion.chance > 1)))
+      throw new Error(`Invalid prop cluster: ${type}`);
+  }
+}
+for (const [biome, { props: { placement } }] of Object.entries(BIOMES)) {
+  if (![placement.compoundCount.min, placement.compoundCount.extra, placement.roadCount].every(value => Number.isFinite(value) && value >= 0))
+    throw new Error(`Invalid prop counts: ${biome}`);
+  for (const pool of [placement.compoundPool, placement.roadPool]) {
+    if (!Array.isArray(pool) || !pool.length || pool.some(entry => !Object.hasOwn(PROP_TYPES, entry.type) || !Number.isFinite(entry.weight) || entry.weight <= 0) ||
+      !Number.isFinite(pool.reduce((sum, entry) => sum + entry.weight, 0)))
+      throw new Error(`Invalid prop pool: ${biome}`);
+  }
+}
+
 // environment.js
 
 // An environment describes everything about a battlefield except the enemies:
 // lighting, weather, terrain detail, water, roads, compounds and props.
 // Coordinates are fractions of the world size so any mode (waves, missions or a
 // future generator) can supply its own spec through `map.environment`.
-// Missing fields fall back to the per-layout defaults below.
+// Missing fields fall back to the biome's defaults.
 const TIME_OF_DAY = {
   day: { tint: '#fff2cc', tintAlpha: 0, vignette: .22, shadow: [6, 8] },
   dawn: { tint: '#ffb87a', tintAlpha: .11, vignette: .3, shadow: [13, 6] },
@@ -1525,12 +2036,6 @@ const TIME_OF_DAY = {
   night: { tint: '#0b1a3a', tintAlpha: .3, vignette: .5, shadow: [4, 5] }
 };
 const WEATHER_TYPES = ['none', 'dust', 'fog', 'rain'];
-const PROP_TYPES = {
-  crate: { health: 2, radius: 11, points: 25 },
-  barrel: { health: 1, radius: 8, explosive: true, points: 40 },
-  sandbags: { health: 4, radius: 14, points: 15 }
-};
-
 // Solid footprints inside a compound, in its local units: [x, y, width, height]. Keep in step with Renderer.compound.
 const COMPOUND_BUILDINGS = [[-100, -82, 108, 62], [25, -80, 84, 116], [-100, 0, 62, 82], [-19, 62, 94, 48]];
 const COMPOUND_TILT = .08;
@@ -1547,45 +2052,17 @@ const BASE = {
   rivers: [],
   lakes: []
 };
-const MAIN_ROAD = {
-  desert: [[-.05, .68], [.24, .43], [.43, .9], [.65, .61], [.84, .36], [.91, .56], [1.06, .24]],
-  valley: [[-.05, .25], [.3, .15], [.45, .65], [.72, .5], [.9, .4], [.85, .75], [1.06, .8]],
-  canyon: [[.2, -.09], [.6, .15], [.28, .42], [.52, .65], [.7, .85], [.83, .65], [.91, 1.11]]
-};
-const LAYOUTS = {
-  desert: {
-    time: 'day', weather: { type: 'dust', intensity: .5, wind: [38, 6] },
-    density: { rocks: 1, vegetation: .8, craters: 1.2, props: 1 }, vegetation: ['scrub', 'cactus'],
-    landing: [.35, .37],
-    compounds: [[.8, .2, .84], [.14, .8, .72], [.52, .3, .5], [.68, .68, .48]],
-    lakes: [[.2, .2, .05, .045, -.3]]
-  },
-  valley: {
-    time: 'dawn', weather: { type: 'fog', intensity: .5, wind: [10, 3] },
-    density: { rocks: .6, vegetation: 1.5, craters: .4, props: 1 }, vegetation: ['tree', 'pine', 'scrub'],
-    landing: [.68, .22],
-    compounds: [[.78, .76, .84], [.38, .24, .72], [.17, .7, .5], [.57, .52, .48]],
-    rivers: [{ pts: [[.1, -.07], [.3, .2], [.06, .54], [.32, 1.07]], width: 105 }],
-    lakes: [[.5, .86, .06, .04, .2]]
-  },
-  canyon: {
-    time: 'dusk', weather: { type: 'dust', intensity: .35, wind: [55, 12] },
-    density: { rocks: 1.6, vegetation: .5, craters: .9, props: 1 }, vegetation: ['deadtree', 'scrub'],
-    landing: [.24, .68],
-    compounds: [[.72, .25, .84], [.53, .82, .72], [.17, .32, .5], [.84, .65, .48]]
-  }
-};
-
 // Merge order: base defaults, layout defaults, then the level's own overrides.
 function environmentFor(map) {
-  const layout = LAYOUTS[map.layout] || LAYOUTS.desert;
+  const biome = BIOMES[map.layout] || BIOMES.desert, layout = biome.environment;
   const own = map.environment || {};
   const env = {
     ...BASE, ...layout, ...own,
     weather: { ...BASE.weather, ...layout.weather, ...own.weather },
-    density: { ...BASE.density, ...layout.density, ...own.density }
+    density: { ...BASE.density, ...layout.density, ...own.density },
+    propPlacement: { ...biome.props.placement, ...own.propPlacement }
   };
-  const main = { pts: MAIN_ROAD[map.layout] || MAIN_ROAD.desert, curve: true, width: 76, shoulder: 105, surface: '#343f3288', edge: '#9a96754a', centre: true };
+  const main = { pts: biome.mainRoad, curve: true, width: 76, shoulder: 105, surface: '#343f3288', edge: '#9a96754a', centre: true };
   const secondary = { pts: [[.72, -.04], [.72, .4], [.84, .48]], curve: false, width: 39, shoulder: 53, surface: '#424c3877', edge: '#9a967530', centre: false };
   if (!own.roads) env.roads = [main, secondary];
   env.time = TIME_OF_DAY[env.time] ? env.time : 'day';
@@ -1746,6 +2223,16 @@ function environmentGeometry(env, W, H, seed = 1) {
   return { roads, rivers, lakes, compounds, landing, bridges, trees, buildings, blocked, inWater, inBuilding, onBridge };
 }
 
+function pickEnvironmentProp(pool, roll) {
+  const total = pool.reduce((sum, entry) => sum + entry.weight, 0);
+  let weight = 0;
+  for (const entry of pool) {
+    weight += entry.weight;
+    if (roll < weight / total) return entry.type;
+  }
+  throw new Error('Invalid prop pool weights');
+}
+
 // Props are neutral by default; a mission may set `hostile` so destroying one awards its points.
 // Seeded props: clusters beside compounds and along the main road.
 // The same seed always yields the same layout, so missions can replay a map.
@@ -1753,6 +2240,7 @@ function generateProps(env, W, H, seed = 1, geometry = environmentGeometry(env, 
   const r = seededRandom((seed ^ 0x9e3779b9) >>> 0), props = [];
   const occupied = geometryBuckets([], p => ({ left: p.x - p.radius, top: p.y - p.radius, right: p.x + p.radius, bottom: p.y + p.radius }), 64);
   const density = clamp(env.density.props, 0, 3);
+  const placement = env.propPlacement;
   const place = (type, x, y, rot = r() * Math.PI * 2, avoidRoads = true) => {
     if (geometry.blocked(x, y, { margin: PROP_TYPES[type].radius, roads: avoidRoads })) return;
     if (occupied.near(x, y, PROP_TYPES[type].radius + 3).some(p => Math.hypot(p.x - x, p.y - y) < p.radius + PROP_TYPES[type].radius + 3)) return;
@@ -1761,25 +2249,28 @@ function generateProps(env, W, H, seed = 1, geometry = environmentGeometry(env, 
     occupied.add(props[props.length - 1]);
   };
   for (const compound of geometry.compounds) {
-    const count = Math.round((3 + r() * 3) * density);
+    const count = Math.round((placement.compoundCount.min + r() * placement.compoundCount.extra) * density);
     for (let i = 0; i < count; i++) {
       const a = r() * Math.PI * 2, d = (150 + r() * 50) * compound.scale + 12, x = compound.x + Math.cos(a) * d, y = compound.y + Math.sin(a) * d;
       const roll = r();
-      const type = roll < .4 ? 'crate' : roll < .7 ? 'barrel' : 'sandbags';
+      const type = pickEnvironmentProp(placement.compoundPool, roll);
       place(type, x, y, a + Math.PI / 2);
-      if (type === 'crate' && r() > .5) place('crate', x + 17, y + 3);
-      if (type === 'barrel') { place('barrel', x + 15, y + 6); if (r() > .6) place('barrel', x + 5, y + 17); }
+      for (const companion of PROP_TYPES[type].cluster ?? []) {
+        const chance = companion.chance ?? 1;
+        if (chance === 1 || r() > 1 - chance)
+          place(companion.type ?? type, x + companion.offset[0], y + companion.offset[1]);
+      }
     }
   }
   const road = geometry.roads[0];
   if (road) {
-    const count = Math.round(7 * density);
+    const count = Math.round(placement.roadCount * density);
     for (let i = 0; i < count; i++) {
       const index = 2 + Math.floor(r() * (road.points.length - 4)), [x, y] = road.points[index], [nx, ny] = road.points[index + 1];
       const angle = Math.atan2(ny - y, nx - x), side = r() > .5 ? 1 : -1, offset = road.shoulder / 2 + 14 + r() * 16;
       const px = x - Math.sin(angle) * offset * side, py = y + Math.cos(angle) * offset * side;
       const roll = r();
-      place(roll < .5 ? 'barrel' : roll < .8 ? 'crate' : 'sandbags', px, py, angle);
+      place(pickEnvironmentProp(placement.roadPool, roll), px, py, angle);
     }
   }
   return props;
@@ -3922,6 +4413,7 @@ class Renderer {
     v.addColorStop(0, '#00000000'); v.addColorStop(1, `rgba(4,8,6,${tod.vignette})`); c.fillStyle = v; c.fillRect(0, 0, W, H);
   }
   prop(c, p, t) {
+    const definition = PROP_TYPES[p.type];
     c.save(); c.translate(p.x, p.y); c.rotate(p.rot);
     const shadow = this.env ? TIME_OF_DAY[this.env.time].shadow : [6, 8], flash = p.hitFlash > 0;
     if (p.hitFlash > 0) p.hitFlash = Math.max(0, p.hitFlash - 1 / 60);
@@ -3929,28 +4421,14 @@ class Renderer {
       c.rotate(-p.rot);
       if (p.scorch) { ellipse(c, 0, 0, p.radius * 2.1, p.radius * 1.6, '#0a0c0877'); ellipse(c, 0, 0, p.radius * 1.3, p.radius, '#050604aa'); }
       else ellipse(c, 0, 0, p.radius * 1.3, p.radius * .9, '#1a1c1488');
-      for (let i = 0; i < 5; i++) { const a = i * 1.3 + p.id; ellipse(c, Math.cos(a) * p.radius * .8, Math.sin(a) * p.radius * .6, 2.5, 1.6, p.type === 'sandbags' ? '#6e654a' : p.type === 'crate' ? '#4a3a26' : '#3a3d36'); }
+      for (let i = 0; i < 5; i++) { const a = i * 1.3 + p.id; ellipse(c, Math.cos(a) * p.radius * .8, Math.sin(a) * p.radius * .6, 2.5, 1.6, definition.debrisColor ?? '#3a3d36'); }
       c.restore(); return;
     }
     c.save(); c.rotate(-p.rot); c.translate(shadow[0] * .55, shadow[1] * .55); c.globalAlpha = .4;
-    if (p.type === 'barrel') ellipse(c, 0, 0, p.radius, p.radius, '#0a120c'); else c.fillRect(-p.radius, -p.radius * .7, p.radius * 2, p.radius * 1.4);
+    if (definition.roundShadow) ellipse(c, 0, 0, p.radius, p.radius, '#0a120c'); else c.fillRect(-p.radius, -p.radius * .7, p.radius * 2, p.radius * 1.4);
     c.restore();
     const damaged = p.health < p.maxHealth;
-    if (p.type === 'crate') {
-      const r = p.radius; c.fillStyle = flash ? '#e8d9aa' : '#7a6240'; c.fillRect(-r, -r, r * 2, r * 2); c.fillStyle = flash ? '#fff1c8' : '#95794e'; c.fillRect(-r + 2, -r + 2, r * 2 - 4, r * 2 - 4);
-      c.strokeStyle = '#5a4630'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(-r + 2, -r + 2); c.lineTo(r - 2, r - 2); c.moveTo(r - 2, -r + 2); c.lineTo(-r + 2, r - 2); c.stroke();
-      c.strokeStyle = '#4b3a27'; c.lineWidth = 1; c.strokeRect(-r, -r, r * 2, r * 2);
-      if (damaged) { c.strokeStyle = '#1a140c'; c.beginPath(); c.moveTo(-r * .6, -r); c.lineTo(-r * .2, 0); c.lineTo(-r * .7, r * .5); c.stroke(); }
-    } else if (p.type === 'barrel') {
-      const r = p.radius; c.rotate(-p.rot);
-      ellipse(c, 0, 0, r, r, flash ? '#ff9d80' : '#9c3d2e'); ellipse(c, 0, 0, r * .78, r * .78, flash ? '#ffd0b0' : '#c25a44');
-      c.strokeStyle = '#5c2118'; c.lineWidth = 1; c.beginPath(); c.arc(0, 0, r * .5, 0, TAU); c.stroke();
-      c.fillStyle = '#e6c04a'; c.fillRect(-r * .35, -1, r * .7, 2);
-    } else {
-      const r = p.radius;
-      for (let i = 0; i < 3; i++) { const x = -r + i * r * .67; ellipse(c, x + r * .34, -2, r * .42, r * .34, flash ? '#e8dcb4' : '#a89868'); ellipse(c, x + r * .34, 3, r * .42, r * .3, flash ? '#f4ecc8' : '#b8a878'); }
-      c.strokeStyle = '#6c6044'; c.lineWidth = 1; c.beginPath(); c.moveTo(-r, 0.5); c.lineTo(r, 0.5); c.stroke();
-    }
+    definition.draw(c, p, { flash, damaged, ellipse, time: t });
     c.restore();
   }
   // Sparse twinkling highlights on rivers and lakes; frozen under reduced motion and skipped without effects.
@@ -5757,10 +6235,12 @@ function enemySpawnBounds(radius){
 }
 function nextWave(){
   if(g.mode==='missions'){runtime.beginMission();return;}
-  g.wave++;g.plan=wavePlan(g.wave,settings.difficulty);g.spawnRemaining=g.plan.count;g.spawnIndex=0;g.spawnTimer=2.4;g.waveWait=-1;
+  g.wave++;g.map=mapForWave(g.wave);
+  const reinforcements=g.wave<=MAPS.length?g.map.reinforcements:null;
+  g.plan=wavePlan(g.wave,settings.difficulty,reinforcements??{});g.spawnRemaining=g.plan.count;g.spawnIndex=0;g.spawnTimer=2.4;g.waveWait=-1;
   runtime.startStatisticsWave();
   g.specialBossPending=g.plan.specialBoss;
-  g.map=mapForWave(g.wave);g.decals=[];g.treadMarks=[];g.wreckSmoke=[];g.particles=g.particles.filter(particle=>!particle.smoke);renderer.setMap(g.map);runtime.buildProps();
+  g.decals=[];g.treadMarks=[];g.wreckSmoke=[];g.particles=g.particles.filter(particle=>!particle.smoke);renderer.setMap(g.map);runtime.buildProps();
   renderer.mapLabel=t(`map.${g.map.layout}`);$('sector-name').textContent=renderer.mapLabel;
   $('wave').innerHTML=`${t('hud.wave')} <b>${pad(g.wave,2)}</b>`;
   const boss=g.plan.boss&&!g.plan.specialBoss;
@@ -5769,9 +6249,25 @@ function nextWave(){
   if(boss)runtime.spawnEnemy('boss');
   sound.setMusicScene(boss?'boss':'waves');
 }
-function spawnEnemy(forced){
+function updateWaveSpawns(dt){
+  if(g.spawnRemaining<=0)return;
+  g.spawnTimer=Math.max(0,g.spawnTimer-dt);
+  if(g.spawnTimer>0)return;
+  const active=g.enemies.filter(enemy=>enemy.health>0).length;
+  const count=Math.min(g.plan.batchSize,g.spawnRemaining,Math.max(0,g.plan.maxActive-active));
+  if(!count)return;
+  const side=Math.floor(Math.random()*4);
+  for(let i=0;i<count;i++){
+    if(!spawnEnemy(undefined,(side+i)%4))break;
+    g.spawnRemaining--;
+  }
+  g.spawnTimer=g.plan.interval;
+}
+function spawnEnemy(forced,entrySide){
   const specialBoss=forced==='commander';
-  const type=specialBoss?'boss':forced||(g.mission?.spawnTypes?g.mission.spawnTypes[g.spawnIndex]:enemyType(g.wave,g.spawnIndex));
+  const reinforcement=g.mode==='operation'&&!g.testRange&&!forced;
+  let type=specialBoss?'boss':forced||(g.mission?.spawnTypes?g.mission.spawnTypes[g.spawnIndex]:enemyType(g.wave,g.spawnIndex));
+  if(reinforcement&&['aa','artillery'].includes(type)&&g.enemies.filter(enemy=>enemy.health>0&&enemy.type===type).length>=2)type='tank';
   const stats=ENEMIES[type],health=(stats.health+stats.healthPerWave*g.wave)*g.plan.health;
   const p=g.player,left=g.testRange?0:g.camera.x,top=g.testRange?0:g.camera.y;
   const width=g.testRange?g.world.width:g.viewport.width/g.camera.zoom,height=g.testRange?g.world.height:g.viewport.height/g.camera.zoom;let x,y;
@@ -5782,12 +6278,18 @@ function spawnEnemy(forced){
   }else{
   const bounds=enemySpawnBounds(specialBoss?COMMANDER.radius:stats.radius);
   // Spawn just beyond the camera rather than at distant map edges to keep wave pacing.
+  let valid=false;
   for(let attempt=0;attempt<32;attempt++){
-    const side=Math.floor(Math.random()*4);
+    const side=entrySide===undefined?Math.floor(Math.random()*4):(entrySide+Math.floor(attempt/8))%4;
     x=side===0?bounds.left:side===1?bounds.right:left+60+Math.random()*Math.max(0,width-120);
     y=side===2?bounds.top:side===3?bounds.bottom:top+110+Math.random()*Math.max(0,height-170);
-    if(Math.hypot(x-p.x,y-p.y)>(g.testRange?.distance??300)&&!g.geometry?.inWater(x,y,30)&&!g.geometry?.inBuilding(x,y,(specialBoss?COMMANDER.radius:stats.radius)+22))break;
+    if(Math.hypot(x-p.x,y-p.y)>(g.testRange?.distance??300)&&!g.geometry?.inWater(x,y,30)&&!g.geometry?.inBuilding(x,y,(specialBoss?COMMANDER.radius:stats.radius)+22)&&
+      (!reinforcement||(x>stats.radius+24&&x<g.world.width-stats.radius-24&&y>stats.radius+24&&y<g.world.height-stats.radius-24&&
+        !g.enemies.some(enemy=>enemy.health>0&&Math.hypot(x-enemy.x,y-enemy.y)<stats.radius+enemy.radius+24)))){
+      valid=true;break;
+    }
   }
+  if(reinforcement&&!valid)return null;
   }
   if(specialBoss&&g.map.environment?.time!=='night'){
     g.map={...g.map,environment:{...g.map.environment,time:'night'}};renderer.setMap(g.map);
@@ -5809,7 +6311,7 @@ function spawnEnemy(forced){
   if(g.testRange){enemy.health*=g.testRange.health;enemy.maxHealth=enemy.health;}
   g.enemies.push(enemy);if(!forced)g.spawnIndex++;return enemy;
 }
-  return {nextWave,spawnEnemy,enemySpawnBounds};
+  return {nextWave,spawnEnemy,enemySpawnBounds,updateWaveSpawns};
 }
 
 // game/missions.js
@@ -6089,16 +6591,17 @@ function refreshGeometry(){g.geometry=environmentGeometry(environmentFor(g.map),
 function buildProps(){refreshGeometry();g.props=generateProps(environmentFor(g.map),g.world.width,g.world.height,g.map.seed,g.geometry);}
 function damageProp(prop,damage){
   if(prop.destroyed)return;
+  const definition=PROP_TYPES[prop.type];
   prop.health-=damage;prop.hitFlash=.12;
-  burst(prop.x,prop.y,prop.type==='sandbags'?'#b9a779':'#c9b27c',3,.2);
+  burst(prop.x,prop.y,definition.hitColor??'#c9b27c',3,.2);
   if(prop.health>0)return;
-  prop.destroyed=true;prop.scorch=prop.type==='barrel';
-  if(prop.type==='barrel'||prop.type==='crate')runtime.recordStatistics(prop.type==='barrel'?'barrelsDestroyed':'cratesDestroyed');
+  prop.destroyed=true;prop.scorch=!!definition.explosive;
+  if(definition.statistic)runtime.recordStatistics(definition.statistic);
   if(prop.hostile){const points=awardScore(prop.points);float(`+${points}`,prop.x,prop.y-20,'#e0efa6');}
-  if(prop.type!=='barrel')return;
-  explosion(prop.x,prop.y,85);
-  for(const e of g.enemies)if(e.health>0&&distance(e,prop)<85+e.radius)hitEnemy(e,40,'other');
-  for(const other of g.props)if(!other.destroyed&&distance(other,prop)<85)damageProp(other,2);
+  if(!definition.explosive)return;
+  explosion(prop.x,prop.y,definition.explosionRadius);
+  for(const e of g.enemies)if(e.health>0&&distance(e,prop)<definition.explosionRadius+e.radius)hitEnemy(e,definition.explosionDamage,'other');
+  for(const other of g.props)if(!other.destroyed&&distance(other,prop)<definition.explosionRadius)damageProp(other,definition.chainDamage);
 }
 // Ground units cannot wade through rivers or lakes: they steer to a bridge when water blocks the way
 // and are stopped at the shore otherwise. Air units ignore water.
@@ -6241,7 +6744,8 @@ function update(dt){
   if(p.rockets<p.maxRockets){p.rocketTimer+=dt;const delay=rocketRecharge();if(p.rocketTimer>=delay){p.rockets++;p.rocketTimer=0;}}else p.rocketTimer=0;
   if(g.testRange){
     if(g.enemies.length<g.testRange.maxActive){g.spawnTimer-=dt;if(g.spawnTimer<=0){runtime.spawnEnemy(g.testRange.enemy);g.spawnTimer=g.testRange.interval;}}
-  }else if(g.spawnRemaining>0){g.spawnTimer-=dt;if(g.spawnTimer<=0){if(runtime.spawnEnemy())g.spawnRemaining--;g.spawnTimer=g.plan.interval;}}
+  }else if(g.mode==='operation')runtime.updateWaveSpawns(dt);
+  else if(g.spawnRemaining>0){g.spawnTimer-=dt;if(g.spawnTimer<=0){if(runtime.spawnEnemy())g.spawnRemaining--;g.spawnTimer=g.plan.interval;}}
   const field=g.testRange?{left:0,top:60,right:W,bottom:H}:{left:g.camera.x,top:g.camera.y+60,right:g.camera.x+g.viewport.width/g.camera.zoom,bottom:g.camera.y+g.viewport.height/g.camera.zoom};
   for(const e of g.enemies){
     if(e.health<=0)continue;e.hit=Math.max(0,e.hit-dt);
@@ -6477,70 +6981,70 @@ function createUpgrades(runtime) {
 }
 
 // game/input.js
-function createInput(runtime){
-  const {g,settings,sound,$,canvas,arena,dialog,keys,pointer,t}=runtime;
-for(const type of ['selectstart','dragstart'])arena.addEventListener(type,event=>{if(g.state==='playing')event.preventDefault();});
-$('settings-open').addEventListener('click',runtime.openSettings);$('settings-close').addEventListener('click',runtime.closeSettings);$('settings-done').addEventListener('click',runtime.closeSettings);
-$('help-open').addEventListener('click',()=>runtime.openSettings('help'));$('help-done').addEventListener('click',runtime.closeSettings);
-dialog.addEventListener('cancel',event=>{event.preventDefault();runtime.closeSettings();});
-$('volume').addEventListener('input',event=>{settings.volume=event.target.value/100;sound.init();sound.configure();runtime.saveSettings();runtime.updateSettingsUI();});
-for(const id of ['music','shake','effects'])$(id).addEventListener('change',()=>{settings[id]=$(id).checked;sound.configure();runtime.saveSettings();if(id==='effects')runtime.resize();});
-$('sound-toggle').addEventListener('click',runtime.toggleMute);
-$('fullscreen').addEventListener('click',async()=>{
-  try{if(document.fullscreenElement)await document.exitFullscreen();else await document.querySelector('.game-frame').requestFullscreen();}catch{runtime.announce(t('settings.fullscreen'),t('fullscreen.errorTitle'),t('fullscreen.errorNote'),3);}
-});
-$('fullscreen-exit').addEventListener('click',()=>document.exitFullscreen());
-if(!document.fullscreenEnabled)$('fullscreen').hidden=true;
-$('language').addEventListener('change',event=>{settings.language=event.target.value;runtime.saveSettings();runtime.applyLanguage();});
-document.addEventListener('pointerdown',runtime.activateMenuMusic,{once:true});
-document.addEventListener('keydown',runtime.activateMenuMusic,{once:true});
-document.querySelectorAll('[data-difficulty]').forEach(button=>button.addEventListener('click',()=>{settings.difficulty=button.dataset.difficulty;runtime.saveSettings();runtime.updateSettingsUI();runtime.updateHud();sound.init();sound.play('ui');}));
-$('start').addEventListener('click',()=>runtime.start(runtime.selectedMode));
-for(const id of ['retry','restart'])$(id).addEventListener('click',()=>runtime.start(g.mode));
-$('editor-mission-clear').addEventListener('click',()=>{
-  runtime.editorBlueprint=null;runtime.editorLoadError=false;
-  const url=new URL(location.href);url.searchParams.delete('mission');history.replaceState(null,'',url);
-  runtime.updateSettingsUI();
-});
-$('test-range-open').addEventListener('click',()=>{$('test-range').hidden=false;$('start').hidden=true;$('test-range-open').hidden=true;$('intro-panel').querySelector('.intro-note').hidden=true;});
-$('test-range-close').addEventListener('click',()=>{$('test-range').hidden=true;$('start').hidden=false;$('intro-panel').querySelector('.intro-note').hidden=false;runtime.updateSettingsUI();});
-$('test-range-start').addEventListener('click',()=>runtime.start('test'));
-$('resume').addEventListener('click',runtime.resume);$('pause').addEventListener('click',runtime.pause);
-window.addEventListener('keydown',event=>{
-  if(dialog.open||/^(INPUT|TEXTAREA|SELECT)$/.test(event.target.tagName))return;
-  const code=event.code;
-  if(event.target.closest('button')&&code==='Space')return;
-  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(code)&&g.state==='playing')event.preventDefault();
-  if(event.repeat)return;
-  if(code==='Escape'||code==='KeyP'){if(g.state==='playing')runtime.pause();else if(g.state==='paused')runtime.resume();return;}
-  if(code==='KeyM'){runtime.toggleMute();return;}
-  if(g.state==='upgrade'&&/^Digit[123]$/.test(code)){const choice=runtime.choices[Number(code.slice(-1))-1];if(choice)runtime.selectUpgrade(choice.id);return;}
-  if(g.state!=='playing')return;
-  keys.add(code);if(code==='ShiftLeft'||code==='ShiftRight')runtime.dash();if(code==='KeyE')runtime.launchRocket();if(code==='KeyF'&&settings.difficulty==='hard')runtime.deployFlares();
-});
-window.addEventListener('keyup',event=>keys.delete(event.code));
-window.addEventListener('blur',()=>{runtime.clearInput();if(g.state==='playing')runtime.pause();});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){runtime.clearInput();if(g.state==='playing')runtime.pause();}});
-function pointerPosition(event){const rect=canvas.getBoundingClientRect();pointer.screenX=(event.clientX-rect.left)/rect.width*g.viewport.width;pointer.screenY=(event.clientY-rect.top)/rect.height*g.viewport.height;pointer.x=g.camera.x+pointer.screenX/g.camera.zoom;pointer.y=g.camera.y+pointer.screenY/g.camera.zoom;}
-canvas.addEventListener('pointermove',event=>{if(event.pointerType==='touch')return;g.touch=false;pointerPosition(event);});
-canvas.addEventListener('pointerdown',event=>{
-  if(g.state!=='playing')return;
-  if(event.pointerType==='touch'){g.touch=true;return;}
-  if(event.button===0){event.preventDefault();pointerPosition(event);pointer.down=true;runtime.gamePointer=event.pointerId;canvas.setPointerCapture(event.pointerId);canvas.focus({preventScroll:true});sound.init();}
-  if(event.button===2){event.preventDefault();runtime.launchRocket();}
-});
-const releaseCanvas=event=>{if(event.pointerId===runtime.gamePointer){pointer.down=false;runtime.gamePointer=null;}};
-canvas.addEventListener('pointerup',releaseCanvas);canvas.addEventListener('pointercancel',releaseCanvas);canvas.addEventListener('lostpointercapture',releaseCanvas);canvas.addEventListener('contextmenu',event=>event.preventDefault());
-const stick=$('joystick');
-function moveStick(event){const rect=stick.getBoundingClientRect(),dx=event.clientX-rect.left-rect.width/2,dy=event.clientY-rect.top-rect.height/2,length=Math.hypot(dx,dy),radius=rect.width*.35,factor=Math.min(1,radius/(length||1));runtime.joystick.x=dx*factor/radius;runtime.joystick.y=dy*factor/radius;$('joystick-knob').style.transform=`translate(${dx*factor}px,${dy*factor}px)`;}
-stick.addEventListener('pointerdown',event=>{if(g.state!=='playing'||runtime.joystick.id!==null)return;event.preventDefault();g.touch=true;runtime.joystick.id=event.pointerId;stick.setPointerCapture(event.pointerId);moveStick(event);});
-stick.addEventListener('pointermove',event=>{if(event.pointerId===runtime.joystick.id)moveStick(event);});
-const releaseStick=event=>{if(event.pointerId===runtime.joystick.id){runtime.joystick={x:0,y:0,id:null};$('joystick-knob').style.transform='';}};
-for(const type of ['pointerup','pointercancel','lostpointercapture'])stick.addEventListener(type,releaseStick);
-$('touch-fire').addEventListener('pointerdown',event=>{if(g.state!=='playing')return;event.preventDefault();g.touch=true;pointer.down=true;runtime.firePointer=event.pointerId;$('touch-fire').setPointerCapture(event.pointerId);sound.init();});
-for(const type of ['pointerup','pointercancel','lostpointercapture'])$('touch-fire').addEventListener(type,event=>{if(event.pointerId===runtime.firePointer){pointer.down=false;runtime.firePointer=null;}});
-$('touch-dash').addEventListener('pointerdown',event=>{event.preventDefault();g.touch=true;runtime.dash();});$('touch-rocket').addEventListener('pointerdown',event=>{event.preventDefault();g.touch=true;runtime.launchRocket();});$('touch-flare').addEventListener('pointerdown',event=>{event.preventDefault();g.touch=true;if(settings.difficulty==='hard')runtime.deployFlares();});
-  return {pointerPosition};
+function createInput(runtime) {
+  const { g, settings, sound, $, canvas, arena, dialog, keys, pointer, t } = runtime;
+  for (const type of ['selectstart', 'dragstart']) arena.addEventListener(type, event => { if (g.state === 'playing') event.preventDefault(); });
+  $('settings-open').addEventListener('click', runtime.openSettings); $('settings-close').addEventListener('click', runtime.closeSettings); $('settings-done').addEventListener('click', runtime.closeSettings);
+  $('help-open').addEventListener('click', () => runtime.openSettings('help')); $('help-done').addEventListener('click', runtime.closeSettings);
+  dialog.addEventListener('cancel', event => { event.preventDefault(); runtime.closeSettings(); });
+  $('volume').addEventListener('input', event => { settings.volume = event.target.value / 100; sound.init(); sound.configure(); runtime.saveSettings(); runtime.updateSettingsUI(); });
+  for (const id of ['music', 'shake', 'effects']) $(id).addEventListener('change', () => { settings[id] = $(id).checked; sound.configure(); runtime.saveSettings(); if (id === 'effects') runtime.resize(); });
+  $('sound-toggle').addEventListener('click', runtime.toggleMute);
+  $('fullscreen').addEventListener('click', async () => {
+    try { if (document.fullscreenElement) await document.exitFullscreen(); else await document.querySelector('.game-frame').requestFullscreen(); } catch { runtime.announce(t('settings.fullscreen'), t('fullscreen.errorTitle'), t('fullscreen.errorNote'), 3); }
+  });
+  $('fullscreen-exit').addEventListener('click', () => document.exitFullscreen());
+  if (!document.fullscreenEnabled) $('fullscreen').hidden = true;
+  $('language').addEventListener('change', event => { settings.language = event.target.value; runtime.saveSettings(); runtime.applyLanguage(); });
+  document.addEventListener('pointerdown', runtime.activateMenuMusic, { once: true });
+  document.addEventListener('keydown', runtime.activateMenuMusic, { once: true });
+  document.querySelectorAll('[data-difficulty]').forEach(button => button.addEventListener('click', () => { settings.difficulty = button.dataset.difficulty; runtime.saveSettings(); runtime.updateSettingsUI(); runtime.updateHud(); sound.init(); sound.play('ui'); }));
+  $('start').addEventListener('click', () => runtime.start(runtime.selectedMode));
+  for (const id of ['retry', 'restart']) $(id).addEventListener('click', () => runtime.start(g.mode));
+  $('editor-mission-clear').addEventListener('click', () => {
+    runtime.editorBlueprint = null; runtime.editorLoadError = false;
+    const url = new URL(location.href); url.searchParams.delete('mission'); history.replaceState(null, '', url);
+    runtime.updateSettingsUI();
+  });
+  $('test-range-open').addEventListener('click', () => { $('test-range').hidden = false; $('start').hidden = true; $('test-range-open').hidden = true; $('intro-panel').querySelector('.intro-note').hidden = true; });
+  $('test-range-close').addEventListener('click', () => { $('test-range').hidden = true; $('start').hidden = false; $('intro-panel').querySelector('.intro-note').hidden = false; runtime.updateSettingsUI(); });
+  $('test-range-start').addEventListener('click', () => runtime.start('test'));
+  $('resume').addEventListener('click', runtime.resume); $('pause').addEventListener('click', runtime.pause);
+  window.addEventListener('keydown', event => {
+    if (dialog.open || /^(INPUT|TEXTAREA|SELECT)$/.test(event.target.tagName)) return;
+    const code = event.code;
+    if (event.target.closest('button') && code === 'Space') return;
+    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(code) && g.state === 'playing') event.preventDefault();
+    if (event.repeat) return;
+    if (code === 'Escape' || code === 'KeyP') { if (g.state === 'playing') runtime.pause(); else if (g.state === 'paused') runtime.resume(); return; }
+    if (code === 'KeyM') { runtime.toggleMute(); return; }
+    if (g.state === 'upgrade' && /^Digit[123]$/.test(code)) { const choice = runtime.choices[Number(code.slice(-1)) - 1]; if (choice) runtime.selectUpgrade(choice.id); return; }
+    if (g.state !== 'playing') return;
+    keys.add(code); if (code === 'ShiftLeft' || code === 'ShiftRight') runtime.dash(); if (code === 'KeyE') runtime.launchRocket(); if (code === 'KeyF' && settings.difficulty === 'hard') runtime.deployFlares();
+  });
+  window.addEventListener('keyup', event => keys.delete(event.code));
+  window.addEventListener('blur', () => { runtime.clearInput(); if (g.state === 'playing') runtime.pause(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { runtime.clearInput(); if (g.state === 'playing') runtime.pause(); } });
+  function pointerPosition(event) { const rect = canvas.getBoundingClientRect(); pointer.screenX = (event.clientX - rect.left) / rect.width * g.viewport.width; pointer.screenY = (event.clientY - rect.top) / rect.height * g.viewport.height; pointer.x = g.camera.x + pointer.screenX / g.camera.zoom; pointer.y = g.camera.y + pointer.screenY / g.camera.zoom; }
+  canvas.addEventListener('pointermove', event => { if (event.pointerType === 'touch') return; g.touch = false; pointerPosition(event); });
+  canvas.addEventListener('pointerdown', event => {
+    if (g.state !== 'playing') return;
+    if (event.pointerType === 'touch') { g.touch = true; return; }
+    if (event.button === 0) { event.preventDefault(); pointerPosition(event); pointer.down = true; runtime.gamePointer = event.pointerId; canvas.setPointerCapture(event.pointerId); canvas.focus({ preventScroll: true }); sound.init(); }
+    if (event.button === 2) { event.preventDefault(); runtime.launchRocket(); }
+  });
+  const releaseCanvas = event => { if (event.pointerId === runtime.gamePointer) { pointer.down = false; runtime.gamePointer = null; } };
+  canvas.addEventListener('pointerup', releaseCanvas); canvas.addEventListener('pointercancel', releaseCanvas); canvas.addEventListener('lostpointercapture', releaseCanvas); canvas.addEventListener('contextmenu', event => event.preventDefault());
+  const stick = $('joystick');
+  function moveStick(event) { const rect = stick.getBoundingClientRect(), dx = event.clientX - rect.left - rect.width / 2, dy = event.clientY - rect.top - rect.height / 2, length = Math.hypot(dx, dy), radius = rect.width * .35, factor = Math.min(1, radius / (length || 1)); runtime.joystick.x = dx * factor / radius; runtime.joystick.y = dy * factor / radius; $('joystick-knob').style.transform = `translate(${dx * factor}px,${dy * factor}px)`; }
+  stick.addEventListener('pointerdown', event => { if (g.state !== 'playing' || runtime.joystick.id !== null) return; event.preventDefault(); g.touch = true; runtime.joystick.id = event.pointerId; stick.setPointerCapture(event.pointerId); moveStick(event); });
+  stick.addEventListener('pointermove', event => { if (event.pointerId === runtime.joystick.id) moveStick(event); });
+  const releaseStick = event => { if (event.pointerId === runtime.joystick.id) { runtime.joystick = { x: 0, y: 0, id: null }; $('joystick-knob').style.transform = ''; } };
+  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) stick.addEventListener(type, releaseStick);
+  $('touch-fire').addEventListener('pointerdown', event => { if (g.state !== 'playing') return; event.preventDefault(); g.touch = true; pointer.down = true; runtime.firePointer = event.pointerId; $('touch-fire').setPointerCapture(event.pointerId); sound.init(); });
+  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) $('touch-fire').addEventListener(type, event => { if (event.pointerId === runtime.firePointer) { pointer.down = false; runtime.firePointer = null; } });
+  $('touch-dash').addEventListener('pointerdown', event => { event.preventDefault(); g.touch = true; runtime.dash(); }); $('touch-rocket').addEventListener('pointerdown', event => { event.preventDefault(); g.touch = true; runtime.launchRocket(); }); $('touch-flare').addEventListener('pointerdown', event => { event.preventDefault(); g.touch = true; if (settings.difficulty === 'hard') runtime.deployFlares(); });
+  return { pointerPosition };
 }
 
 // game/badges.js

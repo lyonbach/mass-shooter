@@ -1,4 +1,4 @@
-import { environmentFor, environmentGeometry, generateProps } from '../environment.js';
+import { environmentFor, environmentGeometry, generateProps, PROP_TYPES } from '../environment.js';
 import { TAU, clamp, distance, turn, segmentHitsCircle, armorDamageMultiplier, ENEMIES, WEAPONS, COMMANDER, ROCKET_IGNITION_DELAY } from '../core.js';
 import { FLARE_RANGE, FLARE_COOLDOWN, FLARE_DEFLECTION_CHANCE, MISSILE_ALARM_INTERVAL, PLAYER_ACCELERATION, PLAYER_BANK_RESPONSE, PLAYER_DECELERATION, PLAYER_TOUCH_TURN_RATE, PLAYER_TURN_RATE, PLAYER_CANNON_TURN_RATE, ROCKET_RAIL_FORWARD, ROCKET_RAIL_OFFSET, ROCKET_NOZZLE_OFFSET, ROCKET_TRAIL_SPACING, ROCKET_TRAIL_LOW_SPACING, ROCKET_TRAIL_STEP_LIMIT, WRECK_SMOKE_TIME, WRECK_FIRE_TIME, WRECK_STOP_SPEED } from './constants.js';
 import { MUZZLE_FUME_OFFSET, HELICOPTER_FUME_INTERVAL, HELICOPTER_FUME_OFFSET, WEAPON_MUZZLE_TIME } from './constants.js';
@@ -139,16 +139,17 @@ function refreshGeometry(){g.geometry=environmentGeometry(environmentFor(g.map),
 function buildProps(){refreshGeometry();g.props=generateProps(environmentFor(g.map),g.world.width,g.world.height,g.map.seed,g.geometry);}
 function damageProp(prop,damage){
   if(prop.destroyed)return;
+  const definition=PROP_TYPES[prop.type];
   prop.health-=damage;prop.hitFlash=.12;
-  burst(prop.x,prop.y,prop.type==='sandbags'?'#b9a779':'#c9b27c',3,.2);
+  burst(prop.x,prop.y,definition.hitColor??'#c9b27c',3,.2);
   if(prop.health>0)return;
-  prop.destroyed=true;prop.scorch=prop.type==='barrel';
-  if(prop.type==='barrel'||prop.type==='crate')runtime.recordStatistics(prop.type==='barrel'?'barrelsDestroyed':'cratesDestroyed');
+  prop.destroyed=true;prop.scorch=!!definition.explosive;
+  if(definition.statistic)runtime.recordStatistics(definition.statistic);
   if(prop.hostile){const points=awardScore(prop.points);float(`+${points}`,prop.x,prop.y-20,'#e0efa6');}
-  if(prop.type!=='barrel')return;
-  explosion(prop.x,prop.y,85);
-  for(const e of g.enemies)if(e.health>0&&distance(e,prop)<85+e.radius)hitEnemy(e,40,'other');
-  for(const other of g.props)if(!other.destroyed&&distance(other,prop)<85)damageProp(other,2);
+  if(!definition.explosive)return;
+  explosion(prop.x,prop.y,definition.explosionRadius);
+  for(const e of g.enemies)if(e.health>0&&distance(e,prop)<definition.explosionRadius+e.radius)hitEnemy(e,definition.explosionDamage,'other');
+  for(const other of g.props)if(!other.destroyed&&distance(other,prop)<definition.explosionRadius)damageProp(other,definition.chainDamage);
 }
 // Ground units cannot wade through rivers or lakes: they steer to a bridge when water blocks the way
 // and are stopped at the shore otherwise. Air units ignore water.
@@ -291,7 +292,8 @@ function update(dt){
   if(p.rockets<p.maxRockets){p.rocketTimer+=dt;const delay=rocketRecharge();if(p.rocketTimer>=delay){p.rockets++;p.rocketTimer=0;}}else p.rocketTimer=0;
   if(g.testRange){
     if(g.enemies.length<g.testRange.maxActive){g.spawnTimer-=dt;if(g.spawnTimer<=0){runtime.spawnEnemy(g.testRange.enemy);g.spawnTimer=g.testRange.interval;}}
-  }else if(g.spawnRemaining>0){g.spawnTimer-=dt;if(g.spawnTimer<=0){if(runtime.spawnEnemy())g.spawnRemaining--;g.spawnTimer=g.plan.interval;}}
+  }else if(g.mode==='operation')runtime.updateWaveSpawns(dt);
+  else if(g.spawnRemaining>0){g.spawnTimer-=dt;if(g.spawnTimer<=0){if(runtime.spawnEnemy())g.spawnRemaining--;g.spawnTimer=g.plan.interval;}}
   const field=g.testRange?{left:0,top:60,right:W,bottom:H}:{left:g.camera.x,top:g.camera.y+60,right:g.camera.x+g.viewport.width/g.camera.zoom,bottom:g.camera.y+g.viewport.height/g.camera.zoom};
   for(const e of g.enemies){
     if(e.health<=0)continue;e.hit=Math.max(0,e.hit-dt);

@@ -1,5 +1,5 @@
 import { TAU, seededRandom, clamp, ENEMIES, COMMANDER, ARTILLERY } from './core.js';
-import { environmentFor, environmentGeometry, TIME_OF_DAY } from './environment.js';
+import { environmentFor, environmentGeometry, TIME_OF_DAY, PROP_TYPES } from './environment.js';
 import { drawMissionTerrain, drawMissionRoads, drawMissionBridgeGround, drawMissionBridgeDetails } from './terrain.js';
 import { WRECK_TRANSITION_TIME, WRECK_COAST_TIME, WRECK_FIRE_TIME, ROCKET_NOZZLE_OFFSET, AA_MUZZLE_TIME, AA_FLASH_TIME, LAUNCHER_IGNITION_TIME, WEAPON_MUZZLE_TIME } from './game/constants.js';
 import { createVehicle } from './game/vehicles.js';
@@ -546,6 +546,7 @@ export class Renderer {
     v.addColorStop(0, '#00000000'); v.addColorStop(1, `rgba(4,8,6,${tod.vignette})`); c.fillStyle = v; c.fillRect(0, 0, W, H);
   }
   prop(c, p, t) {
+    const definition = PROP_TYPES[p.type];
     c.save(); c.translate(p.x, p.y); c.rotate(p.rot);
     const shadow = this.env ? TIME_OF_DAY[this.env.time].shadow : [6, 8], flash = p.hitFlash > 0;
     if (p.hitFlash > 0) p.hitFlash = Math.max(0, p.hitFlash - 1 / 60);
@@ -553,28 +554,14 @@ export class Renderer {
       c.rotate(-p.rot);
       if (p.scorch) { ellipse(c, 0, 0, p.radius * 2.1, p.radius * 1.6, '#0a0c0877'); ellipse(c, 0, 0, p.radius * 1.3, p.radius, '#050604aa'); }
       else ellipse(c, 0, 0, p.radius * 1.3, p.radius * .9, '#1a1c1488');
-      for (let i = 0; i < 5; i++) { const a = i * 1.3 + p.id; ellipse(c, Math.cos(a) * p.radius * .8, Math.sin(a) * p.radius * .6, 2.5, 1.6, p.type === 'sandbags' ? '#6e654a' : p.type === 'crate' ? '#4a3a26' : '#3a3d36'); }
+      for (let i = 0; i < 5; i++) { const a = i * 1.3 + p.id; ellipse(c, Math.cos(a) * p.radius * .8, Math.sin(a) * p.radius * .6, 2.5, 1.6, definition.debrisColor ?? '#3a3d36'); }
       c.restore(); return;
     }
     c.save(); c.rotate(-p.rot); c.translate(shadow[0] * .55, shadow[1] * .55); c.globalAlpha = .4;
-    if (p.type === 'barrel') ellipse(c, 0, 0, p.radius, p.radius, '#0a120c'); else c.fillRect(-p.radius, -p.radius * .7, p.radius * 2, p.radius * 1.4);
+    if (definition.roundShadow) ellipse(c, 0, 0, p.radius, p.radius, '#0a120c'); else c.fillRect(-p.radius, -p.radius * .7, p.radius * 2, p.radius * 1.4);
     c.restore();
     const damaged = p.health < p.maxHealth;
-    if (p.type === 'crate') {
-      const r = p.radius; c.fillStyle = flash ? '#e8d9aa' : '#7a6240'; c.fillRect(-r, -r, r * 2, r * 2); c.fillStyle = flash ? '#fff1c8' : '#95794e'; c.fillRect(-r + 2, -r + 2, r * 2 - 4, r * 2 - 4);
-      c.strokeStyle = '#5a4630'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(-r + 2, -r + 2); c.lineTo(r - 2, r - 2); c.moveTo(r - 2, -r + 2); c.lineTo(-r + 2, r - 2); c.stroke();
-      c.strokeStyle = '#4b3a27'; c.lineWidth = 1; c.strokeRect(-r, -r, r * 2, r * 2);
-      if (damaged) { c.strokeStyle = '#1a140c'; c.beginPath(); c.moveTo(-r * .6, -r); c.lineTo(-r * .2, 0); c.lineTo(-r * .7, r * .5); c.stroke(); }
-    } else if (p.type === 'barrel') {
-      const r = p.radius; c.rotate(-p.rot);
-      ellipse(c, 0, 0, r, r, flash ? '#ff9d80' : '#9c3d2e'); ellipse(c, 0, 0, r * .78, r * .78, flash ? '#ffd0b0' : '#c25a44');
-      c.strokeStyle = '#5c2118'; c.lineWidth = 1; c.beginPath(); c.arc(0, 0, r * .5, 0, TAU); c.stroke();
-      c.fillStyle = '#e6c04a'; c.fillRect(-r * .35, -1, r * .7, 2);
-    } else {
-      const r = p.radius;
-      for (let i = 0; i < 3; i++) { const x = -r + i * r * .67; ellipse(c, x + r * .34, -2, r * .42, r * .34, flash ? '#e8dcb4' : '#a89868'); ellipse(c, x + r * .34, 3, r * .42, r * .3, flash ? '#f4ecc8' : '#b8a878'); }
-      c.strokeStyle = '#6c6044'; c.lineWidth = 1; c.beginPath(); c.moveTo(-r, 0.5); c.lineTo(r, 0.5); c.stroke();
-    }
+    definition.draw(c, p, { flash, damaged, ellipse, time: t });
     c.restore();
   }
   // Sparse twinkling highlights on rivers and lakes; frozen under reduced motion and skipped without effects.

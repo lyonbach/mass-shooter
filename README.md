@@ -77,6 +77,18 @@ animation loop. No settings are saved or applied to the game.
 
 Coordinates are fractions of the world size. Roads that cross rivers get bridges automatically; ground enemies cannot enter water and route to a bridge, while drones and kamikazes fly over. `generateProps` places seeded destructible props (crates, barrels, sandbags); explosive barrels chain-damage enemies and other props but never the player. Wave mode still takes its levels from `levels.csv`, whose optional `time` (`day|dawn|dusk|night`) and `weather` (`none|dust|fog|rain`) columns override the layout defaults when filled in (e.g. `NIGHT WATCH` is a rainy night).
 
+### Biome content
+
+Each biome has its own folder under `biomes/`: `desert/`, `valley/` and `canyon/`. Its `config.js` owns the default environment and main-road route; `props.js` owns custom prop definitions and placement settings. `biomes/shared/props.js` provides reusable crates, barrels, sandbags and the default placement mix. Rendering, collision checks, damage, lighting and weather stay shared. `levels.csv` still selects the layout and supplies per-level colors, lighting, weather and Wave pacing.
+
+To add a desert prop, edit only `biomes/desert/props.js`, then rebuild:
+
+1. Add a uniquely named entry to `DESERT_PROPS.types` with positive `health` and `radius`, non-negative `points`, and a `draw(context, prop, { flash, damaged, ellipse, time })` function. Drawing uses local coordinates centered on the prop, already rotated by `prop.rot`. Shared code handles shadows and rubble and supplies flash/damage state; optional `roundShadow`, `hitColor` and `debrisColor` customize those details.
+2. Add `{ type: 'yourPropName', weight: 2 }` to `placement.compoundPool` or `placement.roadPool`, copying the shared pool with array spread when retaining existing entries. Weights are relative. `compoundCount: { min, extra }` and `roadCount` control placement attempts before the environment's prop-density multiplier.
+3. Optionally add `cluster: [{ offset: [17, 3], chance: 0.5 }]` for nearby companions at world-space offsets; omit `type` to repeat the original prop. An explosive prop also sets `explosive: true`, positive `explosionRadius`, `explosionDamage` and `chainDamage`. Only actual barrel/crate variants should opt into `statistic: 'barrelsDestroyed'` or `'cratesDestroyed'`.
+
+Existing definitions can be reused with object spread from `SHARED_PROP_TYPES`. New prop types register automatically; no renderer or combat switch needs updating. Invalid definitions, duplicate names and invalid biome placement pools report explicit errors during the build and module initialization.
+
 ## Controls
 
 | Action | Desktop | Touch |
@@ -95,6 +107,23 @@ Rockets accelerate after launch and recharge individually. The machine gun heats
 Choose Çaylak, Pilot, or As before a new run. Sound volume, music, screen shake, effects quality, difficulty, and your best score are saved locally when browser storage is available. Switching tabs automatically pauses the action. Reduced-motion preferences disable the tracking camera and screen shake by default.
 
 Smoke uses cached 64×64 gradient puffs (four palettes, three stable shapes). Missile exhaust is emitted from the nozzle every 12 world units, or 24 with low effects or reduced motion; player missiles leave no exhaust before ignition. Emission is capped at 24 puffs per missile update and shares the 650-particle (180 with low effects) budget, so exceptionally long steps or a full budget can leave gaps.
+
+## Wave tuning
+
+Edit the pacing columns in `levels.csv` and run `npm run build`. Each data row configures its corresponding Wave, starting at wave 1. The first 15 waves use desert layouts with varied lighting and weather.
+
+| Column | Meaning |
+| --- | --- |
+| `enemyCount` | Regular enemy budget on Normal; Easy multiplies it by 0.8 and Hard by 1.2, rounded to the nearest integer. Bosses are additional. |
+| `spawnInterval` | Seconds between reinforcement groups, after the initial 2.4-second delay. |
+| `spawnBatch` | Maximum enemies per group, entering from different offscreen directions where safe positions are available. |
+| `maxActive` | Maximum living enemies at once, including bosses. Groups wait for free slots. |
+
+Fill all four pacing fields or leave all four blank. Counts support 0-2,000, intervals must be positive, and group sizes and active limits must be integers from 1-64, with group size no larger than the active limit. Failed placements retry without consuming the enemy budget. Wave reinforcements check battlefield boundaries, water, buildings and clearance from living enemies.
+
+Normal budgets rise from 12 on wave 1 to 60 on wave 14. Waves 5 and 10 add 14 and 22 escorts alongside the Goliath; wave 15 sends 60 regular enemies before the Commander. Active limits rise from 12 to 20 to 28, with groups of 3, 4 and 5 respectively. At most two AA guns and two artillery units are active together; further scheduled spawns of either type become tanks.
+
+Map layouts repeat after the final CSV row, but early-wave pacing does not repeat. Blank pacing rows and waves beyond the sheet use a Normal budget of `4 + wave * 4`, or `4 + wave * 2` for ordinary Goliath waves, with groups of five every two seconds and an active limit of 28. Existing enemy unlocks, health, damage and Mission/Test Range pacing are unchanged.
 
 ## Enemy tuning
 

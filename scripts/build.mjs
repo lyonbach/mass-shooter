@@ -2,6 +2,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { buildSounds } from './build-sounds.mjs';
+import '../biomes/index.js';
 
 // Small, dependency-free packager for the ordered source modules.
 // The checked-in output also works over file:// and on GitHub Pages.
@@ -55,19 +56,29 @@ if (!enemies.aa.warningDelay || !enemies.aa.explosionRadius || !enemies.aa.burst
   throw new Error('Invalid special enemy configuration');
 const levelCsv = (await readFile(new URL('levels.csv', root), 'utf8')).trim().split(/\r?\n/);
 const levelColumns = levelCsv.shift().split(',');
-const expectedLevelColumns = 'name,layout,seed,color1,color2,color3,accent,time,weather';
+const expectedLevelColumns = 'name,layout,seed,color1,color2,color3,accent,time,weather,enemyCount,spawnInterval,spawnBatch,maxActive';
 if (levelColumns.join(',') !== expectedLevelColumns) throw new Error('Invalid levels.csv header');
 const layouts = new Set(['desert', 'valley', 'canyon']), times = new Set(['day', 'dawn', 'dusk', 'night']), weathers = new Set(['none', 'dust', 'fog', 'rain']), levels = [];
 for (const line of levelCsv) {
-  // time and weather are optional; blank keeps the layout default.
-  const [name, layout, seed, c1, c2, c3, accent, time = '', weather = ''] = line.split(',');
+  const cells = line.split(',');
+  if (cells.length !== levelColumns.length) throw new Error(`Invalid level row: ${line}`);
+  const [name, layout, seed, c1, c2, c3, accent, time, weather, ...pacing] = cells;
   const colors = [c1, c2, c3, accent];
   if (!name || !layouts.has(layout) || !colors.every(color => /^#[\da-f]{6}$/i.test(color)) || !Number.isInteger(Number(seed)) || Number(seed) < 0 || (time && !times.has(time)) || (weather && !weathers.has(weather)))
     throw new Error(`Invalid level row: ${line}`);
   const environment = {};
   if (time) environment.time = time;
   if (weather) environment.weather = { type: weather, intensity: weather === 'none' ? 0 : .7 };
-  levels.push({ name, layout, seed: Number(seed), colors: colors.slice(0, 3), accent, ...(Object.keys(environment).length ? { environment } : {}) });
+  let reinforcements;
+  if (pacing.some(value => value.trim() !== '')) {
+    const [count, interval, batchSize, maxActive] = pacing.map(Number);
+    if (pacing.some(value => value.trim() === '') || !Number.isInteger(count) || count < 0 || count > 2000 ||
+      !Number.isFinite(interval) || interval <= 0 || !Number.isInteger(batchSize) || batchSize < 1 ||
+      !Number.isInteger(maxActive) || maxActive < 1 || maxActive > 64 || batchSize > maxActive)
+      throw new Error(`Invalid Wave pacing: ${line}`);
+    reinforcements = { count, interval, batchSize, maxActive };
+  }
+  levels.push({ name, layout, seed: Number(seed), colors: colors.slice(0, 3), accent, ...(Object.keys(environment).length ? { environment } : {}), ...(reinforcements ? { reinforcements } : {}) });
 }
 if (!levels.length) throw new Error('Missing levels');
 await writeFile(new URL('level-data.js', root), `// Generated from levels.csv by scripts/build.mjs. Do not edit.\nexport const LEVEL_DATA = ${JSON.stringify(levels, null, 2)};\n`);
@@ -99,7 +110,8 @@ await writeFile(new URL('enemy-data.js', root), data);
 const audioFiles = ['audio/sound-data.js', 'audio/core/engine.js', 'audio/core/primitives.js', 'audio/core/effect.js',
   'audio/effects/gun-shot.js', 'audio/effects/enemy-shots.js', 'audio/effects/impacts.js', 'audio/effects/explosion.js',
   'audio/effects/rocket.js', 'audio/effects/ui.js', 'audio/effects/rotor.js', 'audio/music/index.js', 'audio/music/player.js', 'audio/index.js'];
-const files = ['version-data.js', 'enemy-data.js', 'level-data.js', 'weapon-data.js', 'badge-data.js', 'i18n.js', 'core.js', 'environment.js', 'terrain.js', ...audioFiles, 'audio.js', 'renderer.js', 'game/constants.js', 'game/vehicles.js', 'game/guns.js', 'game/mission-blueprint.js', 'game/mission-map.js', 'game/state.js', 'game/entities.js', 'game/waves.js', 'game/missions.js', 'game/loop.js', 'game/combat.js', 'game/upgrades.js', 'game/input.js', 'game/badges.js', 'game/scores.js', 'game/statistics.js', 'game.js'];
+const biomeFiles = ['biomes/shared/props.js', 'biomes/desert/props.js', 'biomes/desert/config.js', 'biomes/valley/props.js', 'biomes/valley/config.js', 'biomes/canyon/props.js', 'biomes/canyon/config.js', 'biomes/index.js'];
+const files = ['version-data.js', 'enemy-data.js', 'level-data.js', 'weapon-data.js', 'badge-data.js', 'i18n.js', 'core.js', ...biomeFiles, 'environment.js', 'terrain.js', ...audioFiles, 'audio.js', 'renderer.js', 'game/constants.js', 'game/vehicles.js', 'game/guns.js', 'game/mission-blueprint.js', 'game/mission-map.js', 'game/state.js', 'game/entities.js', 'game/waves.js', 'game/missions.js', 'game/loop.js', 'game/combat.js', 'game/upgrades.js', 'game/input.js', 'game/badges.js', 'game/scores.js', 'game/statistics.js', 'game.js'];
 const modules = [];
 for (const file of files) {
   const source = (await readFile(new URL(file, root), 'utf8'))
