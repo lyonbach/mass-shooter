@@ -556,6 +556,8 @@ canvas {
     z-index: 6;
     display: grid;
     place-items: center;
+    align-items: safe center;
+    overflow-y: auto;
     padding: 22px;
     text-align: center;
     background: linear-gradient(90deg, #10170de8, #121b119c 50%, #10170dc4);
@@ -726,6 +728,23 @@ dialog h2 em {
 }
 
 .text-button:hover {
+    color: var(--lime)
+}
+
+.intro > a.text-button {
+    width: fit-content;
+    text-decoration: none
+}
+
+#editor-mission {
+    border: 1px solid var(--line);
+    padding: 8px 12px;
+    margin: 12px auto;
+    max-width: 520px
+}
+
+#editor-mission-name {
+    overflow-wrap: anywhere;
     color: var(--lime)
 }
 
@@ -1069,6 +1088,29 @@ kbd {
     height: 100%;
     background: var(--orange);
     transition: width .1s
+}
+
+.mission-objective {
+    position: absolute;
+    top: 158px;
+    left: 50%;
+    transform: translateX(-50%);
+    max-width: 86%;
+    padding: 8px 12px;
+    background: #101c13db;
+    border: 1px solid #dbea9b40;
+    text-align: center;
+    font-size: 9px;
+    line-height: 1.6;
+    color: var(--lime);
+    pointer-events: none;
+    z-index: 3
+}
+
+.mission-objective small {
+    display: block;
+    font-size: 7px;
+    color: #a6b48f
 }
 
 .damage-flash {

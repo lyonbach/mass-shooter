@@ -98,7 +98,11 @@ export function sampleShape(pts, curve, W, H, steps = 24) {
 
 function distanceToPoints(points, x, y) {
   let best = Infinity;
-  for (const [px, py] of points) best = Math.min(best, Math.hypot(px - x, py - y));
+  for (let i = 1; i < points.length; i++) {
+    const [ax, ay] = points[i - 1], [bx, by] = points[i], dx = bx - ax, dy = by - ay;
+    const t = clamp(((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1), 0, 1);
+    best = Math.min(best, Math.hypot(x - ax - t * dx, y - ay - t * dy));
+  }
   return best;
 }
 
@@ -109,6 +113,31 @@ function intersection(a, b, c, d) {
   return t >= 0 && t <= 1 && u >= 0 && u <= 1 ? { x: a[0] + t * r[0], y: a[1] + t * r[1], angle: Math.atan2(r[1], r[0]) } : null;
 }
 
+function geometryBuckets(items, boundsFor, size = 400) {
+  const buckets = new Map(), empty = [];
+  function add(item) {
+    const b = boundsFor(item);
+    for (let x = Math.floor(b.left / size); x <= Math.floor(b.right / size); x++)
+      for (let y = Math.floor(b.top / size); y <= Math.floor(b.bottom / size); y++) {
+        const key = `${x},${y}`;
+        if (!buckets.has(key)) buckets.set(key, []);
+        buckets.get(key).push(item);
+      }
+  }
+  function near(x, y, margin = 0) {
+    const left = Math.floor((x - margin) / size), right = Math.floor((x + margin) / size);
+    const top = Math.floor((y - margin) / size), bottom = Math.floor((y + margin) / size);
+    if (left === right && top === bottom) return buckets.get(`${left},${top}`) ?? empty;
+    const found = new Set();
+    for (let column = left; column <= right; column++)
+      for (let row = top; row <= bottom; row++)
+        for (const item of buckets.get(`${column},${row}`) ?? empty) found.add(item);
+    return [...found];
+  }
+  for (const item of items) add(item);
+  return { add, near };
+}
+
 // Pixel-space geometry shared by the renderer (drawing) and prop placement.
 export function environmentGeometry(env, W, H, seed = 1) {
   const roads = env.roads.map(road => ({ ...road, points: sampleShape(road.pts, road.curve, W, H) }));
@@ -116,6 +145,21 @@ export function environmentGeometry(env, W, H, seed = 1) {
   const lakes = env.lakes.map(([x, y, rx, ry, rotation]) => ({ x: x * W, y: y * H, rx: rx * W, ry: ry * W, rotation }));
   const compounds = env.compounds.map(([x, y, scale]) => ({ x: x * W, y: y * H, scale: scale * COMPOUND_SCALE }));
   const landing = { x: env.landing[0] * W, y: env.landing[1] * H };
+  const segments = (paths, halfWidth) => paths.flatMap(path => path.points.slice(1).map((point, index) => ({
+    points: [path.points[index], point], half: halfWidth(path)
+  })));
+  const segmentBounds = segment => ({
+    left: Math.min(segment.points[0][0], segment.points[1][0]) - segment.half - 8,
+    top: Math.min(segment.points[0][1], segment.points[1][1]) - segment.half - 8,
+    right: Math.max(segment.points[0][0], segment.points[1][0]) + segment.half + 8,
+    bottom: Math.max(segment.points[0][1], segment.points[1][1]) + segment.half + 8
+  });
+  const roadIndex = geometryBuckets(segments(roads, road => road.shoulder / 2), segmentBounds);
+  const riverIndex = geometryBuckets(segments(rivers, river => river.width / 2), segmentBounds);
+  const compoundIndex = geometryBuckets(compounds, compound => {
+    const radius = 150 * compound.scale;
+    return { left: compound.x - radius, top: compound.y - radius, right: compound.x + radius, bottom: compound.y + radius };
+  });
   const bridges = [];
   for (const road of roads) {
     for (const river of rivers) {
@@ -125,20 +169,20 @@ export function environmentGeometry(env, W, H, seed = 1) {
           found = intersection(road.points[i - 1], road.points[i], river.points[j - 1], river.points[j]);
         }
       }
-      if (found) bridges.push({ ...found, length: river.width + 70, width: road.width });
+      if (found) bridges.push({ ...found, length: river.width + (river.bridgeExtension ?? 70), width: road.bridgeWidth ?? road.width, roadWidth: road.width });
     }
   }
   const blocked = (x, y, { margin = 0, roads: avoidRoads = true } = {}) => {
     if (x < 50 || y < 110 || x > W - 50 || y > H - 50) return true;
     if (Math.hypot(x - landing.x, y - landing.y) < 135 + margin) return true;
-    for (const compound of compounds) if (Math.hypot(x - compound.x, y - compound.y) < 150 * compound.scale + margin) return true;
+    for (const compound of compoundIndex.near(x, y, margin)) if (Math.hypot(x - compound.x, y - compound.y) < 150 * compound.scale + margin) return true;
     for (const lake of lakes) {
       const cos = Math.cos(-lake.rotation), sin = Math.sin(-lake.rotation), dx = x - lake.x, dy = y - lake.y;
       const lx = (dx * cos - dy * sin) / (lake.rx + margin + 10), ly = (dx * sin + dy * cos) / (lake.ry + margin + 10);
       if (lx * lx + ly * ly < 1) return true;
     }
-    for (const river of rivers) if (distanceToPoints(river.points, x, y) < river.width / 2 + margin + 8) return true;
-    if (avoidRoads) for (const road of roads) if (distanceToPoints(road.points, x, y) < road.shoulder / 2 + margin) return true;
+    for (const river of riverIndex.near(x, y, margin)) if (distanceToPoints(river.points, x, y) < river.half + margin + 8) return true;
+    if (avoidRoads) for (const road of roadIndex.near(x, y, margin)) if (distanceToPoints(road.points, x, y) < road.half + margin) return true;
     return false;
   };
   // Water that ground units cannot enter; bridge decks are walkable.
@@ -153,14 +197,19 @@ export function environmentGeometry(env, W, H, seed = 1) {
       const lx = (dx * cos - dy * sin) / (lake.rx + margin), ly = (dx * sin + dy * cos) / (lake.ry + margin);
       if (lx * lx + ly * ly < 1) return true;
     }
-    return rivers.some(river => distanceToPoints(river.points, x, y) < river.width / 2 + margin);
+    return riverIndex.near(x, y, margin).some(river => distanceToPoints(river.points, x, y) < river.half + margin);
   };
   // World-space rectangles (centre, half size, rotation) used for ground collision.
   const buildings = compounds.flatMap(k => COMPOUND_BUILDINGS.map(([bx, by, bw, bh]) => {
     const cos = Math.cos(COMPOUND_TILT), sin = Math.sin(COMPOUND_TILT), mx = bx + bw / 2, my = by + bh / 2;
     return { x: k.x + (mx * cos - my * sin) * k.scale, y: k.y + (mx * sin + my * cos) * k.scale, hw: bw / 2 * k.scale, hh: bh / 2 * k.scale, angle: COMPOUND_TILT };
   }));
-  const inBuilding = (x, y, margin = 0) => buildings.some(b => {
+  const buildingIndex = geometryBuckets(buildings, b => {
+    const cos = Math.abs(Math.cos(b.angle)), sin = Math.abs(Math.sin(b.angle));
+    const width = cos * b.hw + sin * b.hh, height = sin * b.hw + cos * b.hh;
+    return { left: b.x - width, top: b.y - height, right: b.x + width, bottom: b.y + height };
+  });
+  const inBuilding = (x, y, margin = 0) => buildingIndex.near(x, y, margin * Math.SQRT2).some(b => {
     const cos = Math.cos(-b.angle), sin = Math.sin(-b.angle), dx = x - b.x, dy = y - b.y;
     return Math.abs(dx * cos - dy * sin) < b.hw + margin && Math.abs(dx * sin + dy * cos) < b.hh + margin;
   });
@@ -187,14 +236,16 @@ export function environmentGeometry(env, W, H, seed = 1) {
 // Props are neutral by default; a mission may set `hostile` so destroying one awards its points.
 // Seeded props: clusters beside compounds and along the main road.
 // The same seed always yields the same layout, so missions can replay a map.
-export function generateProps(env, W, H, seed = 1) {
-  const geometry = environmentGeometry(env, W, H), r = seededRandom((seed ^ 0x9e3779b9) >>> 0), props = [];
+export function generateProps(env, W, H, seed = 1, geometry = environmentGeometry(env, W, H, seed)) {
+  const r = seededRandom((seed ^ 0x9e3779b9) >>> 0), props = [];
+  const occupied = geometryBuckets([], p => ({ left: p.x - p.radius, top: p.y - p.radius, right: p.x + p.radius, bottom: p.y + p.radius }), 64);
   const density = clamp(env.density.props, 0, 3);
   const place = (type, x, y, rot = r() * Math.PI * 2, avoidRoads = true) => {
     if (geometry.blocked(x, y, { margin: PROP_TYPES[type].radius, roads: avoidRoads })) return;
-    if (props.some(p => Math.hypot(p.x - x, p.y - y) < p.radius + PROP_TYPES[type].radius + 3)) return;
+    if (occupied.near(x, y, PROP_TYPES[type].radius + 3).some(p => Math.hypot(p.x - x, p.y - y) < p.radius + PROP_TYPES[type].radius + 3)) return;
     const stats = PROP_TYPES[type];
     props.push({ id: props.length, type, x, y, rot, health: stats.health, maxHealth: stats.health, radius: stats.radius, points: stats.points, hostile: false, destroyed: false });
+    occupied.add(props[props.length - 1]);
   };
   for (const compound of geometry.compounds) {
     const count = Math.round((3 + r() * 3) * density);

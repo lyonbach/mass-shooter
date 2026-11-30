@@ -5,7 +5,13 @@ import { createGun } from './guns.js';
 export function createWaves(runtime){
   const {g,settings,renderer,sound,$,pad,t}=runtime;
   const announce=(...args)=>runtime.announce(...args);
+function enemySpawnBounds(radius){
+  const margin=radius*1.6+48,left=g.testRange?0:g.camera.x,top=g.testRange?0:g.camera.y;
+  const width=g.testRange?g.world.width:g.viewport.width/g.camera.zoom,height=g.testRange?g.world.height:g.viewport.height/g.camera.zoom;
+  return {left:left-margin,top:top-margin,right:left+width+margin,bottom:top+height+margin};
+}
 function nextWave(){
+  if(g.mode==='missions'){runtime.beginMission();return;}
   g.wave++;g.plan=wavePlan(g.wave,settings.difficulty);g.spawnRemaining=g.plan.count;g.spawnIndex=0;g.spawnTimer=2.4;g.waveWait=-1;
   runtime.startStatisticsWave();
   g.specialBossPending=g.plan.specialBoss;
@@ -20,19 +26,26 @@ function nextWave(){
 }
 function spawnEnemy(forced){
   const specialBoss=forced==='commander';
-  if(specialBoss&&g.map.environment?.time!=='night'){
-    g.map={...g.map,environment:{...g.map.environment,time:'night'}};renderer.setMap(g.map);
-  }
-  const type=specialBoss?'boss':forced||enemyType(g.wave,g.spawnIndex++);
+  const type=specialBoss?'boss':forced||(g.mission?.spawnTypes?g.mission.spawnTypes[g.spawnIndex]:enemyType(g.wave,g.spawnIndex));
   const stats=ENEMIES[type],health=(stats.health+stats.healthPerWave*g.wave)*g.plan.health;
   const p=g.player,left=g.testRange?0:g.camera.x,top=g.testRange?0:g.camera.y;
   const width=g.testRange?g.world.width:g.viewport.width/g.camera.zoom,height=g.testRange?g.world.height:g.viewport.height/g.camera.zoom;let x,y;
+  if(g.mission){
+    const point=runtime.missionSpawnPoint(specialBoss?COMMANDER.radius:stats.radius);
+    if(!point)return null;
+    ({x,y}=point);
+  }else{
+  const bounds=enemySpawnBounds(specialBoss?COMMANDER.radius:stats.radius);
   // Spawn just beyond the camera rather than at distant map edges to keep wave pacing.
   for(let attempt=0;attempt<32;attempt++){
     const side=Math.floor(Math.random()*4);
-    x=side===0?left-45:side===1?left+width+45:left+60+Math.random()*Math.max(0,width-120);
-    y=side===2?top-45:side===3?top+height+45:top+110+Math.random()*Math.max(0,height-170);
+    x=side===0?bounds.left:side===1?bounds.right:left+60+Math.random()*Math.max(0,width-120);
+    y=side===2?bounds.top:side===3?bounds.bottom:top+110+Math.random()*Math.max(0,height-170);
     if(Math.hypot(x-p.x,y-p.y)>(g.testRange?.distance??300)&&!g.geometry?.inWater(x,y,30)&&!g.geometry?.inBuilding(x,y,(specialBoss?COMMANDER.radius:stats.radius)+22))break;
+  }
+  }
+  if(specialBoss&&g.map.environment?.time!=='night'){
+    g.map={...g.map,environment:{...g.map.environment,time:'night'}};renderer.setMap(g.map);
   }
   const enemy={x,y,type,health,maxHealth:health,speed:(stats.speed+Math.min(g.wave*stats.speedPerWave,stats.speedWaveCap))*stats.speedMultiplier,points:stats.points,radius:stats.radius,angle:Math.atan2(p.y-y,p.x-x),turret:0,cooldown:stats.initialCooldown+Math.random()*stats.initialRandom,charge:0,hit:0,seed:Math.random()*TAU};
   if(specialBoss){
@@ -49,7 +62,7 @@ function spawnEnemy(forced){
   enemy.movingVehicle.initialize(enemy);
   if(enemy.gun)enemy.gun.initialize(enemy);
   if(g.testRange){enemy.health*=g.testRange.health;enemy.maxHealth=enemy.health;}
-  g.enemies.push(enemy);return enemy;
+  g.enemies.push(enemy);if(!forced)g.spawnIndex++;return enemy;
 }
-  return {nextWave,spawnEnemy};
+  return {nextWave,spawnEnemy,enemySpawnBounds};
 }

@@ -2,6 +2,8 @@
 
 A polished, top-down helicopter survival shooter. Fly the AH-07 Nighthawk through increasingly difficult enemy waves, choose upgrades between sorties, and face the Goliath command vehicle every fifth wave.
 
+Wave maps use a fixed 4800×4800 world, equivalent to 12×12 tiles at 400 world units each. Window resizing changes the visible area, not the battlefield size. Existing Wave layouts are retained; Test Range remains viewport-sized.
+
 ## Play locally
 
 Double-click `index.html` to play. The included `blackout.js` bundle works without a server or internet connection.
@@ -15,6 +17,36 @@ python3 -m http.server 8080 --bind 127.0.0.1
 Open http://localhost:8080.
 
 No dependency installation or API keys are needed. All visuals are rendered in Canvas. Music and effects use Web Audio; the game has synthesized music scores when custom tracks are not present. The Turkish interface scales to desktop, tablet, and phone screens.
+
+### Mission testing
+
+Missions and Test Range are hidden from the normal menu while development continues. For testing, open http://localhost:8080/index.html?mode=missions and press **Start operation**, or choose **Open test range** from that testing menu. Opening the normal URL defaults to Wave mode with no Test Range button. See [Testing](#testing) for local/AWS URL combinations and debugging options.
+
+Reach the marked bridge, hold its far bank for 12 seconds and clear all defenders, then defeat the Goliath to unlock your next upgrade and mission. Every third mission ends with a Goliath Commander instead.
+
+`game/mission-map.js` builds a seeded 64×64 tile map using weighted minimum-entropy collapse, bitset edge-constraint propagation, an entropy priority queue and bounded retries. Each tile remains 400 world units wide: the fixed world is 25,600×25,600, independent of window size. The river, bridge and insertion-to-exit route are reserved before collapse. The generator checks road connectivity and ground clearance along the main route; compounds stay outside its corridor. Default objectives sit near the middle of the larger battlefield. The HUD displays the map seed for reporting problematic layouts.
+
+Mission tiles retain their connection masks and carry seeded surface materials, variants and detail orientations. The preview uses a valley surface family: grass, dry grass, soil, gravel and mud. `terrain.js` blends these in world space and adds riverbank transitions and decorative bridge approaches. Mission rendering uses a bounded cache of 1024-unit terrain chunks plus a small overview for distant zoom; it never creates a full-world canvas. Shared world coordinates keep adjacent chunks deterministic. Geometry queries use spatial buckets rather than scanning the entire map. These surfaces and markings do not change collision, spawn geometry or mission objectives; Wave mode keeps its existing ground materials and rendering. Terrain is free of survey grids, coordinates and sector-name overlays.
+
+Mission roads form continuous paths with rounded bends; disconnected road fragments are removed. Main roads use worn asphalt and faded centerlines; service roads are unmarked dirt tracks. Both have softened gravel verges, wheel wear and seeded surface detail. Main roads are 120 world units wide and service roads 84, with markings interrupted at junctions. Only the bridge and its tapered approaches widen for Commander clearance.
+
+`game/missions.js` handles objective stages and safe spawn candidates. Enemies enter beyond the camera with body-size clearance, including bosses. Missions sample safe offscreen perimeter positions and map spawn points, retrying rather than spawning visibly when no suitable point is available. Mission scores and best scores stay local and separate from Wave mode; this preview does not contribute to account statistics, badges or the leaderboard. Wave mode and Test Range remain available.
+
+### Mission editor
+
+The editor is a development tool, not currently linked from the game. Its source is retained for future map authoring. Run `npm start` and open http://localhost:8080/editor.html to access it directly. It uses source modules and needs a web server; unlike the bundled game, it cannot be opened directly with `file://`.
+
+The editor builds bridge-assault blueprints on a 64×64 valley map. It initially focuses on the objectives; **Fit map** shows the entire battlefield, while **Focus objectives** returns to the mission area. Zoom reaches 64× the fit view for detailed placement. Drag the bridge to move the river column and main road row together. Insertion and far-bank markers slide along that road, on opposite riverbanks; numeric fields offer the same placement controls. Configure capture radii, hold duration, enemy composition, lighting and Goliath variant. Commander missions require night lighting. Surrounding compounds and terrain remain procedural.
+
+**Apply / Generate** validates settings and rebuilds the preview using the game's renderer, prop placement and geometry. **Reroll surroundings** changes only the seed, preserving layout pins, objectives and enemy settings. Placement grid, building-collision and spawn-candidate overlays are editor-only. Validation checks the blueprint and the connected main approach with Commander clearance; safe enemy entry is checked during play.
+
+Choose **Automatic mix** to retain normal enemy-type progression, with a blank defender total for difficulty-based counts or an explicit total. Choose **Exact counts by type** to specify tanks, drones, artillery, kamikazes, AA guns and rocket launchers independently. The editor displays the combined total, capped at 2,000 regular enemies per mission. Zero excludes a type; all zeros skip regular defenders. Exact rosters bypass normal type-unlock waves and spawn gradually in a seed-shuffled order. A failed offscreen spawn retries the same roster entry without consuming its count. The separately selected final boss is not part of this budget. Automatic default mission counts and spawn intervals are unchanged.
+
+Applied changes autosave locally. **Export JSON** saves a portable, versioned blueprint; **Import JSON** validates one before replacing the draft. `game/mission-blueprint.js` defines the version 3 format: `kind: "bridge-assault"`, name, seed, pinned layout, lighting, nullable defender count, nullable `enemyCounts` and four ordered objectives (reach, hold, clear, boss). For exact rosters, `defenders` is `null` and `enemyCounts` contains all six keys (`tank`, `drone`, `artillery`, `kamikaze`, `aa`, `rocketSemi`) with non-negative integer counts. Totals above 2,000, unknown types and conflicting automatic/per-type budgets are rejected.
+
+Version 1 drafts and imports are upgraded by centering their original 11×9 layout within the new grid, preserving distances between landmarks and the existing encounter settings. Version 2 blueprints retain their 64×64 layout and automatic composition. New exports use version 3; per-type budgets require version 3 so older game builds reject them rather than silently substituting automatic enemies.
+
+**Play mission** transfers the applied blueprint to the game in the same tab using session storage. Press **Start operation** to play; no account is required for editor missions. The edited mission is played first, then upgrades lead to normal generated missions. Retry starts with the edited mission again. **Use generated missions** clears the override. Editor runs remain local and never submit account statistics or rankings.
 
 ### Renderer visual review
 
@@ -210,6 +242,33 @@ Browser DSP tests can be run from an HTTP-served game:
 These render every effect in a real `OfflineAudioContext`, compare deterministic
 samples within floating-point tolerance, and check panning and live voice release.
 
+## Testing
+
+### Special testing URLs
+
+Run `npm start` to serve the game at http://localhost:8080.
+
+| Local URL | Game menu | Account backend |
+| --- | --- | --- |
+| http://localhost:8080/index.html | Wave mode; testing buttons hidden | Local mock |
+| http://localhost:8080/index.html?api=aws | Wave mode; testing buttons hidden | AWS |
+| http://localhost:8080/index.html?mode=missions | Missions plus the Test Range button | Local mock |
+| http://localhost:8080/index.html?mode=missions&api=aws | Missions plus the Test Range button | AWS |
+
+Press **Start operation** to play the selected mode. In the mission-testing menu, **Open test range** opens the enemy and upgrade test controls instead.
+
+On `localhost`, `127.0.0.1` and `[::1]`, account features default to the mock API at `http://127.0.0.1:8765`; it must be running to use those features. Adding `api=aws` selects the existing AWS backend while the game itself still runs locally. **AWS is the live backend:** ordinary Wave runs can update real account statistics, badges and rankings. Missions and Test Range do not submit run statistics or scores; mission scores stay local.
+
+Add `&debug` to a URL that already has query parameters to enable the QA snapshot and tracer hooks. For example:
+
+```text
+http://localhost:8080/index.html?mode=missions&api=aws&debug
+```
+
+In the browser console, call `window.render_game_to_text()` for the current game-state snapshot. For the normal URL without other parameters, use `?debug`.
+
+The `mode=missions` query also works on other hosts and with the offline `index.html` file; account features still need their configured backend. The developer-only `?mission=editor` URL is an editor Play handoff requiring a blueprint in that tab's session storage, not a standalone mission-testing link. Use `?mode=missions` for manual testing.
+
 ## Checks
 
 With Node.js 18 or later:
@@ -228,4 +287,4 @@ The tests cover continuous projectile collision, wave scaling, sector rotation, 
 
 The existing workflow deploys on pushes to `main`. Set **Settings → Pages → Build and deployment → Source** to **GitHub Actions**. All game assets use relative paths, so repository subpath hosting works without configuration.
 
-Nothing is sent to a backend, and the game does not need an internet connection once its files have loaded. Audio begins only after a user gesture. Current Chrome, Edge, Firefox, and Safari support the required Canvas, Web Audio, and ES modules APIs. Fullscreen is offered when the browser supports it.
+Offline play is supported. Account features and statistics sync use the configured backend and require an internet connection when targeting AWS. Audio begins only after a user gesture. Current Chrome, Edge, Firefox, and Safari support the required Canvas, Web Audio, and ES modules APIs. Fullscreen is offered when the browser supports it.
