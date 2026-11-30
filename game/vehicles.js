@@ -1,6 +1,10 @@
 import { clamp, distance, turn, ENEMIES, ARTILLERY, COMMANDER } from '../core.js';
 import { TANK_TRACK_HALF_WIDTH, GOLIATH_TRACK_HALF_WIDTH, TREAD_MARK_SPACING, TREAD_MARK_LIFETIME, TREAD_MARK_LIMIT } from './constants.js';
 
+function insideField(e,{world,field={left:0,top:60,right:world.width,bottom:world.height}}){
+  return e.x>field.left&&e.x<field.right&&e.y>field.top&&e.y<field.bottom;
+}
+
 export function updateDroneVisual(e,dt,reduced=false){
   const vx=Number.isFinite(e.vx)?e.vx:0,vy=Number.isFinite(e.vy)?e.vy:0,speed=Math.hypot(vx,vy);
   const fast=e.movingVehicle?.contactDetonation??(e.type==='kamikaze'),rate=fast?6:3.5,response=1-Math.exp(-rate*Math.max(0,dt));
@@ -83,10 +87,10 @@ export class ArtilleryVehicle extends MovingVehicle {
   constructor(stats){super(stats);this.antenna=false;}
   initialize(e){e.artilleryPhase='moving';e.supportLegs=0;e.volleysFired=0;}
 
-  prepare(e,{target,goal,world,dt}){
+  prepare(e,context){
+    const {target,goal,dt}=context;
     e.artilleryPhase??='moving';e.supportLegs??=0;e.volleysFired??=0;
-    const inField=e.x>0&&e.x<world.width&&e.y>60&&e.y<world.height;
-    const reposition=distance(e,target)>this.stats.stopDistance+(e.artilleryPhase==='moving'?0:ARTILLERY.repositionMargin)||goal!==target||!inField;
+    const reposition=distance(e,target)>this.stats.stopDistance+(e.artilleryPhase==='moving'?0:ARTILLERY.repositionMargin)||goal!==target||!insideField(e,context);
     if(reposition&&e.artilleryPhase!=='moving'&&e.artilleryPhase!=='retracting')e.artilleryPhase='retracting';
     if(e.artilleryPhase==='moving'&&!reposition){e.artilleryPhase='deploying';e.cooldown=0;}
     if(e.artilleryPhase==='deploying'){
@@ -127,8 +131,8 @@ export class CommanderVehicle extends GoliathVehicle {
     this.trackOffset=COMMANDER.trackOffset;this.trackLength=COMMANDER.trackLength;
   }
 
-  prepare(e,{world}){
-    if(e.phase==='entry'&&e.x>0&&e.x<world.width&&e.y>60&&e.y<world.height){e.phase='shells';e.cooldown=2;}
+  prepare(e,context){
+    if(e.phase==='entry'&&insideField(e,context)){e.phase='shells';e.cooldown=2;}
   }
 
   wantsMove(e){return e.phase==='entry'||e.phase==='advance';}

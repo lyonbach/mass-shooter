@@ -23,13 +23,17 @@ function spawnEnemy(forced){
   if(specialBoss&&g.map.environment?.time!=='night'){
     g.map={...g.map,environment:{...g.map.environment,time:'night'}};renderer.setMap(g.map);
   }
-  const {width:W,height:H}=g.world,p=g.player;let x,y;
-  for(let attempt=0;attempt<8;attempt++){
-    const side=Math.floor(Math.random()*4);x=side===0?-45:side===1?W+45:60+Math.random()*(W-120);y=side===2?-45:side===3?H+45:110+Math.random()*(H-170);
-    if(Math.hypot(x-p.x,y-p.y)>(g.testRange?.distance??300)&&!g.geometry?.inWater(x,y,30))break;
-  }
   const type=specialBoss?'boss':forced||enemyType(g.wave,g.spawnIndex++);
   const stats=ENEMIES[type],health=(stats.health+stats.healthPerWave*g.wave)*g.plan.health;
+  const p=g.player,left=g.testRange?0:g.camera.x,top=g.testRange?0:g.camera.y;
+  const width=g.testRange?g.world.width:g.viewport.width/g.camera.zoom,height=g.testRange?g.world.height:g.viewport.height/g.camera.zoom;let x,y;
+  // Spawn just beyond the camera rather than at distant map edges to keep wave pacing.
+  for(let attempt=0;attempt<32;attempt++){
+    const side=Math.floor(Math.random()*4);
+    x=side===0?left-45:side===1?left+width+45:left+60+Math.random()*Math.max(0,width-120);
+    y=side===2?top-45:side===3?top+height+45:top+110+Math.random()*Math.max(0,height-170);
+    if(Math.hypot(x-p.x,y-p.y)>(g.testRange?.distance??300)&&!g.geometry?.inWater(x,y,30)&&!g.geometry?.inBuilding(x,y,(specialBoss?COMMANDER.radius:stats.radius)+22))break;
+  }
   const enemy={x,y,type,health,maxHealth:health,speed:(stats.speed+Math.min(g.wave*stats.speedPerWave,stats.speedWaveCap))*stats.speedMultiplier,points:stats.points,radius:stats.radius,angle:Math.atan2(p.y-y,p.x-x),turret:0,cooldown:stats.initialCooldown+Math.random()*stats.initialRandom,charge:0,hit:0,seed:Math.random()*TAU};
   if(specialBoss){
     enemy.specialBoss=true;enemy.health*=COMMANDER.healthMultiplier;enemy.maxHealth=enemy.health;

@@ -6,7 +6,7 @@ export { updateDroneVisual } from './vehicles.js';
 export function createCombat(runtime){
   const {g,settings,sound,keys,pointer,$,t}=runtime;
   const burst=(...args)=>runtime.burst(...args),explosion=(...args)=>runtime.explosion(...args),float=(...args)=>runtime.float(...args);
-  const positionalAudio=source=>{const p=g.player,distanceToSource=distance(source,p);return {pan:clamp((source.x-p.x)/(g.world.width*.35),-1,1),gain:clamp(1-distanceToSource/(g.world.width*.7),.15,1)};};
+  const positionalAudio=source=>{const p=g.player,distanceToSource=distance(source,p),width=g.viewport.width;return {pan:clamp((source.x-p.x)/(width*.35),-1,1),gain:clamp(1-distanceToSource/(width*.7),.15,1)};};
 // Dark gunpowder fume is left in the world at the barrel tip, drifting forward then lingering.
 function emitMuzzleFume(){
   const p=g.player,reduced=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -26,7 +26,7 @@ function gun(){
   p.cooldown=w.cooldown*Math.pow(w.cooldownUpgradeFactor,runtime.upgrades.fireRate||0);p.muzzle=w.muzzleTime;p.muzzleSmoke=WEAPON_MUZZLE_TIME;
   p.heat=Math.min(1,p.heat+w.heatPerShot);
   if(p.heat>=1){p.overheated=true;float(t('heat.cooling'),p.x,p.y-55,'#ffb586',true);}
-  sound.play('shot',p.x/g.world.width*1.4-.7);
+  sound.play('shot',(p.x-g.camera.x)*g.camera.zoom/g.viewport.width*1.4-.7);
   emitMuzzleFume();
 }
 const rocketRecharge=()=>WEAPONS.rocket.rechargeTime*Math.pow(WEAPONS.rocket.rechargeUpgradeFactor,runtime.upgrades.rockets||0);
@@ -55,10 +55,11 @@ function movement(){
 function updateCamera(dt,instant=false){
   const {width:W,height:H}=g.world,camera=g.camera,p=g.player;
   camera.zoom=matchMedia('(prefers-reduced-motion: reduce)').matches?1:1.08;
-  const x=clamp(p.x-W/(2*camera.zoom),0,W-W/camera.zoom),y=clamp(p.y-H/(2*camera.zoom),0,H-H/camera.zoom);
+  const width=g.viewport.width/camera.zoom,height=g.viewport.height/camera.zoom;
+  const x=clamp(p.x-width/2,0,W-width),y=clamp(p.y-height/2,0,H-height);
   const response=instant?1:1-Math.exp(-3*dt);
-  camera.x=clamp(camera.x+(x-camera.x)*response,0,W-W/camera.zoom);
-  camera.y=clamp(camera.y+(y-camera.y)*response,0,H-H/camera.zoom);
+  camera.x=clamp(camera.x+(x-camera.x)*response,0,W-width);
+  camera.y=clamp(camera.y+(y-camera.y)*response,0,H-height);
   if(pointer.screenX!==null){pointer.x=camera.x+pointer.screenX/camera.zoom;pointer.y=camera.y+pointer.screenY/camera.zoom;}
 }
 function hitEnemy(e,damage,source='other',origin){
@@ -175,8 +176,8 @@ function groundMove(e,vx,vy,dt){
   const wallOnly=zone===2&&!w.inWater(e.x,e.y,r*.6)&&!w.trees.some(t=>Math.hypot(t.x-e.x,t.y-e.y)<t.radius+r*.6),here=wallOnly?gap(e.x,e.y):0;
   const solid=(x,y)=>x>0&&x<W&&y>0&&y<H&&(zone===3?false:wallOnly?at(x,y,0)||(at(x,y,.6)&&gap(x,y)<here-.01):at(x,y,[1,.6,0][zone]));
   if(!solid(e.x+vx*dt,e.y+vy*dt)){e.detour=0;return [vx,vy];}
-  if(!solid(e.x+vx*dt,e.y))return [vx,0];
-  if(!solid(e.x,e.y+vy*dt))return [0,vy];
+  if(Math.abs(vx)>.01&&!solid(e.x+vx*dt,e.y))return [vx,0];
+  if(Math.abs(vy)>.01&&!solid(e.x,e.y+vy*dt))return [0,vy];
   // Wedged against an obstacle: slide around a tree trunk, or along a wall in a remembered direction.
   const tree=treeAt(e.x+vx*dt,e.y+vy*dt),speed=Math.hypot(vx,vy);
   if(tree){
@@ -185,8 +186,10 @@ function groundMove(e,vx,vy,dt){
     if(!solid(e.x+sx*dt,e.y+sy*dt))return [sx,sy];
   }
   if(!e.detour)e.detour=Math.sign(vx*(g.player.y-e.y)-vy*(g.player.x-e.x))||1;
-  const px=-vy/(speed||1)*e.detour*speed,py=vx/(speed||1)*e.detour*speed;
-  if(!solid(e.x+px*dt,e.y+py*dt))return [px,py];
+  for(const side of [e.detour,-e.detour]){
+    const px=-vy*side,py=vx*side;
+    if(!solid(e.x+px*dt,e.y+py*dt)){e.detour=side;return [px,py];}
+  }
   return [0,0];
 }
 function detonate(b){
@@ -284,17 +287,18 @@ function update(dt){
   if(g.testRange){
     if(g.enemies.length<g.testRange.maxActive){g.spawnTimer-=dt;if(g.spawnTimer<=0){runtime.spawnEnemy(g.testRange.enemy);g.spawnTimer=g.testRange.interval;}}
   }else if(g.spawnRemaining>0){g.spawnTimer-=dt;if(g.spawnTimer<=0){runtime.spawnEnemy();g.spawnRemaining--;g.spawnTimer=g.plan.interval;}}
+  const field=g.testRange?{left:0,top:60,right:W,bottom:H}:{left:g.camera.x,top:g.camera.y+60,right:g.camera.x+g.viewport.width/g.camera.zoom,bottom:g.camera.y+g.viewport.height/g.camera.zoom};
   for(const e of g.enemies){
     if(e.health<=0)continue;e.hit=Math.max(0,e.hit-dt);
     const stats=ENEMIES[e.type],a=Math.atan2(p.y-e.y,p.x-e.x),goal=groundGoal(e,p);
     const reduced=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-    e.movingVehicle.move(e,{target:p,goal,enemies:g.enemies,time:g.time,dt,resolveMove:groundMove,world:g.world,treadMarks:g.treadMarks,reduced});
+    e.movingVehicle.move(e,{target:p,goal,enemies:g.enemies,time:g.time,dt,resolveMove:groundMove,world:g.world,field,treadMarks:g.treadMarks,reduced});
     if(e.gun)e.gun.update(e,a,dt);
     else{
       e.turret=turn(e.turret,a,dt*stats.turretRate);
       e.cooldown-=dt;e.charge=clamp(1-e.cooldown/.7,0,1);
     }
-    if(e.gun&&e.cooldown<=0&&e.x>0&&e.x<W&&e.y>60&&e.y<H)fireEnemy(e);
+    if(e.gun&&e.cooldown<=0&&e.x>field.left&&e.x<field.right&&e.y>field.top&&e.y<field.bottom)fireEnemy(e);
     if(distance(e,p)<e.radius+22){if(e.movingVehicle.contactDetonation)hitEnemy(e,e.health);else damagePlayer(stats.contactDamage);}
     if(g.state!=='playing')return;
   }
