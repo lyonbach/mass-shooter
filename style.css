@@ -32,7 +32,8 @@ body {
     -webkit-font-smoothing: antialiased
 }
 
-.shell {
+.shell,
+.game-frame * {
     -webkit-user-select: none;
     user-select: none
 }
@@ -1046,7 +1047,8 @@ kbd {
     right: 25%;
     top: 114px;
     z-index: 3;
-    text-align: center
+    text-align: center;
+    pointer-events: none
 }
 
 .boss-hud>span {

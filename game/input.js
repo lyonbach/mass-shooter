@@ -1,5 +1,6 @@
 export function createInput(runtime){
-  const {g,settings,sound,$,canvas,dialog,keys,pointer,t}=runtime;
+  const {g,settings,sound,$,canvas,arena,dialog,keys,pointer,t}=runtime;
+for(const type of ['selectstart','dragstart'])arena.addEventListener(type,event=>{if(g.state==='playing')event.preventDefault();});
 $('settings-open').addEventListener('click',runtime.openSettings);$('settings-close').addEventListener('click',runtime.closeSettings);$('settings-done').addEventListener('click',runtime.closeSettings);
 $('help-open').addEventListener('click',()=>runtime.openSettings('help'));$('help-done').addEventListener('click',runtime.closeSettings);
 dialog.addEventListener('cancel',event=>{event.preventDefault();runtime.closeSettings();});

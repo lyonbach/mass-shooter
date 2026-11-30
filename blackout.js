@@ -3,8 +3,8 @@
 'use strict';
 // version-data.js
 // Generated from package.json and Git by scripts/build.mjs. Do not edit.
-const GAME_VERSION = "0.2.2";
-const GAME_REVISION = "60b1142";
+const GAME_VERSION = "0.2.4";
+const GAME_REVISION = "610e5ae";
 
 // enemy-data.js
 // Generated from enemies.csv by scripts/build.mjs. Do not edit.
@@ -993,6 +993,7 @@ const translations = {
     'intro.connected': 'PILOT LINK ESTABLISHED', 'intro.link': 'ESTABLISH PILOT LINK', 'intro.signIn': 'Sign in', 'intro.personalized': 'MAKE THE SKY YOURS.',
     'intro.text': 'Fly and withstand the waves.',
     'difficulty.label': 'Difficulty', 'difficulty.easy': 'ROOKIE', 'difficulty.normal': 'PILOT', 'difficulty.hard': 'ACE',
+    'difficulty.scoreMultiplier': 'Score multiplier: ×{multiplier}',
     'intro.start': 'START OPERATION <span>↗</span>', 'intro.objective': 'OBJECTIVE: SURVIVE / COMMANDER EVERY 5 WAVES',
     'panel.pause.kicker': 'LINK SECURE', 'panel.pause.title': 'TAKE A <em>BREATH.</em>', 'panel.pause.text': 'The operation will be waiting, pilot.',
     'panel.resume': 'RESUME FLIGHT <span>→</span>', 'panel.restart': 'START NEW SORTIE',
@@ -1076,6 +1077,7 @@ const translations = {
     'intro.connected': 'PİLOT BAĞLANTISI KURULDU', 'intro.link': 'PİLOT BAĞLANTISI KUR', 'intro.signIn': 'Giriş yap', 'intro.personalized': 'GÖKYÜZÜNE HÜKMET.',
     'intro.text': 'Uç ve hayatta kal.',
     'difficulty.label': 'Zorluk', 'difficulty.easy': 'ÇAYLAK', 'difficulty.normal': 'PİLOT', 'difficulty.hard': 'AS',
+    'difficulty.scoreMultiplier': 'Puan çarpanı: ×{multiplier}',
     'intro.start': 'OPERASYONU BAŞLAT <span>↗</span>', 'intro.objective': 'HEDEF: HAYATTA KAL / HER 5. DALGADA KOMUTAN',
     'panel.pause.kicker': 'BAĞLANTI KORUNUYOR', 'panel.pause.title': 'BİR NEFES <em>AL.</em>', 'panel.pause.text': 'Operasyon seni bekliyor, pilot.',
     'panel.resume': 'UÇUŞA DEVAM ET <span>→</span>', 'panel.restart': 'YENİ SORTİ BAŞLAT',
@@ -1159,6 +1161,7 @@ const translations = {
     'intro.connected': 'PILOTENVERBINDUNG HERGESTELLT', 'intro.link': 'PILOTENVERBINDUNG HERSTELLEN', 'intro.signIn': 'Anmelden', 'intro.personalized': 'EROBERE DEN HIMMEL.',
     'intro.text': 'Fliege und überlebe die Wellen.',
     'difficulty.label': 'Schwierigkeit', 'difficulty.easy': 'NEULING', 'difficulty.normal': 'PILOT', 'difficulty.hard': 'ASS',
+    'difficulty.scoreMultiplier': 'Punktemultiplikator: ×{multiplier}',
     'intro.start': 'OPERATION STARTEN <span>↗</span>', 'intro.objective': 'ZIEL: ÜBERLEBEN / KOMMANDANT ALLE 5 WELLEN',
     'panel.pause.kicker': 'VERBINDUNG GESICHERT', 'panel.pause.title': 'ATME <em>DURCH.</em>', 'panel.pause.text': 'Der Einsatz wartet auf dich, Pilot.',
     'panel.resume': 'FLUG FORTSETZEN <span>→</span>', 'panel.restart': 'NEUEN EINSATZ STARTEN',
@@ -1242,6 +1245,7 @@ const translations = {
     'intro.connected': 'ENLACE DE PILOTO ESTABLECIDO', 'intro.link': 'ESTABLECER ENLACE DE PILOTO', 'intro.signIn': 'Iniciar sesión', 'intro.personalized': 'CONQUISTA EL CIELO.',
     'intro.text': 'Vuela y sobrevive a las oleadas.',
     'difficulty.label': 'Dificultad', 'difficulty.easy': 'NOVATO', 'difficulty.normal': 'PILOTO', 'difficulty.hard': 'AS',
+    'difficulty.scoreMultiplier': 'Multiplicador de puntuación: ×{multiplier}',
     'intro.start': 'INICIAR OPERACIÓN <span>↗</span>', 'intro.objective': 'OBJETIVO: SOBREVIVE / COMANDANTE CADA 5 OLEADAS',
     'panel.pause.kicker': 'ENLACE SEGURO', 'panel.pause.title': 'TOMA UN <em>RESPIRO.</em>', 'panel.pause.text': 'La operación te espera, piloto.',
     'panel.resume': 'REANUDAR VUELO <span>→</span>', 'panel.restart': 'INICIAR NUEVA SALIDA',
@@ -1325,6 +1329,7 @@ const translations = {
     'intro.connected': 'LIAISON PILOTE ÉTABLIE', 'intro.link': 'ÉTABLIR LA LIAISON PILOTE', 'intro.signIn': 'Se connecter', 'intro.personalized': 'CONQUÉREZ LE CIEL.',
     'intro.text': 'Volez et survivez aux vagues.',
     'difficulty.label': 'Difficulté', 'difficulty.easy': 'DÉBUTANT', 'difficulty.normal': 'PILOTE', 'difficulty.hard': 'AS',
+    'difficulty.scoreMultiplier': 'Multiplicateur de score : ×{multiplier}',
     'intro.start': 'LANCER L’OPÉRATION <span>↗</span>', 'intro.objective': 'OBJECTIF : SURVIVRE / COMMANDANT TOUS LES 5 ASSAUTS',
     'panel.pause.kicker': 'LIAISON SÉCURISÉE', 'panel.pause.title': 'REPRENEZ <em>VOTRE SOUFFLE.</em>', 'panel.pause.text': 'L’opération vous attend, pilote.',
     'panel.resume': 'REPRENDRE LE VOL <span>→</span>', 'panel.restart': 'NOUVELLE SORTIE',
@@ -1374,6 +1379,7 @@ function t(key, values = {}) {
 const ENEMIES = ENEMY_DATA;
 const MAPS = LEVEL_DATA;
 const WEAPONS = WEAPON_DATA;
+const DIFFICULTY_SCORE_MULTIPLIERS = { easy: .75, normal: 1, hard: 1.5 };
 const ARTILLERY = {deploymentTime:2,volleyCount:9,repositionMargin:90,turretOffset:-8,barrelTip:56};
 const COMMANDER = {wave:15,healthMultiplier:5,speed:16,radius:112,scale:1.8,shellCount:12,shellInterval:.3,shellBarrelTip:15+49*1.3,shellSpeedMultiplier:1.8,shellDamageMultiplier:2,reloadTime:1,cannonCount:30,cannonOffset:5,advanceTime:3,turnMultiplier:.125,spotlightFlickerTime:1.2,exhaustForward:-66,exhaustOffset:24,trackOffset:72,trackLength:96,trackWidth:24};
 const ROCKET_IGNITION_DELAY = .3;
@@ -1405,7 +1411,8 @@ function wavePlan(wave, difficulty = 'normal') {
   return { count: boss&&!specialBoss ? 5 + Math.floor(wave / 2) : Math.round((4 + wave * 2) * factor),specialBoss,
     interval: Math.max(0.4, 1.6 - wave * 0.065), boss,
     health: 1 + Math.floor((wave - 1) / 5) * 0.18,
-    damage: { easy: 0.7, normal: 1, hard: 1.3 }[difficulty] || 1 };
+    damage: ({ easy: 0.7, normal: 1, hard: 1.3 }[difficulty] || 1) * 1.1,
+    scoreMultiplier: DIFFICULTY_SCORE_MULTIPLIERS[difficulty] || 1 };
 }
 function enemyType(wave, index) {
   for (const type of ['rocketSemi','aa','kamikaze','artillery','drone']) {
@@ -4895,6 +4902,11 @@ function updateCamera(dt,instant=false){
   camera.y=clamp(camera.y+(y-camera.y)*response,0,H-height);
   if(pointer.screenX!==null){pointer.x=camera.x+pointer.screenX/camera.zoom;pointer.y=camera.y+pointer.screenY/camera.zoom;}
 }
+function awardScore(base){
+  const points=Math.round(base*g.plan.scoreMultiplier);
+  g.score+=points;
+  return points;
+}
 function hitEnemy(e,damage,source='other',origin){
   if(e.health<=0)return;
   e.health-=damage*armorDamageMultiplier(e,origin);e.hit=.12;
@@ -4917,7 +4929,7 @@ function hitEnemy(e,damage,source='other',origin){
     delete e.aaMuzzle;delete e.launchIgnition;delete e.weaponMuzzle;delete e.commanderMuzzle;
     g.kills++;g.combo=g.comboTimer>0?g.combo+1:1;g.comboTimer=4;
     runtime.recordStatistics('kill',e.specialBoss?'commander':e.type);
-    const multiplier=Math.min(5,1+Math.floor(g.combo/3)),points=e.points*multiplier;g.score+=points;
+    const multiplier=Math.min(5,1+Math.floor(g.combo/3)),points=awardScore(e.points*multiplier);
     float(`+${points}${multiplier>1?' ×'+multiplier:''}`,e.x,e.y-35,'#e0efa6',multiplier>1);
     const stats=ENEMIES[e.type];
     if(cannonWreck&&!e.specialBoss)runtime.destructionSound(e.x,e.y);
@@ -4972,7 +4984,7 @@ function damageProp(prop,damage){
   if(prop.health>0)return;
   prop.destroyed=true;prop.scorch=prop.type==='barrel';
   if(prop.type==='barrel'||prop.type==='crate')runtime.recordStatistics(prop.type==='barrel'?'barrelsDestroyed':'cratesDestroyed');
-  if(prop.hostile){g.score+=prop.points;float(`+${prop.points}`,prop.x,prop.y-20,'#e0efa6');}
+  if(prop.hostile){const points=awardScore(prop.points);float(`+${points}`,prop.x,prop.y-20,'#e0efa6');}
   if(prop.type!=='barrel')return;
   explosion(prop.x,prop.y,85);
   for(const e of g.enemies)if(e.health>0&&distance(e,prop)<85+e.radius)hitEnemy(e,40,'other');
@@ -5207,7 +5219,7 @@ function update(dt){
       g.specialBossPending=false;g.bullets=g.bullets.filter(b=>b.friendly);
       runtime.spawnEnemy('commander');sound.play('alert');sound.setMusicScene('boss');
       runtime.announce(t('wave.bossTag'),t('wave.commanderTitle'),t('wave.commanderNote'),4);
-    }else if(g.waveWait<0){g.waveWait=g.decals.some(d=>d.specialBoss)?Math.max(1.4,...g.deathBursts.map(b=>b.delay+b.life)):1.4;g.bullets=g.bullets.filter(b=>b.friendly);g.score+=g.wave*100;float(t('wave.cleared',{score:g.wave*100}),p.x,p.y-65,'#e5f1ac',true);}
+    }else if(g.waveWait<0){g.waveWait=g.decals.some(d=>d.specialBoss)?Math.max(1.4,...g.deathBursts.map(b=>b.delay+b.life)):1.4;g.bullets=g.bullets.filter(b=>b.friendly);const points=awardScore(g.wave*100);float(t('wave.cleared',{score:points}),p.x,p.y-65,'#e5f1ac',true);}
     else{g.waveWait-=dt;if(g.waveWait<=0){runtime.showUpgrades();return;}}
   }
   g.comboTimer-=dt;if(g.comboTimer<=0)g.combo=0;
@@ -5305,7 +5317,11 @@ function createUpgrades(runtime) {
     $('volume').value = settings.volume * 100; $('volume-value').textContent = `${Math.round(settings.volume * 100)}%`;
     ['music', 'shake', 'effects'].forEach(id => $(id).checked = settings[id]);
     $('sound-toggle').setAttribute('aria-pressed', String(settings.muted)); $('sound-toggle').setAttribute('aria-label', t(settings.muted ? 'nav.soundOn' : 'nav.soundOff')); $('sound-toggle').title = `${t(settings.muted ? 'nav.soundOn' : 'nav.soundOff')} (M)`;
-    document.querySelectorAll('[data-difficulty]').forEach(button => { const selected = button.dataset.difficulty === settings.difficulty; button.classList.toggle('selected', selected); button.setAttribute('aria-pressed', String(selected)); });
+    document.querySelectorAll('[data-difficulty]').forEach(button => {
+      const selected = button.dataset.difficulty === settings.difficulty;
+      button.classList.toggle('selected', selected); button.setAttribute('aria-pressed', String(selected));
+      button.title = t('difficulty.scoreMultiplier', { multiplier: DIFFICULTY_SCORE_MULTIPLIERS[button.dataset.difficulty].toLocaleString(settings.language) });
+    });
   }
   function toggleMute() { settings.muted = !settings.muted; sound.init(); sound.configure(); saveSettings(); updateSettingsUI(); }
   function openSettings(view = 'settings') {
@@ -5332,7 +5348,8 @@ function createUpgrades(runtime) {
 
 // game/input.js
 function createInput(runtime){
-  const {g,settings,sound,$,canvas,dialog,keys,pointer,t}=runtime;
+  const {g,settings,sound,$,canvas,arena,dialog,keys,pointer,t}=runtime;
+for(const type of ['selectstart','dragstart'])arena.addEventListener(type,event=>{if(g.state==='playing')event.preventDefault();});
 $('settings-open').addEventListener('click',runtime.openSettings);$('settings-close').addEventListener('click',runtime.closeSettings);$('settings-done').addEventListener('click',runtime.closeSettings);
 $('help-open').addEventListener('click',()=>runtime.openSettings('help'));$('help-done').addEventListener('click',runtime.closeSettings);
 dialog.addEventListener('cancel',event=>{event.preventDefault();runtime.closeSettings();});
