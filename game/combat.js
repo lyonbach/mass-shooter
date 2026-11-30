@@ -62,6 +62,11 @@ function updateCamera(dt,instant=false){
   camera.y=clamp(camera.y+(y-camera.y)*response,0,H-height);
   if(pointer.screenX!==null){pointer.x=camera.x+pointer.screenX/camera.zoom;pointer.y=camera.y+pointer.screenY/camera.zoom;}
 }
+function awardScore(base){
+  const points=Math.round(base*g.plan.scoreMultiplier);
+  g.score+=points;
+  return points;
+}
 function hitEnemy(e,damage,source='other',origin){
   if(e.health<=0)return;
   e.health-=damage*armorDamageMultiplier(e,origin);e.hit=.12;
@@ -84,7 +89,7 @@ function hitEnemy(e,damage,source='other',origin){
     delete e.aaMuzzle;delete e.launchIgnition;delete e.weaponMuzzle;delete e.commanderMuzzle;
     g.kills++;g.combo=g.comboTimer>0?g.combo+1:1;g.comboTimer=4;
     runtime.recordStatistics('kill',e.specialBoss?'commander':e.type);
-    const multiplier=Math.min(5,1+Math.floor(g.combo/3)),points=e.points*multiplier;g.score+=points;
+    const multiplier=Math.min(5,1+Math.floor(g.combo/3)),points=awardScore(e.points*multiplier);
     float(`+${points}${multiplier>1?' ×'+multiplier:''}`,e.x,e.y-35,'#e0efa6',multiplier>1);
     const stats=ENEMIES[e.type];
     if(cannonWreck&&!e.specialBoss)runtime.destructionSound(e.x,e.y);
@@ -139,7 +144,7 @@ function damageProp(prop,damage){
   if(prop.health>0)return;
   prop.destroyed=true;prop.scorch=prop.type==='barrel';
   if(prop.type==='barrel'||prop.type==='crate')runtime.recordStatistics(prop.type==='barrel'?'barrelsDestroyed':'cratesDestroyed');
-  if(prop.hostile){g.score+=prop.points;float(`+${prop.points}`,prop.x,prop.y-20,'#e0efa6');}
+  if(prop.hostile){const points=awardScore(prop.points);float(`+${points}`,prop.x,prop.y-20,'#e0efa6');}
   if(prop.type!=='barrel')return;
   explosion(prop.x,prop.y,85);
   for(const e of g.enemies)if(e.health>0&&distance(e,prop)<85+e.radius)hitEnemy(e,40,'other');
@@ -374,7 +379,7 @@ function update(dt){
       g.specialBossPending=false;g.bullets=g.bullets.filter(b=>b.friendly);
       runtime.spawnEnemy('commander');sound.play('alert');sound.setMusicScene('boss');
       runtime.announce(t('wave.bossTag'),t('wave.commanderTitle'),t('wave.commanderNote'),4);
-    }else if(g.waveWait<0){g.waveWait=g.decals.some(d=>d.specialBoss)?Math.max(1.4,...g.deathBursts.map(b=>b.delay+b.life)):1.4;g.bullets=g.bullets.filter(b=>b.friendly);g.score+=g.wave*100;float(t('wave.cleared',{score:g.wave*100}),p.x,p.y-65,'#e5f1ac',true);}
+    }else if(g.waveWait<0){g.waveWait=g.decals.some(d=>d.specialBoss)?Math.max(1.4,...g.deathBursts.map(b=>b.delay+b.life)):1.4;g.bullets=g.bullets.filter(b=>b.friendly);const points=awardScore(g.wave*100);float(t('wave.cleared',{score:points}),p.x,p.y-65,'#e5f1ac',true);}
     else{g.waveWait-=dt;if(g.waveWait<=0){runtime.showUpgrades();return;}}
   }
   g.comboTimer-=dt;if(g.comboTimer<=0)g.combo=0;

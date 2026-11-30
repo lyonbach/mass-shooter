@@ -1,4 +1,4 @@
-import { clamp, UPGRADES } from '../core.js';
+import { clamp, UPGRADES, DIFFICULTY_SCORE_MULTIPLIERS } from '../core.js';
 import { GAME_VERSION, GAME_REVISION } from '../version-data.js';
 export function createUpgrades(runtime) {
   const { g, settings, sound, $, dialog, canvas, t, pad, clock, write, saveSettings } = runtime;
@@ -87,7 +87,11 @@ export function createUpgrades(runtime) {
     $('volume').value = settings.volume * 100; $('volume-value').textContent = `${Math.round(settings.volume * 100)}%`;
     ['music', 'shake', 'effects'].forEach(id => $(id).checked = settings[id]);
     $('sound-toggle').setAttribute('aria-pressed', String(settings.muted)); $('sound-toggle').setAttribute('aria-label', t(settings.muted ? 'nav.soundOn' : 'nav.soundOff')); $('sound-toggle').title = `${t(settings.muted ? 'nav.soundOn' : 'nav.soundOff')} (M)`;
-    document.querySelectorAll('[data-difficulty]').forEach(button => { const selected = button.dataset.difficulty === settings.difficulty; button.classList.toggle('selected', selected); button.setAttribute('aria-pressed', String(selected)); });
+    document.querySelectorAll('[data-difficulty]').forEach(button => {
+      const selected = button.dataset.difficulty === settings.difficulty;
+      button.classList.toggle('selected', selected); button.setAttribute('aria-pressed', String(selected));
+      button.title = t('difficulty.scoreMultiplier', { multiplier: DIFFICULTY_SCORE_MULTIPLIERS[button.dataset.difficulty].toLocaleString(settings.language) });
+    });
   }
   function toggleMute() { settings.muted = !settings.muted; sound.init(); sound.configure(); saveSettings(); updateSettingsUI(); }
   function openSettings(view = 'settings') {
