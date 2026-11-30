@@ -175,8 +175,8 @@ function groundMove(e,vx,vy,dt){
   const wallOnly=zone===2&&!w.inWater(e.x,e.y,r*.6)&&!w.trees.some(t=>Math.hypot(t.x-e.x,t.y-e.y)<t.radius+r*.6),here=wallOnly?gap(e.x,e.y):0;
   const solid=(x,y)=>x>0&&x<W&&y>0&&y<H&&(zone===3?false:wallOnly?at(x,y,0)||(at(x,y,.6)&&gap(x,y)<here-.01):at(x,y,[1,.6,0][zone]));
   if(!solid(e.x+vx*dt,e.y+vy*dt)){e.detour=0;return [vx,vy];}
-  if(!solid(e.x+vx*dt,e.y))return [vx,0];
-  if(!solid(e.x,e.y+vy*dt))return [0,vy];
+  if(Math.abs(vx)>.01&&!solid(e.x+vx*dt,e.y))return [vx,0];
+  if(Math.abs(vy)>.01&&!solid(e.x,e.y+vy*dt))return [0,vy];
   // Wedged against an obstacle: slide around a tree trunk, or along a wall in a remembered direction.
   const tree=treeAt(e.x+vx*dt,e.y+vy*dt),speed=Math.hypot(vx,vy);
   if(tree){
@@ -185,8 +185,10 @@ function groundMove(e,vx,vy,dt){
     if(!solid(e.x+sx*dt,e.y+sy*dt))return [sx,sy];
   }
   if(!e.detour)e.detour=Math.sign(vx*(g.player.y-e.y)-vy*(g.player.x-e.x))||1;
-  const px=-vy/(speed||1)*e.detour*speed,py=vx/(speed||1)*e.detour*speed;
-  if(!solid(e.x+px*dt,e.y+py*dt))return [px,py];
+  for(const side of [e.detour,-e.detour]){
+    const px=-vy*side,py=vx*side;
+    if(!solid(e.x+px*dt,e.y+py*dt)){e.detour=side;return [px,py];}
+  }
   return [0,0];
 }
 function detonate(b){
