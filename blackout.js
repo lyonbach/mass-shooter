@@ -4,7 +4,7 @@
 // version-data.js
 // Generated from package.json and Git by scripts/build.mjs. Do not edit.
 const GAME_VERSION = "0.2.4";
-const GAME_REVISION = "f04f5ee";
+const GAME_REVISION = "ce7d01c";
 
 // enemy-data.js
 // Generated from enemies.csv by scripts/build.mjs. Do not edit.
@@ -1926,22 +1926,147 @@ const SHARED_PROP_PLACEMENT = {
 // biomes/desert/props.js
 
 const DESERT_PROPS = {
-  types: {},
-  placement: { ...SHARED_PROP_PLACEMENT }
+  types: {
+    desertFuelPump: {
+      health: 2, radius: 19, points: 45, explosive: true,
+      explosionRadius: 95, explosionDamage: 40, chainDamage: 2,
+      debrisColor: '#713d2d', hitColor: '#d8b381',
+      draw(c, p, { flash, damaged, ellipse }) {
+        ellipse(c, 0, 3, 17, 12, '#584c3c66');
+        c.fillStyle = '#514b3f'; c.fillRect(-12, -12, 24, 27);
+        c.fillStyle = flash ? '#ffe4b4' : '#a14b37'; c.fillRect(-10, -14, 20, 26);
+        c.fillStyle = '#d1b987'; c.fillRect(-10, -14, 20, 5);
+        c.fillStyle = '#25332f'; c.fillRect(-7, -6, 14, 8);
+        c.fillStyle = '#b2c29b'; c.fillRect(-5, -4, 3, 2); c.fillRect(1, -4, 4, 2);
+        c.fillStyle = '#6e3228'; c.fillRect(-8, 6, 16, 5);
+        c.strokeStyle = '#252b26'; c.lineWidth = 2.5;
+        c.beginPath(); c.moveTo(10, -6); c.bezierCurveTo(22, -9, 20, 15, 13, 11); c.stroke();
+        c.strokeStyle = '#aba88b'; c.lineWidth = 3;
+        c.beginPath(); c.moveTo(13, 11); c.lineTo(13, 4); c.stroke();
+        if (damaged) { c.strokeStyle = '#35271e'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(-8, -8); c.lineTo(3, 4); c.lineTo(-2, 10); c.stroke(); }
+      }
+    },
+    desertFuelCanopy: {
+      health: 12, radius: 58, placementRadius: 132, points: 60,
+      debrisColor: '#756450', hitColor: '#c4b38b', rotateCluster: true,
+      cluster: [
+        { type: 'desertFuelPump', offset: [-44, -84] },
+        { type: 'desertFuelPump', offset: [0, -84] },
+        { type: 'desertFuelPump', offset: [44, -84] },
+        { type: 'barrel', offset: [85, 0] },
+        { type: 'barrel', offset: [85, 26] }
+      ],
+      draw(c, p, { flash, damaged }) {
+        c.fillStyle = '#aaa18355'; c.fillRect(-66, -106, 132, 142);
+        c.strokeStyle = '#d0bf8c55'; c.lineWidth = 2;
+        for (const x of [-44, 0, 44]) { c.beginPath(); c.moveTo(x - 15, -100); c.lineTo(x - 15, -52); c.stroke(); }
+        c.fillStyle = '#25292144'; c.fillRect(-45, -16, 106, 50);
+        c.fillStyle = '#5c5644';
+        for (const x of [-43, 39]) c.fillRect(x, -17, 5, 37);
+        c.fillStyle = '#595447'; c.fillRect(-54, -25, 108, 50);
+        c.fillStyle = flash ? '#f5deb1' : '#ae9b70'; c.fillRect(-51, -22, 102, 44);
+        c.fillStyle = '#8b4937'; c.fillRect(-51, -22, 102, 8); c.fillRect(-51, 15, 102, 7);
+        c.strokeStyle = '#6f674f'; c.lineWidth = 1;
+        for (let x = -37; x < 50; x += 16) { c.beginPath(); c.moveTo(x, -12); c.lineTo(x, 13); c.stroke(); }
+        c.fillStyle = '#d7c29255'; c.fillRect(-49, -12, 98, 3);
+        if (damaged) { c.fillStyle = '#514737'; c.fillRect(-27, -7, 17, 9); c.fillRect(22, 4, 12, 7); }
+      }
+    },
+    desertWatchtower: {
+      health: 14, radius: 48, placementRadius: 105, points: 75,
+      debrisColor: '#66553a', hitColor: '#c6b383', rotateCluster: true,
+      cluster: [
+        { type: 'sandbags', offset: [-74, 14] },
+        { type: 'sandbags', offset: [74, 14] }
+      ],
+      draw(c, p, { flash, damaged }) {
+        c.fillStyle = '#34362933';
+        c.beginPath(); c.moveTo(-24, -23); c.lineTo(25, -23); c.lineTo(66, 59); c.lineTo(19, 62); c.closePath(); c.fill();
+        c.strokeStyle = '#514b35'; c.lineWidth = 4;
+        for (const x of [-26, 26]) {
+          c.beginPath(); c.moveTo(x, -23); c.lineTo(x + 5, 34); c.moveTo(x, 28); c.lineTo(-x, -18); c.stroke();
+        }
+        c.strokeStyle = '#a08c60'; c.lineWidth = 2;
+        c.beginPath(); c.moveTo(-9, 16); c.lineTo(-9, 43); c.moveTo(7, 16); c.lineTo(7, 43); c.stroke();
+        for (let y = 22; y < 44; y += 6) { c.beginPath(); c.moveTo(-9, y); c.lineTo(7, y); c.stroke(); }
+        c.fillStyle = '#534c36'; c.fillRect(-32, -31, 64, 54);
+        c.fillStyle = flash ? '#eee0ae' : '#a28c5f'; c.fillRect(-29, -28, 58, 48);
+        c.fillStyle = '#3a4536'; c.fillRect(-24, -21, 48, 34);
+        c.fillStyle = flash ? '#fff0bd' : '#b4a074'; c.fillRect(-20, -17, 40, 26);
+        c.fillStyle = '#6e6548'; c.fillRect(-20, -5, 40, 4);
+        c.strokeStyle = '#716446'; c.lineWidth = 1;
+        c.strokeRect(-29, -28, 58, 48);
+        if (damaged) { c.strokeStyle = '#322c20'; c.lineWidth = 2; c.beginPath(); c.moveTo(-18, -15); c.lineTo(-4, 0); c.lineTo(-12, 12); c.stroke(); }
+      }
+    }
+  },
+  placement: {
+    ...SHARED_PROP_PLACEMENT,
+    landmarks: [
+      { anchor: 'road', type: 'desertFuelCanopy', count: 5 },
+      { anchor: 'compound', type: 'desertWatchtower', count: 1 }
+    ]
+  }
 };
+
+// biomes/desert/terrain.js
+
+function drawDesertDunes(c, { width: W, height: H, seed, geometry, environment }) {
+  const { density = 1, direction = -.28 } = environment.dunes ?? {};
+  if (!Number.isFinite(density) || density < 0 || !Number.isFinite(direction))
+    throw new Error('Invalid desert dune settings');
+  if (density === 0) return;
+  const random = seededRandom((seed ^ 0x4d39a71b) >>> 0), fields = [];
+  const scale = Math.min(1, Math.min(W, H) / 2200), target = clamp(Math.round(W * H / 850000 * density), 1, 32);
+  for (let attempt = 0; attempt < target * 12 && fields.length < target; attempt++) {
+    const length = (220 + random() * 170) * scale, spacing = (30 + random() * 12) * scale;
+    const ridges = 4 + Math.floor(random() * 3), spread = spacing * ridges / 2;
+    const radius = Math.hypot(length, spread + 55 * scale);
+    if (W < 2 * radius + 160 || H < 2 * radius + 170) continue;
+    const x = radius + 80 + random() * (W - radius * 2 - 160), y = radius + 120 + random() * (H - radius * 2 - 170);
+    if (geometry.blocked(x, y, { margin: radius + 20 }) ||
+      fields.some(field => Math.hypot(x - field.x, y - field.y) < (radius + field.radius) * .75)) continue;
+    fields.push({ x, y, radius });
+    c.save(); c.translate(x, y); c.rotate(direction + (random() - .5) * .3);
+    for (let ridge = 0; ridge < ridges; ridge++) {
+      const cy = (ridge - (ridges - 1) / 2) * spacing;
+      const half = length * (.65 + random() * .35), bend = (18 + random() * 24) * scale, depth = (24 + random() * 15) * scale;
+      const shade = c.createLinearGradient(0, cy - bend, 0, cy + bend + depth);
+      shade.addColorStop(0, '#f0d7a500'); shade.addColorStop(.28, '#f0d7a533');
+      shade.addColorStop(.48, '#80603e28'); shade.addColorStop(1, '#b5916100');
+      c.fillStyle = shade; c.beginPath(); c.moveTo(-half, cy);
+      c.bezierCurveTo(-half * .4, cy - bend, half * .3, cy + bend, half, cy);
+      c.bezierCurveTo(half * .3, cy + bend + depth, -half * .4, cy - bend + depth, -half, cy);
+      c.closePath(); c.fill();
+      c.strokeStyle = '#f1d5a32b'; c.lineWidth = 1.4 * scale;
+      c.beginPath(); c.moveTo(-half, cy);
+      c.bezierCurveTo(-half * .4, cy - bend, half * .3, cy + bend, half, cy); c.stroke();
+    }
+    c.lineWidth = .8 * scale;
+    for (let ripple = 0; ripple < 38; ripple++) {
+      const rx = (random() - .5) * length * 1.6, ry = (random() - .5) * spread * 1.7, width = (12 + random() * 22) * scale;
+      c.strokeStyle = ripple % 2 ? '#f0d7a323' : '#775e3f17';
+      c.beginPath(); c.moveTo(rx - width, ry);
+      c.quadraticCurveTo(rx, ry - 4 * scale, rx + width, ry + 2 * scale); c.stroke();
+    }
+    c.restore();
+  }
+}
 
 // biomes/desert/config.js
 
 const DESERT_BIOME = {
   mainRoad: [[-.05, .68], [.24, .43], [.43, .9], [.65, .61], [.84, .36], [.91, .56], [1.06, .24]],
   environment: {
+    dunes: { density: 1, direction: -.28 },
     time: 'day', weather: { type: 'dust', intensity: .5, wind: [38, 6] },
     density: { rocks: 1, vegetation: .8, craters: 1.2, props: 1 }, vegetation: ['scrub', 'cactus'],
     landing: [.35, .37],
     compounds: [[.8, .2, .84], [.14, .8, .72], [.52, .3, .5], [.68, .68, .48]],
     lakes: [[.2, .2, .05, .045, -.3]]
   },
-  props: DESERT_PROPS
+  props: DESERT_PROPS,
+  drawGround: drawDesertDunes
 };
 
 // biomes/valley/props.js
@@ -1992,6 +2117,8 @@ const BIOMES = { desert: DESERT_BIOME, valley: VALLEY_BIOME, canyon: CANYON_BIOM
 const PROP_TYPES = { ...SHARED_PROP_TYPES };
 
 for (const [biome, config] of Object.entries(BIOMES)) {
+  if (config.drawGround !== undefined && typeof config.drawGround !== 'function')
+    throw new Error(`Invalid biome ground renderer: ${biome}`);
   for (const [type, definition] of Object.entries(config.props.types)) {
     if (Object.hasOwn(PROP_TYPES, type)) throw new Error(`Duplicate prop type ${type} in ${biome}`);
     PROP_TYPES[type] = definition;
@@ -2003,6 +2130,8 @@ for (const [type, definition] of Object.entries(PROP_TYPES)) {
     throw new Error(`Invalid prop definition: ${type}`);
   if (definition.statistic && !['barrelsDestroyed', 'cratesDestroyed'].includes(definition.statistic))
     throw new Error(`Invalid prop statistic: ${type}`);
+  if (definition.placementRadius !== undefined && (!Number.isFinite(definition.placementRadius) || definition.placementRadius < definition.radius))
+    throw new Error(`Invalid prop placement radius: ${type}`);
   if (definition.explosive && ![definition.explosionRadius, definition.explosionDamage, definition.chainDamage].every(value => Number.isFinite(value) && value > 0))
     throw new Error(`Invalid prop explosion: ${type}`);
   for (const companion of definition.cluster ?? []) {
@@ -2019,6 +2148,11 @@ for (const [biome, { props: { placement } }] of Object.entries(BIOMES)) {
     if (!Array.isArray(pool) || !pool.length || pool.some(entry => !Object.hasOwn(PROP_TYPES, entry.type) || !Number.isFinite(entry.weight) || entry.weight <= 0) ||
       !Number.isFinite(pool.reduce((sum, entry) => sum + entry.weight, 0)))
       throw new Error(`Invalid prop pool: ${biome}`);
+  }
+  for (const landmark of placement.landmarks ?? []) {
+    if (!['road', 'compound'].includes(landmark.anchor) || !Object.hasOwn(PROP_TYPES, landmark.type) ||
+      !Number.isInteger(landmark.count) || landmark.count < 0 || landmark.count > 32)
+      throw new Error(`Invalid prop landmark: ${biome}`);
   }
 }
 
@@ -2054,10 +2188,10 @@ const BASE = {
 };
 // Merge order: base defaults, layout defaults, then the level's own overrides.
 function environmentFor(map) {
-  const biome = BIOMES[map.layout] || BIOMES.desert, layout = biome.environment;
+  const biome = BIOMES[map.tiles?.biome ?? map.layout] || BIOMES.desert, layout = biome.environment;
   const own = map.environment || {};
   const env = {
-    ...BASE, ...layout, ...own,
+    ...BASE, ...layout, drawGround: biome.drawGround, ...own,
     weather: { ...BASE.weather, ...layout.weather, ...own.weather },
     density: { ...BASE.density, ...layout.density, ...own.density },
     propPlacement: { ...biome.props.placement, ...own.propPlacement }
@@ -2242,11 +2376,21 @@ function generateProps(env, W, H, seed = 1, geometry = environmentGeometry(env, 
   const density = clamp(env.density.props, 0, 3);
   const placement = env.propPlacement;
   const place = (type, x, y, rot = r() * Math.PI * 2, avoidRoads = true) => {
-    if (geometry.blocked(x, y, { margin: PROP_TYPES[type].radius, roads: avoidRoads })) return;
-    if (occupied.near(x, y, PROP_TYPES[type].radius + 3).some(p => Math.hypot(p.x - x, p.y - y) < p.radius + PROP_TYPES[type].radius + 3)) return;
-    const stats = PROP_TYPES[type];
+    const stats = PROP_TYPES[type], margin = stats.placementRadius ?? stats.radius;
+    if (stats.placementRadius && (x < 50 + margin || y < 110 + margin || x > W - 50 - margin || y > H - 50 - margin)) return;
+    if (geometry.blocked(x, y, { margin, roads: avoidRoads })) return;
+    if (occupied.near(x, y, margin + 3).some(p => Math.hypot(p.x - x, p.y - y) < p.radius + margin + 3)) return;
     props.push({ id: props.length, type, x, y, rot, health: stats.health, maxHealth: stats.health, radius: stats.radius, points: stats.points, hostile: false, destroyed: false });
     occupied.add(props[props.length - 1]);
+    return props[props.length - 1];
+  };
+  const placeCompanions = (type, x, y, rot) => {
+    const definition = PROP_TYPES[type], cos = definition.rotateCluster ? Math.cos(rot) : 1, sin = definition.rotateCluster ? Math.sin(rot) : 0;
+    for (const companion of definition.cluster ?? []) {
+      const chance = companion.chance ?? 1, [dx, dy] = companion.offset;
+      if (chance === 1 || r() > 1 - chance)
+        place(companion.type ?? type, x + dx * cos - dy * sin, y + dx * sin + dy * cos, definition.rotateCluster ? rot : undefined);
+    }
   };
   for (const compound of geometry.compounds) {
     const count = Math.round((placement.compoundCount.min + r() * placement.compoundCount.extra) * density);
@@ -2255,11 +2399,7 @@ function generateProps(env, W, H, seed = 1, geometry = environmentGeometry(env, 
       const roll = r();
       const type = pickEnvironmentProp(placement.compoundPool, roll);
       place(type, x, y, a + Math.PI / 2);
-      for (const companion of PROP_TYPES[type].cluster ?? []) {
-        const chance = companion.chance ?? 1;
-        if (chance === 1 || r() > 1 - chance)
-          place(companion.type ?? type, x + companion.offset[0], y + companion.offset[1]);
-      }
+      placeCompanions(type, x, y, a + Math.PI / 2);
     }
   }
   const road = geometry.roads[0];
@@ -2271,6 +2411,27 @@ function generateProps(env, W, H, seed = 1, geometry = environmentGeometry(env, 
       const px = x - Math.sin(angle) * offset * side, py = y + Math.cos(angle) * offset * side;
       const roll = r();
       place(pickEnvironmentProp(placement.roadPool, roll), px, py, angle);
+    }
+  }
+  for (const landmark of placement.landmarks ?? []) {
+    const anchors = landmark.anchor === 'compound' ? geometry.compounds : road ? [road] : [];
+    const count = Math.round(landmark.count * density), stats = PROP_TYPES[landmark.type], margin = stats.placementRadius ?? stats.radius;
+    for (const anchor of anchors) for (let i = 0; i < count; i++) {
+      for (let attempt = 0; attempt < 16; attempt++) {
+        let x, y, rot;
+        if (landmark.anchor === 'compound') {
+          const angle = r() * Math.PI * 2, offset = 150 * anchor.scale + margin + 20;
+          x = anchor.x + Math.cos(angle) * offset; y = anchor.y + Math.sin(angle) * offset; rot = angle + Math.PI / 2;
+        } else {
+          const index = Math.floor((i + r()) / count * (anchor.points.length - 1));
+          const [px, py] = anchor.points[index], [nx, ny] = anchor.points[index + 1];
+          const angle = Math.atan2(ny - py, nx - px), side = r() > .5 ? 1 : -1, offset = anchor.shoulder / 2 + margin + 20 + r() * 24;
+          x = px - Math.sin(angle) * offset * side; y = py + Math.cos(angle) * offset * side; rot = angle + (side < 0 ? Math.PI : 0);
+        }
+        if (!place(landmark.type, x, y, rot)) continue;
+        placeCompanions(landmark.type, x, y, rot);
+        break;
+      }
     }
   }
   return props;
@@ -4166,6 +4327,7 @@ class Renderer {
         }
       }
     }
+    env.drawGround?.(c, { width: W, height: H, seed: this.map.seed, geometry: geo, environment: env });
     this.drawWater(c, geo); this.drawRoads(c, geo); this.drawBridges(c, geo);
     // Craters and scorched ground, kept clear of roads, water and bases.
     for (let i = 0, n = Math.round(14 * density.craters); i < n; i++) {
@@ -5198,6 +5360,7 @@ class Renderer {
     }
     if (g.state === 'playing' && vw > 1000) {
       const x = 95, y = vh - 100, r = 44, sweep = t * 1.3 % TAU;
+      const radarRange = Math.max(1200, Math.hypot(vw, vh) / (2 * zoom) + 250), radarScale = (r - 7) / radarRange;
       c.save(); c.translate(x, y);
       ellipse(c, 0, 0, r, r, '#111f12dd');
       c.beginPath(); c.arc(0, 0, r, 0, TAU); c.clip();
@@ -5211,14 +5374,11 @@ class Renderer {
       c.globalAlpha = 1; c.strokeStyle = '#c9df8a38'; c.lineWidth = 1;
       for (const rr of [r * .5, r]) { c.beginPath(); c.arc(0, 0, rr, 0, TAU); c.stroke(); }
       c.beginPath(); c.moveTo(-r, 0); c.lineTo(r, 0); c.moveTo(0, -r); c.lineTo(0, r); c.stroke();
-      if (g.mission?.target) {
-        const x = (g.mission.target[0] - .5) * r * 1.7, y = (g.mission.target[1] - .5) * r * 1.7;
-        path(c, [[x, y - 3], [x + 3, y], [x, y + 3], [x - 3, y]], '#dbea9b');
-      }
       c.strokeStyle = '#dbea9bcc';
       c.beginPath(); c.moveTo(0, 0); c.lineTo(Math.cos(sweep) * r, Math.sin(sweep) * r); c.stroke();
       for (const e of g.enemies) {
-        const dx = (e.x / W - .5) * r * 1.7, dy = (e.y / H - .5) * r * 1.7;
+        if (e.health <= 0 || Math.hypot(e.x - g.player.x, e.y - g.player.y) > radarRange) continue;
+        const dx = (e.x - g.player.x) * radarScale, dy = (e.y - g.player.y) * radarScale;
         const age = (sweep - Math.atan2(dy, dx) + TAU) % TAU;
         const echo = Math.exp(-age * 1.5);
         c.globalAlpha = .25 + .75 * echo;
@@ -5226,6 +5386,18 @@ class Renderer {
         c.globalAlpha = .3 * echo;
         ellipse(c, dx, dy, 4.5, 4.5, '#efae7c');
       }
+      c.globalAlpha = 1;
+      if (g.mission?.target) {
+        const dx = (g.mission.target[0] * W - g.player.x) * radarScale, dy = (g.mission.target[1] * H - g.player.y) * radarScale;
+        const targetDistance = Math.hypot(dx, dy), beyondRange = targetDistance > r - 7, factor = beyondRange ? (r - 7) / targetDistance : 1;
+        const tx = dx * factor, ty = dy * factor;
+        if (beyondRange) {
+          c.save(); c.translate(tx, ty); c.rotate(Math.atan2(dy, dx));
+          path(c, [[4, 0], [-3, -3], [-3, 3]], '#dbea9b'); c.restore();
+        } else path(c, [[tx, ty - 3], [tx + 3, ty], [tx, ty + 3], [tx - 3, ty]], '#dbea9b');
+      }
+      c.save(); c.rotate(g.player.angle);
+      path(c, [[5, 0], [-3, -3], [-1, 0], [-3, 3]], '#dbea9b', '#172513'); c.restore();
       c.restore();
     }
   }

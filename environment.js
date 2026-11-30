@@ -32,10 +32,10 @@ const BASE = {
 };
 // Merge order: base defaults, layout defaults, then the level's own overrides.
 export function environmentFor(map) {
-  const biome = BIOMES[map.layout] || BIOMES.desert, layout = biome.environment;
+  const biome = BIOMES[map.tiles?.biome ?? map.layout] || BIOMES.desert, layout = biome.environment;
   const own = map.environment || {};
   const env = {
-    ...BASE, ...layout, ...own,
+    ...BASE, ...layout, drawGround: biome.drawGround, ...own,
     weather: { ...BASE.weather, ...layout.weather, ...own.weather },
     density: { ...BASE.density, ...layout.density, ...own.density },
     propPlacement: { ...biome.props.placement, ...own.propPlacement }
@@ -220,11 +220,21 @@ export function generateProps(env, W, H, seed = 1, geometry = environmentGeometr
   const density = clamp(env.density.props, 0, 3);
   const placement = env.propPlacement;
   const place = (type, x, y, rot = r() * Math.PI * 2, avoidRoads = true) => {
-    if (geometry.blocked(x, y, { margin: PROP_TYPES[type].radius, roads: avoidRoads })) return;
-    if (occupied.near(x, y, PROP_TYPES[type].radius + 3).some(p => Math.hypot(p.x - x, p.y - y) < p.radius + PROP_TYPES[type].radius + 3)) return;
-    const stats = PROP_TYPES[type];
+    const stats = PROP_TYPES[type], margin = stats.placementRadius ?? stats.radius;
+    if (stats.placementRadius && (x < 50 + margin || y < 110 + margin || x > W - 50 - margin || y > H - 50 - margin)) return;
+    if (geometry.blocked(x, y, { margin, roads: avoidRoads })) return;
+    if (occupied.near(x, y, margin + 3).some(p => Math.hypot(p.x - x, p.y - y) < p.radius + margin + 3)) return;
     props.push({ id: props.length, type, x, y, rot, health: stats.health, maxHealth: stats.health, radius: stats.radius, points: stats.points, hostile: false, destroyed: false });
     occupied.add(props[props.length - 1]);
+    return props[props.length - 1];
+  };
+  const placeCompanions = (type, x, y, rot) => {
+    const definition = PROP_TYPES[type], cos = definition.rotateCluster ? Math.cos(rot) : 1, sin = definition.rotateCluster ? Math.sin(rot) : 0;
+    for (const companion of definition.cluster ?? []) {
+      const chance = companion.chance ?? 1, [dx, dy] = companion.offset;
+      if (chance === 1 || r() > 1 - chance)
+        place(companion.type ?? type, x + dx * cos - dy * sin, y + dx * sin + dy * cos, definition.rotateCluster ? rot : undefined);
+    }
   };
   for (const compound of geometry.compounds) {
     const count = Math.round((placement.compoundCount.min + r() * placement.compoundCount.extra) * density);
@@ -233,11 +243,7 @@ export function generateProps(env, W, H, seed = 1, geometry = environmentGeometr
       const roll = r();
       const type = pickEnvironmentProp(placement.compoundPool, roll);
       place(type, x, y, a + Math.PI / 2);
-      for (const companion of PROP_TYPES[type].cluster ?? []) {
-        const chance = companion.chance ?? 1;
-        if (chance === 1 || r() > 1 - chance)
-          place(companion.type ?? type, x + companion.offset[0], y + companion.offset[1]);
-      }
+      placeCompanions(type, x, y, a + Math.PI / 2);
     }
   }
   const road = geometry.roads[0];
@@ -249,6 +255,27 @@ export function generateProps(env, W, H, seed = 1, geometry = environmentGeometr
       const px = x - Math.sin(angle) * offset * side, py = y + Math.cos(angle) * offset * side;
       const roll = r();
       place(pickEnvironmentProp(placement.roadPool, roll), px, py, angle);
+    }
+  }
+  for (const landmark of placement.landmarks ?? []) {
+    const anchors = landmark.anchor === 'compound' ? geometry.compounds : road ? [road] : [];
+    const count = Math.round(landmark.count * density), stats = PROP_TYPES[landmark.type], margin = stats.placementRadius ?? stats.radius;
+    for (const anchor of anchors) for (let i = 0; i < count; i++) {
+      for (let attempt = 0; attempt < 16; attempt++) {
+        let x, y, rot;
+        if (landmark.anchor === 'compound') {
+          const angle = r() * Math.PI * 2, offset = 150 * anchor.scale + margin + 20;
+          x = anchor.x + Math.cos(angle) * offset; y = anchor.y + Math.sin(angle) * offset; rot = angle + Math.PI / 2;
+        } else {
+          const index = Math.floor((i + r()) / count * (anchor.points.length - 1));
+          const [px, py] = anchor.points[index], [nx, ny] = anchor.points[index + 1];
+          const angle = Math.atan2(ny - py, nx - px), side = r() > .5 ? 1 : -1, offset = anchor.shoulder / 2 + margin + 20 + r() * 24;
+          x = px - Math.sin(angle) * offset * side; y = py + Math.cos(angle) * offset * side; rot = angle + (side < 0 ? Math.PI : 0);
+        }
+        if (!place(landmark.type, x, y, rot)) continue;
+        placeCompanions(landmark.type, x, y, rot);
+        break;
+      }
     }
   }
   return props;

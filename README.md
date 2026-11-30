@@ -89,6 +89,10 @@ To add a desert prop, edit only `biomes/desert/props.js`, then rebuild:
 
 Existing definitions can be reused with object spread from `SHARED_PROP_TYPES`. New prop types register automatically; no renderer or combat switch needs updating. Invalid definitions, duplicate names and invalid biome placement pools report explicit errors during the build and module initialization.
 
+Desert maps also place roadside fuel stops (a canopy, three explosive petrol pumps and barrels) and compound watchtowers with sandbags. Towers are destructible scenery, not enemy weapons. `placement.landmarks` selects a root prop, `road` or `compound` anchor, and attempt count (per compound for compound anchors). `placementRadius` reserves ground clearance for a larger group; `rotateCluster: true` rotates companion offsets and headings with the root. Placement retries skip unsafe sites without forcing objects into roads, water, compounds or the landing area.
+
+`biomes/desert/terrain.js` draws seeded dune fields with soft ridge shading and fine wind ripples, baked into the Wave terrain before roads and lighting. Tune their density and wind direction in the desert config's `environment.dunes`; density zero disables them. Dunes are decorative and never change collision or movement. Other biomes retain their existing content, and tiled missions select content using `tiles.biome` rather than the rotating Wave layout.
+
 ## Controls
 
 | Action | Desktop | Touch |

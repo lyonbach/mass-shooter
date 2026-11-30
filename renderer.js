@@ -299,6 +299,7 @@ export class Renderer {
         }
       }
     }
+    env.drawGround?.(c, { width: W, height: H, seed: this.map.seed, geometry: geo, environment: env });
     this.drawWater(c, geo); this.drawRoads(c, geo); this.drawBridges(c, geo);
     // Craters and scorched ground, kept clear of roads, water and bases.
     for (let i = 0, n = Math.round(14 * density.craters); i < n; i++) {
@@ -1331,6 +1332,7 @@ export class Renderer {
     }
     if (g.state === 'playing' && vw > 1000) {
       const x = 95, y = vh - 100, r = 44, sweep = t * 1.3 % TAU;
+      const radarRange = Math.max(1200, Math.hypot(vw, vh) / (2 * zoom) + 250), radarScale = (r - 7) / radarRange;
       c.save(); c.translate(x, y);
       ellipse(c, 0, 0, r, r, '#111f12dd');
       c.beginPath(); c.arc(0, 0, r, 0, TAU); c.clip();
@@ -1344,14 +1346,11 @@ export class Renderer {
       c.globalAlpha = 1; c.strokeStyle = '#c9df8a38'; c.lineWidth = 1;
       for (const rr of [r * .5, r]) { c.beginPath(); c.arc(0, 0, rr, 0, TAU); c.stroke(); }
       c.beginPath(); c.moveTo(-r, 0); c.lineTo(r, 0); c.moveTo(0, -r); c.lineTo(0, r); c.stroke();
-      if (g.mission?.target) {
-        const x = (g.mission.target[0] - .5) * r * 1.7, y = (g.mission.target[1] - .5) * r * 1.7;
-        path(c, [[x, y - 3], [x + 3, y], [x, y + 3], [x - 3, y]], '#dbea9b');
-      }
       c.strokeStyle = '#dbea9bcc';
       c.beginPath(); c.moveTo(0, 0); c.lineTo(Math.cos(sweep) * r, Math.sin(sweep) * r); c.stroke();
       for (const e of g.enemies) {
-        const dx = (e.x / W - .5) * r * 1.7, dy = (e.y / H - .5) * r * 1.7;
+        if (e.health <= 0 || Math.hypot(e.x - g.player.x, e.y - g.player.y) > radarRange) continue;
+        const dx = (e.x - g.player.x) * radarScale, dy = (e.y - g.player.y) * radarScale;
         const age = (sweep - Math.atan2(dy, dx) + TAU) % TAU;
         const echo = Math.exp(-age * 1.5);
         c.globalAlpha = .25 + .75 * echo;
@@ -1359,6 +1358,18 @@ export class Renderer {
         c.globalAlpha = .3 * echo;
         ellipse(c, dx, dy, 4.5, 4.5, '#efae7c');
       }
+      c.globalAlpha = 1;
+      if (g.mission?.target) {
+        const dx = (g.mission.target[0] * W - g.player.x) * radarScale, dy = (g.mission.target[1] * H - g.player.y) * radarScale;
+        const targetDistance = Math.hypot(dx, dy), beyondRange = targetDistance > r - 7, factor = beyondRange ? (r - 7) / targetDistance : 1;
+        const tx = dx * factor, ty = dy * factor;
+        if (beyondRange) {
+          c.save(); c.translate(tx, ty); c.rotate(Math.atan2(dy, dx));
+          path(c, [[4, 0], [-3, -3], [-3, 3]], '#dbea9b'); c.restore();
+        } else path(c, [[tx, ty - 3], [tx + 3, ty], [tx, ty + 3], [tx - 3, ty]], '#dbea9b');
+      }
+      c.save(); c.rotate(g.player.angle);
+      path(c, [[5, 0], [-3, -3], [-1, 0], [-3, 3]], '#dbea9b', '#172513'); c.restore();
       c.restore();
     }
   }
