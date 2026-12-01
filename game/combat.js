@@ -1,4 +1,4 @@
-import { environmentFor, environmentGeometry, generateProps } from '../environment.js';
+import { environmentFor, environmentGeometry, generateProps, PROP_TYPES } from '../environment.js';
 import { TAU, clamp, distance, turn, segmentHitsCircle, armorDamageMultiplier, ENEMIES, WEAPONS, COMMANDER, ROCKET_IGNITION_DELAY } from '../core.js';
 import { FLARE_RANGE, FLARE_COOLDOWN, FLARE_DEFLECTION_CHANCE, MISSILE_ALARM_INTERVAL, PLAYER_ACCELERATION, PLAYER_BANK_RESPONSE, PLAYER_DECELERATION, PLAYER_TOUCH_TURN_RATE, PLAYER_TURN_RATE, PLAYER_CANNON_TURN_RATE, ROCKET_RAIL_FORWARD, ROCKET_RAIL_OFFSET, ROCKET_NOZZLE_OFFSET, ROCKET_TRAIL_SPACING, ROCKET_TRAIL_LOW_SPACING, ROCKET_TRAIL_STEP_LIMIT, WRECK_SMOKE_TIME, WRECK_FIRE_TIME, WRECK_STOP_SPEED } from './constants.js';
 import { MUZZLE_FUME_OFFSET, HELICOPTER_FUME_INTERVAL, HELICOPTER_FUME_OFFSET, WEAPON_MUZZLE_TIME } from './constants.js';
@@ -136,19 +136,35 @@ function damagePlayer(amount,source='other'){
 // Props are plain data from environment.js so missions and generated levels can rebuild them for any map.
 const BOSS_EXPLOSION_LIFE=1.3;
 function refreshGeometry(){g.geometry=environmentGeometry(environmentFor(g.map),g.world.width,g.world.height,g.map.seed);}
-function buildProps(){refreshGeometry();g.props=generateProps(environmentFor(g.map),g.world.width,g.world.height,g.map.seed);}
+function buildProps(){refreshGeometry();g.props=generateProps(environmentFor(g.map),g.world.width,g.world.height,g.map.seed,g.geometry);}
 function damageProp(prop,damage){
   if(prop.destroyed)return;
+  const definition=PROP_TYPES[prop.type];
   prop.health-=damage;prop.hitFlash=.12;
-  burst(prop.x,prop.y,prop.type==='sandbags'?'#b9a779':'#c9b27c',3,.2);
+  burst(prop.x,prop.y,definition.hitColor??'#c9b27c',3,.2);
   if(prop.health>0)return;
-  prop.destroyed=true;prop.scorch=prop.type==='barrel';
-  if(prop.type==='barrel'||prop.type==='crate')runtime.recordStatistics(prop.type==='barrel'?'barrelsDestroyed':'cratesDestroyed');
+  prop.destroyed=true;prop.scorch=!!(definition.explosive||definition.flammable);
+  if(prop.scorch){
+    prop.age=0;prop.burnTime=WRECK_FIRE_TIME;
+    const smoke={x:prop.x,y:prop.y,life:WRECK_SMOKE_TIME,timer:0,prop};
+    g.wreckSmoke.push(smoke);runtime.emitWreckSmoke(smoke);
+  }
+  if(definition.statistic)runtime.recordStatistics(definition.statistic);
   if(prop.hostile){const points=awardScore(prop.points);float(`+${points}`,prop.x,prop.y-20,'#e0efa6');}
-  if(prop.type!=='barrel')return;
-  explosion(prop.x,prop.y,85);
-  for(const e of g.enemies)if(e.health>0&&distance(e,prop)<85+e.radius)hitEnemy(e,40,'other');
-  for(const other of g.props)if(!other.destroyed&&distance(other,prop)<85)damageProp(other,2);
+  const fuel=definition.destructionEffect==='fuel';
+  if(fuel)runtime.fuelExplosion(prop,definition.explosionRadius??prop.radius*2);
+  if(!definition.explosive)return;
+  if(!fuel)explosion(prop.x,prop.y,definition.explosionRadius);
+  if(distance(g.player,prop)<definition.explosionRadius+17)damagePlayer(definition.explosionDamage);
+  if(g.state!=='playing')return;
+  for(const e of g.enemies)if(e.health>0&&distance(e,prop)<definition.explosionRadius+e.radius){
+    hitEnemy(e,definition.explosionDamage,'other');
+    if(g.state!=='playing')return;
+  }
+  for(const other of g.props)if(!other.destroyed&&distance(other,prop)<definition.explosionRadius){
+    damageProp(other,definition.chainDamage);
+    if(g.state!=='playing')return;
+  }
 }
 // Ground units cannot wade through rivers or lakes: they steer to a bridge when water blocks the way
 // and are stopped at the shore otherwise. Air units ignore water.
@@ -199,7 +215,10 @@ function groundMove(e,vx,vy,dt){
 }
 function detonate(b){
   explosion(b.x,b.y,135);
-  for(const prop of g.props)if(!prop.destroyed&&distance(prop,b)<135)damageProp(prop,4);
+  for(const prop of g.props)if(!prop.destroyed&&distance(prop,b)<135){
+    damageProp(prop,4);
+    if(g.state!=='playing')return;
+  }
   for(const e of g.enemies){const d=distance(e,b);if(d<135+e.radius)hitEnemy(e,b.damage*(1-clamp(d/230,0,.65)),'rocket',b);}
   g.bullets.forEach(other=>{if(!other.friendly&&distance(other,b)<135)other.life=0;});
 }
@@ -291,7 +310,8 @@ function update(dt){
   if(p.rockets<p.maxRockets){p.rocketTimer+=dt;const delay=rocketRecharge();if(p.rocketTimer>=delay){p.rockets++;p.rocketTimer=0;}}else p.rocketTimer=0;
   if(g.testRange){
     if(g.enemies.length<g.testRange.maxActive){g.spawnTimer-=dt;if(g.spawnTimer<=0){runtime.spawnEnemy(g.testRange.enemy);g.spawnTimer=g.testRange.interval;}}
-  }else if(g.spawnRemaining>0){g.spawnTimer-=dt;if(g.spawnTimer<=0){runtime.spawnEnemy();g.spawnRemaining--;g.spawnTimer=g.plan.interval;}}
+  }else if(g.mode==='operation')runtime.updateWaveSpawns(dt);
+  else if(g.spawnRemaining>0){g.spawnTimer-=dt;if(g.spawnTimer<=0){if(runtime.spawnEnemy())g.spawnRemaining--;g.spawnTimer=g.plan.interval;}}
   const field=g.testRange?{left:0,top:60,right:W,bottom:H}:{left:g.camera.x,top:g.camera.y+60,right:g.camera.x+g.viewport.width/g.camera.zoom,bottom:g.camera.y+g.viewport.height/g.camera.zoom};
   for(const e of g.enemies){
     if(e.health<=0)continue;e.hit=Math.max(0,e.hit-dt);
@@ -348,6 +368,7 @@ function update(dt){
       if(target){b.life=0;if(b.kind==='rocket')detonate(b);else hitEnemy(target,b.damage,b.kind==='gun'?'cannon':'other',{x:target.x-b.vx,y:target.y-b.vy});}
       else if(prop){b.life=0;if(b.kind==='rocket')detonate(b);else damageProp(prop,1);}
       else if(b.kind==='rocket'&&b.life<=0)detonate(b);
+      if(g.state!=='playing')return;
     }else if(segmentHitsCircle(ox,oy,b.x,b.y,p.x,p.y,17)){
       if(b.kind==='enemyRocket'||b.kind==='heavyShell'){
         const dx=b.x-ox,dy=b.y-oy,fx=ox-p.x,fy=oy-p.y,a=dx*dx+dy*dy;
@@ -374,12 +395,14 @@ function update(dt){
     if(d<28&&p.health<p.maxHealth){runtime.recordStatistics('powerupsCollected');p.health=Math.min(p.maxHealth,p.health+30);float(`+30 ${t('upgrade.repair.detail')}`,p.x,p.y-45);burst(item.x,item.y,'#dbea9b',15);sound.play('pickup');return false;}
     return item.life>0;
   });
-  if(!g.testRange&&!g.spawnRemaining&&!g.enemies.length&&!g.warnings.length){
+  const areaCleared=!g.spawnRemaining&&!g.enemies.length&&!g.warnings.length;
+  if(g.mission)runtime.updateMission(dt,areaCleared);
+  if(!g.testRange&&(!g.mission||g.mission.stage==='complete')&&areaCleared){
     if(g.specialBossPending){
       g.specialBossPending=false;g.bullets=g.bullets.filter(b=>b.friendly);
       runtime.spawnEnemy('commander');sound.play('alert');sound.setMusicScene('boss');
       runtime.announce(t('wave.bossTag'),t('wave.commanderTitle'),t('wave.commanderNote'),4);
-    }else if(g.waveWait<0){g.waveWait=g.decals.some(d=>d.specialBoss)?Math.max(1.4,...g.deathBursts.map(b=>b.delay+b.life)):1.4;g.bullets=g.bullets.filter(b=>b.friendly);const points=awardScore(g.wave*100);float(t('wave.cleared',{score:points}),p.x,p.y-65,'#e5f1ac',true);}
+    }else if(g.waveWait<0){g.waveWait=g.decals.some(d=>d.specialBoss)?Math.max(1.4,...g.deathBursts.map(b=>b.delay+b.life)):1.4;g.bullets=g.bullets.filter(b=>b.friendly);const points=awardScore(g.wave*100);float(t(g.mission?'sortie.cleared':'wave.cleared',{score:points}),p.x,p.y-65,'#e5f1ac',true);}
     else{g.waveWait-=dt;if(g.waveWait<=0){runtime.showUpgrades();return;}}
   }
   g.comboTimer-=dt;if(g.comboTimer<=0)g.combo=0;

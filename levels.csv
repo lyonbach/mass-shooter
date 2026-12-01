@@ -1,5 +1,19 @@
-name,layout,seed,color1,color2,color3,accent,time,weather
-DESERT FRONT,desert,7307,#b69362,#947952,#5a6046,#e5bf76,,
-GREEN VALLEY,valley,12931,#557c66,#426e63,#294c50,#83d2aa,,
-RED ZONE,canyon,26843,#b87559,#885552,#51485a,#f1a984,,
-NIGHT WATCH,valley,40519,#3f5c52,#31504c,#1d3640,#6fc4e8,night,rain
+name,layout,seed,color1,color2,color3,accent,time,weather,enemyCount,spawnInterval,spawnBatch,maxActive
+DESERT FRONT,desert,7307,#b69362,#947952,#5a6046,#e5bf76,day,none,12,2.8,3,12
+DUST PATROL,desert,8123,#b69362,#947952,#5a6046,#e5bf76,day,dust,16,2.8,3,12
+DAWN STRIKE,desert,9419,#b69362,#947952,#5a6046,#e5bf76,dawn,none,20,2.8,3,12
+SAND VEIL,desert,10531,#b69362,#947952,#5a6046,#e5bf76,dawn,fog,24,2.8,3,12
+BLACK DUNES,desert,11777,#b69362,#947952,#5a6046,#e5bf76,night,dust,14,2.8,3,12
+HIGH SUN,desert,13417,#b69362,#947952,#5a6046,#e5bf76,day,none,30,2.4,4,20
+DUNE RUN,desert,14843,#b69362,#947952,#5a6046,#e5bf76,day,dust,34,2.4,4,20
+DESERT SQUALL,desert,16057,#b69362,#947952,#5a6046,#e5bf76,dusk,rain,38,2.4,4,20
+MORNING MIST,desert,17389,#b69362,#947952,#5a6046,#e5bf76,dawn,fog,42,2.4,4,20
+NIGHT RAID,desert,18671,#b69362,#947952,#5a6046,#e5bf76,night,none,22,2.4,4,20
+STORM FRONT,desert,19993,#b69362,#947952,#5a6046,#e5bf76,day,rain,48,2,5,28
+SUNSET RUN,desert,21313,#b69362,#947952,#5a6046,#e5bf76,dusk,none,52,2,5,28
+LOW VISIBILITY,desert,22651,#b69362,#947952,#5a6046,#e5bf76,dusk,fog,56,2,5,28
+DUST SIEGE,desert,23981,#b69362,#947952,#5a6046,#e5bf76,dusk,dust,60,2,5,28
+FINAL APPROACH,desert,25303,#b69362,#947952,#5a6046,#e5bf76,night,dust,60,2,5,28
+GREEN VALLEY,valley,12931,#557c66,#426e63,#294c50,#83d2aa,,,64,2,5,28
+RED ZONE,canyon,26843,#b87559,#885552,#51485a,#f1a984,,,68,2,5,28
+NIGHT WATCH,valley,40519,#3f5c52,#31504c,#1d3640,#6fc4e8,night,rain,72,2,5,28

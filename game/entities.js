@@ -17,9 +17,27 @@ function fireSplinters(x,y,size){
   }
 }
 function destructionSound(x,y,gain=1){sound.play('explode',{position:{x,y},gain});}
-function explosion(x,y,size=75,life=.65,gain=1){
-  g.explosions.push({x,y,size,life,maxLife:life});burst(x,y,'#f9c57f',46,size/65);burst(x,y,'#28342a',16,.45,true);fireSplinters(x,y,size);
+function explosion(x,y,size=75,life=.65,gain=1,style){
+  g.explosions.push({x,y,size,life,maxLife:life,style});burst(x,y,'#f9c57f',46,size/65);burst(x,y,'#28342a',16,.45,true);fireSplinters(x,y,size);
   g.shake=Math.max(g.shake,size/6);destructionSound(x,y,gain);
+}
+function fuelExplosion(prop,size){
+  explosion(prop.x,prop.y,size,1.15,1,'fuel');
+  const reduced=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const full=settings.effects&&!reduced,limit=settings.effects?650:180;
+  for(let i=0;i<(full?24:6)&&g.particles.length<limit;i++){
+    const a=i*2.4,smoke=i%3===0,life=smoke?3.5+Math.random()*2:.5+Math.random()*.6,speed=smoke?15:100+Math.random()*170;
+    g.particles.push({x:prop.x+Math.cos(a)*size*.15,y:prop.y+Math.sin(a)*size*.1,
+      vx:Math.cos(a)*speed,vy:smoke?-28-Math.random()*24:Math.sin(a)*speed,
+      life,maxLife:life,smoke,persistent:smoke,color:i%2?'#ffad59':'#463629',size:smoke?20+Math.random()*14:2+Math.random()*3});
+  }
+  if(reduced)return;
+  const count=settings.effects?(prop.radius>30?4:2):1;
+  for(let i=0;i<count;i++){
+    const angle=prop.rot+i*TAU/count+.4,offset=size*(.2+i*.05);
+    g.deathBursts.push({x:prop.x+Math.cos(angle)*offset,y:prop.y+Math.sin(angle)*offset,
+      size:size*(.3+i*.035),life:.7,delay:.12+i*.16,gain:.45,style:'fuel',prop});
+  }
 }
 function flakBurst(x,y){
   const reduced=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -105,7 +123,11 @@ function emitCommanderSparks(tank,dt){
 function updateEffects(dt){
   for(const burst of g.deathBursts)burst.delay-=dt;
   const pendingBursts=[];
-  for(const burst of g.deathBursts){if(burst.delay<=0)explosion(burst.x,burst.y,burst.size,burst.life);else pendingBursts.push(burst);}
+  for(const burst of g.deathBursts){
+    if(burst.prop&&!g.props.includes(burst.prop))continue;
+    if(burst.delay<=0)explosion(burst.x,burst.y,burst.size,burst.life,burst.gain??1,burst.style);
+    else pendingBursts.push(burst);
+  }
   g.deathBursts=pendingBursts;
   for(const decal of g.decals){
     if(!decal.wreck)continue;
@@ -162,16 +184,20 @@ function updateEffects(dt){
   }
   for(const source of g.wreckSmoke){
     if(source.wreck&&!g.decals.includes(source.wreck)){source.life=0;continue;}
-    if(source.wreck){source.x=source.wreck.x;source.y=source.wreck.y;}
+    if(source.prop&&!g.props.includes(source.prop)){source.life=0;continue;}
+    if(source.prop){
+      source.prop.age+=dt;source.prop.burnTime=Math.max(0,WRECK_FIRE_TIME-source.prop.age);
+    }
+    const remains=source.wreck??source.prop;
+    if(remains){source.x=remains.x;source.y=remains.y;}
     source.life-=dt;source.timer-=dt;
     if(source.life>0&&source.timer<=0){emitWreckSmoke(source);source.timer*=1+(1-source.life/WRECK_SMOKE_TIME)*2;}
-    const wreck=source.wreck;
-    if(wreck&&wreck.type!=='artillery'&&wreck.burnTime>0&&settings.effects&&!(typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches)){
-      wreck.sparkTimer=(wreck.sparkTimer??(1+(wreck.seed||0)*.3))-dt;
-      if(wreck.sparkTimer<=0){burst(wreck.x,wreck.y,'#ffb65f',3,.35);wreck.sparkTimer=1.5+(wreck.seed||0)*.25;}
+    if(remains&&remains.type!=='artillery'&&remains.burnTime>0&&settings.effects&&!(typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches)){
+      remains.sparkTimer=(remains.sparkTimer??(1+(remains.seed||0)*.3))-dt;
+      if(remains.sparkTimer<=0){burst(remains.x,remains.y,'#ffb65f',3,.35);remains.sparkTimer=1.5+(remains.seed||0)*.25;}
     }
   }
-  g.wreckSmoke=g.wreckSmoke.filter(source=>source.life>0&&(!source.wreck||g.decals.includes(source.wreck)));
+  g.wreckSmoke=g.wreckSmoke.filter(source=>source.life>0&&(!source.wreck||g.decals.includes(source.wreck))&&(!source.prop||g.props.includes(source.prop)));
   for(const p of g.particles){
     const drag=p.screenSmoke?.12:p.persistent?0.35:p.smoke?1.5:3;
     const flareDrift=p.flare?Math.sin(g.time*15+p.flarePhase)*p.flareWobble:0;
@@ -181,5 +207,5 @@ function updateEffects(dt){
   for(const e of g.explosions)e.life-=dt;g.explosions=g.explosions.filter(e=>e.life>0);
   for(const f of g.floaters){f.y-=dt*30;f.life-=dt;}g.floaters=g.floaters.filter(f=>f.life>0);
 }
-  return {burst,fireSplinters,destructionSound,explosion,flakBurst,missileContact,float,emitWreckSmoke,emitScreenSmoke,updateEffects};
+  return {burst,fireSplinters,destructionSound,explosion,fuelExplosion,flakBurst,missileContact,float,emitWreckSmoke,emitScreenSmoke,updateEffects};
 }

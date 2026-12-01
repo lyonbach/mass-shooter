@@ -2,6 +2,8 @@
 
 A polished, top-down helicopter survival shooter. Fly the AH-07 Nighthawk through increasingly difficult enemy waves, choose upgrades between sorties, and face the Goliath command vehicle every fifth wave.
 
+Wave maps use a fixed 4800×4800 world, equivalent to 12×12 tiles at 400 world units each. Window resizing changes the visible area, not the battlefield size. Existing Wave layouts are retained; Test Range remains viewport-sized.
+
 ## Play locally
 
 Double-click `index.html` to play. The included `blackout.js` bundle works without a server or internet connection.
@@ -15,6 +17,36 @@ python3 -m http.server 8080 --bind 127.0.0.1
 Open http://localhost:8080.
 
 No dependency installation or API keys are needed. All visuals are rendered in Canvas. Music and effects use Web Audio; the game has synthesized music scores when custom tracks are not present. The Turkish interface scales to desktop, tablet, and phone screens.
+
+### Mission testing
+
+Missions and Test Range are hidden from the normal menu while development continues. For testing, open http://localhost:8080/index.html?mode=missions and press **Start operation**, or choose **Open test range** from that testing menu. Opening the normal URL defaults to Wave mode with no Test Range button. See [Testing](#testing) for local/AWS URL combinations and debugging options.
+
+Reach the marked bridge, hold its far bank for 12 seconds and clear all defenders, then defeat the Goliath to unlock your next upgrade and mission. Every third mission ends with a Goliath Commander instead.
+
+`game/mission-map.js` builds a seeded 64×64 tile map using weighted minimum-entropy collapse, bitset edge-constraint propagation, an entropy priority queue and bounded retries. Each tile remains 400 world units wide: the fixed world is 25,600×25,600, independent of window size. The river, bridge and insertion-to-exit route are reserved before collapse. The generator checks road connectivity and ground clearance along the main route; compounds stay outside its corridor. Default objectives sit near the middle of the larger battlefield. The HUD displays the map seed for reporting problematic layouts.
+
+Mission tiles retain their connection masks and carry seeded surface materials, variants and detail orientations. The preview uses a valley surface family: grass, dry grass, soil, gravel and mud. `terrain.js` blends these in world space and adds riverbank transitions and decorative bridge approaches. Mission rendering uses a bounded cache of 1024-unit terrain chunks plus a small overview for distant zoom; it never creates a full-world canvas. Shared world coordinates keep adjacent chunks deterministic. Geometry queries use spatial buckets rather than scanning the entire map. These surfaces and markings do not change collision, spawn geometry or mission objectives; Wave mode keeps its existing ground materials and rendering. Terrain is free of survey grids, coordinates and sector-name overlays.
+
+Mission roads form continuous paths with rounded bends; disconnected road fragments are removed. Main roads use worn asphalt and faded centerlines; service roads are unmarked dirt tracks. Both have softened gravel verges, wheel wear and seeded surface detail. Main roads are 120 world units wide and service roads 84, with markings interrupted at junctions. Only the bridge and its tapered approaches widen for Commander clearance.
+
+`game/missions.js` handles objective stages and safe spawn candidates. Enemies enter beyond the camera with body-size clearance, including bosses. Missions sample safe offscreen perimeter positions and map spawn points, retrying rather than spawning visibly when no suitable point is available. Mission scores and best scores stay local and separate from Wave mode; this preview does not contribute to account statistics, badges or the leaderboard. Wave mode and Test Range remain available.
+
+### Mission editor
+
+The editor is a development tool, not currently linked from the game. Its source is retained for future map authoring. Run `npm start` and open http://localhost:8080/editor.html to access it directly. It uses source modules and needs a web server; unlike the bundled game, it cannot be opened directly with `file://`.
+
+The editor builds bridge-assault blueprints on a 64×64 valley map. It initially focuses on the objectives; **Fit map** shows the entire battlefield, while **Focus objectives** returns to the mission area. Zoom reaches 64× the fit view for detailed placement. Drag the bridge to move the river column and main road row together. Insertion and far-bank markers slide along that road, on opposite riverbanks; numeric fields offer the same placement controls. Configure capture radii, hold duration, enemy composition, lighting and Goliath variant. Commander missions require night lighting. Surrounding compounds and terrain remain procedural.
+
+**Apply / Generate** validates settings and rebuilds the preview using the game's renderer, prop placement and geometry. **Reroll surroundings** changes only the seed, preserving layout pins, objectives and enemy settings. Placement grid, building-collision and spawn-candidate overlays are editor-only. Validation checks the blueprint and the connected main approach with Commander clearance; safe enemy entry is checked during play.
+
+Choose **Automatic mix** to retain normal enemy-type progression, with a blank defender total for difficulty-based counts or an explicit total. Choose **Exact counts by type** to specify tanks, drones, artillery, kamikazes, AA guns and rocket launchers independently. The editor displays the combined total, capped at 2,000 regular enemies per mission. Zero excludes a type; all zeros skip regular defenders. Exact rosters bypass normal type-unlock waves and spawn gradually in a seed-shuffled order. A failed offscreen spawn retries the same roster entry without consuming its count. The separately selected final boss is not part of this budget. Automatic default mission counts and spawn intervals are unchanged.
+
+Applied changes autosave locally. **Export JSON** saves a portable, versioned blueprint; **Import JSON** validates one before replacing the draft. `game/mission-blueprint.js` defines the version 3 format: `kind: "bridge-assault"`, name, seed, pinned layout, lighting, nullable defender count, nullable `enemyCounts` and four ordered objectives (reach, hold, clear, boss). For exact rosters, `defenders` is `null` and `enemyCounts` contains all six keys (`tank`, `drone`, `artillery`, `kamikaze`, `aa`, `rocketSemi`) with non-negative integer counts. Totals above 2,000, unknown types and conflicting automatic/per-type budgets are rejected.
+
+Version 1 drafts and imports are upgraded by centering their original 11×9 layout within the new grid, preserving distances between landmarks and the existing encounter settings. Version 2 blueprints retain their 64×64 layout and automatic composition. New exports use version 3; per-type budgets require version 3 so older game builds reject them rather than silently substituting automatic enemies.
+
+**Play mission** transfers the applied blueprint to the game in the same tab using session storage. Press **Start operation** to play; no account is required for editor missions. The edited mission is played first, then upgrades lead to normal generated missions. Retry starts with the edited mission again. **Use generated missions** clears the override. Editor runs remain local and never submit account statistics or rankings.
 
 ### Renderer visual review
 
@@ -43,7 +75,29 @@ animation loop. No settings are saved or applied to the game.
   rivers: [{ pts, width }], lakes: [[x, y, rx, ry, rotation]] }
 ```
 
-Coordinates are fractions of the world size. Roads that cross rivers get bridges automatically; ground enemies cannot enter water and route to a bridge, while drones and kamikazes fly over. `generateProps` places seeded destructible props (crates, barrels, sandbags); explosive barrels chain-damage enemies and other props but never the player. Wave mode still takes its levels from `levels.csv`, whose optional `time` (`day|dawn|dusk|night`) and `weather` (`none|dust|fog|rain`) columns override the layout defaults when filled in (e.g. `NIGHT WATCH` is a rainy night).
+Coordinates are fractions of the world size. Roads that cross rivers get bridges automatically; ground enemies cannot enter water and route to a bridge, while drones and kamikazes fly over. `generateProps` places seeded destructible props (crates, barrels, sandbags). Explosive barrels and petrol pumps damage nearby enemies, chain-damage other props, and hurt the helicopter within blast range. Player blast damage uses normal difficulty scaling and brief hit protection, preventing instant damage stacking from a chain reaction. Wave mode still takes its levels from `levels.csv`, whose optional `time` (`day|dawn|dusk|night`) and `weather` (`none|dust|fog|rain`) columns override the layout defaults when filled in (e.g. `NIGHT WATCH` is a rainy night).
+
+### Biome content
+
+Each biome has its own folder under `biomes/`: `desert/`, `valley/` and `canyon/`. Its `config.js` owns the default environment and main-road route; `props.js` owns custom prop definitions and placement settings. `biomes/shared/props.js` provides reusable crates, barrels, sandbags and the default placement mix. Rendering, collision checks, damage, lighting and weather stay shared. `levels.csv` still selects the layout and supplies per-level colors, lighting, weather and Wave pacing.
+
+To add a desert prop, edit only `biomes/desert/props.js`, then rebuild:
+
+1. Add a uniquely named entry to `DESERT_PROPS.types` with positive `health` and `radius`, non-negative `points`, and a `draw(context, prop, { flash, damaged, ellipse, path, shadow, time })` function. Drawing uses local coordinates centered on the prop, already rotated by `prop.rot`. Shared code handles shadows and default rubble and supplies flash/damage state; optional `roundShadow`, `hitColor` and `debrisColor` customize those details. `customShadow: true` disables the automatic box shadow; the supplied local-coordinate `shadow` vector follows the scene's time-of-day lighting regardless of the prop's rotation. `drawDestroyed(context, prop, { ellipse, path, time })` can draw biome-specific remains instead of the default rubble.
+2. Add `{ type: 'yourPropName', weight: 2 }` to `placement.compoundPool` or `placement.roadPool`, copying the shared pool with array spread when retaining existing entries. Weights are relative. `compoundCount: { min, extra }` and `roadCount` control placement attempts before the environment's prop-density multiplier.
+3. Optionally add `cluster: [{ offset: [17, 3], chance: 0.5 }]` for nearby companions at world-space offsets; omit `type` to repeat the original prop. An explosive prop also sets `explosive: true`, positive `explosionRadius`, `explosionDamage` and `chainDamage`. Only actual barrel/crate variants should opt into `statistic: 'barrelsDestroyed'` or `'cratesDestroyed'`.
+
+Existing definitions can be reused with object spread from `SHARED_PROP_TYPES`. New prop types register automatically; no renderer or combat switch needs updating. Invalid definitions, duplicate names and invalid biome placement pools report explicit errors during the build and module initialization.
+
+Destroyed explosive props burn automatically; set `flammable: true` for other props, as used by desert fuel canopies and watchtowers. They reuse vehicle-wreck flames, sparks and lingering smoke: fire fades over 14 seconds, with smoke emitted for 18 seconds before the remaining puffs disperse. Flames scale to the prop's size, freeze while paused, and leave the existing ruins behind. Lingering fire is visual only; blast damage is unchanged.
+
+Fuel pumps and canopies use `destructionEffect: 'fuel'` for layered orange fireballs, pressure rings, heavy black smoke, debris and staggered secondary bursts. These effects use cached sprites and the shared particle budget, simplify with low effects or reduced motion, and never add blast damage or chain-reaction range. Secondary bursts freeze while paused and are discarded when their prop is removed.
+
+Desert maps also place roadside fuel stops (a canopy, three explosive petrol pumps and barrels) and compound watchtowers with sandbags. Towers are destructible scenery, not enemy weapons. `placement.landmarks` selects a root prop, `road` or `compound` anchor, and attempt count (per compound for compound anchors). `placementRadius` reserves ground clearance for a larger group; `rotateCluster: true` rotates companion offsets and headings with the root. Placement retries skip unsafe sites without forcing objects into roads, water, compounds or the landing area.
+
+`biomes/desert/terrain.js` draws seeded dune fields with soft ridge shading and fine wind ripples, baked into the Wave terrain before roads and lighting. Tune their density and wind direction in the desert config's `environment.dunes`; density zero disables them. Dunes are decorative and never change collision or movement. Other biomes retain their existing content, and tiled missions select content using `tiles.biome` rather than the rotating Wave layout.
+
+`biomes/desert/effects.js` adds rare drifting dust devils in dry desert weather: the first may appear after 45-90 seconds of play, with 90-180 seconds between subsequent appearances after each 16-20-second lifetime. The timer survives Wave changes. Whirlwinds stay anchored in world space, freeze while paused, and have no collision or damage. They are disabled with effects off, reduced motion, or rain.
 
 ## Controls
 
@@ -64,11 +118,30 @@ Choose Çaylak, Pilot, or As before a new run. Sound volume, music, screen shake
 
 Smoke uses cached 64×64 gradient puffs (four palettes, three stable shapes). Missile exhaust is emitted from the nozzle every 12 world units, or 24 with low effects or reduced motion; player missiles leave no exhaust before ignition. Emission is capped at 24 puffs per missile update and shares the 650-particle (180 with low effects) budget, so exceptionally long steps or a full budget can leave gaps.
 
+## Wave tuning
+
+Edit the pacing columns in `levels.csv` and run `npm run build`. Each data row configures its corresponding Wave, starting at wave 1. The first 15 waves use desert layouts with varied lighting and weather.
+
+| Column | Meaning |
+| --- | --- |
+| `enemyCount` | Regular enemy budget on Normal; Easy multiplies it by 0.8 and Hard by 1.2, rounded to the nearest integer. Bosses are additional. |
+| `spawnInterval` | Seconds between reinforcement groups, after the initial 2.4-second delay. |
+| `spawnBatch` | Maximum enemies per group, entering from different offscreen directions where safe positions are available. |
+| `maxActive` | Maximum living enemies at once, including bosses. Groups wait for free slots. |
+
+Fill all four pacing fields or leave all four blank. Counts support 0-2,000, intervals must be positive, and group sizes and active limits must be integers from 1-64, with group size no larger than the active limit. Failed placements retry without consuming the enemy budget. Wave reinforcements check battlefield boundaries, water, buildings and clearance from living enemies.
+
+Normal budgets rise from 12 on wave 1 to 60 on wave 14. Waves 5 and 10 add 14 and 22 escorts alongside the Goliath; wave 15 sends 60 regular enemies before the Commander. Active limits rise from 12 to 20 to 28, with groups of 3, 4 and 5 respectively. At most two AA guns and two artillery units are active together; further scheduled spawns of either type become tanks.
+
+Map layouts repeat after the final CSV row, but early-wave pacing does not repeat. Blank pacing rows and waves beyond the sheet use a Normal budget of `4 + wave * 4`, or `4 + wave * 2` for ordinary Goliath waves, with groups of five every two seconds and an active limit of 28. Existing enemy unlocks, health, damage and Mission/Test Range pacing are unchanged.
+
 ## Enemy tuning
 
 Edit `enemies.csv` in a spreadsheet or text editor, save it as comma-separated UTF-8, and run `npm run build`. The build validates the sheet and generates `enemy-data.js` and `blackout.js`; commit both generated files with the sheet. The game reads the built-in sheet data, so it also works when opening `index.html` directly offline. Editing the CSV alone does not change the game until it is rebuilt. Keep the header, row names, and column order unchanged; use non-negative numbers and `.` for decimals.
 
 Each row configures one enemy. Distances and speeds use game world units and world units per second; times are seconds, and angles are radians.
+
+Enemy movement multipliers include a 12% pursuit-speed increase across all difficulties (including drone strafing); the Commander advances at 18 world units per second. The shared damage multiplier is 1.21 before the existing Easy/Normal/Hard factors, a 10% increase from 1.1. Enemy health, firing rates and Wave budgets are unchanged by this tuning pass.
 
 | Columns | Meaning |
 | --- | --- |
@@ -210,6 +283,33 @@ Browser DSP tests can be run from an HTTP-served game:
 These render every effect in a real `OfflineAudioContext`, compare deterministic
 samples within floating-point tolerance, and check panning and live voice release.
 
+## Testing
+
+### Special testing URLs
+
+Run `npm start` to serve the game at http://localhost:8080.
+
+| Local URL | Game menu | Account backend |
+| --- | --- | --- |
+| http://localhost:8080/index.html | Wave mode; testing buttons hidden | Local mock |
+| http://localhost:8080/index.html?api=aws | Wave mode; testing buttons hidden | AWS |
+| http://localhost:8080/index.html?mode=missions | Missions plus the Test Range button | Local mock |
+| http://localhost:8080/index.html?mode=missions&api=aws | Missions plus the Test Range button | AWS |
+
+Press **Start operation** to play the selected mode. In the mission-testing menu, **Open test range** opens the enemy and upgrade test controls instead.
+
+On `localhost`, `127.0.0.1` and `[::1]`, account features default to the mock API at `http://127.0.0.1:8765`; it must be running to use those features. Adding `api=aws` selects the existing AWS backend while the game itself still runs locally. **AWS is the live backend:** ordinary Wave runs can update real account statistics, badges and rankings. Missions and Test Range do not submit run statistics or scores; mission scores stay local.
+
+Add `&debug` to a URL that already has query parameters to enable the QA snapshot and tracer hooks. For example:
+
+```text
+http://localhost:8080/index.html?mode=missions&api=aws&debug
+```
+
+In the browser console, call `window.render_game_to_text()` for the current game-state snapshot. For the normal URL without other parameters, use `?debug`.
+
+The `mode=missions` query also works on other hosts and with the offline `index.html` file; account features still need their configured backend. The developer-only `?mission=editor` URL is an editor Play handoff requiring a blueprint in that tab's session storage, not a standalone mission-testing link. Use `?mode=missions` for manual testing.
+
 ## Checks
 
 With Node.js 18 or later:
@@ -228,4 +328,4 @@ The tests cover continuous projectile collision, wave scaling, sector rotation, 
 
 The existing workflow deploys on pushes to `main`. Set **Settings → Pages → Build and deployment → Source** to **GitHub Actions**. All game assets use relative paths, so repository subpath hosting works without configuration.
 
-Nothing is sent to a backend, and the game does not need an internet connection once its files have loaded. Audio begins only after a user gesture. Current Chrome, Edge, Firefox, and Safari support the required Canvas, Web Audio, and ES modules APIs. Fullscreen is offered when the browser supports it.
+Offline play is supported. Account features and statistics sync use the configured backend and require an internet connection when targeting AWS. Audio begins only after a user gesture. Current Chrome, Edge, Firefox, and Safari support the required Canvas, Web Audio, and ES modules APIs. Fullscreen is offered when the browser supports it.

@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mission Editor - Blackout Protocol</title>
+  <link rel="stylesheet" href="editor.css">
+</head>
+<body>
+  <header>
+    <div><p class="kicker">BLACKOUT PROTOCOL / AUTHORING TOOLS</p><h1>Mission editor <small>Bridge assault / 64 x 64 / v3</small></h1></div>
+    <a href="index.html">Back to game</a>
+  </header>
+  <p id="load-warning" role="alert">The editor needs a local web server. Run <code>npm start</code> and open <a href="http://localhost:8080/editor.html">http://localhost:8080/editor.html</a>. If this message remains, the editor could not load; check the browser console.</p>
+  <nav class="toolbar" aria-label="Mission actions">
+    <button type="submit" form="mission-properties" data-action disabled>Apply / Generate</button>
+    <button type="button" id="reroll" data-action disabled>Reroll surroundings</button>
+    <button type="button" id="validate" data-action disabled>Validate</button>
+    <button type="button" id="play" class="primary" data-action disabled>Play mission</button>
+    <span class="toolbar-spacer"></span>
+    <button type="button" id="import" data-action disabled>Import JSON</button>
+    <button type="button" id="export" data-action disabled>Export JSON</button>
+    <input type="file" id="import-file" accept=".json,application/json" hidden>
+  </nav>
+  <main>
+    <aside class="tools">
+      <h2>Landmarks</h2>
+      <p>Click a marker to select it. Drag it to a valid grid cell.</p>
+      <div class="landmark-tools" role="group" aria-label="Select landmark">
+        <button type="button" data-landmark="insertion" aria-pressed="false" disabled>Insertion</button>
+        <button type="button" data-landmark="bridge" aria-pressed="true" disabled>1 / Bridge</button>
+        <button type="button" data-landmark="crossing" aria-pressed="false" disabled>2 / Far bank</button>
+      </div>
+      <p>Moving the bridge shifts the river and main road together. Insertion and far bank stay on that road, on opposite banks.</p>
+      <h2>Overlays</h2>
+      <label class="check"><input type="checkbox" id="show-grid" checked> Placement grid</label>
+      <label class="check"><input type="checkbox" id="show-collision"> Building collision</label>
+      <label class="check"><input type="checkbox" id="show-spawns"> Spawn candidates</label>
+      <p>Overlays are editor-only. Actual enemy entry stays offscreen during play.</p>
+      <h2>Navigation</h2>
+      <p>Drag empty space to pan. Scroll to zoom. Use Fit map to reset the view.</p>
+      <h2>Scope</h2>
+      <p>A 64 x 64 valley of 400-unit tiles: 25,600 x 25,600 world units, one bridge and four ordered objectives. Terrain and compounds around your landmarks are generated.</p>
+    </aside>
+    <section class="map-panel" aria-label="Mission preview and objectives">
+      <div class="map-board" id="map-board">
+        <canvas id="mission-map" tabindex="0" aria-label="Mission map. Drag landmarks or use their numeric fields to edit placement.">Canvas support is required.</canvas>
+        <div class="map-controls">
+          <button type="button" id="zoom-out" aria-label="Zoom out">-</button>
+          <output id="zoom-value" aria-label="Zoom level">100%</output>
+          <button type="button" id="zoom-in" aria-label="Zoom in">+</button>
+          <button type="button" id="fit">Fit map</button>
+          <button type="button" id="focus-objectives">Focus objectives</button>
+        </div>
+      </div>
+      <div class="map-caption"><span id="selection">Selected: Bridge</span><span id="map-info">No map generated</span></div>
+      <section class="sequence" aria-labelledby="sequence-title">
+        <h2 id="sequence-title">Mission sequence</h2>
+        <ol>
+          <li><strong>Reach bridge</strong><span id="reach-summary"></span></li>
+          <li><strong>Hold far bank</strong><span id="hold-summary"></span></li>
+          <li><strong>Clear defenders</strong><span id="defender-summary"></span></li>
+          <li><strong>Defeat boss</strong><span id="boss-summary"></span></li>
+        </ol>
+        <p>After the boss, choose an upgrade to continue into generated missions. Editor playtests need no account and never submit statistics or rankings.</p>
+      </section>
+    </section>
+    <aside class="properties">
+      <h2>Mission properties</h2>
+      <form id="mission-properties">
+        <fieldset id="property-fields" disabled>
+          <legend>Blueprint</legend>
+          <label>Name<input id="mission-name" type="text" required maxlength="80"></label>
+          <label>Terrain seed<input id="seed" type="number" min="0" max="4294967295" step="1" required></label>
+          <label>Final boss<select id="boss"><option value="boss">Goliath</option><option value="commander">Goliath Commander</option></select></label>
+          <label>Lighting<select id="time" aria-describedby="time-help"><option value="day">Day</option><option value="dawn">Dawn</option><option value="dusk">Dusk</option><option value="night">Night</option></select></label>
+          <p id="time-help">Commander missions use night lighting from the start.</p>
+        </fieldset>
+        <fieldset id="enemy-fields" disabled>
+          <legend>Regular enemy roster</legend>
+          <label>Composition<select id="enemy-composition"><option value="automatic">Automatic mix</option><option value="custom">Exact counts by type</option></select></label>
+          <div id="automatic-enemies">
+            <label>Defenders<input id="defenders" type="number" min="0" max="2000" step="1" placeholder="Auto by difficulty" aria-describedby="defender-help"></label>
+            <p id="defender-help">Blank uses the difficulty-based total. Zero skips regular defenders. Types follow the normal progression.</p>
+          </div>
+          <div id="custom-enemies" hidden>
+            <div class="enemy-count-grid">
+              <label>Tanks<input id="count-tank" type="number" min="0" max="2000" step="1" value="0" required></label>
+              <label>Drones<input id="count-drone" type="number" min="0" max="2000" step="1" value="0" required></label>
+              <label>Artillery<input id="count-artillery" type="number" min="0" max="2000" step="1" value="0" required></label>
+              <label>Kamikazes<input id="count-kamikaze" type="number" min="0" max="2000" step="1" value="0" required></label>
+              <label>AA guns<input id="count-aa" type="number" min="0" max="2000" step="1" value="0" required></label>
+              <label>Rocket launchers<input id="count-rocketSemi" type="number" min="0" max="2000" step="1" value="0" required></label>
+            </div>
+            <p id="enemy-count-total" role="status" aria-live="polite"></p>
+            <p>These exact counts spawn gradually in a seeded mixed order, regardless of type unlock waves. Zero excludes a type; all zeros skip regular defenders.</p>
+          </div>
+          <p>Maximum 2,000 regular enemies per mission. The final boss is separate. Rerolling terrain preserves your roster.</p>
+        </fieldset>
+        <fieldset id="layout-fields" disabled>
+          <legend>Pinned layout / zero-based grid</legend>
+          <label>Bridge / river column<input id="river-column" type="number" min="3" max="60" step="1" required></label>
+          <label>Main road row<input id="route-row" type="number" min="1" max="62" step="1" required></label>
+          <label>Insertion column<input id="insertion-column" type="number" min="1" max="59" step="1" required></label>
+          <label>Far-bank column<input id="crossing-column" type="number" min="4" max="62" step="1" required></label>
+        </fieldset>
+        <fieldset id="objective-fields" disabled>
+          <legend>Objective settings</legend>
+          <label>Bridge capture radius<input id="reach-radius" type="number" min="80" max="300" step="1" required></label>
+          <label>Far-bank capture radius<input id="hold-radius" type="number" min="80" max="300" step="1" required></label>
+          <label>Hold duration / seconds<input id="hold-seconds" type="number" min="1" max="180" step="1" required></label>
+        </fieldset>
+      </form>
+      <p>Apply settings before moving landmarks. Play opens the game with this blueprint loaded; press Start operation there.</p>
+      <p>Applied changes autosave in this browser. Export JSON for a portable backup. Import replaces the current draft.</p>
+    </aside>
+  </main>
+  <footer>
+    <p id="editor-status" role="status" aria-live="polite">Loading shared game renderer...</p>
+    <p id="storage-status" role="status">No draft saved yet.</p>
+  </footer>
+  <script type="module" src="editor.js"></script>
+</body>
+</html>

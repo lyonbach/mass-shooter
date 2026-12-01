@@ -75,8 +75,15 @@
         <section class="game-frame" aria-label="Blackout battlefield" data-i18n-aria="frame.label">
             <div class="frame-bar"><span><i class="live-dot"></i> <span data-i18n="frame.live">LIVE FEED</span> <b>/</b>
                     AH-07
-                    NIGHTHAWK</span><span class="feed-right"><span id="feed-status">STANDBY</span></span><button
-                    class="fullscreen-close" id="fullscreen-exit" data-i18n="frame.exit">EXIT FULLSCREEN ↙</button>
+                    NIGHTHAWK</span>
+                <div class="frame-actions">
+                    <span class="feed-right"><span id="feed-status">STANDBY</span></span>
+                    <button id="pause" class="icon-button pause-button" aria-label="Pause game" title="Pause (Esc)"
+                        hidden><svg>
+                            <use href="#i-pause" />
+                        </svg></button>
+                    <button class="fullscreen-close" id="fullscreen-exit" data-i18n="frame.exit">EXIT FULLSCREEN ↙</button>
+                </div>
             </div>
             <div class="arena" id="arena">
                 <canvas id="game" tabindex="0"
@@ -100,10 +107,6 @@
                                 id="best">000000</b></span>
                     </div>
                 </div>
-                <button id="pause" class="icon-button pause-button" aria-label="Pause game" title="Pause (Esc)"
-                    hidden><svg>
-                        <use href="#i-pause" />
-                    </svg></button>
                 <div class="combo" id="combo" hidden><strong id="combo-value">×2</strong><span
                         data-i18n="hud.combo">KILL
                         STREAK</span></div>
@@ -115,6 +118,9 @@
                         COMMAND
                         VEHICLE</span>
                     <div><i id="boss-fill"></i></div>
+                </div>
+                <div class="mission-objective" id="mission-objective" hidden>
+                    <span id="mission-objective-text"></span><small id="mission-seed"></small>
                 </div>
                 <div class="bottom-hud" id="bottom-hud">
                     <div class="location"><span class="crosshair-symbol">⌖</span>
@@ -145,9 +151,14 @@
                         </div>
                         <h2 id="intro-title" hidden></h2>
                         <button class="text-button" id="intro-signin" data-i18n="intro.link" title="Sign in">ESTABLISH PILOT LINK</button>
-                        <p data-i18n="intro.text">You are behind enemy lines. Fly your helicopter and stop the waves.
+                        <p id="intro-description" data-i18n="intro.text">You are behind enemy lines. Fly your helicopter and stop the waves.
                             Get stronger
                             with every sortie.</p>
+                        <p id="mission-generation-error" role="alert" hidden></p>
+                        <div id="editor-mission" hidden>
+                            <p id="editor-mission-name" role="status"></p>
+                            <button class="text-button" id="editor-mission-clear" data-i18n="sortie.editorClear">USE GENERATED MISSIONS</button>
+                        </div>
                         <div class="difficulty" role="group" aria-label="Difficulty" data-i18n-aria="difficulty.label">
                             <button data-difficulty="easy" aria-pressed="false">ROOKIE</button><button
                                 data-difficulty="normal" class="selected" aria-pressed="true">PILOT</button><button
@@ -158,7 +169,7 @@
                         <button class="text-button" id="hall-open" data-i18n="scores.hall">HALL OF FAME</button>
                         <button class="text-button" id="statistics-open" data-i18n="statistics.title">STATISTICS /
                             ACCOUNT</button>
-                        <button class="text-button" id="test-range-open">OPEN TEST RANGE</button>
+                        <button class="text-button" id="test-range-open" hidden>OPEN TEST RANGE</button>
                         <span class="intro-note" data-i18n="intro.objective">OBJECTIVE: SURVIVE / COMMANDER EVERY 5
                             WAVES</span>
                         <section class="test-range" id="test-range" hidden>
@@ -253,7 +264,7 @@
                         <p id="record-label">Every flight makes you stronger. Take off again.</p>
                         <div class="results">
                             <div><strong id="result-score">0</strong><span data-i18n="panel.score">SCORE</span></div>
-                            <div><strong id="result-wave">1</strong><span data-i18n="panel.wave">WAVE</span></div>
+                            <div><strong id="result-wave">1</strong><span id="result-wave-label" data-i18n="panel.wave">WAVE</span></div>
                             <div><strong id="result-kills">0</strong><span data-i18n="panel.kills">KILLS</span></div>
                             <div><strong id="result-time">00:00</strong><span data-i18n="panel.flightTime">FLIGHT
                                     TIME</span></div>

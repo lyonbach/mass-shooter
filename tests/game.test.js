@@ -38,7 +38,7 @@ function enemy(overrides={}){return{x:600,y:300,type:'tank',health:4,maxHealth:4
 test('wave fifteen remains a normal battle until clear, then gates upgrades on the commander',async()=>{
   const game=createGame();await game.start();const g=game.g;
   g.wave=14;game.nextWave();
-  assert.equal(g.wave,15);assert.equal(g.enemies.length,0);assert.equal(g.spawnRemaining,34);
+  assert.equal(g.wave,15);assert.equal(g.enemies.length,0);assert.equal(g.spawnRemaining,60);
   const dayMap=g.map,props=g.props;
   assert.equal(game.sound.scene,'waves');
   g.spawnRemaining=0;g.enemies=[enemy({health:1})];
@@ -282,7 +282,7 @@ test('commander can enter the wave fifteen map from each battlefield edge',async
   }
 });
 
-test('props are rebuilt per wave; destroyed barrels blast nearby enemies and props but spare the player',async()=>{
+test('props are rebuilt per wave; destroyed barrels blast nearby enemies, props and the player',async()=>{
   const game=createGame();await game.start();
   assert.ok(game.g.props.length>0);
   const barrel=game.g.props.find(q=>q.type==='barrel');
@@ -290,11 +290,12 @@ test('props are rebuilt per wave; destroyed barrels blast nearby enemies and pro
   const other=game.g.props.find(q=>q!==barrel&&!q.destroyed);
   other.x=barrel.x+30;other.y=barrel.y;other.health=other.maxHealth=1;
   game.g.enemies.push(enemy({x:barrel.x,y:barrel.y+40,health:100,maxHealth:100}));
+  Object.assign(game.g.player,{x:barrel.x,y:barrel.y,invulnerable:0});
   const target=game.g.enemies[0],hp=game.g.player.health;
   game.damageProp(barrel,1);
   assert.ok(barrel.destroyed&&other.destroyed);
   assert.equal(target.health,60);
-  assert.equal(game.g.player.health,hp);
+  assert.equal(game.g.player.health,hp-environment.PROP_TYPES.barrel.explosionDamage*game.g.plan.damage);
   assert.ok(game.g.props.every(q=>q.health<=q.maxHealth));
   const score=game.g.score,crate=game.g.props.find(q=>q.type==='crate'&&!q.destroyed);
   game.damageProp(crate,crate.maxHealth);assert.equal(game.g.score,score);
@@ -718,7 +719,7 @@ test('critical health triggers one triple-buzz cue per low-health episode',async
 
 test('new sortie resets combat, unlocks controls, and schedules wave one',async()=>{
   const game=createGame();await game.start();
-  assert.equal(game.g.state,'playing');assert.equal(game.g.wave,1);assert.equal(game.g.spawnRemaining,6);
+  assert.equal(game.g.state,'playing');assert.equal(game.g.wave,1);assert.equal(game.g.spawnRemaining,12);
   assert.equal(game.g.player.health,100);assert.equal(game.g.player.rockets,3);
   game.keys.add('KeyD');const x=game.g.player.x;
   for(let i=0;i<30;i++)game.update(1/60);

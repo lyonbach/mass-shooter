@@ -20,7 +20,14 @@ export function createUpgrades(runtime) {
   }
   function updateHud() {
     const p = g.player, percent = Math.ceil(p.health / p.maxHealth * 100), multiplier = Math.min(5, 1 + Math.floor(g.combo / 3));
-    $('wave').innerHTML = `${t('hud.wave')} <b>${pad(g.wave, 2)}</b>`;
+    $('wave').innerHTML = `${t(g.mode === 'missions' ? 'sortie.label' : 'hud.wave')} <b>${pad(g.wave, 2)}</b>`;
+    $('mission-objective').hidden = !g.mission || g.state !== 'playing';
+    if (g.mission) {
+      const objective = runtime.missionObjective();
+      if ($('mission-objective-text').textContent !== objective) $('mission-objective-text').textContent = objective;
+      $('mission-seed').textContent = t('sortie.seed', { seed: g.mission.seed });
+      if (g.state === 'playing') $('mission-status').textContent = objective;
+    }
     $('health').textContent = percent; $('health-fill').style.width = `${percent}%`; $('health-fill').style.background = percent <= 25 ? '#ff3b3b' : '#dbea9b';
     $('hull').classList.toggle('critical', percent <= 25);
     $('hull-status').textContent = t(percent <= 25 ? 'hud.critical' : percent <= 60 ? 'hud.damaged' : 'hud.healthy'); $('hull-status').style.color = percent <= 25 ? '#ff3b3b' : '';
@@ -50,7 +57,7 @@ export function createUpgrades(runtime) {
     const available = UPGRADES.filter(u => (runtime.upgrades[u.id] || 0) < u.max && (u.id !== 'repair' || g.player.health < g.player.maxHealth * .8));
     runtime.choices = available.map(value => ({ value, sort: Math.random() })).sort((a, b) => a.sort - b.sort).slice(0, 3).map(item => item.value);
     if (!runtime.choices.length) runtime.choices = [UPGRADES.find(u => u.id === 'repair')];
-    $('upgrade-note').textContent = t('upgrade.note', { wave: g.wave });
+    $('upgrade-note').textContent = t(g.mission ? 'sortie.upgrade' : 'upgrade.note', { wave: g.wave });
     $('upgrade-cards').replaceChildren();
     runtime.choices.forEach((u, i) => {
       const button = document.createElement('button'); button.className = 'upgrade-card'; button.type = 'button';
@@ -71,14 +78,25 @@ export function createUpgrades(runtime) {
   async function resume() { if (g.state !== 'paused' || dialog.open) return; await sound.init(); runtime.setState('playing'); canvas.focus({ preventScroll: true }); }
   function endGame() {
     runtime.endStatisticsRun(true);
-    const previous = g.best; g.best = Math.max(g.best, g.score); write('blackout.best', g.best);
+    const previous = g.best; g.best = Math.max(g.best, g.score); write(g.mode === 'missions' ? 'blackout.missions.best' : 'blackout.best', g.best);
     runtime.explosion(g.player.x, g.player.y, 140); g.bannerTime = 0; $('announcement').classList.remove('visible'); $('boss-hud').hidden = true;
     $('record-label').textContent = t(g.score > previous ? 'record.new' : 'record.again');
     $('result-score').textContent = g.score.toLocaleString(settings.language); $('result-wave').textContent = pad(g.wave, 2); $('result-kills').textContent = g.kills; $('result-time').textContent = clock(g.time);
+    $('result-wave-label').dataset.i18n = g.mission ? 'sortie.label' : 'panel.wave';
+    $('result-wave-label').textContent = t($('result-wave-label').dataset.i18n);
     runtime.setState('over', 'over-panel'); runtime.focusPanel('retry');
     runtime.showScores();
   }
   function updateSettingsUI() {
+    const intro = $('intro-description'), note = $('intro-panel').querySelector('.intro-note');
+    intro.dataset.i18n = runtime.selectedMode === 'missions' ? (runtime.editorBlueprint ? 'sortie.editorIntro' : 'sortie.intro') : 'intro.text';
+    note.dataset.i18n = runtime.selectedMode === 'missions' ? 'sortie.preview' : 'intro.objective';
+    intro.textContent = t(intro.dataset.i18n, { seconds: runtime.editorBlueprint?.objectives[1].seconds }); note.textContent = t(note.dataset.i18n);
+    const editorSelected = runtime.selectedMode === 'missions' && (runtime.editorBlueprint || runtime.editorLoadError);
+    $('editor-mission').hidden = !editorSelected;
+    $('editor-mission-name').textContent = runtime.editorBlueprint ? t('sortie.editorReady', { name: runtime.editorBlueprint.name }) : t('sortie.editorError');
+    $('start').disabled = Boolean(runtime.selectedMode === 'missions' && runtime.editorLoadError);
+    $('test-range-open').hidden = runtime.selectedMode !== 'missions' || !$('test-range').hidden;
     $('help-open').title = t('help.label');
     $('help-version').textContent = t('help.version', { version: GAME_VERSION, revision: GAME_REVISION });
     updatePilotLabel();

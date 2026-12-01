@@ -9,7 +9,356 @@ export const LEVEL_DATA = [
       "#947952",
       "#5a6046"
     ],
-    "accent": "#e5bf76"
+    "accent": "#e5bf76",
+    "environment": {
+      "time": "day",
+      "weather": {
+        "type": "none",
+        "intensity": 0
+      }
+    },
+    "reinforcements": {
+      "count": 12,
+      "interval": 2.8,
+      "batchSize": 3,
+      "maxActive": 12
+    }
+  },
+  {
+    "name": "DUST PATROL",
+    "layout": "desert",
+    "seed": 8123,
+    "colors": [
+      "#b69362",
+      "#947952",
+      "#5a6046"
+    ],
+    "accent": "#e5bf76",
+    "environment": {
+      "time": "day",
+      "weather": {
+        "type": "dust",
+        "intensity": 0.7
+      }
+    },
+    "reinforcements": {
+      "count": 16,
+      "interval": 2.8,
+      "batchSize": 3,
+      "maxActive": 12
+    }
+  },
+  {
+    "name": "DAWN STRIKE",
+    "layout": "desert",
+    "seed": 9419,
+    "colors": [
+      "#b69362",
+      "#947952",
+      "#5a6046"
+    ],
+    "accent": "#e5bf76",
+    "environment": {
+      "time": "dawn",
+      "weather": {
+        "type": "none",
+        "intensity": 0
+      }
+    },
+    "reinforcements": {
+      "count": 20,
+      "interval": 2.8,
+      "batchSize": 3,
+      "maxActive": 12
+    }
+  },
+  {
+    "name": "SAND VEIL",
+    "layout": "desert",
+    "seed": 10531,
+    "colors": [
+      "#b69362",
+      "#947952",
+      "#5a6046"
+    ],
+    "accent": "#e5bf76",
+    "environment": {
+      "time": "dawn",
+      "weather": {
+        "type": "fog",
+        "intensity": 0.7
+      }
+    },
+    "reinforcements": {
+      "count": 24,
+      "interval": 2.8,
+      "batchSize": 3,
+      "maxActive": 12
+    }
+  },
+  {
+    "name": "BLACK DUNES",
+    "layout": "desert",
+    "seed": 11777,
+    "colors": [
+      "#b69362",
+      "#947952",
+      "#5a6046"
+    ],
+    "accent": "#e5bf76",
+    "environment": {
+      "time": "night",
+      "weather": {
+        "type": "dust",
+        "intensity": 0.7
+      }
+    },
+    "reinforcements": {
+      "count": 14,
+      "interval": 2.8,
+      "batchSize": 3,
+      "maxActive": 12
+    }
+  },
+  {
+    "name": "HIGH SUN",
+    "layout": "desert",
+    "seed": 13417,
+    "colors": [
+      "#b69362",
+      "#947952",
+      "#5a6046"
+    ],
+    "accent": "#e5bf76",
+    "environment": {
+      "time": "day",
+      "weather": {
+        "type": "none",
+        "intensity": 0
+      }
+    },
+    "reinforcements": {
+      "count": 30,
+      "interval": 2.4,
+      "batchSize": 4,
+      "maxActive": 20
+    }
+  },
+  {
+    "name": "DUNE RUN",
+    "layout": "desert",
+    "seed": 14843,
+    "colors": [
+      "#b69362",
+      "#947952",
+      "#5a6046"
+    ],
+    "accent": "#e5bf76",
+    "environment": {
+      "time": "day",
+      "weather": {
+        "type": "dust",
+        "intensity": 0.7
+      }
+    },
+    "reinforcements": {
+      "count": 34,
+      "interval": 2.4,
+      "batchSize": 4,
+      "maxActive": 20
+    }
+  },
+  {
+    "name": "DESERT SQUALL",
+    "layout": "desert",
+    "seed": 16057,
+    "colors": [
+      "#b69362",
+      "#947952",
+      "#5a6046"
+    ],
+    "accent": "#e5bf76",
+    "environment": {
+      "time": "dusk",
+      "weather": {
+        "type": "rain",
+        "intensity": 0.7
+      }
+    },
+    "reinforcements": {
+      "count": 38,
+      "interval": 2.4,
+      "batchSize": 4,
+      "maxActive": 20
+    }
+  },
+  {
+    "name": "MORNING MIST",
+    "layout": "desert",
+    "seed": 17389,
+    "colors": [
+      "#b69362",
+      "#947952",
+      "#5a6046"
+    ],
+    "accent": "#e5bf76",
+    "environment": {
+      "time": "dawn",
+      "weather": {
+        "type": "fog",
+        "intensity": 0.7
+      }
+    },
+    "reinforcements": {
+      "count": 42,
+      "interval": 2.4,
+      "batchSize": 4,
+      "maxActive": 20
+    }
+  },
+  {
+    "name": "NIGHT RAID",
+    "layout": "desert",
+    "seed": 18671,
+    "colors": [
+      "#b69362",
+      "#947952",
+      "#5a6046"
+    ],
+    "accent": "#e5bf76",
+    "environment": {
+      "time": "night",
+      "weather": {
+        "type": "none",
+        "intensity": 0
+      }
+    },
+    "reinforcements": {
+      "count": 22,
+      "interval": 2.4,
+      "batchSize": 4,
+      "maxActive": 20
+    }
+  },
+  {
+    "name": "STORM FRONT",
+    "layout": "desert",
+    "seed": 19993,
+    "colors": [
+      "#b69362",
+      "#947952",
+      "#5a6046"
+    ],
+    "accent": "#e5bf76",
+    "environment": {
+      "time": "day",
+      "weather": {
+        "type": "rain",
+        "intensity": 0.7
+      }
+    },
+    "reinforcements": {
+      "count": 48,
+      "interval": 2,
+      "batchSize": 5,
+      "maxActive": 28
+    }
+  },
+  {
+    "name": "SUNSET RUN",
+    "layout": "desert",
+    "seed": 21313,
+    "colors": [
+      "#b69362",
+      "#947952",
+      "#5a6046"
+    ],
+    "accent": "#e5bf76",
+    "environment": {
+      "time": "dusk",
+      "weather": {
+        "type": "none",
+        "intensity": 0
+      }
+    },
+    "reinforcements": {
+      "count": 52,
+      "interval": 2,
+      "batchSize": 5,
+      "maxActive": 28
+    }
+  },
+  {
+    "name": "LOW VISIBILITY",
+    "layout": "desert",
+    "seed": 22651,
+    "colors": [
+      "#b69362",
+      "#947952",
+      "#5a6046"
+    ],
+    "accent": "#e5bf76",
+    "environment": {
+      "time": "dusk",
+      "weather": {
+        "type": "fog",
+        "intensity": 0.7
+      }
+    },
+    "reinforcements": {
+      "count": 56,
+      "interval": 2,
+      "batchSize": 5,
+      "maxActive": 28
+    }
+  },
+  {
+    "name": "DUST SIEGE",
+    "layout": "desert",
+    "seed": 23981,
+    "colors": [
+      "#b69362",
+      "#947952",
+      "#5a6046"
+    ],
+    "accent": "#e5bf76",
+    "environment": {
+      "time": "dusk",
+      "weather": {
+        "type": "dust",
+        "intensity": 0.7
+      }
+    },
+    "reinforcements": {
+      "count": 60,
+      "interval": 2,
+      "batchSize": 5,
+      "maxActive": 28
+    }
+  },
+  {
+    "name": "FINAL APPROACH",
+    "layout": "desert",
+    "seed": 25303,
+    "colors": [
+      "#b69362",
+      "#947952",
+      "#5a6046"
+    ],
+    "accent": "#e5bf76",
+    "environment": {
+      "time": "night",
+      "weather": {
+        "type": "dust",
+        "intensity": 0.7
+      }
+    },
+    "reinforcements": {
+      "count": 60,
+      "interval": 2,
+      "batchSize": 5,
+      "maxActive": 28
+    }
   },
   {
     "name": "GREEN VALLEY",
@@ -20,7 +369,13 @@ export const LEVEL_DATA = [
       "#426e63",
       "#294c50"
     ],
-    "accent": "#83d2aa"
+    "accent": "#83d2aa",
+    "reinforcements": {
+      "count": 64,
+      "interval": 2,
+      "batchSize": 5,
+      "maxActive": 28
+    }
   },
   {
     "name": "RED ZONE",
@@ -31,7 +386,13 @@ export const LEVEL_DATA = [
       "#885552",
       "#51485a"
     ],
-    "accent": "#f1a984"
+    "accent": "#f1a984",
+    "reinforcements": {
+      "count": 68,
+      "interval": 2,
+      "batchSize": 5,
+      "maxActive": 28
+    }
   },
   {
     "name": "NIGHT WATCH",
@@ -49,6 +410,12 @@ export const LEVEL_DATA = [
         "type": "rain",
         "intensity": 0.7
       }
+    },
+    "reinforcements": {
+      "count": 72,
+      "interval": 2,
+      "batchSize": 5,
+      "maxActive": 28
     }
   }
 ];
