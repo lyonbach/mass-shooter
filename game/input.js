@@ -4,7 +4,8 @@ export function createInput(runtime) {
   $('settings-open').addEventListener('click', runtime.openSettings); $('settings-close').addEventListener('click', runtime.closeSettings); $('settings-done').addEventListener('click', runtime.closeSettings);
   $('help-open').addEventListener('click', () => runtime.openSettings('help')); $('help-done').addEventListener('click', runtime.closeSettings);
   dialog.addEventListener('cancel', event => { event.preventDefault(); runtime.closeSettings(); });
-  $('volume').addEventListener('input', event => { settings.volume = event.target.value / 100; sound.init(); sound.configure(); runtime.saveSettings(); runtime.updateSettingsUI(); });
+  for (const [id, key] of [['volume', 'volume'], ['music-volume', 'musicVolume']])
+    $(id).addEventListener('input', event => { settings[key] = event.target.value / 100; sound.init(); sound.configure(); runtime.saveSettings(); runtime.updateSettingsUI(); });
   for (const id of ['music', 'shake', 'effects']) $(id).addEventListener('change', () => { settings[id] = $(id).checked; sound.configure(); runtime.saveSettings(); if (id === 'effects') runtime.resize(); });
   $('sound-toggle').addEventListener('click', runtime.toggleMute);
   $('fullscreen').addEventListener('click', async () => {
@@ -27,6 +28,7 @@ export function createInput(runtime) {
   $('test-range-close').addEventListener('click', () => { $('test-range').hidden = true; $('start').hidden = false; $('intro-panel').querySelector('.intro-note').hidden = false; runtime.updateSettingsUI(); });
   $('test-range-start').addEventListener('click', () => runtime.start('test'));
   $('resume').addEventListener('click', runtime.resume); $('pause').addEventListener('click', runtime.pause);
+  $('boss-debrief-continue').addEventListener('click', () => { if (g.state === 'debrief' && !dialog.open) runtime.showUpgrades(); });
   window.addEventListener('keydown', event => {
     if (dialog.open || /^(INPUT|TEXTAREA|SELECT)$/.test(event.target.tagName)) return;
     const code = event.code;

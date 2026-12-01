@@ -73,6 +73,31 @@ export function createStatistics(runtime) {
         }
         return result;
     }
+    function renderStatisticsValues(list, result, kills, scoreLabel = 'statistics.score') {
+        list.replaceChildren();
+        for (const [key, value] of Object.entries(result)) {
+            const label = document.createElement('dt'), number = document.createElement('dd');
+            label.textContent = t(key === 'score' ? scoreLabel : `statistics.${key}`);
+            number.textContent = key === 'flightTime' ? runtime.clock(value) : value.toLocaleString(settings.language, { maximumFractionDigits: 1 });
+            list.append(label, number);
+        }
+        for (const type of STATISTICS_ENEMIES) {
+            const label = document.createElement('dt'), number = document.createElement('dd');
+            label.textContent = `${t('statistics.kills')} / ${type.toUpperCase()}`;
+            number.textContent = (kills[type] ?? 0).toLocaleString(settings.language);
+            list.append(label, number);
+        }
+    }
+    function renderRunStatistics() {
+        if (!active) throw new Error('No active run for boss debrief');
+        const result = {
+            score: active.score, highestWave: active.highestWave,
+            kills: Object.values(active.kills).reduce((sum, value) => sum + value, 0),
+            lowestHealthPercent: active.lowestHealthPercent
+        };
+        for (const key of [...STATISTICS_METRICS, ...STATISTICS_MAXIMA]) result[key] = active[key];
+        renderStatisticsValues($('boss-debrief-values'), result, active.kills, 'panel.score');
+    }
     function renderStatistics() {
         runtime.updateBadgeAccount(account?.id ?? null);
         runtime.updatePilotLabel();
@@ -91,20 +116,10 @@ export function createStatistics(runtime) {
         $('statistics-signout').disabled = locked || syncing;
         $('statistics-sync').disabled = syncing;
         $('account-anonymous').disabled = authenticating || Boolean(active);
-        const result = totals(), list = $('statistics-values');
-        list.replaceChildren();
-        for (const [key, value] of Object.entries(result)) {
-            const label = document.createElement('dt'), number = document.createElement('dd');
-            label.textContent = t(`statistics.${key}`);
-            number.textContent = key === 'flightTime' ? runtime.clock(value) : value.toLocaleString(settings.language, { maximumFractionDigits: 1 });
-            list.append(label, number);
-        }
-        for (const type of STATISTICS_ENEMIES) {
-            const label = document.createElement('dt'), number = document.createElement('dd');
-            label.textContent = `${t('statistics.kills')} / ${type.toUpperCase()}`;
-            number.textContent = profile().runs.reduce((sum, run) => sum + (run.kills[type] ?? 0), 0).toLocaleString(settings.language);
-            list.append(label, number);
-        }
+        const kills = Object.fromEntries(STATISTICS_ENEMIES.map(type => [
+            type, profile().runs.reduce((sum, run) => sum + (run.kills[type] ?? 0), 0)
+        ]));
+        renderStatisticsValues($('statistics-values'), totals(), kills);
     }
     async function request(path, options = {}) {
         const controller = new AbortController(), timeout = setTimeout(() => controller.abort(), 8000);
@@ -332,5 +347,5 @@ export function createStatistics(runtime) {
     });
     window.addEventListener('pagehide', () => checkpoint());
     window.addEventListener('online', () => void syncStatistics());
-    return { statisticsApiUrl: api, syncStatistics, startStatisticsRun, endStatisticsRun, startStatisticsWave, completeStatisticsWave, recordStatistics, recordStatisticsDamage, updateStatistics, renderStatistics, ensurePlayerIdentity, initializePlayerSession };
+    return { statisticsApiUrl: api, syncStatistics, startStatisticsRun, endStatisticsRun, startStatisticsWave, completeStatisticsWave, recordStatistics, recordStatisticsDamage, updateStatistics, renderStatistics, renderRunStatistics, ensurePlayerIdentity, initializePlayerSession };
 }

@@ -4,12 +4,26 @@ import { drawMissionTerrain, drawMissionRoads, drawMissionBridgeGround, drawMiss
 import { WRECK_TRANSITION_TIME, WRECK_COAST_TIME, WRECK_FIRE_TIME, ROCKET_NOZZLE_OFFSET, AA_MUZZLE_TIME, AA_FLASH_TIME, LAUNCHER_IGNITION_TIME, WEAPON_MUZZLE_TIME } from './game/constants.js';
 import { createVehicle } from './game/vehicles.js';
 import { createGun } from './game/guns.js';
+import { POWERUPS, PICKUP_HOOK_TIME } from './game/powerups.js';
 
 const path = (c, points, fill, stroke) => {
   c.beginPath(); points.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.closePath();
   if (fill) { c.fillStyle = fill; c.fill(); } if (stroke) { c.strokeStyle = stroke; c.stroke(); }
 };
 function ellipse(c, x, y, rx, ry, color) { c.fillStyle = color; c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, TAU); c.fill(); }
+function drawPickupIcon(c, type, color) {
+  c.fillStyle = color; c.strokeStyle = color; c.lineWidth = 1.5;
+  if (type === 'repair') { c.fillRect(-3, -8, 6, 16); c.fillRect(-8, -3, 16, 6); }
+  if (type === 'rockets') {
+    path(c, [[0, -9], [4, -3], [4, 5], [7, 9], [0, 6], [-7, 9], [-4, 5], [-4, -3]], color);
+    c.fillStyle = '#30362a'; c.fillRect(-2, -2, 4, 3);
+  }
+  if (type === 'shield') {
+    path(c, [[0, -9], [8, -5], [6, 4], [0, 10], [-6, 4], [-8, -5]], `${color}33`, color);
+    c.beginPath(); c.moveTo(-4, 0); c.lineTo(-1, 3); c.lineTo(4, -3); c.stroke();
+  }
+  if (type === 'rapidFire') for (const x of [-6, 0, 6]) path(c, [[x, -8], [x + 2, -4], [x + 2, 7], [x - 2, 7], [x - 2, -4]], color);
+}
 const SCREEN_SMOKE_RENDER = { radius: 1.15, behind: .65, front: .45, stops: [[0, '#f8f9f4f2'], [.45, '#e8ebe6d0'], [1, '#d7dedb00']] };
 const SMOKE_STOPS = {
   screen: SCREEN_SMOKE_RENDER.stops,
@@ -578,6 +592,35 @@ export class Renderer {
     }
     const v = c.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .35, W / 2, H / 2, Math.hypot(W, H) * .55);
     v.addColorStop(0, '#00000000'); v.addColorStop(1, `rgba(4,8,6,${tod.vignette})`); c.fillStyle = v; c.fillRect(0, 0, W, H);
+  }
+  powerup(c, item, t, player) {
+    const definition = POWERUPS[item.type], hooked = player.pickupTargets.includes(item), progress = hooked ? item.pickupProgress : 0;
+    const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const anchorX = player.x, anchorY = player.y + 6;
+    const x = item.x, y = item.y;
+    c.save();
+    if (hooked) {
+      const extension = reduced ? 1 : Math.min(1, item.pickupHookTime / PICKUP_HOOK_TIME);
+      const hookX = anchorX + (x - anchorX) * extension, hookY = anchorY + (y - 14 - anchorY) * extension;
+      c.strokeStyle = '#101b14cc'; c.lineWidth = 4;
+      c.beginPath(); c.moveTo(anchorX, anchorY); c.lineTo(hookX, hookY); c.stroke();
+      c.strokeStyle = definition.color; c.lineWidth = 1.4; c.stroke();
+      c.save(); c.translate(hookX, hookY); c.rotate(Math.atan2(y - 14 - anchorY, x - anchorX));
+      path(c, [[7, 0], [-4, -5], [-1, 0], [-4, 5]], definition.color); c.restore();
+      c.strokeStyle = '#101b14aa'; c.lineWidth = 4;
+      c.beginPath(); c.arc(item.x, item.y, 25, 0, TAU); c.stroke();
+      c.strokeStyle = definition.color; c.lineWidth = 2;
+      c.beginPath(); c.arc(item.x, item.y, 25, -Math.PI / 2, -Math.PI / 2 + TAU * progress); c.stroke();
+    }
+    const bob = reduced || hooked ? 0 : Math.sin(t * 3 + item.x) * 2;
+    ellipse(c, item.x, item.y + 8, 17, 7, '#13201344');
+    c.translate(x, y + bob);
+    if (hooked && !reduced) c.rotate(clamp((x - anchorX) / 60, -.45, .45));
+    if (!hooked && item.life < 5) c.globalAlpha *= reduced ? .7 : .55 + .45 * Math.abs(Math.sin(t * 6));
+    path(c, [[-10, -15], [10, -15], [15, -10], [15, 10], [10, 15], [-10, 15], [-15, 10], [-15, -10]], '#18271fee', definition.color);
+    c.strokeStyle = `${definition.color}55`; c.lineWidth = 1; c.strokeRect(-11, -11, 22, 22);
+    drawPickupIcon(c, item.type, definition.color);
+    c.restore();
   }
   prop(c, p, t) {
     const definition = PROP_TYPES[p.type];
@@ -1335,11 +1378,7 @@ export class Renderer {
       game: g, environment: this.env, geometry: this.geometry, state: this.biomeAtmosphere ??= {},
       enabled: this.settings.effects && !matchMedia('(prefers-reduced-motion: reduce)').matches
     });
-    for (const p of g.pickups) {
-      const bob = Math.sin(t * 3 + p.x) * 2; c.strokeStyle = '#d7ed9c44'; c.lineWidth = 1; c.beginPath(); c.arc(p.x, p.y, 23 + Math.sin(t * 3) * 3, 0, TAU); c.stroke();
-      c.save(); c.translate(p.x, p.y + bob); c.rotate(Math.PI / 4); c.fillStyle = '#1c321d'; c.fillRect(-12, -12, 24, 24); c.strokeStyle = '#d4e89a'; c.strokeRect(-12, -12, 24, 24); c.rotate(-Math.PI / 4);
-      c.fillStyle = '#dbea9b'; c.fillRect(-3, -8, 6, 16); c.fillRect(-8, -3, 16, 6); c.restore();
-    }
+    for (const p of g.pickups) this.powerup(c, p, t, g.player);
     for (const p of g.particles) if (p.screenSmoke) this.screenSmoke(c, p, SCREEN_SMOKE_RENDER.behind);
     for (const e of g.enemies) this.commanderSpotlight(c, e, g.player);
     for (const e of g.enemies) this.enemy(c, e, t);
@@ -1357,6 +1396,11 @@ export class Renderer {
     if (g.player.health > 0) {
       if (g.player.dashTime > 0) { for (let i = 1; i < 4; i++)this.helicopter(c, { ...g.player, x: g.player.x - g.player.vx * .026 * i, y: g.player.y - g.player.vy * .026 * i }, t, true); }
       c.globalAlpha = g.player.invulnerable > 0 && Math.floor(t * 18) % 2 === 0 ? .55 : 1; this.helicopter(c, g.player, t); c.globalAlpha = 1;
+      if (g.player.shieldTime > 0) {
+        c.save(); c.strokeStyle = POWERUPS.shield.color; c.fillStyle = '#83d7ed0b'; c.lineWidth = 2;
+        c.beginPath(); c.arc(g.player.x, g.player.y, 46, 0, TAU); c.fill(); c.stroke();
+        c.lineWidth = 4; c.beginPath(); c.arc(g.player.x, g.player.y, 46, -Math.PI / 2, -Math.PI / 2 + TAU * g.player.shieldTime / POWERUPS.shield.duration); c.stroke(); c.restore();
+      }
       if (g.player.invulnerable > 0) { c.strokeStyle = '#dbea9b40'; c.lineWidth = 1; c.beginPath(); c.arc(g.player.x, g.player.y, 43, 0, TAU); c.stroke(); }
     }
     for (const p of g.particles) { if (p.screenSmoke) continue; if (p.smoke) { this.smoke(c, p, p.fume ? .15 : p.gunFume ? .4 : 1); } else if (p.flare) { this.flare(c, p); } else if (p.flakFlash || p.contactFlash) { c.save(); c.globalAlpha = clamp(p.life / p.maxLife, 0, 1); const glow = c.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.size); glow.addColorStop(0, '#fff6d0ee'); glow.addColorStop(.4, '#ff9c4ca0'); glow.addColorStop(1, '#ff792600'); c.fillStyle = glow; c.fillRect(p.x - p.size, p.y - p.size, p.size * 2, p.size * 2); c.restore(); } else { c.globalAlpha = clamp(p.life / p.maxLife, 0, 1); c.strokeStyle = p.color; c.lineWidth = p.size; c.beginPath(); c.moveTo(p.x, p.y); c.lineTo(p.x - p.vx * .025, p.y - p.vy * .025); c.stroke(); c.globalAlpha = 1; } } c.globalAlpha = 1;

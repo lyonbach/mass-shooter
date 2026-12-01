@@ -2,6 +2,7 @@ import { environmentFor, environmentGeometry, generateProps, PROP_TYPES } from '
 import { TAU, clamp, distance, turn, segmentHitsCircle, armorDamageMultiplier, ENEMIES, WEAPONS, COMMANDER, ROCKET_IGNITION_DELAY } from '../core.js';
 import { FLARE_RANGE, FLARE_COOLDOWN, FLARE_DEFLECTION_CHANCE, MISSILE_ALARM_INTERVAL, PLAYER_ACCELERATION, PLAYER_BANK_RESPONSE, PLAYER_DECELERATION, PLAYER_TOUCH_TURN_RATE, PLAYER_TURN_RATE, PLAYER_CANNON_TURN_RATE, ROCKET_RAIL_FORWARD, ROCKET_RAIL_OFFSET, ROCKET_NOZZLE_OFFSET, ROCKET_TRAIL_SPACING, ROCKET_TRAIL_LOW_SPACING, ROCKET_TRAIL_STEP_LIMIT, WRECK_SMOKE_TIME, WRECK_FIRE_TIME, WRECK_STOP_SPEED } from './constants.js';
 import { MUZZLE_FUME_OFFSET, HELICOPTER_FUME_INTERVAL, HELICOPTER_FUME_OFFSET, WEAPON_MUZZLE_TIME } from './constants.js';
+import { POWERUPS, POWERUP_DROPS } from './powerups.js';
 export { updateDroneVisual } from './vehicles.js';
 export function createCombat(runtime){
   const {g,settings,sound,keys,pointer,$,t}=runtime;
@@ -23,8 +24,8 @@ function gun(){
   const p=g.player,w=WEAPONS.gun,a=p.cannonAngle+(Math.random()-.5)*w.spread,speed=w.speed;
   p.cannonShotIndex=((p.cannonShotIndex||0)+1)%5;
   g.bullets.push({x:p.x+Math.cos(a)*39,y:p.y+Math.sin(a)*39,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,life:w.life,friendly:true,damage:w.damage+(runtime.upgrades.damage||0)*w.damagePerUpgrade,kind:'gun',tracer:g.cannonTracersEnabled!==false&&p.cannonShotIndex===0});
-  p.cooldown=w.cooldown*Math.pow(w.cooldownUpgradeFactor,runtime.upgrades.fireRate||0);p.muzzle=w.muzzleTime;p.muzzleSmoke=WEAPON_MUZZLE_TIME;
-  p.heat=Math.min(1,p.heat+w.heatPerShot);
+  p.cooldown=w.cooldown*Math.pow(w.cooldownUpgradeFactor,runtime.upgrades.fireRate||0)/(p.rapidFireTime>0?POWERUPS.rapidFire.fireRate:1);p.muzzle=w.muzzleTime;p.muzzleSmoke=WEAPON_MUZZLE_TIME;
+  p.heat=Math.min(1,p.heat+w.heatPerShot*(p.rapidFireTime>0?POWERUPS.rapidFire.heat:1));
   if(p.heat>=1){p.overheated=true;float(t('heat.cooling'),p.x,p.y-55,'#ffb586',true);}
   sound.play('shot',(p.x-g.camera.x)*g.camera.zoom/g.viewport.width*1.4-.7);
   emitMuzzleFume();
@@ -86,6 +87,7 @@ function hitEnemy(e,damage,source='other',origin){
     }
   }
   if(e.health<=0){
+    if(e.type==='boss'||e.specialBoss)g.bossDefeated=true;
     delete e.aaMuzzle;delete e.launchIgnition;delete e.weaponMuzzle;delete e.commanderMuzzle;
     g.kills++;g.combo=g.comboTimer>0?g.combo+1:1;g.comboTimer=4;
     runtime.recordStatistics('kill',e.specialBoss?'commander':e.type);
@@ -117,11 +119,11 @@ function hitEnemy(e,damage,source='other',origin){
       const smoke={x:e.x,y:e.y,life:WRECK_SMOKE_TIME,timer:0,wreck};
       g.wreckSmoke.push(smoke);runtime.emitWreckSmoke(smoke);
     }
-    if(!g.testRange&&(g.kills%4===0||e.type==='boss'))g.pickups.push({x:clamp(e.x,40,g.world.width-40),y:clamp(e.y,120,g.world.height-60),life:25});
+    runtime.dropPowerup(e,e.type==='boss'?POWERUP_DROPS.boss:POWERUP_DROPS.enemy);
   }else sound.play('hit',{position:{x:e.x,y:e.y}});
 }
 function damagePlayer(amount,source='other'){
-  const p=g.player;if(p.invulnerable>0||g.state!=='playing')return;
+  const p=g.player;if(p.invulnerable>0||p.shieldTime>0||g.state!=='playing')return;
   const previousHealth=p.health;
   p.health=Math.max(0,p.health-amount*g.plan.damage);p.invulnerable=.65;g.shake=10;g.combo=0;g.comboTimer=0;
   runtime.recordStatisticsDamage(previousHealth-p.health);
@@ -150,6 +152,7 @@ function damageProp(prop,damage){
     g.wreckSmoke.push(smoke);runtime.emitWreckSmoke(smoke);
   }
   if(definition.statistic)runtime.recordStatistics(definition.statistic);
+  if(definition.statistic==='cratesDestroyed')runtime.dropPowerup(prop,POWERUP_DROPS.crate);
   if(prop.hostile){const points=awardScore(prop.points);float(`+${points}`,prop.x,prop.y-20,'#e0efa6');}
   const fuel=definition.destructionEffect==='fuel';
   if(fuel)runtime.fuelExplosion(prop,definition.explosionRadius??prop.radius*2);
@@ -286,6 +289,7 @@ function emitHelicopterFume(dt){
 function update(dt){
   const p=g.player,W=g.world.width,H=g.world.height;g.time+=dt;g.shake=Math.max(0,g.shake-dt*35);
   runtime.updateStatistics(dt);
+  p.shieldTime=Math.max(0,p.shieldTime-dt);p.rapidFireTime=Math.max(0,p.rapidFireTime-dt);
   p.cooldown-=dt;p.invulnerable-=dt;p.dashTime-=dt;p.dashCooldown=Math.max(0,p.dashCooldown-dt);p.flareCooldown=Math.max(0,p.flareCooldown-dt);p.missileAlarm-=dt;p.rocketCooldown-=dt;p.muzzle-=dt;p.muzzleSmoke=Math.max(0,(p.muzzleSmoke||0)-dt);
   const move=movement(),speed=270*Math.pow(1.12,runtime.upgrades.engine||0),response=1-Math.exp(-(Math.hypot(move.x,move.y)>.01?PLAYER_ACCELERATION:PLAYER_DECELERATION)*dt);
   if(p.dashTime<=0){p.vx+=(move.x*speed-p.vx)*response;p.vy+=(move.y*speed-p.vy)*response;}
@@ -389,12 +393,7 @@ function update(dt){
     if(warning.life<=0){runtime.flakBurst(warning.x,warning.y);if(distance(warning,p)<warning.radius+17)damagePlayer(warning.damage);if(g.state!=='playing')return;}
   }
   g.warnings=g.warnings.filter(warning=>warning.life>0);
-  g.pickups=g.pickups.filter(item=>{
-    item.life-=dt;const d=distance(item,p);
-    if(d<90&&p.health<p.maxHealth){item.x+=(p.x-item.x)*dt*4;item.y+=(p.y-item.y)*dt*4;}
-    if(d<28&&p.health<p.maxHealth){runtime.recordStatistics('powerupsCollected');p.health=Math.min(p.maxHealth,p.health+30);float(`+30 ${t('upgrade.repair.detail')}`,p.x,p.y-45);burst(item.x,item.y,'#dbea9b',15);sound.play('pickup');return false;}
-    return item.life>0;
-  });
+  runtime.updatePowerups(dt,move);
   const areaCleared=!g.spawnRemaining&&!g.enemies.length&&!g.warnings.length;
   if(g.mission)runtime.updateMission(dt,areaCleared);
   if(!g.testRange&&(!g.mission||g.mission.stage==='complete')&&areaCleared){
@@ -403,7 +402,7 @@ function update(dt){
       runtime.spawnEnemy('commander');sound.play('alert');sound.setMusicScene('boss');
       runtime.announce(t('wave.bossTag'),t('wave.commanderTitle'),t('wave.commanderNote'),4);
     }else if(g.waveWait<0){g.waveWait=g.decals.some(d=>d.specialBoss)?Math.max(1.4,...g.deathBursts.map(b=>b.delay+b.life)):1.4;g.bullets=g.bullets.filter(b=>b.friendly);const points=awardScore(g.wave*100);float(t(g.mission?'sortie.cleared':'wave.cleared',{score:points}),p.x,p.y-65,'#e5f1ac',true);}
-    else{g.waveWait-=dt;if(g.waveWait<=0){runtime.showUpgrades();return;}}
+    else{g.waveWait-=dt;if(g.waveWait<=0){runtime.completeWave();return;}}
   }
   g.comboTimer-=dt;if(g.comboTimer<=0)g.combo=0;
   if(g.bannerTime>0){g.bannerTime-=dt;if(g.bannerTime<=0)$('announcement').classList.remove('visible');}

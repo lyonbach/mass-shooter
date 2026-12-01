@@ -3,8 +3,8 @@
 'use strict';
 // version-data.js
 // Generated from package.json and Git by scripts/build.mjs. Do not edit.
-const GAME_VERSION = "0.3.0";
-const GAME_REVISION = "d401dbd";
+const GAME_VERSION = "0.4.0";
+const GAME_REVISION = "02b0846";
 
 // enemy-data.js
 // Generated from enemies.csv by scripts/build.mjs. Do not edit.
@@ -1368,7 +1368,7 @@ const translations = {
     'help.label': 'Help', 'help.close': 'Close help', 'help.version': 'Version {version} · {revision}',
     'nav.online': 'SYSTEM ONLINE', 'nav.language': 'Language', 'nav.soundOn': 'Turn sound on', 'nav.soundOff': 'Turn sound off',
     'mission.sector': 'SECTOR 07', 'mission.heading': 'AIR SUPERIORITY IS YOURS.', 'mission.note': 'Retreat is not an option.',
-    'frame.label': 'Blackout battlefield', 'frame.live': 'LIVE FEED', 'frame.exit': 'EXIT FULLSCREEN',
+    'frame.label': 'Blackout battlefield', 'frame.exit': 'EXIT FULLSCREEN',
     'hud.hull': 'HULL STATUS', 'hud.healthy': 'HEALTHY', 'hud.damaged': 'DAMAGED', 'hud.critical': 'CRITICAL', 'hud.threat': 'THREAT LEVEL',
     'hud.wave': 'WAVE', 'hud.scanning': 'SCANNING AREA', 'hud.hostiles': 'HOSTILES REMAIN', 'hud.score': 'OPERATION SCORE', 'hud.best': 'BEST', 'hud.combo': 'KILL STREAK',
     'hud.boss': 'GOLIATH / ARMORED COMMAND VEHICLE', 'hud.base': 'FORWARD OPERATING BASE', 'hud.cannonHeat': 'CANNON HEAT', 'hud.dash': 'DASH', 'hud.rocket': 'ROCKET',
@@ -1382,12 +1382,16 @@ const translations = {
     'panel.over.kicker': 'AFTER-ACTION REPORT', 'panel.over.title': 'SEE YOU ON THE<br><em>NEXT SORTIE.</em>',
     'panel.score': 'SCORE', 'panel.wave': 'WAVE', 'panel.kills': 'KILLS', 'panel.flightTime': 'FLIGHT TIME', 'panel.retry': 'TAKE OFF AGAIN <span>↗</span>',
     'panel.upgrade.kicker': 'AREA SECURED', 'panel.upgrade.title': 'COME BACK <em>STRONGER.</em>',
+    'bossDebrief.kicker': 'CURRENT RUN REPORT', 'bossDebrief.title': 'BOSS <em>DEFEATED.</em>',
+    'bossDebrief.note': 'Your current run so far. The operation continues.', 'bossDebrief.continue': 'CONTINUE TO UPGRADES <span>→</span>',
+    'status.debrief': 'DEBRIEF', 'mission.debrief': 'BOSS DEFEATED · REVIEW RUN STATISTICS',
     'touch.move': 'MOVE', 'touch.dash': 'Dash', 'touch.rocket': 'Fire rocket', 'touch.flare': 'Deploy flares', 'touch.fire': 'Fire',
     'manual.title': 'FLIGHT MANUAL', 'manual.heading': 'Trust your instincts.', 'manual.move': 'MOVE', 'manual.arrows': 'or arrow keys',
     'manual.aim': 'AIM & FIRE', 'manual.mouse': 'Mouse · left click / space', 'manual.dash': 'DASH', 'manual.invulnerable': 'Brief invulnerability',
     'manual.guidedRocket': 'GUIDED ROCKET', 'manual.areaDamage': 'Area damage · auto-reload', 'manual.pause': 'PAUSE', 'manual.breathe': 'Take a breath',
     'footer.tip': 'Move. Fire. Survive.', 'footer.signoff': 'GOOD HUNTING, PILOT.',
     'settings.kicker': 'FLIGHT COMPUTER', 'settings.title': 'FLIGHT <em>SETTINGS</em>', 'settings.volume': 'Master volume',
+    'settings.musicVolume': 'Music volume',
     'settings.music': 'Tactical music', 'settings.shake': 'Screen shake', 'settings.effects': 'Visual effects',
     'settings.note': 'Settings and your high score are saved in this browser.<br>Audio starts after your first interaction.',
     'settings.done': 'DONE <span>✓</span>', 'settings.close': 'Close settings', 'settings.label': 'Settings', 'settings.fullscreen': 'Fullscreen',
@@ -1396,7 +1400,12 @@ const translations = {
     'mission.paused': 'AUTOPILOT ENGAGED', 'mission.upgrade': 'FIELD RESUPPLY · SELECT AN UPGRADE', 'mission.over': 'OPERATION ENDED',
     'pilot.label': 'PILOT / {name}', 'pilot.anonymous': 'ANONYMOUS',
     'flight.label': 'FLIGHT', 'dash.ready': 'READY', 'heat.cooling': 'COOLING', 'hull.repairing': 'CRITICAL HULL DAMAGE',
-    'supply.collect': 'COLLECT SUPPLIES', 'supply.note': 'Green supply crates repair your hull.',
+    'supply.collect': 'COLLECT SUPPLIES', 'supply.note': 'Hook green supplies and hold still for one second to repair.',
+    'powerup.repair': 'REPAIR +30', 'powerup.rockets': 'ROCKET REFILL', 'powerup.shield': 'SHIELD', 'powerup.rapidFire': 'RAPID FIRE',
+    'powerup.active': 'ACTIVE POWER-UPS', 'powerup.none': 'NONE',
+    'powerup.hook': 'HOOK · {name} · {status}', 'powerup.holdStill': 'HOLD STILL 1 s',
+    'powerup.waiting': 'READY WHEN NEEDED',
+    'powerup.help': 'Enemies and destroyed crates may drop supplies. Fly within hook range to carry up to three hanging below your helicopter. Hooked supplies do not expire. Hover still for one second to use them; moving resets activation, not the tethers. Green: repair. Orange: rockets. Blue: 5-second shield. Purple: 10-second rapid fire.',
     'wave.bossTag': 'COMMAND VEHICLE DETECTED', 'wave.enemyTag': 'ENEMY FORCE ON THE MOVE', 'wave.bossTitle': 'GOLIATH INBOUND',
     'hud.commander': 'GOLIATH COMMANDER / FOUR-HULL SIEGE TANK',
     'wave.commanderTitle': 'THE GOLIATH COMMANDER', 'wave.commanderNote': 'Four Goliaths. One mad commander.',
@@ -1467,7 +1476,7 @@ const translations = {
     'help.label': 'Yardım', 'help.close': 'Yardımı kapat', 'help.version': 'Sürüm {version} · {revision}',
     'nav.online': 'SİSTEM ÇEVRİMİÇİ', 'nav.language': 'Dil', 'nav.soundOn': 'Sesi aç', 'nav.soundOff': 'Sesi kapat',
     'mission.sector': 'SEKTÖR 07', 'mission.heading': 'HAVA ÜSTÜNLÜĞÜ SENDE.', 'mission.note': 'Geri çekilmek bir seçenek değil.',
-    'frame.label': 'Blackout savaş alanı', 'frame.live': 'CANLI BAĞLANTI', 'frame.exit': 'TAM EKRANDAN ÇIK',
+    'frame.label': 'Blackout savaş alanı', 'frame.exit': 'TAM EKRANDAN ÇIK',
     'hud.hull': 'GÖVDE DURUMU', 'hud.healthy': 'SAĞLAM', 'hud.damaged': 'HASARLI', 'hud.critical': 'KRİTİK', 'hud.threat': 'TEHDİT SEVİYESİ',
     'hud.wave': 'DALGA', 'hud.scanning': 'BÖLGE TARANIYOR', 'hud.hostiles': 'DÜŞMAN KALDI', 'hud.score': 'OPERASYON PUANI', 'hud.best': 'REKOR', 'hud.combo': 'İMHA SERİSİ',
     'hud.boss': 'GOLIATH / AĞIR ZIRHLI KOMUTA ARACI', 'hud.base': 'İLERİ HAREKÂT ÜSSÜ', 'hud.cannonHeat': 'TOP ISISI', 'hud.dash': 'KAÇIŞ', 'hud.rocket': 'ROKET',
@@ -1481,12 +1490,16 @@ const translations = {
     'panel.over.kicker': 'OPERASYON RAPORU', 'panel.over.title': 'SONRAKİ SORTİDE<br><em>GÖRÜŞÜRÜZ.</em>',
     'panel.score': 'PUAN', 'panel.wave': 'DALGA', 'panel.kills': 'İMHA', 'panel.flightTime': 'UÇUŞ SÜRESİ', 'panel.retry': 'TEKRAR HAVALAN <span>↗</span>',
     'panel.upgrade.kicker': 'BÖLGE TEMİZLENDİ', 'panel.upgrade.title': 'DAHA <em>GÜÇLÜ DÖN.</em>',
+    'bossDebrief.kicker': 'MEVCUT KOŞU RAPORU', 'bossDebrief.title': 'BOSS <em>YENİLDİ.</em>',
+    'bossDebrief.note': 'Bu koşudaki istatistiklerin. Operasyon devam ediyor.', 'bossDebrief.continue': 'GELİŞTİRMELERE DEVAM ET <span>→</span>',
+    'status.debrief': 'RAPOR', 'mission.debrief': 'BOSS YENİLDİ · KOŞU İSTATİSTİKLERİ',
     'touch.move': 'HAREKET', 'touch.dash': 'Kaçış manevrası', 'touch.rocket': 'Roket ateşle', 'touch.flare': 'Fişek bırak', 'touch.fire': 'Ateş et',
     'manual.title': 'UÇUŞ KILAVUZU', 'manual.heading': 'Reflekslerine güven.', 'manual.move': 'MANEVRA', 'manual.arrows': 'veya yön tuşları',
     'manual.aim': 'NİŞAN & ATEŞ', 'manual.mouse': 'Fare · sol tık / boşluk', 'manual.dash': 'KAÇIŞ', 'manual.invulnerable': 'Kısa süreli dokunulmazlık',
     'manual.guidedRocket': 'GÜDÜMLÜ ROKET', 'manual.areaDamage': 'Alan hasarı · otomatik dolum', 'manual.pause': 'DURAKLAT', 'manual.breathe': 'Bir nefes al',
     'footer.tip': 'Hareket et. Ateş et. Hayatta kal.', 'footer.signoff': 'İYİ UÇUŞLAR, PİLOT.',
     'settings.kicker': 'UÇUŞ BİLGİSAYARI', 'settings.title': 'UÇUŞ <em>AYARLARI</em>', 'settings.volume': 'Ana ses',
+    'settings.musicVolume': 'Müzik sesi',
     'settings.music': 'Taktik müzik', 'settings.shake': 'Ekran sarsıntısı', 'settings.effects': 'Yoğun efektler',
     'settings.note': 'Ayarların ve rekorun bu tarayıcıda saklanır.<br>Ses, ilk etkileşimden sonra başlar.',
     'settings.done': 'TAMAM <span>✓</span>', 'settings.close': 'Ayarları kapat', 'settings.label': 'Ayarlar', 'settings.fullscreen': 'Tam ekran',
@@ -1495,7 +1508,12 @@ const translations = {
     'mission.paused': 'OTOPİLOT DEVREDE', 'mission.upgrade': 'SAHA İKMALİ · GELİŞTİRME SEÇ', 'mission.over': 'OPERASYON SONLANDI',
     'pilot.label': 'PİLOT / {name}', 'pilot.anonymous': 'ANONİM',
     'flight.label': 'UÇUŞ', 'dash.ready': 'HAZIR', 'heat.cooling': 'SOĞUYOR', 'hull.repairing': 'KRİTİK GÖVDE HASARI',
-    'supply.collect': 'İKMAL TOPLA', 'supply.note': 'Yeşil ikmal paketleri gövdeyi onarır.',
+    'supply.collect': 'İKMAL TOPLA', 'supply.note': 'Onarım için yeşil ikmali kancala ve bir saniye sabit kal.',
+    'powerup.repair': 'ONARIM +30', 'powerup.rockets': 'ROKET İKMALİ', 'powerup.shield': 'KALKAN', 'powerup.rapidFire': 'SERİ ATEŞ',
+    'powerup.active': 'AKTİF GÜÇLENDİRMELER', 'powerup.none': 'YOK',
+    'powerup.hook': 'KANCA · {name} · {status}', 'powerup.holdStill': '1 sn SABİT KAL',
+    'powerup.waiting': 'GEREKTİĞİNDE HAZIR',
+    'powerup.help': 'Düşmanlar ve yok edilen kasalar ikmal düşürebilir. Kanca menziline gir; helikopterinin altında aynı anda en fazla üç ikmal asılı taşıyabilirsin. Kancalanan ikmalin süresi dolmaz. Kullanmak için bir saniye sabit kal; hareket etmek kullanma sürecini sıfırlar ama kabloları koparmaz. Yeşil: onarım. Turuncu: roket. Mavi: 5 saniyelik kalkan. Mor: 10 saniyelik seri ateş.',
     'wave.bossTag': 'KOMUTA ARACI TESPİT EDİLDİ', 'wave.enemyTag': 'DÜŞMAN HATTI HAREKETLENDİ', 'wave.bossTitle': 'GOLIATH YAKLAŞIYOR',
     'hud.commander': 'GOLIATH KOMUTANI / DÖRT GÖVDELİ KUŞATMA TANKI',
     'wave.commanderTitle': 'GOLIATH KOMUTANI', 'wave.commanderNote': 'Dört Goliath. Bir çılgın komutan.',
@@ -1566,7 +1584,7 @@ const translations = {
     'help.label': 'Hilfe', 'help.close': 'Hilfe schließen', 'help.version': 'Version {version} · {revision}',
     'nav.online': 'SYSTEM ONLINE', 'nav.language': 'Sprache', 'nav.soundOn': 'Ton einschalten', 'nav.soundOff': 'Ton ausschalten',
     'mission.sector': 'SEKTOR 07', 'mission.heading': 'DIE LUFTHOHEIT GEHÖRT DIR.', 'mission.note': 'Rückzug ist keine Option.',
-    'frame.label': 'Blackout-Schlachtfeld', 'frame.live': 'LIVE-ÜBERTRAGUNG', 'frame.exit': 'VOLLbild VERLASSEN',
+    'frame.label': 'Blackout-Schlachtfeld', 'frame.exit': 'VOLLbild VERLASSEN',
     'hud.hull': 'RUMPFSTATUS', 'hud.healthy': 'UNVERSEHRT', 'hud.damaged': 'BESCHÄDIGT', 'hud.critical': 'KRITISCH', 'hud.threat': 'BEDROHUNGSSTUFE',
     'hud.wave': 'WELLE', 'hud.scanning': 'GEBIET WIRD GESCANNT', 'hud.hostiles': 'FEINDE VERBLEIBEN', 'hud.score': 'EINSATZPUNKTE', 'hud.best': 'REKORD', 'hud.combo': 'ABSCHUSSERIE',
     'hud.boss': 'GOLIATH / ARMIERTES KOMMANDOFAHRZEUG', 'hud.base': 'VORGESCHOBENER STÜTZPUNKT', 'hud.cannonHeat': 'KANONENHITZE', 'hud.dash': 'AUSWEICHEN', 'hud.rocket': 'RAKETE',
@@ -1580,12 +1598,16 @@ const translations = {
     'panel.over.kicker': 'EINSATZBERICHT', 'panel.over.title': 'BIS ZUM<br><em>NÄCHSTEN EINSATZ.</em>',
     'panel.score': 'PUNKTE', 'panel.wave': 'WELLE', 'panel.kills': 'ABSCHÜSSE', 'panel.flightTime': 'FLUGZEIT', 'panel.retry': 'WIEDER ABHEBEN <span>↗</span>',
     'panel.upgrade.kicker': 'GEBIET GESICHERT', 'panel.upgrade.title': 'KOMM <em>STÄRKER ZURÜCK.</em>',
+    'bossDebrief.kicker': 'BERICHT ZUM LAUFENDEN EINSATZ', 'bossDebrief.title': 'BOSS <em>BESIEGT.</em>',
+    'bossDebrief.note': 'Deine bisherigen Einsatzstatistiken. Der Einsatz geht weiter.', 'bossDebrief.continue': 'WEITER ZU DEN VERBESSERUNGEN <span>→</span>',
+    'status.debrief': 'EINSATZBERICHT', 'mission.debrief': 'BOSS BESIEGT · EINSATZSTATISTIKEN ANSEHEN',
     'touch.move': 'BEWEGEN', 'touch.dash': 'Ausweichmanöver', 'touch.rocket': 'Rakete abfeuern', 'touch.flare': 'Täuschkörper ausstoßen', 'touch.fire': 'Feuern',
     'manual.title': 'FLUGHANDBUCH', 'manual.heading': 'Verlass dich auf deinen Instinkt.', 'manual.move': 'BEWEGEN', 'manual.arrows': 'oder Pfeiltasten',
     'manual.aim': 'ZIELEN & FEUERN', 'manual.mouse': 'Maus · Linksklick / Leertaste', 'manual.dash': 'AUSWEICHEN', 'manual.invulnerable': 'Kurzzeitig unverwundbar',
     'manual.guidedRocket': 'LENKRAKETE', 'manual.areaDamage': 'Flächenschaden · lädt automatisch nach', 'manual.pause': 'PAUSE', 'manual.breathe': 'Atme kurz durch',
     'footer.tip': 'Bewegen. Feuern. Überleben.', 'footer.signoff': 'GUTEN JAGDERFOLG, PILOT.',
     'settings.kicker': 'FLUGCOMPUTER', 'settings.title': 'FLUG-<em>EINSTELLUNGEN</em>', 'settings.volume': 'Gesamtlautstärke',
+    'settings.musicVolume': 'Musiklautstärke',
     'settings.music': 'Taktische Musik', 'settings.shake': 'Bildschirmwackeln', 'settings.effects': 'Visuelle Effekte',
     'settings.note': 'Einstellungen und Bestwert werden in diesem Browser gespeichert.<br>Audio startet nach der ersten Interaktion.',
     'settings.done': 'FERTIG <span>✓</span>', 'settings.close': 'Einstellungen schließen', 'settings.label': 'Einstellungen', 'settings.fullscreen': 'Vollbild',
@@ -1594,7 +1616,12 @@ const translations = {
     'mission.paused': 'AUTOPILOT AKTIV', 'mission.upgrade': 'NACHSCHUB · VERBESSERUNG WÄHLEN', 'mission.over': 'OPERATION BEENDET',
     'pilot.label': 'PILOT / {name}', 'pilot.anonymous': 'ANONYM',
     'flight.label': 'FLUG', 'dash.ready': 'BEREIT', 'heat.cooling': 'KÜHLT AB', 'hull.repairing': 'KRITISCHER RUMPF-SCHADEN',
-    'supply.collect': 'NACHSCHUB SAMMELN', 'supply.note': 'Grüne Versorgungskisten reparieren den Rumpf.',
+    'supply.collect': 'NACHSCHUB SAMMELN', 'supply.note': 'Grünen Nachschub einhaken und zur Reparatur eine Sekunde stillhalten.',
+    'powerup.repair': 'REPARATUR +30', 'powerup.rockets': 'RAKETENNACHSCHUB', 'powerup.shield': 'SCHUTZSCHILD', 'powerup.rapidFire': 'SCHNELLFEUER',
+    'powerup.active': 'AKTIVE POWER-UPS', 'powerup.none': 'KEINE',
+    'powerup.hook': 'HAKEN · {name} · {status}', 'powerup.holdStill': '1 s STILLHALTEN',
+    'powerup.waiting': 'BEI BEDARF BEREIT',
+    'powerup.help': 'Besiegte Gegner und zerstörte Kisten können Nachschub hinterlassen. Fliege in Hakenreichweite, um bis zu drei Pakete unter dem Hubschrauber zu tragen. Eingehakter Nachschub verfällt nicht. Halte eine Sekunde still, um ihn zu nutzen. Bewegung setzt die Aktivierung zurück, löst aber nicht die Seile. Grün: Reparatur. Orange: Raketen. Blau: 5 Sekunden Schutzschild. Lila: 10 Sekunden Schnellfeuer.',
     'wave.bossTag': 'KOMMANDOFAHRZEUG ENTDECKT', 'wave.enemyTag': 'FEINDKRÄFTE IN BEWEGUNG', 'wave.bossTitle': 'GOLIATH IM ANFLUG',
     'hud.commander': 'GOLIATH-KOMMANDANT / VIER-RUMPF-BELAGERUNGSPANZER',
     'wave.commanderTitle': 'DER GOLIATH-KOMMANDANT', 'wave.commanderNote': 'Vier Goliaths. Ein wahnsinniger Kommandant.',
@@ -1665,7 +1692,7 @@ const translations = {
     'help.label': 'Ayuda', 'help.close': 'Cerrar ayuda', 'help.version': 'Versión {version} · {revision}',
     'nav.online': 'SISTEMA EN LÍNEA', 'nav.language': 'Idioma', 'nav.soundOn': 'Activar sonido', 'nav.soundOff': 'Desactivar sonido',
     'mission.sector': 'SECTOR 07', 'mission.heading': 'LA SUPERIORIDAD AÉREA ES TUYA.', 'mission.note': 'Retirarse no es una opción.',
-    'frame.label': 'Campo de batalla Blackout', 'frame.live': 'SEÑAL EN DIRECTO', 'frame.exit': 'SALIR DE PANTALLA COMPLETA',
+    'frame.label': 'Campo de batalla Blackout', 'frame.exit': 'SALIR DE PANTALLA COMPLETA',
     'hud.hull': 'ESTADO DEL CASCO', 'hud.healthy': 'EN BUEN ESTADO', 'hud.damaged': 'DAÑADO', 'hud.critical': 'CRÍTICO', 'hud.threat': 'NIVEL DE AMENAZA',
     'hud.wave': 'OLEADA', 'hud.scanning': 'ESCANEANDO ZONA', 'hud.hostiles': 'HOSTILES RESTANTES', 'hud.score': 'PUNTUACIÓN', 'hud.best': 'RÉCORD', 'hud.combo': 'RACHA DE BAJAS',
     'hud.boss': 'GOLIATH / VEHÍCULO DE MANDO BLINDADO', 'hud.base': 'BASE DE OPERACIONES AVANZADA', 'hud.cannonHeat': 'TEMPERATURA DEL CAÑÓN', 'hud.dash': 'EVADE', 'hud.rocket': 'COHETE',
@@ -1679,12 +1706,16 @@ const translations = {
     'panel.over.kicker': 'INFORME DE OPERACIÓN', 'panel.over.title': 'NOS VEMOS EN LA<br><em>PRÓXIMA SALIDA.</em>',
     'panel.score': 'PUNTOS', 'panel.wave': 'OLEADA', 'panel.kills': 'BAJAS', 'panel.flightTime': 'TIEMPO DE VUELO', 'panel.retry': 'DESPEGAR DE NUEVO <span>↗</span>',
     'panel.upgrade.kicker': 'ZONA ASEGURADA', 'panel.upgrade.title': 'VUELVE <em>MÁS FUERTE.</em>',
+    'bossDebrief.kicker': 'INFORME DE LA PARTIDA ACTUAL', 'bossDebrief.title': 'JEFE <em>DERROTADO.</em>',
+    'bossDebrief.note': 'Tus estadísticas de esta partida hasta ahora. La operación continúa.', 'bossDebrief.continue': 'CONTINUAR A LAS MEJORAS <span>→</span>',
+    'status.debrief': 'INFORME', 'mission.debrief': 'JEFE DERROTADO · CONSULTA LAS ESTADÍSTICAS',
     'touch.move': 'MOVER', 'touch.dash': 'Maniobra evasiva', 'touch.rocket': 'Lanzar cohete', 'touch.flare': 'Lanzar bengalas', 'touch.fire': 'Disparar',
     'manual.title': 'MANUAL DE VUELO', 'manual.heading': 'Confía en tus reflejos.', 'manual.move': 'MOVER', 'manual.arrows': 'o teclas de dirección',
     'manual.aim': 'APUNTAR Y DISPARAR', 'manual.mouse': 'Ratón · clic izq. / espacio', 'manual.dash': 'EVADE', 'manual.invulnerable': 'Invulnerabilidad breve',
     'manual.guidedRocket': 'COHETE GUIADO', 'manual.areaDamage': 'Daño de área · recarga automática', 'manual.pause': 'PAUSA', 'manual.breathe': 'Tómate un respiro',
     'footer.tip': 'Muévete. Dispara. Sobrevive.', 'footer.signoff': 'BUENA CAZA, PILOTO.',
     'settings.kicker': 'ORDENADOR DE VUELO', 'settings.title': 'AJUSTES DE <em>VUELO</em>', 'settings.volume': 'Volumen general',
+    'settings.musicVolume': 'Volumen de música',
     'settings.music': 'Música táctica', 'settings.shake': 'Vibración de pantalla', 'settings.effects': 'Efectos visuales',
     'settings.note': 'Los ajustes y tu récord se guardan en este navegador.<br>El audio comienza tras la primera interacción.',
     'settings.done': 'LISTO <span>✓</span>', 'settings.close': 'Cerrar ajustes', 'settings.label': 'Ajustes', 'settings.fullscreen': 'Pantalla completa',
@@ -1693,7 +1724,12 @@ const translations = {
     'mission.paused': 'PILOTO AUTOMÁTICO ACTIVO', 'mission.upgrade': 'REABASTECIMIENTO · ELIGE UNA MEJORA', 'mission.over': 'OPERACIÓN FINALIZADA',
     'pilot.label': 'PILOTO / {name}', 'pilot.anonymous': 'ANÓNIMO',
     'flight.label': 'VUELO', 'dash.ready': 'LISTO', 'heat.cooling': 'ENFRIANDO', 'hull.repairing': 'DAÑO CRÍTICO EN EL CASCO',
-    'supply.collect': 'RECOGE SUMINISTROS', 'supply.note': 'Las cajas verdes reparan el casco.',
+    'supply.collect': 'RECOGE SUMINISTROS', 'supply.note': 'Engancha suministros verdes y quédate quieto un segundo para reparar.',
+    'powerup.repair': 'REPARACIÓN +30', 'powerup.rockets': 'RECARGA DE COHETES', 'powerup.shield': 'ESCUDO', 'powerup.rapidFire': 'FUEGO RÁPIDO',
+    'powerup.active': 'MEJORAS ACTIVAS', 'powerup.none': 'NINGUNA',
+    'powerup.hook': 'GANCHO · {name} · {status}', 'powerup.holdStill': 'QUIETO 1 s',
+    'powerup.waiting': 'LISTO CUANDO LO NECESITES',
+    'powerup.help': 'Los enemigos derrotados y las cajas destruidas pueden soltar suministros. Acércate al alcance del gancho para llevar hasta tres colgando del helicóptero. Una vez enganchados, no caducan. Quédate quieto un segundo para usarlos; moverte reinicia la activación, pero no suelta los cables. Verde: reparación. Naranja: cohetes. Azul: escudo de 5 segundos. Morado: fuego rápido de 10 segundos.',
     'wave.bossTag': 'VEHÍCULO DE MANDO DETECTADO', 'wave.enemyTag': 'FUERZAS ENEMIGAS EN MOVIMIENTO', 'wave.bossTitle': 'GOLIATH EN CAMINO',
     'hud.commander': 'COMANDANTE GOLIATH / TANQUE DE ASEDIO DE CUATRO CASCOS',
     'wave.commanderTitle': 'EL COMANDANTE GOLIATH', 'wave.commanderNote': 'Cuatro Goliaths. Un comandante demente.',
@@ -1764,7 +1800,7 @@ const translations = {
     'help.label': 'Aide', 'help.close': 'Fermer l’aide', 'help.version': 'Version {version} · {revision}',
     'nav.online': 'SYSTÈME EN LIGNE', 'nav.language': 'Langue', 'nav.soundOn': 'Activer le son', 'nav.soundOff': 'Couper le son',
     'mission.sector': 'SECTEUR 07', 'mission.heading': 'LA SUPÉRIORITÉ AÉRIENNE EST À VOUS.', 'mission.note': 'Se replier n’est pas une option.',
-    'frame.label': 'Champ de bataille Blackout', 'frame.live': 'LIAISON EN DIRECT', 'frame.exit': 'QUITTER LE PLEIN ÉCRAN',
+    'frame.label': 'Champ de bataille Blackout', 'frame.exit': 'QUITTER LE PLEIN ÉCRAN',
     'hud.hull': 'ÉTAT DE LA CARLINGUE', 'hud.healthy': 'INTACTE', 'hud.damaged': 'ENDOMMAGÉE', 'hud.critical': 'CRITIQUE', 'hud.threat': 'NIVEAU DE MENACE',
     'hud.wave': 'VAGUE', 'hud.scanning': 'SCAN DE LA ZONE', 'hud.hostiles': 'ENNEMIS RESTANTS', 'hud.score': 'SCORE DE L’OPÉRATION', 'hud.best': 'RECORD', 'hud.combo': 'SÉRIE D’ÉLIMINATIONS',
     'hud.boss': 'GOLIATH / VÉHICULE DE COMMANDEMENT BLINDÉ', 'hud.base': 'BASE AVANCÉE', 'hud.cannonHeat': 'CHALEUR DU CANON', 'hud.dash': 'ESQUIVE', 'hud.rocket': 'ROQUETTE',
@@ -1778,12 +1814,16 @@ const translations = {
     'panel.over.kicker': 'RAPPORT D’OPÉRATION', 'panel.over.title': 'À LA PROCHAINE<br><em>SORTIE.</em>',
     'panel.score': 'SCORE', 'panel.wave': 'VAGUE', 'panel.kills': 'ÉLIMINATIONS', 'panel.flightTime': 'TEMPS DE VOL', 'panel.retry': 'REDÉCOLLER <span>↗</span>',
     'panel.upgrade.kicker': 'ZONE SÉCURISÉE', 'panel.upgrade.title': 'REVENEZ <em>PLUS FORT.</em>',
+    'bossDebrief.kicker': 'RAPPORT DE LA PARTIE EN COURS', 'bossDebrief.title': 'BOSS <em>VAINCU.</em>',
+    'bossDebrief.note': 'Vos statistiques depuis le début de cette partie. L’opération continue.', 'bossDebrief.continue': 'CONTINUER VERS LES AMÉLIORATIONS <span>→</span>',
+    'status.debrief': 'RAPPORT', 'mission.debrief': 'BOSS VAINCU · CONSULTEZ LES STATISTIQUES',
     'touch.move': 'DÉPLACER', 'touch.dash': 'Manœuvre d’esquive', 'touch.rocket': 'Tirer une roquette', 'touch.flare': 'Lancer des leurres', 'touch.fire': 'Tirer',
     'manual.title': 'MANUEL DE VOL', 'manual.heading': 'Fiez-vous à vos réflexes.', 'manual.move': 'DÉPLACEMENT', 'manual.arrows': 'ou flèches directionnelles',
     'manual.aim': 'VISER ET TIRER', 'manual.mouse': 'Souris · clic gauche / espace', 'manual.dash': 'ESQUIVE', 'manual.invulnerable': 'Invulnérabilité temporaire',
     'manual.guidedRocket': 'ROQUETTE GUIDÉE', 'manual.areaDamage': 'Dégâts de zone · recharge automatique', 'manual.pause': 'PAUSE', 'manual.breathe': 'Reprenez votre souffle',
     'footer.tip': 'Bougez. Tirez. Survivez.', 'footer.signoff': 'BONNE CHASSE, PILOTE.',
     'settings.kicker': 'ORDINATEUR DE VOL', 'settings.title': 'RÉGLAGES DE <em>VOL</em>', 'settings.volume': 'Volume principal',
+    'settings.musicVolume': 'Volume de la musique',
     'settings.music': 'Musique tactique', 'settings.shake': 'Secousses de l’écran', 'settings.effects': 'Effets visuels',
     'settings.note': 'Vos réglages et votre record sont enregistrés dans ce navigateur.<br>Le son démarre après votre première interaction.',
     'settings.done': 'TERMINÉ <span>✓</span>', 'settings.close': 'Fermer les réglages', 'settings.label': 'Réglages', 'settings.fullscreen': 'Plein écran',
@@ -1792,7 +1832,12 @@ const translations = {
     'mission.paused': 'PILOTE AUTOMATIQUE ACTIF', 'mission.upgrade': 'RAVITAILLEMENT · CHOISISSEZ UNE AMÉLIORATION', 'mission.over': 'OPÉRATION TERMINÉE',
     'pilot.label': 'PILOTE / {name}', 'pilot.anonymous': 'ANONYME',
     'flight.label': 'VOL', 'dash.ready': 'PRÊT', 'heat.cooling': 'REFROIDISSEMENT', 'hull.repairing': 'DÉGÂTS CRITIQUES À LA CARLINGUE',
-    'supply.collect': 'RÉCUPÉREZ LE RAVITAILLEMENT', 'supply.note': 'Les caisses vertes réparent la carlingue.',
+    'supply.collect': 'RÉCUPÉREZ LE RAVITAILLEMENT', 'supply.note': 'Accrochez le ravitaillement vert et restez immobile une seconde pour réparer.',
+    'powerup.repair': 'RÉPARATION +30', 'powerup.rockets': 'RECHARGE DE ROQUETTES', 'powerup.shield': 'BOUCLIER', 'powerup.rapidFire': 'TIR RAPIDE',
+    'powerup.active': 'BONUS ACTIFS', 'powerup.none': 'AUCUN',
+    'powerup.hook': 'GRAPPIN · {name} · {status}', 'powerup.holdStill': 'IMMOBILE 1 s',
+    'powerup.waiting': 'PRÊT EN CAS DE BESOIN',
+    'powerup.help': 'Les ennemis vaincus et les caisses détruites peuvent laisser du ravitaillement. Approchez à portée du grappin pour transporter jusqu’à trois paquets suspendus sous l’hélicoptère. Une fois accrochés, ils n’expirent plus. Restez immobile une seconde pour les utiliser ; bouger réinitialise l’activation sans détacher les câbles. Vert : réparation. Orange : roquettes. Bleu : bouclier de 5 secondes. Violet : tir rapide de 10 secondes.',
     'wave.bossTag': 'VÉHICULE DE COMMANDEMENT REPÉRÉ', 'wave.enemyTag': 'FORCES ENNEMIES EN MOUVEMENT', 'wave.bossTitle': 'GOLIATH EN APPROCHE',
     'hud.commander': 'COMMANDANT GOLIATH / CHAR DE SIÈGE À QUATRE COQUES',
     'wave.commanderTitle': 'LE COMMANDANT GOLIATH', 'wave.commanderNote': 'Quatre Goliaths. Un commandant fou.',
@@ -3776,6 +3821,7 @@ class AudioEngine {
         this.voices = new Set();
         this.muted = false;
         this.volume = 1;
+        this.musicVolume = .25;
         this.listener = { x: 0, y: 0, panDistance: 500, maxDistance: Infinity };
     }
 
@@ -3796,7 +3842,7 @@ class AudioEngine {
             bus.connect(name === 'rotor' ? this.bus('fx') : this.master);
             this.buses.set(name, bus);
         }
-        this.bus('music').gain.value = 0.25;
+        this.bus('music').gain.value = this.musicVolume;
         this.bus('rotor').gain.value = 0;
         this.noiseBuffer = this.ctx.createBuffer(1, this.ctx.sampleRate * 2, this.ctx.sampleRate);
         const samples = this.noiseBuffer.getChannelData(0);
@@ -3811,12 +3857,13 @@ class AudioEngine {
     effect(name) { return this.effects.get(name); }
     play(name, options = {}) { return this.effect(name)?.play(options) ?? null; }
 
-    configure({ muted = this.muted, volume = this.volume, music = true } = {}) {
+    configure({ muted = this.muted, volume = this.volume, music = true, musicVolume = this.musicVolume } = {}) {
         this.muted = Boolean(muted);
         this.volume = Number.isFinite(volume) ? Math.max(0, Math.min(1, volume)) : 1;
+        this.musicVolume = Number.isFinite(musicVolume) ? Math.max(0, Math.min(1, musicVolume)) : this.musicVolume;
         if (!this.ctx) return;
         this.master.gain.setTargetAtTime(this.muted ? 0 : this.volume, this.ctx.currentTime, 0.03);
-        this.bus('music').gain.setTargetAtTime(music ? 0.25 : 0, this.ctx.currentTime, 0.1);
+        this.bus('music').gain.setTargetAtTime(music ? this.musicVolume : 0, this.ctx.currentTime, 0.1);
     }
 
     jitter(param, enabled = true) {
@@ -4296,18 +4343,26 @@ class ProceduralScore {
     }
 }
 
-// audio/music/player.js
-const MUSIC_PATHS = {
-    menu: 'sound/Blackout Protocol - Main Menu.mp3',
-    waves: 'sound/Blackout Protocol - Enemy Waves.mp3',
-    boss: 'sound/Blackout Protocol - Goliath On The Run.mp3'
+// audio/music/track-data.js
+// Generated from audio/music/tracks.json by scripts/build.mjs. Do not edit.
+const MUSIC_TRACKS = {
+  "menu": "audio/music/Blackout Protocol - Main Menu.mp3",
+  "waves": "audio/music/Blackout Protocol - Enemy Waves.mp3",
+  "boss": "audio/music/Blackout Protocol - Goliath On The Run.mp3",
+  "biomes": {
+    "desert": "audio/music/Desert Front.mp3",
+    "valley": null,
+    "canyon": null
+  }
 };
+
+// audio/music/player.js
 
 // Local MP3 playback, separate from effects and procedural fallback.
 class MusicPlayer {
     constructor(engine, { AudioClass = globalThis.Audio } = {}) {
         this.engine = engine; this.AudioClass = AudioClass;
-        this.scene = 'menu'; this.current = null; this.tracks = new Map();
+        this.scene = 'menu'; this.biome = null; this.current = null; this.tracks = new Map();
         this.timers = new Set(); this.disposed = false;
     }
     fadeOut(track) {
@@ -4319,31 +4374,39 @@ class MusicPlayer {
         }, 350);
         this.timers.add(timer);
     }
-    setScene(scene) {
-        if (scene === this.scene) return;
-        this.scene = scene;
+    get path() {
+        return this.scene === 'waves' ? MUSIC_TRACKS.biomes[this.biome] ?? MUSIC_TRACKS.waves : MUSIC_TRACKS[this.scene];
+    }
+    setScene(scene, biome = this.biome) {
+        const previousPath = this.path;
+        this.scene = scene; this.biome = biome;
+        if (this.path === previousPath) {
+            if (this.current) this.current.scene = scene;
+            return;
+        }
         this.fadeOut(this.current);
         this.current = null;
         this.play();
     }
     play() {
-        const ctx = this.engine.ctx;
-        if (!ctx || this.disposed || !this.AudioClass || !MUSIC_PATHS[this.scene]) return;
-        if (this.current?.scene === this.scene) return;
-        let track = this.tracks.get(this.scene);
+        const ctx = this.engine.ctx, path = this.path;
+        if (!ctx || this.disposed || !this.AudioClass || !path) return;
+        if (this.current?.path === path) return;
+        let track = this.tracks.get(path);
         if (track?.status === 'failed') return;
         try {
             if (!track) {
-                const audio = new this.AudioClass(MUSIC_PATHS[this.scene]);
+                const audio = new this.AudioClass(path);
                 // HTTP preview assets may redirect across origins; file:// tracks
                 // must retain the game's original non-CORS media loading.
                 if (globalThis.location?.protocol !== 'file:') audio.crossOrigin = 'anonymous';
                 audio.loop = true; audio.preload = 'auto';
                 const source = ctx.createMediaElementSource(audio), gain = ctx.createGain();
                 gain.gain.value = 0; source.connect(gain); gain.connect(this.engine.bus('music'));
-                track = { audio, source, gain, scene: this.scene, status: 'loading', attempt: 0 };
-                this.tracks.set(this.scene, track);
+                track = { audio, source, gain, path, scene: this.scene, status: 'loading', attempt: 0 };
+                this.tracks.set(path, track);
             }
+            track.scene = this.scene;
             this.current = track;
             const attempt = ++track.attempt;
             try { track.audio.currentTime = 0; } catch { /* Metadata may be pending. */ }
@@ -4357,11 +4420,12 @@ class MusicPlayer {
                 track.status = error?.name === 'AbortError' ? 'ready' : 'failed';
                 if (this.current === track) this.current = null;
                 track.audio.pause();
-                if (track.status === 'failed') console.warn(`Could not play music for ${track.scene}; using synthesized music.`);
+                if (track.status === 'failed') console.warn(`Could not play music ${track.path}; using synthesized music.`, error);
             });
-        } catch {
+        } catch (error) {
             if (track) { track.status = 'failed'; track.audio.pause(); }
             this.current = null;
+            console.warn(`Could not load music ${path}; using synthesized music.`, error);
         }
     }
     dispose() {
@@ -4397,6 +4461,7 @@ class SoundEngine {
         this.musicPlayer = new MusicPlayer(this.engine, options);
         this.active = false;
         this.musicScene = 'menu';
+        this.musicBiome = null;
     }
     get ctx() { return this.engine.ctx; }
     get musicTrack() { return this.musicPlayer.current; }
@@ -4425,11 +4490,11 @@ class SoundEngine {
         if (this.active && !this.settings.muted) this.rotor.start();
         else this.rotor.stop();
     }
-    setMusicScene(scene) {
-        if (scene === this.musicScene) return;
-        this.musicScene = scene;
-        this.score.setScene(scene);
-        this.musicPlayer.setScene(scene);
+    setMusicScene(scene, biome = this.musicBiome) {
+        if (scene === this.musicScene && biome === this.musicBiome) return;
+        if (scene !== this.musicScene) this.score.setScene(scene);
+        this.musicScene = scene; this.musicBiome = biome;
+        this.musicPlayer.setScene(scene, biome);
     }
     play(name, panOrOptions = 0, gain = 1) {
         if (this.settings.muted) return null;
@@ -4445,6 +4510,88 @@ class SoundEngine {
     async dispose() { this.musicPlayer.dispose(); await this.engine.dispose(); }
 }
 
+// game/powerups.js
+
+const POWERUPS = {
+  repair: { color: '#c4e38b', repair: 30 },
+  rockets: { color: '#ffc17a' },
+  shield: { color: '#83d7ed', duration: 5 },
+  rapidFire: { color: '#ecb0ed', duration: 10, fireRate: 1.5, heat: .5 }
+};
+const POWERUP_DROPS = { enemy: .15, crate: .35, boss: 1 };
+const PICKUP_HOOK_RANGE = 120, PICKUP_HOOK_TIME = .18, PICKUP_RETRIEVAL_TIME = 1;
+const PICKUP_HOOK_CAPACITY = 3;
+
+function canUsePowerup(item, player) {
+  if (!Object.hasOwn(POWERUPS, item.type)) throw new Error(`Unknown power-up type: ${item.type}`);
+  return (item.type !== 'repair' || player.health < player.maxHealth) && (item.type !== 'rockets' || player.rockets < player.maxRockets);
+}
+
+function createPowerups(runtime) {
+  const { g, sound, t } = runtime;
+  function dropPowerup(source, chance) {
+    if (g.testRange || g.state !== 'playing' || Math.random() >= chance) return;
+    const types = Object.keys(POWERUPS), type = types[Math.floor(Math.random() * types.length)];
+    g.pickups.push({ type, x: clamp(source.x, 40, g.world.width - 40), y: clamp(source.y, 120, g.world.height - 60), life: 25 });
+  }
+  function updatePowerups(dt, move) {
+    const p = g.player;
+    p.pickupTargets = p.pickupTargets.filter(item => g.pickups.includes(item));
+    for (const item of g.pickups) if (!p.pickupTargets.includes(item)) item.life -= dt;
+    g.pickups = g.pickups.filter(item => p.pickupTargets.includes(item) || item.life > 0);
+    while (p.pickupTargets.length < PICKUP_HOOK_CAPACITY) {
+      let nearest = PICKUP_HOOK_RANGE, target = null;
+      for (const item of g.pickups) {
+        if (p.pickupTargets.includes(item)) continue;
+        const d = distance(p, item);
+        if (d <= nearest && canUsePowerup(item, p)) { target = item; nearest = d; }
+      }
+      if (!target) break;
+      let slot = 0;
+      while (p.pickupTargets.some(item => item.hookSlot === slot)) slot++;
+      target.hookSlot = slot; target.pickupProgress = 0; target.pickupHookTime = 0;
+      target.hookVx = p.vx; target.hookVy = p.vy;
+      p.pickupTargets.push(target);
+    }
+    const still = Math.hypot(move.x, move.y) < .05 && Math.hypot(p.vx, p.vy) < 20 && p.dashTime <= 0;
+    const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    for (const item of [...p.pickupTargets]) {
+      item.pickupHookTime = Math.min(PICKUP_HOOK_TIME, item.pickupHookTime + dt);
+      const definition = POWERUPS[item.type], offsetX = item.hookSlot === 0 ? 0 : item.hookSlot === 1 ? -50 : 50;
+      const anchorX = p.x, anchorY = p.y + 6, ropeLength = 72 + 48 * (1 - item.pickupHookTime / PICKUP_HOOK_TIME);
+      const restX = anchorX + offsetX, restY = anchorY + (offsetX === 0 ? 52 : 40);
+      const targetX = restX - clamp(p.vx * .13, -36, 36), targetY = restY - clamp(p.vy * .05, -14, 14);
+      if (reduced) {
+        item.x = restX; item.y = restY; item.hookVx = 0; item.hookVy = 0;
+      } else {
+        const damping = Math.exp(-5 * dt);
+        item.hookVx = (item.hookVx + (targetX - item.x) * 28 * dt) * damping;
+        item.hookVy = (item.hookVy + (targetY - item.y) * 28 * dt) * damping;
+        item.x += item.hookVx * dt; item.y += item.hookVy * dt;
+        const dx = item.x - anchorX, dy = item.y - anchorY, length = Math.hypot(dx, dy);
+        if (length > ropeLength) {
+          item.x = anchorX + dx / length * ropeLength; item.y = anchorY + dy / length * ropeLength;
+          const outward = ((item.hookVx - p.vx) * dx + (item.hookVy - p.vy) * dy) / length;
+          if (outward > 0) { item.hookVx -= dx / length * outward; item.hookVy -= dy / length * outward; }
+        }
+      }
+      item.pickupProgress = still && canUsePowerup(item, p) && item.pickupHookTime >= PICKUP_HOOK_TIME ? Math.min(1, item.pickupProgress + dt / PICKUP_RETRIEVAL_TIME) : 0;
+      if (item.pickupProgress < 1) continue;
+      if (item.type === 'repair') p.health = Math.min(p.maxHealth, p.health + definition.repair);
+      if (item.type === 'rockets') { p.rockets = p.maxRockets; p.rocketTimer = 0; }
+      if (item.type === 'shield') p.shieldTime = definition.duration;
+      if (item.type === 'rapidFire') p.rapidFireTime = definition.duration;
+      runtime.recordStatistics('powerupsCollected');
+      runtime.float(t(`powerup.${item.type}`), item.x, item.y - 26, definition.color, true);
+      runtime.burst(item.x, item.y, definition.color, 15, .5); sound.play('pickup');
+      g.pickups = g.pickups.filter(pickup => pickup !== item);
+      p.pickupTargets = p.pickupTargets.filter(pickup => pickup !== item);
+      runtime.updateHud();
+    }
+  }
+  return { dropPowerup, updatePowerups };
+}
+
 // renderer.js
 
 const path = (c, points, fill, stroke) => {
@@ -4452,6 +4599,19 @@ const path = (c, points, fill, stroke) => {
   if (fill) { c.fillStyle = fill; c.fill(); } if (stroke) { c.strokeStyle = stroke; c.stroke(); }
 };
 function ellipse(c, x, y, rx, ry, color) { c.fillStyle = color; c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, TAU); c.fill(); }
+function drawPickupIcon(c, type, color) {
+  c.fillStyle = color; c.strokeStyle = color; c.lineWidth = 1.5;
+  if (type === 'repair') { c.fillRect(-3, -8, 6, 16); c.fillRect(-8, -3, 16, 6); }
+  if (type === 'rockets') {
+    path(c, [[0, -9], [4, -3], [4, 5], [7, 9], [0, 6], [-7, 9], [-4, 5], [-4, -3]], color);
+    c.fillStyle = '#30362a'; c.fillRect(-2, -2, 4, 3);
+  }
+  if (type === 'shield') {
+    path(c, [[0, -9], [8, -5], [6, 4], [0, 10], [-6, 4], [-8, -5]], `${color}33`, color);
+    c.beginPath(); c.moveTo(-4, 0); c.lineTo(-1, 3); c.lineTo(4, -3); c.stroke();
+  }
+  if (type === 'rapidFire') for (const x of [-6, 0, 6]) path(c, [[x, -8], [x + 2, -4], [x + 2, 7], [x - 2, 7], [x - 2, -4]], color);
+}
 const SCREEN_SMOKE_RENDER = { radius: 1.15, behind: .65, front: .45, stops: [[0, '#f8f9f4f2'], [.45, '#e8ebe6d0'], [1, '#d7dedb00']] };
 const SMOKE_STOPS = {
   screen: SCREEN_SMOKE_RENDER.stops,
@@ -5020,6 +5180,35 @@ class Renderer {
     }
     const v = c.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .35, W / 2, H / 2, Math.hypot(W, H) * .55);
     v.addColorStop(0, '#00000000'); v.addColorStop(1, `rgba(4,8,6,${tod.vignette})`); c.fillStyle = v; c.fillRect(0, 0, W, H);
+  }
+  powerup(c, item, t, player) {
+    const definition = POWERUPS[item.type], hooked = player.pickupTargets.includes(item), progress = hooked ? item.pickupProgress : 0;
+    const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const anchorX = player.x, anchorY = player.y + 6;
+    const x = item.x, y = item.y;
+    c.save();
+    if (hooked) {
+      const extension = reduced ? 1 : Math.min(1, item.pickupHookTime / PICKUP_HOOK_TIME);
+      const hookX = anchorX + (x - anchorX) * extension, hookY = anchorY + (y - 14 - anchorY) * extension;
+      c.strokeStyle = '#101b14cc'; c.lineWidth = 4;
+      c.beginPath(); c.moveTo(anchorX, anchorY); c.lineTo(hookX, hookY); c.stroke();
+      c.strokeStyle = definition.color; c.lineWidth = 1.4; c.stroke();
+      c.save(); c.translate(hookX, hookY); c.rotate(Math.atan2(y - 14 - anchorY, x - anchorX));
+      path(c, [[7, 0], [-4, -5], [-1, 0], [-4, 5]], definition.color); c.restore();
+      c.strokeStyle = '#101b14aa'; c.lineWidth = 4;
+      c.beginPath(); c.arc(item.x, item.y, 25, 0, TAU); c.stroke();
+      c.strokeStyle = definition.color; c.lineWidth = 2;
+      c.beginPath(); c.arc(item.x, item.y, 25, -Math.PI / 2, -Math.PI / 2 + TAU * progress); c.stroke();
+    }
+    const bob = reduced || hooked ? 0 : Math.sin(t * 3 + item.x) * 2;
+    ellipse(c, item.x, item.y + 8, 17, 7, '#13201344');
+    c.translate(x, y + bob);
+    if (hooked && !reduced) c.rotate(clamp((x - anchorX) / 60, -.45, .45));
+    if (!hooked && item.life < 5) c.globalAlpha *= reduced ? .7 : .55 + .45 * Math.abs(Math.sin(t * 6));
+    path(c, [[-10, -15], [10, -15], [15, -10], [15, 10], [10, 15], [-10, 15], [-15, 10], [-15, -10]], '#18271fee', definition.color);
+    c.strokeStyle = `${definition.color}55`; c.lineWidth = 1; c.strokeRect(-11, -11, 22, 22);
+    drawPickupIcon(c, item.type, definition.color);
+    c.restore();
   }
   prop(c, p, t) {
     const definition = PROP_TYPES[p.type];
@@ -5777,11 +5966,7 @@ class Renderer {
       game: g, environment: this.env, geometry: this.geometry, state: this.biomeAtmosphere ??= {},
       enabled: this.settings.effects && !matchMedia('(prefers-reduced-motion: reduce)').matches
     });
-    for (const p of g.pickups) {
-      const bob = Math.sin(t * 3 + p.x) * 2; c.strokeStyle = '#d7ed9c44'; c.lineWidth = 1; c.beginPath(); c.arc(p.x, p.y, 23 + Math.sin(t * 3) * 3, 0, TAU); c.stroke();
-      c.save(); c.translate(p.x, p.y + bob); c.rotate(Math.PI / 4); c.fillStyle = '#1c321d'; c.fillRect(-12, -12, 24, 24); c.strokeStyle = '#d4e89a'; c.strokeRect(-12, -12, 24, 24); c.rotate(-Math.PI / 4);
-      c.fillStyle = '#dbea9b'; c.fillRect(-3, -8, 6, 16); c.fillRect(-8, -3, 16, 6); c.restore();
-    }
+    for (const p of g.pickups) this.powerup(c, p, t, g.player);
     for (const p of g.particles) if (p.screenSmoke) this.screenSmoke(c, p, SCREEN_SMOKE_RENDER.behind);
     for (const e of g.enemies) this.commanderSpotlight(c, e, g.player);
     for (const e of g.enemies) this.enemy(c, e, t);
@@ -5799,6 +5984,11 @@ class Renderer {
     if (g.player.health > 0) {
       if (g.player.dashTime > 0) { for (let i = 1; i < 4; i++)this.helicopter(c, { ...g.player, x: g.player.x - g.player.vx * .026 * i, y: g.player.y - g.player.vy * .026 * i }, t, true); }
       c.globalAlpha = g.player.invulnerable > 0 && Math.floor(t * 18) % 2 === 0 ? .55 : 1; this.helicopter(c, g.player, t); c.globalAlpha = 1;
+      if (g.player.shieldTime > 0) {
+        c.save(); c.strokeStyle = POWERUPS.shield.color; c.fillStyle = '#83d7ed0b'; c.lineWidth = 2;
+        c.beginPath(); c.arc(g.player.x, g.player.y, 46, 0, TAU); c.fill(); c.stroke();
+        c.lineWidth = 4; c.beginPath(); c.arc(g.player.x, g.player.y, 46, -Math.PI / 2, -Math.PI / 2 + TAU * g.player.shieldTime / POWERUPS.shield.duration); c.stroke(); c.restore();
+      }
       if (g.player.invulnerable > 0) { c.strokeStyle = '#dbea9b40'; c.lineWidth = 1; c.beginPath(); c.arc(g.player.x, g.player.y, 43, 0, TAU); c.stroke(); }
     }
     for (const p of g.particles) { if (p.screenSmoke) continue; if (p.smoke) { this.smoke(c, p, p.fume ? .15 : p.gunFume ? .4 : 1); } else if (p.flare) { this.flare(c, p); } else if (p.flakFlash || p.contactFlash) { c.save(); c.globalAlpha = clamp(p.life / p.maxLife, 0, 1); const glow = c.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.size); glow.addColorStop(0, '#fff6d0ee'); glow.addColorStop(.4, '#ff9c4ca0'); glow.addColorStop(1, '#ff792600'); c.fillStyle = glow; c.fillRect(p.x - p.size, p.y - p.size, p.size * 2, p.size * 2); c.restore(); } else { c.globalAlpha = clamp(p.life / p.maxLife, 0, 1); c.strokeStyle = p.color; c.lineWidth = p.size; c.beginPath(); c.moveTo(p.x, p.y); c.lineTo(p.x - p.vx * .025, p.y - p.vy * .025); c.stroke(); c.globalAlpha = 1; } } c.globalAlpha = 1;
@@ -6593,12 +6783,13 @@ function generateMissionMap(seed, number, blueprint = null) {
 function createState(){
   const $=id=>document.getElementById(id);
   const canvas=$('game'),arena=$('arena'),overlay=$('overlay'),dialog=$('settings-dialog');
-  const panels=['intro-panel','pause-panel','over-panel','upgrade-panel'];
-  const defaults={volume:.6,muted:false,music:true,shake:!matchMedia('(prefers-reduced-motion: reduce)').matches,effects:true,difficulty:'normal',language:'en'};
+  const panels=['intro-panel','pause-panel','over-panel','boss-debrief-panel','upgrade-panel'];
+  const defaults={volume:.6,musicVolume:.35,muted:false,music:true,shake:!matchMedia('(prefers-reduced-motion: reduce)').matches,effects:true,difficulty:'normal',language:'en'};
   const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback;}catch{return fallback;}};
   const stored=read('blackout.settings',{}),settings={...defaults};
   for(const key of ['muted','music','shake','effects'])if(typeof stored?.[key]==='boolean')settings[key]=stored[key];
   if(typeof stored?.volume==='number')settings.volume=clamp(stored.volume,0,1);
+  if(Number.isFinite(stored?.musicVolume))settings.musicVolume=clamp(stored.musicVolume,0,1);
   if(['easy','normal','hard'].includes(stored?.difficulty))settings.difficulty=stored.difficulty;
   if(languages[stored?.language])settings.language=stored.language;
   setLocale(settings.language);
@@ -6608,7 +6799,7 @@ function createState(){
   const bestValue=read('blackout.best',0);
   const g={world:{width:1600,height:900},viewport:{width:1600,height:900},state:'ready',mode:'operation',mission:null,pointer,touch:matchMedia('(pointer:coarse)').matches,enemies:[],bullets:[],particles:[],pickups:[],explosions:[],deathBursts:[],warnings:[],floaters:[],decals:[],props:[],treadMarks:[],wreckSmoke:[],cannonTracersEnabled:true,time:0,visualTime:0,shake:0,wave:1,score:0,kills:0,best:typeof bestValue==='number'&&Number.isFinite(bestValue)?Math.max(0,bestValue):0,combo:0,comboTimer:0,spawnRemaining:0,spawnTimer:0,waveWait:-1,bannerTime:0,hudTimer:0,testRange:null,camera:{x:0,y:0,zoom:1},map:mapForWave(1)};
   const runtime={$,canvas,arena,overlay,dialog,panels,settings,read,write,saveSettings:()=>write('blackout.settings',settings),sound,renderer,keys,pointer,g,selectedMode:'operation',pad:(n,length=6)=>String(Math.floor(n)).padStart(length,'0'),clock:value=>`${String(Math.floor(value/60)).padStart(2,'0')}:${String(Math.floor(value%60)).padStart(2,'0')}`,t,upgrades:{},choices:[],joystick:{x:0,y:0,id:null},firePointer:null,gamePointer:null,lastTime:0,settingsPaused:false,starting:false};
-  function newPlayer(){return{x:g.world.width*.43,y:g.world.height*.52,vx:0,vy:0,angle:-Math.PI/2,cannonAngle:-Math.PI/2,bank:0,pitch:0,health:100,maxHealth:100,cooldown:0,heat:0,overheated:false,invulnerable:0,dashTime:0,dashCooldown:0,flareCooldown:0,lowHealthAlarm:false,missileAlarm:0,rockets:3,maxRockets:3,rocketTimer:0,rocketCooldown:0,rocketSide:-1,muzzle:0,cannonShotIndex:0};}
+  function newPlayer(){return{x:g.world.width*.43,y:g.world.height*.52,vx:0,vy:0,angle:-Math.PI/2,cannonAngle:-Math.PI/2,bank:0,pitch:0,health:100,maxHealth:100,cooldown:0,heat:0,overheated:false,invulnerable:0,shieldTime:0,rapidFireTime:0,pickupTargets:[],dashTime:0,dashCooldown:0,flareCooldown:0,lowHealthAlarm:false,missileAlarm:0,rockets:3,maxRockets:3,rocketTimer:0,rocketCooldown:0,rocketSide:-1,muzzle:0,cannonShotIndex:0};}
   function readTestRange(){const enemy=$('test-enemy').value,validEnemy=Object.hasOwn(ENEMIES,enemy)||enemy==='commander'?enemy:'tank';const number=(id,fallback,min,max)=>clamp(Number($(`test-${id}`).value)||fallback,min,max);return {enemy:validEnemy,interval:number('interval',1,.2,5),maxActive:number('max-active',3,1,20),health:number('health',1,.25,5),distance:number('distance',350,120,700),upgrades:{damage:number('damage',0,0,4),fireRate:number('fire-rate',0,0,4),armor:number('armor',0,0,4),engine:number('engine',0,0,3),rockets:number('rockets',0,0,3)}};}
   function applyStartingUpgrades(){const p=g.player;p.maxHealth+=25*(runtime.upgrades.armor||0);p.health=p.maxHealth;p.maxRockets+=runtime.upgrades.rockets||0;p.rockets=p.maxRockets;}
   g.player=newPlayer();
@@ -6652,7 +6843,7 @@ function createState(){
       const best=read(mode==='missions'?'blackout.missions.best':'blackout.best',0);
       g.best=typeof best==='number'&&Number.isFinite(best)?Math.max(0,best):0;
       if(mode==='missions')g.missionSeed=Math.floor(Math.random()*4294967296);
-      g.player=newPlayer();runtime.upgrades=g.testRange?{...g.testRange.upgrades}:{};applyStartingUpgrades();for(const key of ['enemies','bullets','particles','pickups','explosions','deathBursts','warnings','floaters','decals','props','treadMarks','wreckSmoke'])g[key]=[];g.time=0;g.wave=0;g.score=0;g.kills=0;g.combo=0;g.comboTimer=0;g.shake=0;g.waveWait=-1;g.specialBossPending=false;pointer.x=g.player.x;pointer.y=g.player.y-150;pointer.screenX=null;pointer.screenY=null;runtime.updateCamera(0,true);runtime.startStatisticsRun();setState('playing');if(g.testRange){g.wave=1;g.plan=wavePlan(1,settings.difficulty);g.spawnRemaining=0;g.spawnTimer=0;g.map=mapForWave(1);renderer.setMap(g.map);runtime.buildProps();renderer.mapLabel=t(`map.${g.map.layout}`);$('sector-name').textContent=renderer.mapLabel;$('wave').innerHTML='TEST RANGE';sound.setMusicScene('waves');}else runtime.nextWave();runtime.updateHud();canvas.focus({preventScroll:true});
+      g.player=newPlayer();runtime.upgrades=g.testRange?{...g.testRange.upgrades}:{};applyStartingUpgrades();for(const key of ['enemies','bullets','particles','pickups','explosions','deathBursts','warnings','floaters','decals','props','treadMarks','wreckSmoke'])g[key]=[];g.time=0;g.wave=0;g.score=0;g.kills=0;g.combo=0;g.comboTimer=0;g.shake=0;g.waveWait=-1;g.specialBossPending=false;g.bossDefeated=false;pointer.x=g.player.x;pointer.y=g.player.y-150;pointer.screenX=null;pointer.screenY=null;runtime.updateCamera(0,true);runtime.startStatisticsRun();setState('playing');if(g.testRange){g.wave=1;g.plan=wavePlan(1,settings.difficulty);g.spawnRemaining=0;g.spawnTimer=0;g.map=mapForWave(1);renderer.setMap(g.map);runtime.buildProps();renderer.mapLabel=t(`map.${g.map.layout}`);$('sector-name').textContent=renderer.mapLabel;$('wave').innerHTML='TEST RANGE';sound.setMusicScene('waves',g.map.tiles?.biome??g.map.layout);}else runtime.nextWave();runtime.updateHud();canvas.focus({preventScroll:true});
     }finally{runtime.starting=false;}
   }
   function applyLanguage(){setLocale(settings.language);document.documentElement.lang=settings.language;document.querySelectorAll('[data-i18n]').forEach(element=>{element.innerHTML=t(element.dataset.i18n);});document.querySelectorAll('[data-i18n-aria]').forEach(element=>element.setAttribute('aria-label',t(element.dataset.i18nAria)));document.querySelectorAll('[data-difficulty]').forEach(button=>{button.textContent=t(`difficulty.${button.dataset.difficulty}`);});$('language').value=settings.language;$('language').setAttribute('aria-label',t('nav.language'));$('settings-open').setAttribute('aria-label',t('settings.label'));$('settings-open').title=t('settings.label');$('fullscreen').setAttribute('aria-label',t('settings.fullscreen'));$('fullscreen').title=t('settings.fullscreen');$('fullscreen-exit').textContent=t('frame.exit');$('sound-toggle').title=`${t(settings.muted?'nav.soundOn':'nav.soundOff')} (M)`;renderer.mapLabel=g.mission?.name??t(g.mode==='missions'?'sortie.bridge':`map.${g.map.layout}`);$('sector-name').textContent=renderer.mapLabel;updateStateText();runtime.updateSettingsUI();runtime.updateHud();}
@@ -6906,7 +7097,7 @@ function nextWave(){
   announce(t(boss?'wave.bossTag':'wave.enemyTag'),t(boss?'wave.bossTitle':'wave.title',{wave:pad(g.wave,2)}),`${renderer.mapLabel} · ${t(boss?'wave.bossNote':g.wave===1?'wave.firstNote':'wave.note')}`,3.2);
   sound.play(boss?'alert':'wave');
   if(boss)runtime.spawnEnemy('boss');
-  sound.setMusicScene(boss?'boss':'waves');
+  sound.setMusicScene(boss?'boss':'waves',g.map.tiles?.biome??g.map.layout);
 }
 function updateWaveSpawns(dt){
   if(g.spawnRemaining<=0)return;
@@ -7022,7 +7213,7 @@ function createMissions(runtime) {
     $('sector-name').textContent = renderer.mapLabel;
     runtime.startStatisticsWave();
     runtime.announce(t('sortie.label'), g.mission.name ?? t('sortie.title', { number: pad(number, 2) }), t('sortie.brief', { seconds: blueprint.objectives[1].seconds }), 4);
-    sound.play('wave'); sound.setMusicScene('waves');
+    sound.play('wave'); sound.setMusicScene('waves',map.tiles?.biome??map.layout);
   }
 
   function missionSpawnPoint(radius) {
@@ -7134,8 +7325,8 @@ function gun(){
   const p=g.player,w=WEAPONS.gun,a=p.cannonAngle+(Math.random()-.5)*w.spread,speed=w.speed;
   p.cannonShotIndex=((p.cannonShotIndex||0)+1)%5;
   g.bullets.push({x:p.x+Math.cos(a)*39,y:p.y+Math.sin(a)*39,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,life:w.life,friendly:true,damage:w.damage+(runtime.upgrades.damage||0)*w.damagePerUpgrade,kind:'gun',tracer:g.cannonTracersEnabled!==false&&p.cannonShotIndex===0});
-  p.cooldown=w.cooldown*Math.pow(w.cooldownUpgradeFactor,runtime.upgrades.fireRate||0);p.muzzle=w.muzzleTime;p.muzzleSmoke=WEAPON_MUZZLE_TIME;
-  p.heat=Math.min(1,p.heat+w.heatPerShot);
+  p.cooldown=w.cooldown*Math.pow(w.cooldownUpgradeFactor,runtime.upgrades.fireRate||0)/(p.rapidFireTime>0?POWERUPS.rapidFire.fireRate:1);p.muzzle=w.muzzleTime;p.muzzleSmoke=WEAPON_MUZZLE_TIME;
+  p.heat=Math.min(1,p.heat+w.heatPerShot*(p.rapidFireTime>0?POWERUPS.rapidFire.heat:1));
   if(p.heat>=1){p.overheated=true;float(t('heat.cooling'),p.x,p.y-55,'#ffb586',true);}
   sound.play('shot',(p.x-g.camera.x)*g.camera.zoom/g.viewport.width*1.4-.7);
   emitMuzzleFume();
@@ -7197,6 +7388,7 @@ function hitEnemy(e,damage,source='other',origin){
     }
   }
   if(e.health<=0){
+    if(e.type==='boss'||e.specialBoss)g.bossDefeated=true;
     delete e.aaMuzzle;delete e.launchIgnition;delete e.weaponMuzzle;delete e.commanderMuzzle;
     g.kills++;g.combo=g.comboTimer>0?g.combo+1:1;g.comboTimer=4;
     runtime.recordStatistics('kill',e.specialBoss?'commander':e.type);
@@ -7228,11 +7420,11 @@ function hitEnemy(e,damage,source='other',origin){
       const smoke={x:e.x,y:e.y,life:WRECK_SMOKE_TIME,timer:0,wreck};
       g.wreckSmoke.push(smoke);runtime.emitWreckSmoke(smoke);
     }
-    if(!g.testRange&&(g.kills%4===0||e.type==='boss'))g.pickups.push({x:clamp(e.x,40,g.world.width-40),y:clamp(e.y,120,g.world.height-60),life:25});
+    runtime.dropPowerup(e,e.type==='boss'?POWERUP_DROPS.boss:POWERUP_DROPS.enemy);
   }else sound.play('hit',{position:{x:e.x,y:e.y}});
 }
 function damagePlayer(amount,source='other'){
-  const p=g.player;if(p.invulnerable>0||g.state!=='playing')return;
+  const p=g.player;if(p.invulnerable>0||p.shieldTime>0||g.state!=='playing')return;
   const previousHealth=p.health;
   p.health=Math.max(0,p.health-amount*g.plan.damage);p.invulnerable=.65;g.shake=10;g.combo=0;g.comboTimer=0;
   runtime.recordStatisticsDamage(previousHealth-p.health);
@@ -7261,6 +7453,7 @@ function damageProp(prop,damage){
     g.wreckSmoke.push(smoke);runtime.emitWreckSmoke(smoke);
   }
   if(definition.statistic)runtime.recordStatistics(definition.statistic);
+  if(definition.statistic==='cratesDestroyed')runtime.dropPowerup(prop,POWERUP_DROPS.crate);
   if(prop.hostile){const points=awardScore(prop.points);float(`+${points}`,prop.x,prop.y-20,'#e0efa6');}
   const fuel=definition.destructionEffect==='fuel';
   if(fuel)runtime.fuelExplosion(prop,definition.explosionRadius??prop.radius*2);
@@ -7397,6 +7590,7 @@ function emitHelicopterFume(dt){
 function update(dt){
   const p=g.player,W=g.world.width,H=g.world.height;g.time+=dt;g.shake=Math.max(0,g.shake-dt*35);
   runtime.updateStatistics(dt);
+  p.shieldTime=Math.max(0,p.shieldTime-dt);p.rapidFireTime=Math.max(0,p.rapidFireTime-dt);
   p.cooldown-=dt;p.invulnerable-=dt;p.dashTime-=dt;p.dashCooldown=Math.max(0,p.dashCooldown-dt);p.flareCooldown=Math.max(0,p.flareCooldown-dt);p.missileAlarm-=dt;p.rocketCooldown-=dt;p.muzzle-=dt;p.muzzleSmoke=Math.max(0,(p.muzzleSmoke||0)-dt);
   const move=movement(),speed=270*Math.pow(1.12,runtime.upgrades.engine||0),response=1-Math.exp(-(Math.hypot(move.x,move.y)>.01?PLAYER_ACCELERATION:PLAYER_DECELERATION)*dt);
   if(p.dashTime<=0){p.vx+=(move.x*speed-p.vx)*response;p.vy+=(move.y*speed-p.vy)*response;}
@@ -7500,12 +7694,7 @@ function update(dt){
     if(warning.life<=0){runtime.flakBurst(warning.x,warning.y);if(distance(warning,p)<warning.radius+17)damagePlayer(warning.damage);if(g.state!=='playing')return;}
   }
   g.warnings=g.warnings.filter(warning=>warning.life>0);
-  g.pickups=g.pickups.filter(item=>{
-    item.life-=dt;const d=distance(item,p);
-    if(d<90&&p.health<p.maxHealth){item.x+=(p.x-item.x)*dt*4;item.y+=(p.y-item.y)*dt*4;}
-    if(d<28&&p.health<p.maxHealth){runtime.recordStatistics('powerupsCollected');p.health=Math.min(p.maxHealth,p.health+30);float(`+30 ${t('upgrade.repair.detail')}`,p.x,p.y-45);burst(item.x,item.y,'#dbea9b',15);sound.play('pickup');return false;}
-    return item.life>0;
-  });
+  runtime.updatePowerups(dt,move);
   const areaCleared=!g.spawnRemaining&&!g.enemies.length&&!g.warnings.length;
   if(g.mission)runtime.updateMission(dt,areaCleared);
   if(!g.testRange&&(!g.mission||g.mission.stage==='complete')&&areaCleared){
@@ -7514,7 +7703,7 @@ function update(dt){
       runtime.spawnEnemy('commander');sound.play('alert');sound.setMusicScene('boss');
       runtime.announce(t('wave.bossTag'),t('wave.commanderTitle'),t('wave.commanderNote'),4);
     }else if(g.waveWait<0){g.waveWait=g.decals.some(d=>d.specialBoss)?Math.max(1.4,...g.deathBursts.map(b=>b.delay+b.life)):1.4;g.bullets=g.bullets.filter(b=>b.friendly);const points=awardScore(g.wave*100);float(t(g.mission?'sortie.cleared':'wave.cleared',{score:points}),p.x,p.y-65,'#e5f1ac',true);}
-    else{g.waveWait-=dt;if(g.waveWait<=0){runtime.showUpgrades();return;}}
+    else{g.waveWait-=dt;if(g.waveWait<=0){runtime.completeWave();return;}}
   }
   g.comboTimer-=dt;if(g.comboTimer<=0)g.combo=0;
   if(g.bannerTime>0){g.bannerTime-=dt;if(g.bannerTime<=0)$('announcement').classList.remove('visible');}
@@ -7571,12 +7760,38 @@ function createUpgrades(runtime) {
     $('heat-meter').setAttribute('aria-valuetext', p.overheated ? t('heat.cooling') : `${Math.round(p.heat * 100)}%`);
     $('touch-dash').disabled = p.dashCooldown > 0; $('touch-rocket').disabled = p.rockets === 0;
     $('touch-flare').hidden = settings.difficulty !== 'hard'; $('touch-flare').disabled = p.flareCooldown > 0;
+    const hooked = p.pickupTargets.filter(item => g.pickups.includes(item));
+    $('pickup-status').hidden = hooked.length === 0;
+    if (hooked.length) $('pickup-status').textContent = hooked.map(item => t('powerup.hook', {
+      name: t(`powerup.${item.type}`),
+      status: !canUsePowerup(item, p) ? t('powerup.waiting') : item.pickupProgress > 0 ? `${Math.round(item.pickupProgress * 100)}%` : t('powerup.holdStill')
+    })).join(' | ');
+    $('pickup-hud').hidden = hooked.length === 0;
+    const shieldActive = p.shieldTime > 0 && p.health > 0, rapidFireActive = p.rapidFireTime > 0 && p.health > 0;
+    $('shield-status').hidden = !shieldActive;
+    $('shield-timer').textContent = `${p.shieldTime.toFixed(1)} s`;
+    $('shield-duration-fill').style.width = `${clamp(p.shieldTime / POWERUPS.shield.duration, 0, 1) * 100}%`;
+    $('rapid-fire-status').hidden = !rapidFireActive;
+    $('rapid-fire-timer').textContent = `${p.rapidFireTime.toFixed(1)} s`;
+    $('rapid-fire-duration-fill').style.width = `${clamp(p.rapidFireTime / POWERUPS.rapidFire.duration, 0, 1) * 100}%`;
+    $('powerup-empty').hidden = shieldActive || rapidFireActive;
     $('combo').hidden = multiplier < 2; $('combo-value').textContent = `×${multiplier}`;
     const boss = g.enemies.find(e => e.type === 'boss'); $('boss-hud').hidden = !boss || g.state === 'over';
     if (boss) { $('boss-fill').style.width = `${clamp(boss.health / boss.maxHealth * 100, 0, 100)}%`; $('boss-label').textContent = t(boss.specialBoss ? 'hud.commander' : 'hud.boss'); }
   }
-  function showUpgrades() {
+  function completeWave() {
     runtime.completeStatisticsWave();
+    const debrief = g.bossDefeated && !g.mission && !g.testRange;
+    g.bossDefeated = false;
+    if (debrief) {
+      runtime.renderRunStatistics();
+      $('boss-debrief-values').scrollTop = 0;
+      runtime.setState('debrief', 'boss-debrief-panel');
+      runtime.focusPanel('boss-debrief-continue');
+      runtime.updateHud();
+    } else showUpgrades();
+  }
+  function showUpgrades() {
     g.bullets = []; g.bannerTime = 0; $('announcement').classList.remove('visible');
     const available = UPGRADES.filter(u => (runtime.upgrades[u.id] || 0) < u.max && (u.id !== 'repair' || g.player.health < g.player.maxHealth * .8));
     runtime.choices = available.map(value => ({ value, sort: Math.random() })).sort((a, b) => a.sort - b.sort).slice(0, 3).map(item => item.value);
@@ -7626,7 +7841,10 @@ function createUpgrades(runtime) {
     updatePilotLabel();
     runtime.renderBadges?.();
     runtime.renderHallScores?.();
-    $('volume').value = settings.volume * 100; $('volume-value').textContent = `${Math.round(settings.volume * 100)}%`;
+    if (g.state === 'debrief') runtime.renderRunStatistics();
+    for (const [id, key] of [['volume', 'volume'], ['music-volume', 'musicVolume']]) {
+      $(id).value = settings[key] * 100; $(`${id}-value`).textContent = `${Math.round(settings[key] * 100)}%`;
+    }
     ['music', 'shake', 'effects'].forEach(id => $(id).checked = settings[id]);
     $('sound-toggle').setAttribute('aria-pressed', String(settings.muted)); $('sound-toggle').setAttribute('aria-label', t(settings.muted ? 'nav.soundOn' : 'nav.soundOff')); $('sound-toggle').title = `${t(settings.muted ? 'nav.soundOn' : 'nav.soundOff')} (M)`;
     document.querySelectorAll('[data-difficulty]').forEach(button => {
@@ -7655,7 +7873,7 @@ function createUpgrades(runtime) {
     sound.init();
   }
   function closeSettings() { dialog.close(); if (runtime.settingsPaused) { runtime.settingsPaused = false; runtime.resume(); } }
-  return { updateHud, showUpgrades, selectUpgrade, pause, resume, endGame, updateSettingsUI, updatePilotLabel, toggleMute, openSettings, closeSettings };
+  return { updateHud, completeWave, showUpgrades, selectUpgrade, pause, resume, endGame, updateSettingsUI, updatePilotLabel, toggleMute, openSettings, closeSettings };
 }
 
 // game/input.js
@@ -7665,7 +7883,8 @@ function createInput(runtime) {
   $('settings-open').addEventListener('click', runtime.openSettings); $('settings-close').addEventListener('click', runtime.closeSettings); $('settings-done').addEventListener('click', runtime.closeSettings);
   $('help-open').addEventListener('click', () => runtime.openSettings('help')); $('help-done').addEventListener('click', runtime.closeSettings);
   dialog.addEventListener('cancel', event => { event.preventDefault(); runtime.closeSettings(); });
-  $('volume').addEventListener('input', event => { settings.volume = event.target.value / 100; sound.init(); sound.configure(); runtime.saveSettings(); runtime.updateSettingsUI(); });
+  for (const [id, key] of [['volume', 'volume'], ['music-volume', 'musicVolume']])
+    $(id).addEventListener('input', event => { settings[key] = event.target.value / 100; sound.init(); sound.configure(); runtime.saveSettings(); runtime.updateSettingsUI(); });
   for (const id of ['music', 'shake', 'effects']) $(id).addEventListener('change', () => { settings[id] = $(id).checked; sound.configure(); runtime.saveSettings(); if (id === 'effects') runtime.resize(); });
   $('sound-toggle').addEventListener('click', runtime.toggleMute);
   $('fullscreen').addEventListener('click', async () => {
@@ -7688,6 +7907,7 @@ function createInput(runtime) {
   $('test-range-close').addEventListener('click', () => { $('test-range').hidden = true; $('start').hidden = false; $('intro-panel').querySelector('.intro-note').hidden = false; runtime.updateSettingsUI(); });
   $('test-range-start').addEventListener('click', () => runtime.start('test'));
   $('resume').addEventListener('click', runtime.resume); $('pause').addEventListener('click', runtime.pause);
+  $('boss-debrief-continue').addEventListener('click', () => { if (g.state === 'debrief' && !dialog.open) runtime.showUpgrades(); });
   window.addEventListener('keydown', event => {
     if (dialog.open || /^(INPUT|TEXTAREA|SELECT)$/.test(event.target.tagName)) return;
     const code = event.code;
@@ -8096,6 +8316,31 @@ function createStatistics(runtime) {
         }
         return result;
     }
+    function renderStatisticsValues(list, result, kills, scoreLabel = 'statistics.score') {
+        list.replaceChildren();
+        for (const [key, value] of Object.entries(result)) {
+            const label = document.createElement('dt'), number = document.createElement('dd');
+            label.textContent = t(key === 'score' ? scoreLabel : `statistics.${key}`);
+            number.textContent = key === 'flightTime' ? runtime.clock(value) : value.toLocaleString(settings.language, { maximumFractionDigits: 1 });
+            list.append(label, number);
+        }
+        for (const type of STATISTICS_ENEMIES) {
+            const label = document.createElement('dt'), number = document.createElement('dd');
+            label.textContent = `${t('statistics.kills')} / ${type.toUpperCase()}`;
+            number.textContent = (kills[type] ?? 0).toLocaleString(settings.language);
+            list.append(label, number);
+        }
+    }
+    function renderRunStatistics() {
+        if (!active) throw new Error('No active run for boss debrief');
+        const result = {
+            score: active.score, highestWave: active.highestWave,
+            kills: Object.values(active.kills).reduce((sum, value) => sum + value, 0),
+            lowestHealthPercent: active.lowestHealthPercent
+        };
+        for (const key of [...STATISTICS_METRICS, ...STATISTICS_MAXIMA]) result[key] = active[key];
+        renderStatisticsValues($('boss-debrief-values'), result, active.kills, 'panel.score');
+    }
     function renderStatistics() {
         runtime.updateBadgeAccount(account?.id ?? null);
         runtime.updatePilotLabel();
@@ -8114,20 +8359,10 @@ function createStatistics(runtime) {
         $('statistics-signout').disabled = locked || syncing;
         $('statistics-sync').disabled = syncing;
         $('account-anonymous').disabled = authenticating || Boolean(active);
-        const result = totals(), list = $('statistics-values');
-        list.replaceChildren();
-        for (const [key, value] of Object.entries(result)) {
-            const label = document.createElement('dt'), number = document.createElement('dd');
-            label.textContent = t(`statistics.${key}`);
-            number.textContent = key === 'flightTime' ? runtime.clock(value) : value.toLocaleString(settings.language, { maximumFractionDigits: 1 });
-            list.append(label, number);
-        }
-        for (const type of STATISTICS_ENEMIES) {
-            const label = document.createElement('dt'), number = document.createElement('dd');
-            label.textContent = `${t('statistics.kills')} / ${type.toUpperCase()}`;
-            number.textContent = profile().runs.reduce((sum, run) => sum + (run.kills[type] ?? 0), 0).toLocaleString(settings.language);
-            list.append(label, number);
-        }
+        const kills = Object.fromEntries(STATISTICS_ENEMIES.map(type => [
+            type, profile().runs.reduce((sum, run) => sum + (run.kills[type] ?? 0), 0)
+        ]));
+        renderStatisticsValues($('statistics-values'), totals(), kills);
     }
     async function request(path, options = {}) {
         const controller = new AbortController(), timeout = setTimeout(() => controller.abort(), 8000);
@@ -8355,13 +8590,14 @@ function createStatistics(runtime) {
     });
     window.addEventListener('pagehide', () => checkpoint());
     window.addEventListener('online', () => void syncStatistics());
-    return { statisticsApiUrl: api, syncStatistics, startStatisticsRun, endStatisticsRun, startStatisticsWave, completeStatisticsWave, recordStatistics, recordStatisticsDamage, updateStatistics, renderStatistics, ensurePlayerIdentity, initializePlayerSession };
+    return { statisticsApiUrl: api, syncStatistics, startStatisticsRun, endStatisticsRun, startStatisticsWave, completeStatisticsWave, recordStatistics, recordStatisticsDamage, updateStatistics, renderStatistics, renderRunStatistics, ensurePlayerIdentity, initializePlayerSession };
 }
 
 // game.js
 
 const runtime=createState();
 Object.assign(runtime, createEntities(runtime));
+Object.assign(runtime, createPowerups(runtime));
 Object.assign(runtime, createWaves(runtime));
 Object.assign(runtime, createMissions(runtime));
 Object.assign(runtime, createLoop(runtime));

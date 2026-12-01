@@ -114,11 +114,28 @@ Additional desert landmarks include abandoned two-bay garages with fuel drums an
 | Mute | M | Speaker button |
 | Choose an upgrade | Click / 1, 2, 3 | Tap a card |
 
-Rockets accelerate after launch and recharge individually. The machine gun heats with each shot; release fire to cool it, or wait three seconds for a fully overheated gun to cool before it can fire again. Faster firing upgrades build heat faster. The helicopter coasts briefly when movement is released, while dash briefly prevents damage. Green field supplies repair 30 hull points. Consecutive kills raise the score multiplier up to ×5. Each cleared wave awards bonus points and a choice of upgrades. The battlefield rotates through desert, valley, and red-zone sectors each wave; every fifth wave includes a boss.
+Rockets accelerate after launch and recharge individually. The machine gun heats with each shot; release fire to cool it, or wait three seconds for a fully overheated gun to cool before it can fire again. Faster firing upgrades build heat faster. The helicopter coasts briefly when movement is released, while dash briefly prevents damage. Battlefield supplies require hook retrieval (below). Consecutive kills raise the score multiplier up to ×5. Each cleared wave awards bonus points and a choice of upgrades. The battlefield rotates through desert, valley, and red-zone sectors each wave; every fifth wave includes a boss.
 
 Choose Çaylak, Pilot, or As before a new run. Sound volume, music, screen shake, effects quality, difficulty, and your best score are saved locally when browser storage is available. Switching tabs automatically pauses the action. Reduced-motion preferences disable the tracking camera and screen shake by default.
 
 Smoke uses cached 64×64 gradient puffs (four palettes, three stable shapes). Missile exhaust is emitted from the nozzle every 12 world units, or 24 with low effects or reduced motion; player missiles leave no exhaust before ignition. Emission is capped at 24 puffs per missile update and shares the 650-particle (180 with low effects) budget, so exceptionally long steps or a full budget can leave gaps.
+
+## Boss debrief
+
+After every boss wave is cleared, including regular bosses and major commanders, a debrief shows statistics for the current Wave run rather than lifetime totals. It includes the completed boss wave, score, flight time, kills by type, damage, supplies and weapon usage. Gameplay and timed effects stay paused until **Continue to upgrades**, then normal upgrade selection resumes. The debrief does not end the run or affect Missions and Test Range, which remain excluded from run statistics.
+
+## Battlefield power-ups
+
+Defeated enemies have a 15% drop chance, destroyed crates 35%, and bosses always drop one pickup. Each of the four types is equally likely. Drops last 25 seconds; Test Range drops remain disabled.
+
+| Pickup | Effect |
+| --- | --- |
+| Green cross | Repairs up to 30 hull points. |
+| Orange rocket | Refills the current rocket capacity without changing permanent upgrades. |
+| Blue shield | Blocks all damage for 5 seconds. |
+| Purple ammunition | Fires 50% faster with half the heat per shot for 10 seconds, multiplying permanent fire-rate upgrades. |
+
+Within 120 world units, automatic harpoons hook the nearest usable pickups, up to three at once. Each travels with the helicopter as a separate swinging underslung load; flying away or dashing does not release them, and their expiry timers pause while carried. After each hook extends, release movement and hover nearly still for one continuous second to activate its pickup; firing and aiming are allowed. Each load has independent hook and activation progress, so usable cargo can activate together. Movement or dashing resets activation progress without dropping the cargo. Full-health repairs and full-rack rocket refills are not acquired; if a carried pickup becomes unnecessary, it stays attached until needed. The cables, progress rings and lower HUD show each hook's activation state. The toolbar above the battlefield shows active shield and rapid-fire effects with remaining seconds and shrinking duration bars, replacing the former live-feed aircraft label; repairs and rocket refills apply instantly. Repeat temporary pickups refresh their duration rather than stacking; different effects can coexist. Buffs, cargo motion and activation freeze during pauses and upgrade selection, survive Wave changes, and reset on a new run. Tune values in `game/powerups.js`, then rebuild.
 
 ## Wave tuning
 
@@ -166,7 +183,11 @@ Edit `weapons.csv` the same way as `enemies.csv` and run `npm run build`; the bu
 
 ## Music tracks
 
-The soundtrack switches between menu, wave-combat, and boss music using the MP3 tracks in `sound/`. Missing or unsupported tracks fall back to the built-in synthesized scores. Music starts after the first user interaction and follows the music setting and master volume.
+The current soundtrack uses **MP3 (`.mp3`)** files. Edit `audio/music/tracks.json` to change the menu, default wave-combat, boss and biome-specific combat tracks, then run `npm run build`. Paths are relative to the project root. Desert combat uses `audio/music/Desert Front.mp3`; valley and canyon currently use `null`, which selects the default `waves` track. Replace those `null` entries with your new music paths when ready; no JavaScript changes are needed.
+
+The build validates the configuration and referenced files, generates `audio/music/track-data.js`, and embeds it in `blackout.js` so music selection also works offline over `file://`. Commit the JSON, new audio assets and both generated files. Menu and boss music take priority over biome tracks; changing waves without changing the selected audio file does not restart playback. Missing or unsupported tracks at runtime fall back to the built-in synthesized scores. Music starts after the first user interaction and follows the music setting and master volume.
+
+Settings include separate Master volume and Music volume sliders. Music defaults to 35% (previously a fixed 25%); its slider adjusts recorded tracks and synthesized fallback music without changing effects volume. Both levels are saved locally and apply immediately. The music toggle and global mute still override playback volume.
 
 ## Audio library
 

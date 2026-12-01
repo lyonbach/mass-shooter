@@ -157,8 +157,7 @@ button svg,
     gap: 8px
 }
 
-.online i,
-.live-dot {
+.online i {
     width: 5px;
     height: 5px;
     background: var(--lime);
@@ -287,16 +286,57 @@ h1>span:not(.title-dot) {
     color: #b1b99f
 }
 
-.frame-bar>span:first-child {
-    display: flex;
-    align-items: center;
-    gap: 8px
+.frame-bar {
+    height: auto;
+    min-height: 33px;
+    gap: 12px;
+    padding-top: 4px;
+    padding-bottom: 4px
 }
 
-.frame-bar b {
-    color: #5a654b;
-    margin: 0 6px;
-    font-weight: 400
+.powerup-hud {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    flex: 1;
+    min-width: 0;
+    gap: 6px
+}
+
+.powerup-label {
+    color: #a7b295
+}
+
+#powerup-empty {
+    color: #748269
+}
+
+.powerup-indicator {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 8px 7px;
+    background: #172013e8;
+    border: 1px solid currentColor;
+    overflow: hidden;
+    white-space: nowrap
+}
+
+.powerup-indicator b {
+    color: inherit;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums
+}
+
+.powerup-indicator>i {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    height: 2px;
+    width: 100%;
+    background: currentColor;
+    transition: width .1s linear
 }
 
 .feed-right {
@@ -476,6 +516,37 @@ canvas {
     align-items: end;
     pointer-events: none;
     z-index: 2
+}
+
+.pickup-hud {
+    position: absolute;
+    bottom: 100%;
+    left: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+    max-width: 100%;
+    font-size: 8px;
+    line-height: 1.5
+}
+
+.pickup-hud span {
+    padding: 5px 8px;
+    background: #172013e8;
+    border: 1px solid currentColor
+}
+
+#pickup-status {
+    color: #dbea9b
+}
+
+#shield-status {
+    color: #83d7ed
+}
+
+#rapid-fire-status {
+    color: #ecb0ed
 }
 
 .location {
@@ -1668,8 +1739,9 @@ dialog .primary-button {
 
     .frame-bar {
         font-size: 6px;
-        padding: 0 10px;
-        height: 28px
+        padding: 4px 10px;
+        height: auto;
+        min-height: 28px
     }
 
     .feed-right {
@@ -2139,7 +2211,8 @@ dialog .primary-button {
 }
 
 .game-frame:fullscreen .frame-bar {
-    height: 35px;
+    height: auto;
+    min-height: 35px;
     flex-shrink: 0
 }
 
