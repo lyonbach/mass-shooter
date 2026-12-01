@@ -36,6 +36,71 @@ function drawDesertForecourt(c, p, ellipse) {
   desertPropWear(c, p, -64, -102, 128, 132, '#bfae803f');
 }
 
+function drawDesertGarageFloor(c, p, ellipse) {
+  c.fillStyle = '#9b927979'; c.fillRect(-66, -43, 132, 108);
+  c.strokeStyle = '#635b454a'; c.lineWidth = 1;
+  for (const x of [-23, 23]) { c.beginPath(); c.moveTo(x, -42); c.lineTo(x, 64); c.stroke(); }
+  c.beginPath(); c.moveTo(-65, 17); c.lineTo(65, 17); c.stroke();
+  for (const x of [-32, 29]) {
+    ellipse(c, x, 36, 16, 8, '#393b2c38');
+    c.strokeStyle = '#37382b35'; c.lineWidth = 3;
+    for (const side of [-1, 1]) { c.beginPath(); c.moveTo(x + side * 11, 23); c.lineTo(x + side * 11, 59); c.stroke(); }
+  }
+  desertPropWear(c, p, -64, -41, 128, 103, '#d7bd8440');
+}
+
+function drawDesertTruckChassis(c, ellipse) {
+  ellipse(c, -2, 0, 57, 28, '#453a292b');
+  for (const x of [-34, -18, 30]) for (const y of [-20, 15]) {
+    c.fillStyle = '#242821'; c.fillRect(x - 5, y, 11, 7);
+    c.fillStyle = '#4d4a39'; c.fillRect(x - 3, y + 1, 7, 2);
+  }
+  c.fillStyle = '#34362b'; c.fillRect(-44, -15, 87, 30);
+  c.fillStyle = '#63533c'; c.fillRect(-40, -11, 77, 22);
+  c.strokeStyle = '#373a2d'; c.lineWidth = 3;
+  c.beginPath(); c.moveTo(-38, -11); c.lineTo(34, 11); c.moveTo(-38, 11); c.lineTo(34, -11); c.stroke();
+}
+
+const DESERT_WRECK_TRUCK = {
+  health: 6, radius: 54, points: 35, flammable: true, customShadow: true,
+  debrisColor: '#59472e', hitColor: '#b09766',
+  draw(c, p, { flash, damaged, ellipse, path, shadow }) {
+    drawDesertTruckChassis(c, ellipse);
+    c.fillStyle = '#17201638'; c.fillRect(-43 + shadow[0] * .7, -19 + shadow[1] * .7, 87, 38);
+    path(c, [[-44, -17], [9, -17], [7, 16], [-44, 18]], flash ? '#ebd6a1' : '#655e42', '#373b2e');
+    c.fillStyle = '#393c2c'; c.fillRect(-40, -13, 44, 25);
+    c.fillStyle = '#8d7850';
+    for (const y of [-11, -3, 5]) c.fillRect(-39, y, 41, 2);
+    path(c, [[-42, -17], [-31, -23], [-12, -16], [-18, -5], [-38, -8]], '#8b7851', '#514a33');
+    path(c, [[16, -18], [39, -15], [44, -5], [42, 15], [15, 17]], flash ? '#f4dda6' : '#9a774c', '#4b4934');
+    c.fillStyle = '#645638'; c.fillRect(22, -13, 17, 26);
+    path(c, [[28, -11], [39, -9], [40, 8], [28, 10]], '#29362e', '#696d4c');
+    c.strokeStyle = '#a08c62'; c.lineWidth = 1;
+    c.beginPath(); c.moveTo(29, -9); c.lineTo(35, -2); c.lineTo(31, 4); c.lineTo(39, 7); c.stroke();
+    c.fillStyle = '#b7a074'; c.fillRect(19, -14, 3, 25);
+    c.fillStyle = '#3e3b2b'; c.fillRect(42, -8, 3, 16);
+    c.fillStyle = '#a29063'; c.fillRect(42, -12, 3, 3);
+    c.fillStyle = '#332d24'; c.fillRect(43, 10, 5, 5);
+    path(c, [[-6, -6], [8, -9], [14, 9], [0, 12]], '#7f6241', '#3d3b2d');
+    desertPropWear(c, p, -43, -18, 85, 35, '#b9965870');
+    if (damaged) {
+      ellipse(c, 21, 2, 16, 11, '#20271ee0');
+      path(c, [[-24, -10], [-12, -15], [-3, -6], [-16, 4]], '#24291f');
+    }
+  },
+  drawDestroyed(c, p, { ellipse, path }) {
+    drawDesertTruckChassis(c, ellipse);
+    ellipse(c, 0, 0, 53, 26, '#171b1680');
+    path(c, [[-43, -15], [-18, -20], [-9, 8], [-40, 17]], '#4e4934', '#292e23');
+    path(c, [[-9, -13], [11, -8], [6, 14], [-15, 8]], '#6a5638', '#303326');
+    path(c, [[19, -15], [37, -10], [44, 12], [15, 16]], '#56452f', '#292e23');
+    c.fillStyle = '#20271f'; c.fillRect(26, -8, 10, 15);
+    c.strokeStyle = '#88764f'; c.lineWidth = 2;
+    c.beginPath(); c.moveTo(-36, -12); c.lineTo(0, 12); c.moveTo(18, -12); c.lineTo(37, 12); c.stroke();
+    desertPropWear(c, p, -45, -19, 89, 39, '#98805166');
+  }
+};
+
 export const DESERT_PROPS = {
   types: {
     desertFuelPump: {
@@ -135,6 +200,155 @@ export const DESERT_PROPS = {
         desertPropWear(c, p, -53, -23, 106, 53, '#463f2b88');
       }
     },
+    desertGarage: {
+      health: 18, radius: 72, placementRadius: 155, points: 85, flammable: true,
+      customShadow: true, rotateCluster: true, debrisColor: '#79684c', hitColor: '#d3bd8b',
+      cluster: [
+        { type: 'barrel', offset: [-103, 9] },
+        { type: 'barrel', offset: [-104, 34] },
+        { type: 'barrel', offset: [-83, 59] },
+        { type: 'crate', offset: [96, 38] },
+        { type: 'crate', offset: [121, 51] },
+        { type: 'crate', offset: [94, -21], chance: .7 }
+      ],
+      draw(c, p, { flash, damaged, ellipse, path, shadow }) {
+        drawDesertGarageFloor(c, p, ellipse);
+        c.fillStyle = '#1720163a'; c.fillRect(-60 + shadow[0] * 1.5, -37 + shadow[1] * 1.5, 120, 80);
+        c.fillStyle = '#7a684b'; c.fillRect(-60, -37, 120, 79);
+        c.fillStyle = flash ? '#f6e5bb' : '#b5a078'; c.fillRect(-59, -37, 118, 6);
+        c.fillStyle = '#514c36'; c.fillRect(-54, -30, 108, 65);
+        for (const x of [-51, 8]) {
+          c.fillStyle = '#292f25'; c.fillRect(x, -8, 43, 43);
+          c.fillStyle = '#a58a58'; c.fillRect(x + 4, 25, 4, 9); c.fillRect(x + 31, 25, 4, 9);
+          c.fillStyle = '#766341'; c.fillRect(x + 5, 30, 29, 3);
+        }
+        c.fillStyle = flash ? '#ead5a2' : '#c1ab7d';
+        for (const x of [-60, -5, 54]) c.fillRect(x, -30, 6, 72);
+        const roof = c.createLinearGradient(0, -37, 0, 8);
+        roof.addColorStop(0, flash ? '#fff1c8' : '#bdac82'); roof.addColorStop(1, '#786d50');
+        path(c, [[-59, -37], [59, -37], [59, -5], [34, 0], [20, -14], [-4, -5], [-20, 7], [-59, 2]], roof, '#61583f');
+        c.strokeStyle = '#5c543d70'; c.lineWidth = 1;
+        for (let x = -51; x < 58; x += 9) { c.beginPath(); c.moveTo(x, -34); c.lineTo(x, x < -22 ? 0 : -14); c.stroke(); }
+        c.fillStyle = '#8e4834'; c.fillRect(-59, -39, 118, 5);
+        c.fillStyle = '#d1b77d'; c.fillRect(-38, -38, 31, 2);
+        c.strokeStyle = '#353c2d'; c.lineWidth = 5;
+        c.beginPath(); c.moveTo(12, -6); c.lineTo(50, -6); c.moveTo(42, -6); c.lineTo(42, 19); c.stroke();
+        c.strokeStyle = '#b19b69'; c.lineWidth = 1.5;
+        c.beginPath(); c.moveTo(42, -5); c.lineTo(42, 14); c.quadraticCurveTo(36, 22, 33, 15); c.stroke();
+        for (const [x, y] of [[-52, 48], [-40, 55]]) {
+          ellipse(c, x, y, 8, 6, '#2b3026'); ellipse(c, x, y - 1, 4, 3, '#8e805c');
+        }
+        desertPropWear(c, p, -59, -36, 117, 72, '#5e503458');
+        if (damaged) {
+          path(c, [[-57, -22], [-45, -25], [-38, -12], [-48, 0], [-57, -4]], '#353b2c');
+          c.strokeStyle = '#55442e'; c.lineWidth = 2;
+          c.beginPath(); c.moveTo(56, -28); c.lineTo(51, -14); c.lineTo(57, 3); c.stroke();
+        }
+      },
+      drawDestroyed(c, p, { ellipse, path }) {
+        drawDesertGarageFloor(c, p, ellipse);
+        ellipse(c, 0, 4, 64, 44, '#1e241b86');
+        path(c, [[-58, -35], [-14, -34], [-4, -17], [-46, -8]], '#8e805e', '#554e38');
+        path(c, [[-26, 3], [18, -19], [49, 3], [30, 28], [-18, 27]], '#776b4d', '#474734');
+        path(c, [[11, -33], [57, -28], [52, -7], [24, -3]], '#ab956b', '#64553b');
+        c.fillStyle = '#5b5039'; c.fillRect(-60, -27, 8, 64); c.fillRect(54, 6, 6, 34);
+        c.strokeStyle = '#393e2d'; c.lineWidth = 3;
+        c.beginPath(); c.moveTo(-46, 28); c.lineTo(40, -11); c.moveTo(10, -5); c.lineTo(38, 34); c.stroke();
+        path(c, [[-51, 27], [13, 17], [16, 22], [-47, 33]], '#7e4130');
+        desertPropWear(c, p, -62, -36, 123, 80, '#c2a57064');
+      }
+    },
+    desertWreckTruck: DESERT_WRECK_TRUCK,
+    desertConvoy: {
+      ...DESERT_WRECK_TRUCK,
+      placementRadius: 205, rotateCluster: true,
+      cluster: [
+        { type: 'desertWreckTruck', offset: [-118, 31] },
+        { type: 'crate', offset: [-37, 89] },
+        { type: 'crate', offset: [-10, 110] },
+        { type: 'crate', offset: [-68, 109], chance: .7 },
+        { type: 'crate', offset: [68, -48] },
+        { type: 'crate', offset: [98, -38] },
+        { type: 'barrel', offset: [83, 30] },
+        { type: 'barrel', offset: [105, 45] }
+      ]
+    },
+    desertRuinedWall: {
+      health: 5, radius: 31, points: 15, customShadow: true,
+      debrisColor: '#857452', hitColor: '#c4ae7f',
+      draw(c, p, { flash, damaged, ellipse, path, shadow }) {
+        ellipse(c, 0, 3, 35, 15, '#75604424');
+        c.fillStyle = '#17201635'; c.fillRect(-28 + shadow[0] * .8, -8 + shadow[1] * .8, 56, 19);
+        path(c, [[-28, 8], [-28, -5], [-21, -11], [-8, -8], [-3, -14], [10, -12], [13, -4], [27, -7], [28, 8]], flash ? '#f0dcb0' : '#ad9870', '#6e6044');
+        c.fillStyle = '#7a694b'; c.fillRect(-28, 5, 56, 5);
+        c.strokeStyle = '#756345'; c.lineWidth = 1;
+        c.beginPath(); c.moveTo(-26, -1); c.lineTo(25, -1); c.moveTo(-14, -8); c.lineTo(-14, -1); c.moveTo(6, -10); c.lineTo(6, -1); c.moveTo(-3, -1); c.lineTo(-3, 5); c.moveTo(18, -1); c.lineTo(18, 5); c.stroke();
+        for (const [x, y] of [[-25, 16], [20, -17], [9, 15]]) ellipse(c, x, y, 4, 2.5, '#a08b61');
+        desertPropWear(c, p, -26, -10, 52, 18, '#dfc18a65');
+        if (damaged) {
+          path(c, [[-7, -10], [1, -8], [-3, 2], [4, 6], [-8, 6]], '#514c35');
+        }
+      },
+      drawDestroyed(c, p, { ellipse, path }) {
+        ellipse(c, 0, 4, 33, 15, '#4d493147');
+        path(c, [[-29, 8], [-21, -1], [-7, 1], [-10, 10]], '#8a7854');
+        path(c, [[-3, 4], [7, -5], [24, -2], [29, 9], [9, 12]], '#a08a60', '#6b5d41');
+        for (let i = 0; i < 7; i++) ellipse(c, -27 + i * 9, Math.sin(i * 2 + p.id) * 12, 3 + i % 3, 2, '#c1a77a');
+      }
+    },
+    desertRuinedOutpost: {
+      health: 13, radius: 64, placementRadius: 300, points: 65, flammable: true,
+      customShadow: true, rotateCluster: true, debrisColor: '#847354', hitColor: '#cbb587',
+      cluster: [
+        { type: 'desertWatchtower', offset: [177, -60] },
+        { type: 'desertRuinedWall', offset: [-100, -65] },
+        { type: 'desertRuinedWall', offset: [-15, -108] },
+        { type: 'desertRuinedWall', offset: [78, -98] },
+        { type: 'desertRuinedWall', offset: [-100, 72] },
+        { type: 'desertRuinedWall', offset: [0, 108] },
+        { type: 'desertRuinedWall', offset: [105, 80] },
+        { type: 'sandbags', offset: [160, 10] },
+        { type: 'sandbags', offset: [230, 0] },
+        { type: 'crate', offset: [-100, 15] },
+        { type: 'crate', offset: [-127, 0] },
+        { type: 'barrel', offset: [87, 4] },
+        { type: 'barrel', offset: [97, 28] }
+      ],
+      draw(c, p, { flash, damaged, ellipse, path, shadow }) {
+        c.fillStyle = '#b09a6b45'; c.fillRect(-52, -43, 104, 91);
+        c.strokeStyle = '#77654350'; c.lineWidth = 1;
+        for (const x of [-20, 14]) { c.beginPath(); c.moveTo(x, -42); c.lineTo(x, 47); c.stroke(); }
+        c.fillStyle = '#17201638'; c.fillRect(-49 + shadow[0] * 1.2, -40 + shadow[1] * 1.2, 98, 76);
+        const stone = flash ? '#f0dcad' : '#b19b71';
+        path(c, [[-49, 34], [-49, -38], [-9, -38], [-6, -31], [-23, -26], [-26, -5], [-39, 2], [-39, 34]], stone, '#716042');
+        path(c, [[1, -38], [49, -38], [49, 34], [39, 34], [39, 7], [44, 0], [39, -16], [24, -17], [18, -29], [1, -29]], stone, '#716042');
+        c.fillStyle = '#796546'; c.fillRect(-48, 33, 26, 7); c.fillRect(22, 33, 27, 7);
+        path(c, [[-39, -28], [-5, -27], [0, -4], [-17, 9], [-38, 1]], '#747759', '#4f563c');
+        c.strokeStyle = '#a6a077'; c.lineWidth = 1.5;
+        c.beginPath(); c.moveTo(-36, -25); c.lineTo(-5, -8); c.moveTo(-29, -26); c.lineTo(-19, 6); c.stroke();
+        c.fillStyle = '#514d35'; c.fillRect(16, 2, 18, 10);
+        c.fillStyle = '#968255'; c.fillRect(17, 1, 17, 2);
+        c.strokeStyle = '#48513b'; c.lineWidth = 2;
+        c.beginPath(); c.moveTo(32, -25); c.lineTo(32, -53); c.lineTo(43, -47); c.stroke();
+        for (const [x, y] of [[-16, 29], [6, 22], [28, -10], [-28, 17]]) ellipse(c, x, y, 5, 3, '#9d875d');
+        desertPropWear(c, p, -49, -39, 98, 79, '#e0bf8455');
+        if (damaged) {
+          ellipse(c, -16, -8, 18, 11, '#343b2ba8');
+          c.strokeStyle = '#5c4c32'; c.lineWidth = 2;
+          c.beginPath(); c.moveTo(46, -30); c.lineTo(40, -17); c.lineTo(47, -6); c.stroke();
+        }
+      },
+      drawDestroyed(c, p, { ellipse, path }) {
+        c.fillStyle = '#927f5b50'; c.fillRect(-52, -43, 104, 91);
+        ellipse(c, -2, 0, 54, 40, '#1c231b70');
+        path(c, [[-49, 34], [-49, -36], [-24, -35], [-29, -22], [-40, -19], [-39, 34]], '#897453', '#62563c');
+        path(c, [[18, -37], [48, -36], [45, 16], [33, 13], [37, -25], [22, -24]], '#a08961', '#6a5a3f');
+        path(c, [[-31, -16], [-5, -25], [16, 9], [-20, 25]], '#555d42', '#363f2e');
+        c.strokeStyle = '#716748'; c.lineWidth = 3;
+        c.beginPath(); c.moveTo(-24, -21); c.lineTo(20, 31); c.moveTo(-38, 22); c.lineTo(27, -6); c.stroke();
+        for (let i = 0; i < 9; i++) ellipse(c, Math.sin(i * 3.7) * 46, Math.cos(i * 2.4) * 35, 4 + i % 3, 3, '#ad9467');
+      }
+    },
     desertWatchtower: {
       health: 14, radius: 48, placementRadius: 105, points: 75, flammable: true,
       debrisColor: '#66553a', hitColor: '#c6b383', rotateCluster: true, customShadow: true,
@@ -197,7 +411,10 @@ export const DESERT_PROPS = {
     ...SHARED_PROP_PLACEMENT,
     landmarks: [
       { anchor: 'road', type: 'desertFuelCanopy', count: 5 },
-      { anchor: 'compound', type: 'desertWatchtower', count: 1 }
+      { anchor: 'compound', type: 'desertWatchtower', count: 1 },
+      { anchor: 'road', type: 'desertGarage', count: 3 },
+      { anchor: 'road', type: 'desertConvoy', count: 3 },
+      { anchor: 'compound', type: 'desertRuinedOutpost', count: 1 }
     ]
   }
 };
