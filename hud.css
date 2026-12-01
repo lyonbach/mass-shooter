@@ -16,9 +16,10 @@
 .hud-label { font-size: 13px; }
 #game.game-over { filter: grayscale(1); }
 #statistics-auth input { width: 100%; padding: 10px; border: 1px solid #64774a; background: #111b14; color: var(--text); }
-#statistics-values { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 16px; font-size: 12px; }
-#statistics-values dt { overflow-wrap: anywhere; }
-#statistics-values dd { margin: 0; color: var(--lime); text-align: right; }
+#statistics-values, #boss-debrief-values { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 16px; font-size: 12px; }
+#statistics-values dt, #boss-debrief-values dt { overflow-wrap: anywhere; }
+#statistics-values dd, #boss-debrief-values dd { margin: 0; color: var(--lime); text-align: right; }
+#boss-debrief-values { max-width: 520px; max-height: min(300px, 40svh); overflow-y: auto; margin: 20px auto 0; padding: 8px; text-align: left; }
 #over-panel { max-height: 100%; overflow-y: auto; box-sizing: border-box; }
 #intro-panel { max-height: 100%; min-height: 0; overflow-y: auto; }
 #intro-title { overflow-wrap: anywhere; margin: 15px; }

@@ -1,5 +1,6 @@
 import { clamp, UPGRADES, DIFFICULTY_SCORE_MULTIPLIERS } from '../core.js';
 import { GAME_VERSION, GAME_REVISION } from '../version-data.js';
+import { POWERUPS, canUsePowerup } from './powerups.js';
 export function createUpgrades(runtime) {
   const { g, settings, sound, $, dialog, canvas, t, pad, clock, write, saveSettings } = runtime;
   function updatePilotLabel() {
@@ -47,12 +48,38 @@ export function createUpgrades(runtime) {
     $('heat-meter').setAttribute('aria-valuetext', p.overheated ? t('heat.cooling') : `${Math.round(p.heat * 100)}%`);
     $('touch-dash').disabled = p.dashCooldown > 0; $('touch-rocket').disabled = p.rockets === 0;
     $('touch-flare').hidden = settings.difficulty !== 'hard'; $('touch-flare').disabled = p.flareCooldown > 0;
+    const hooked = p.pickupTargets.filter(item => g.pickups.includes(item));
+    $('pickup-status').hidden = hooked.length === 0;
+    if (hooked.length) $('pickup-status').textContent = hooked.map(item => t('powerup.hook', {
+      name: t(`powerup.${item.type}`),
+      status: !canUsePowerup(item, p) ? t('powerup.waiting') : item.pickupProgress > 0 ? `${Math.round(item.pickupProgress * 100)}%` : t('powerup.holdStill')
+    })).join(' | ');
+    $('pickup-hud').hidden = hooked.length === 0;
+    const shieldActive = p.shieldTime > 0 && p.health > 0, rapidFireActive = p.rapidFireTime > 0 && p.health > 0;
+    $('shield-status').hidden = !shieldActive;
+    $('shield-timer').textContent = `${p.shieldTime.toFixed(1)} s`;
+    $('shield-duration-fill').style.width = `${clamp(p.shieldTime / POWERUPS.shield.duration, 0, 1) * 100}%`;
+    $('rapid-fire-status').hidden = !rapidFireActive;
+    $('rapid-fire-timer').textContent = `${p.rapidFireTime.toFixed(1)} s`;
+    $('rapid-fire-duration-fill').style.width = `${clamp(p.rapidFireTime / POWERUPS.rapidFire.duration, 0, 1) * 100}%`;
+    $('powerup-empty').hidden = shieldActive || rapidFireActive;
     $('combo').hidden = multiplier < 2; $('combo-value').textContent = `×${multiplier}`;
     const boss = g.enemies.find(e => e.type === 'boss'); $('boss-hud').hidden = !boss || g.state === 'over';
     if (boss) { $('boss-fill').style.width = `${clamp(boss.health / boss.maxHealth * 100, 0, 100)}%`; $('boss-label').textContent = t(boss.specialBoss ? 'hud.commander' : 'hud.boss'); }
   }
-  function showUpgrades() {
+  function completeWave() {
     runtime.completeStatisticsWave();
+    const debrief = g.bossDefeated && !g.mission && !g.testRange;
+    g.bossDefeated = false;
+    if (debrief) {
+      runtime.renderRunStatistics();
+      $('boss-debrief-values').scrollTop = 0;
+      runtime.setState('debrief', 'boss-debrief-panel');
+      runtime.focusPanel('boss-debrief-continue');
+      runtime.updateHud();
+    } else showUpgrades();
+  }
+  function showUpgrades() {
     g.bullets = []; g.bannerTime = 0; $('announcement').classList.remove('visible');
     const available = UPGRADES.filter(u => (runtime.upgrades[u.id] || 0) < u.max && (u.id !== 'repair' || g.player.health < g.player.maxHealth * .8));
     runtime.choices = available.map(value => ({ value, sort: Math.random() })).sort((a, b) => a.sort - b.sort).slice(0, 3).map(item => item.value);
@@ -102,7 +129,10 @@ export function createUpgrades(runtime) {
     updatePilotLabel();
     runtime.renderBadges?.();
     runtime.renderHallScores?.();
-    $('volume').value = settings.volume * 100; $('volume-value').textContent = `${Math.round(settings.volume * 100)}%`;
+    if (g.state === 'debrief') runtime.renderRunStatistics();
+    for (const [id, key] of [['volume', 'volume'], ['music-volume', 'musicVolume']]) {
+      $(id).value = settings[key] * 100; $(`${id}-value`).textContent = `${Math.round(settings[key] * 100)}%`;
+    }
     ['music', 'shake', 'effects'].forEach(id => $(id).checked = settings[id]);
     $('sound-toggle').setAttribute('aria-pressed', String(settings.muted)); $('sound-toggle').setAttribute('aria-label', t(settings.muted ? 'nav.soundOn' : 'nav.soundOff')); $('sound-toggle').title = `${t(settings.muted ? 'nav.soundOn' : 'nav.soundOff')} (M)`;
     document.querySelectorAll('[data-difficulty]').forEach(button => {
@@ -131,5 +161,5 @@ export function createUpgrades(runtime) {
     sound.init();
   }
   function closeSettings() { dialog.close(); if (runtime.settingsPaused) { runtime.settingsPaused = false; runtime.resume(); } }
-  return { updateHud, showUpgrades, selectUpgrade, pause, resume, endGame, updateSettingsUI, updatePilotLabel, toggleMute, openSettings, closeSettings };
+  return { updateHud, completeWave, showUpgrades, selectUpgrade, pause, resume, endGame, updateSettingsUI, updatePilotLabel, toggleMute, openSettings, closeSettings };
 }

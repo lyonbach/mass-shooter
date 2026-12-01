@@ -27,7 +27,7 @@ function createGame(reducedMotion=false) {
   const localStorage={getItem:key=>storage.get(key)??null,setItem:(key,value)=>storage.set(key,value)};
   class Audio{constructor(){this.scene='menu';this.initializations=0;this.plays=[];this.calls=[];}async init(){this.initializations++;} configure(){} setActive(){} setMusicScene(scene){this.scene=scene;} play(name,...args){this.plays.push(name);this.calls.push({name,args});} update(){}}
   class Renderer{resize(){} setMap(){} draw(){}}
-  const moduleFiles=['game/constants.js','game/state.js','game/entities.js','game/waves.js','game/loop.js','game/combat.js','game/upgrades.js','game/input.js','game.js'];
+  const moduleFiles=['game/constants.js','game/state.js','game/entities.js','game/powerups.js','game/waves.js','game/loop.js','game/combat.js','game/upgrades.js','game/input.js','game.js'];
   const source=moduleFiles.map(file=>readFileSync(new URL(`../${file}`,import.meta.url),'utf8').replace(/^import .*;\n/gm,'').replace(/^export /gm,'')).join('\n');
   const factory=new Function('document','window','localStorage','matchMedia','ResizeObserver','requestAnimationFrame','SoundEngine','Renderer',...Object.keys(core),...Object.keys(i18n),...Object.keys(environment),`${source}\nreturn {g:runtime.g,keys:runtime.keys,settings:runtime.settings,start:runtime.start,pause:runtime.pause,resume:runtime.resume,frame:runtime.frame,update:runtime.update,updateEffects:runtime.updateEffects,spawnEnemy:runtime.spawnEnemy,fireEnemy:runtime.fireEnemy,launchRocket:runtime.launchRocket,dash:runtime.dash,deployFlares:runtime.deployFlares,hitEnemy:runtime.hitEnemy,damageProp:runtime.damageProp,buildProps:runtime.buildProps,damagePlayer:runtime.damagePlayer,showUpgrades:runtime.showUpgrades,selectUpgrade:runtime.selectUpgrade,nextWave:runtime.nextWave,movement:runtime.movement,pointerPosition:runtime.pointerPosition,sound:runtime.sound,getChoices:()=>runtime.choices,getUpgrades:()=>runtime.upgrades};`);
   const game=factory(document,window,localStorage,query=>({matches:reducedMotion&&query.includes('prefers-reduced-motion')}),class{observe(){}},()=>{},Audio,Renderer,...Object.values(core),...Object.values(i18n),...Object.values(environment));
@@ -970,14 +970,14 @@ test('cannon projectiles create one immediate, silent-visual vehicle death and p
   g.enemies=[tank];g.spawnRemaining=0;g.kills=3;
   g.bullets=[{x:tank.x-80,y:tank.y,vx:1000,vy:0,life:1,friendly:true,damage:5,kind:'gun'}];
   game.update(.1);
-  assert.equal(g.kills,4);assert.equal(g.combo,1);assert.equal(g.pickups.length,1);
+  assert.equal(g.kills,4);assert.equal(g.combo,1);const drops=g.pickups.length;
   assert.equal(g.enemies.length,0);assert.ok(g.waveWait>0);
   assert.equal(g.explosions.length,0);assert.equal(g.deathBursts.length,0);assert.equal(g.shake,0);
   assert.equal(g.decals.length,1);assert.equal(g.decals[0].transition,true);assert.ok(g.decals[0].burnTime>0);
   assert.ok(g.particles.some(particle=>particle.persistent));
   assert.deepEqual(game.sound.calls.filter(call=>call.name==='explode').map(call=>call.args),[[{position:{x:tank.x,y:tank.y}}]]);
   const score=g.score;game.hitEnemy(tank,100,'cannon');game.fireEnemy(tank);
-  assert.equal(g.score,score);assert.equal(g.kills,4);assert.equal(g.pickups.length,1);
+  assert.equal(g.score,score);assert.equal(g.kills,4);assert.equal(g.pickups.length,drops);
   assert.equal(game.sound.plays.filter(name=>name==='explode').length,1);
 });
 

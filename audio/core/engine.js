@@ -8,6 +8,7 @@ export class AudioEngine {
         this.voices = new Set();
         this.muted = false;
         this.volume = 1;
+        this.musicVolume = .25;
         this.listener = { x: 0, y: 0, panDistance: 500, maxDistance: Infinity };
     }
 
@@ -28,7 +29,7 @@ export class AudioEngine {
             bus.connect(name === 'rotor' ? this.bus('fx') : this.master);
             this.buses.set(name, bus);
         }
-        this.bus('music').gain.value = 0.25;
+        this.bus('music').gain.value = this.musicVolume;
         this.bus('rotor').gain.value = 0;
         this.noiseBuffer = this.ctx.createBuffer(1, this.ctx.sampleRate * 2, this.ctx.sampleRate);
         const samples = this.noiseBuffer.getChannelData(0);
@@ -43,12 +44,13 @@ export class AudioEngine {
     effect(name) { return this.effects.get(name); }
     play(name, options = {}) { return this.effect(name)?.play(options) ?? null; }
 
-    configure({ muted = this.muted, volume = this.volume, music = true } = {}) {
+    configure({ muted = this.muted, volume = this.volume, music = true, musicVolume = this.musicVolume } = {}) {
         this.muted = Boolean(muted);
         this.volume = Number.isFinite(volume) ? Math.max(0, Math.min(1, volume)) : 1;
+        this.musicVolume = Number.isFinite(musicVolume) ? Math.max(0, Math.min(1, musicVolume)) : this.musicVolume;
         if (!this.ctx) return;
         this.master.gain.setTargetAtTime(this.muted ? 0 : this.volume, this.ctx.currentTime, 0.03);
-        this.bus('music').gain.setTargetAtTime(music ? 0.25 : 0, this.ctx.currentTime, 0.1);
+        this.bus('music').gain.setTargetAtTime(music ? this.musicVolume : 0, this.ctx.currentTime, 0.1);
     }
 
     jitter(param, enabled = true) {

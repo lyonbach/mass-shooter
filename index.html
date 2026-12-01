@@ -73,9 +73,20 @@
             </nav>
         </header>
         <section class="game-frame" aria-label="Blackout battlefield" data-i18n-aria="frame.label">
-            <div class="frame-bar"><span><i class="live-dot"></i> <span data-i18n="frame.live">LIVE FEED</span> <b>/</b>
-                    AH-07
-                    NIGHTHAWK</span>
+            <div class="frame-bar">
+                <div class="powerup-hud" id="powerup-hud" role="group" aria-label="Active power-ups"
+                    data-i18n-aria="powerup.active">
+                    <span class="powerup-label" data-i18n="powerup.active">ACTIVE POWER-UPS</span>
+                    <span id="powerup-empty" data-i18n="powerup.none">NONE</span>
+                    <span class="powerup-indicator" id="shield-status" hidden>
+                        <span data-i18n="powerup.shield">SHIELD</span><b id="shield-timer">0.0 s</b>
+                        <i id="shield-duration-fill" aria-hidden="true"></i>
+                    </span>
+                    <span class="powerup-indicator" id="rapid-fire-status" hidden>
+                        <span data-i18n="powerup.rapidFire">RAPID FIRE</span><b id="rapid-fire-timer">0.0 s</b>
+                        <i id="rapid-fire-duration-fill" aria-hidden="true"></i>
+                    </span>
+                </div>
                 <div class="frame-actions">
                     <span class="feed-right"><span id="feed-status">STANDBY</span></span>
                     <button id="pause" class="icon-button pause-button" aria-label="Pause game" title="Pause (Esc)"
@@ -123,6 +134,9 @@
                     <span id="mission-objective-text"></span><small id="mission-seed"></small>
                 </div>
                 <div class="bottom-hud" id="bottom-hud">
+                    <div class="pickup-hud" id="pickup-hud" hidden>
+                        <span id="pickup-status" hidden></span>
+                    </div>
                     <div class="location"><span class="crosshair-symbol">⌖</span>
                         <div><span data-i18n="hud.base">FORWARD OPERATING BASE</span> <small><span
                                     data-i18n="mission.sector">SECTOR
@@ -281,6 +295,15 @@
                                 SCORES</button>
                         </section>
                     </div>
+                    <div class="panel debrief" id="boss-debrief-panel" hidden>
+                        <span class="panel-kicker" data-i18n="bossDebrief.kicker">CURRENT RUN REPORT</span>
+                        <h2 data-i18n="bossDebrief.title">BOSS <em>DEFEATED.</em></h2>
+                        <p data-i18n="bossDebrief.note">Your current run so far. The operation continues.</p>
+                        <dl id="boss-debrief-values" tabindex="0" aria-label="Current run report"
+                            data-i18n-aria="bossDebrief.kicker"></dl>
+                        <button class="primary-button" id="boss-debrief-continue" data-i18n="bossDebrief.continue">CONTINUE TO UPGRADES
+                            <span>→</span></button>
+                    </div>
                     <div class="panel upgrade-panel" id="upgrade-panel" hidden><span class="panel-kicker"
                             data-i18n="panel.upgrade.kicker">AREA SECURED</span>
                         <h2 data-i18n="panel.upgrade.title">COME BACK <em>STRONGER.</em></h2>
@@ -320,7 +343,10 @@
             <label class="setting"
                 for="volume"><span data-i18n="settings.volume">Master volume</span><output
                     id="volume-value">60%</output><input id="volume" type="range" min="0" max="100"
-                    value="60"></label><label class="setting toggle"><span data-i18n="settings.music">Tactical
+                    value="60"></label>
+            <label class="setting" for="music-volume"><span data-i18n="settings.musicVolume">Music volume</span><output
+                    id="music-volume-value">35%</output><input id="music-volume" type="range" min="0" max="100"
+                    value="35"></label><label class="setting toggle"><span data-i18n="settings.music">Tactical
                     music</span><input id="music" type="checkbox" checked><span></span></label><label
                 class="setting toggle"><span data-i18n="settings.shake">Screen
                     shake</span><input id="shake" type="checkbox" checked><span></span></label><label
@@ -404,6 +430,7 @@
                 <div class="control"><kbd class="wide">ESC</kbd><span><span data-i18n="manual.pause">PAUSE</span><small
                             data-i18n="manual.breathe">Take a breath</small></span></div>
             </div>
+            <p class="settings-note" data-i18n="powerup.help">Enemies and destroyed crates may drop supplies. Fly within hook range to carry one hanging below your helicopter. Hooked supplies do not expire. Hover still for one second to use them; moving resets activation, not the tether. Green: repair. Orange: rockets. Blue: 5-second shield. Purple: 10-second rapid fire.</p>
             <button class="primary-button" id="help-done" data-i18n="settings.done">DONE <span>✓</span></button>
         </div>
     </dialog>

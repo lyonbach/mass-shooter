@@ -1,6 +1,7 @@
 import { createState } from './game/state.js';
 import { createInput } from './game/input.js';
 import { createEntities } from './game/entities.js';
+import { createPowerups } from './game/powerups.js';
 import { createCombat } from './game/combat.js';
 import { createWaves } from './game/waves.js';
 import { createMissions } from './game/missions.js';
@@ -12,6 +13,7 @@ import { createBadges } from './game/badges.js';
 
 const runtime=createState();
 Object.assign(runtime, createEntities(runtime));
+Object.assign(runtime, createPowerups(runtime));
 Object.assign(runtime, createWaves(runtime));
 Object.assign(runtime, createMissions(runtime));
 Object.assign(runtime, createLoop(runtime));

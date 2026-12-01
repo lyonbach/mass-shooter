@@ -1,8 +1,8 @@
-import { readFile, writeFile } from 'node:fs/promises';
+import { readFile, writeFile, stat } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { buildSounds } from './build-sounds.mjs';
-import '../biomes/index.js';
+import { BIOMES } from '../biomes/index.js';
 
 // Small, dependency-free packager for the ordered source modules.
 // The checked-in output also works over file:// and on GitHub Pages.
@@ -13,6 +13,24 @@ const revision = gitRevision.status === 0 ? gitRevision.stdout.trim() : 'unversi
 if (gitRevision.status !== 0) console.warn('Git revision unavailable; marking this build as unversioned.', gitRevision.error?.message ?? gitRevision.stderr.trim());
 await writeFile(new URL('version-data.js', root), `// Generated from package.json and Git by scripts/build.mjs. Do not edit.\nexport const GAME_VERSION = ${JSON.stringify(version)};\nexport const GAME_REVISION = ${JSON.stringify(revision)};\n`);
 await buildSounds(root);
+const musicTracks = JSON.parse(await readFile(new URL('audio/music/tracks.json', root), 'utf8'));
+if (!musicTracks || typeof musicTracks !== 'object' || Array.isArray(musicTracks) ||
+  !musicTracks.biomes || typeof musicTracks.biomes !== 'object' || Array.isArray(musicTracks.biomes) ||
+  Object.keys(musicTracks).some(key => !['menu', 'waves', 'boss', 'biomes'].includes(key)) ||
+  Object.keys(musicTracks.biomes).some(biome => !Object.hasOwn(BIOMES, biome)))
+  throw new Error('Invalid music track configuration');
+const musicPaths = ['menu', 'waves', 'boss'].map(scene => [scene, musicTracks[scene]]);
+for (const biome of Object.keys(BIOMES)) {
+  if (!Object.hasOwn(musicTracks.biomes, biome)) throw new Error(`Missing music configuration for biome: ${biome}`);
+  if (musicTracks.biomes[biome] !== null) musicPaths.push([biome, musicTracks.biomes[biome]]);
+}
+for (const [name, path] of musicPaths) {
+  if (typeof path !== 'string' || !path.trim() || path !== path.trim() || /[\\:?#]/.test(path) ||
+    path.split('/').some(part => !part || part === '.' || part === '..'))
+    throw new Error(`Invalid music path for ${name}`);
+  if (!(await stat(new URL(path, root))).isFile()) throw new Error(`Music path is not a file: ${path}`);
+}
+await writeFile(new URL('audio/music/track-data.js', root), `// Generated from audio/music/tracks.json by scripts/build.mjs. Do not edit.\nexport const MUSIC_TRACKS = ${JSON.stringify(musicTracks, null, 2)};\n`);
 const badgeMapping = JSON.parse(await readFile(new URL('assets/badges/badge_mapping.json', root), 'utf8'));
 const badgeRules = JSON.parse(await readFile(new URL('server/badge-rules.json', root), 'utf8'));
 const lambdaSource = await readFile(new URL('server/lambda.py', root), 'utf8');
@@ -109,9 +127,9 @@ const data = `// Generated from enemies.csv by scripts/build.mjs. Do not edit.\n
 await writeFile(new URL('enemy-data.js', root), data);
 const audioFiles = ['audio/sound-data.js', 'audio/core/engine.js', 'audio/core/primitives.js', 'audio/core/effect.js',
   'audio/effects/gun-shot.js', 'audio/effects/enemy-shots.js', 'audio/effects/impacts.js', 'audio/effects/explosion.js',
-  'audio/effects/rocket.js', 'audio/effects/ui.js', 'audio/effects/rotor.js', 'audio/music/index.js', 'audio/music/player.js', 'audio/index.js'];
+  'audio/effects/rocket.js', 'audio/effects/ui.js', 'audio/effects/rotor.js', 'audio/music/index.js', 'audio/music/track-data.js', 'audio/music/player.js', 'audio/index.js'];
 const biomeFiles = ['biomes/shared/props.js', 'biomes/desert/props.js', 'biomes/desert/terrain.js', 'biomes/desert/effects.js', 'biomes/desert/config.js', 'biomes/valley/props.js', 'biomes/valley/config.js', 'biomes/canyon/props.js', 'biomes/canyon/config.js', 'biomes/index.js'];
-const files = ['version-data.js', 'enemy-data.js', 'level-data.js', 'weapon-data.js', 'badge-data.js', 'i18n.js', 'core.js', ...biomeFiles, 'environment.js', 'terrain.js', ...audioFiles, 'audio.js', 'renderer.js', 'game/constants.js', 'game/vehicles.js', 'game/guns.js', 'game/mission-blueprint.js', 'game/mission-map.js', 'game/state.js', 'game/entities.js', 'game/waves.js', 'game/missions.js', 'game/loop.js', 'game/combat.js', 'game/upgrades.js', 'game/input.js', 'game/badges.js', 'game/scores.js', 'game/statistics.js', 'game.js'];
+const files = ['version-data.js', 'enemy-data.js', 'level-data.js', 'weapon-data.js', 'badge-data.js', 'i18n.js', 'core.js', ...biomeFiles, 'environment.js', 'terrain.js', ...audioFiles, 'audio.js', 'game/powerups.js', 'renderer.js', 'game/constants.js', 'game/vehicles.js', 'game/guns.js', 'game/mission-blueprint.js', 'game/mission-map.js', 'game/state.js', 'game/entities.js', 'game/waves.js', 'game/missions.js', 'game/loop.js', 'game/combat.js', 'game/upgrades.js', 'game/input.js', 'game/badges.js', 'game/scores.js', 'game/statistics.js', 'game.js'];
 const modules = [];
 for (const file of files) {
   const source = (await readFile(new URL(file, root), 'utf8'))
