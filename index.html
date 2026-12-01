@@ -75,8 +75,15 @@
         <section class="game-frame" aria-label="Blackout battlefield" data-i18n-aria="frame.label">
             <div class="frame-bar"><span><i class="live-dot"></i> <span data-i18n="frame.live">LIVE FEED</span> <b>/</b>
                     AH-07
-                    NIGHTHAWK</span><span class="feed-right"><span id="feed-status">STANDBY</span></span><button
-                    class="fullscreen-close" id="fullscreen-exit" data-i18n="frame.exit">EXIT FULLSCREEN ↙</button>
+                    NIGHTHAWK</span>
+                <div class="frame-actions">
+                    <span class="feed-right"><span id="feed-status">STANDBY</span></span>
+                    <button id="pause" class="icon-button pause-button" aria-label="Pause game" title="Pause (Esc)"
+                        hidden><svg>
+                            <use href="#i-pause" />
+                        </svg></button>
+                    <button class="fullscreen-close" id="fullscreen-exit" data-i18n="frame.exit">EXIT FULLSCREEN ↙</button>
+                </div>
             </div>
             <div class="arena" id="arena">
                 <canvas id="game" tabindex="0"
@@ -100,10 +107,6 @@
                                 id="best">000000</b></span>
                     </div>
                 </div>
-                <button id="pause" class="icon-button pause-button" aria-label="Pause game" title="Pause (Esc)"
-                    hidden><svg>
-                        <use href="#i-pause" />
-                    </svg></button>
                 <div class="combo" id="combo" hidden><strong id="combo-value">×2</strong><span
                         data-i18n="hud.combo">KILL
                         STREAK</span></div>

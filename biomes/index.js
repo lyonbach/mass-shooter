@@ -7,8 +7,10 @@ export const BIOMES = { desert: DESERT_BIOME, valley: VALLEY_BIOME, canyon: CANY
 export const PROP_TYPES = { ...SHARED_PROP_TYPES };
 
 for (const [biome, config] of Object.entries(BIOMES)) {
-  if (config.drawGround !== undefined && typeof config.drawGround !== 'function')
-    throw new Error(`Invalid biome ground renderer: ${biome}`);
+  for (const hook of ['drawGround', 'drawAtmosphere']) {
+    if (config[hook] !== undefined && typeof config[hook] !== 'function')
+      throw new Error(`Invalid biome ${hook} renderer: ${biome}`);
+  }
   for (const [type, definition] of Object.entries(config.props.types)) {
     if (Object.hasOwn(PROP_TYPES, type)) throw new Error(`Duplicate prop type ${type} in ${biome}`);
     PROP_TYPES[type] = definition;
@@ -20,6 +22,14 @@ for (const [type, definition] of Object.entries(PROP_TYPES)) {
     throw new Error(`Invalid prop definition: ${type}`);
   if (definition.statistic && !['barrelsDestroyed', 'cratesDestroyed'].includes(definition.statistic))
     throw new Error(`Invalid prop statistic: ${type}`);
+  if (definition.drawDestroyed !== undefined && typeof definition.drawDestroyed !== 'function')
+    throw new Error(`Invalid destroyed prop renderer: ${type}`);
+  if (definition.customShadow !== undefined && typeof definition.customShadow !== 'boolean')
+    throw new Error(`Invalid prop shadow setting: ${type}`);
+  if (definition.flammable !== undefined && typeof definition.flammable !== 'boolean')
+    throw new Error(`Invalid prop flammability: ${type}`);
+  if (definition.destructionEffect !== undefined && definition.destructionEffect !== 'fuel')
+    throw new Error(`Invalid prop destruction effect: ${type}`);
   if (definition.placementRadius !== undefined && (!Number.isFinite(definition.placementRadius) || definition.placementRadius < definition.radius))
     throw new Error(`Invalid prop placement radius: ${type}`);
   if (definition.explosive && ![definition.explosionRadius, definition.explosionDamage, definition.chainDamage].every(value => Number.isFinite(value) && value > 0))

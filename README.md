@@ -75,7 +75,7 @@ animation loop. No settings are saved or applied to the game.
   rivers: [{ pts, width }], lakes: [[x, y, rx, ry, rotation]] }
 ```
 
-Coordinates are fractions of the world size. Roads that cross rivers get bridges automatically; ground enemies cannot enter water and route to a bridge, while drones and kamikazes fly over. `generateProps` places seeded destructible props (crates, barrels, sandbags); explosive barrels chain-damage enemies and other props but never the player. Wave mode still takes its levels from `levels.csv`, whose optional `time` (`day|dawn|dusk|night`) and `weather` (`none|dust|fog|rain`) columns override the layout defaults when filled in (e.g. `NIGHT WATCH` is a rainy night).
+Coordinates are fractions of the world size. Roads that cross rivers get bridges automatically; ground enemies cannot enter water and route to a bridge, while drones and kamikazes fly over. `generateProps` places seeded destructible props (crates, barrels, sandbags). Explosive barrels and petrol pumps damage nearby enemies, chain-damage other props, and hurt the helicopter within blast range. Player blast damage uses normal difficulty scaling and brief hit protection, preventing instant damage stacking from a chain reaction. Wave mode still takes its levels from `levels.csv`, whose optional `time` (`day|dawn|dusk|night`) and `weather` (`none|dust|fog|rain`) columns override the layout defaults when filled in (e.g. `NIGHT WATCH` is a rainy night).
 
 ### Biome content
 
@@ -83,15 +83,21 @@ Each biome has its own folder under `biomes/`: `desert/`, `valley/` and `canyon/
 
 To add a desert prop, edit only `biomes/desert/props.js`, then rebuild:
 
-1. Add a uniquely named entry to `DESERT_PROPS.types` with positive `health` and `radius`, non-negative `points`, and a `draw(context, prop, { flash, damaged, ellipse, time })` function. Drawing uses local coordinates centered on the prop, already rotated by `prop.rot`. Shared code handles shadows and rubble and supplies flash/damage state; optional `roundShadow`, `hitColor` and `debrisColor` customize those details.
+1. Add a uniquely named entry to `DESERT_PROPS.types` with positive `health` and `radius`, non-negative `points`, and a `draw(context, prop, { flash, damaged, ellipse, path, shadow, time })` function. Drawing uses local coordinates centered on the prop, already rotated by `prop.rot`. Shared code handles shadows and default rubble and supplies flash/damage state; optional `roundShadow`, `hitColor` and `debrisColor` customize those details. `customShadow: true` disables the automatic box shadow; the supplied local-coordinate `shadow` vector follows the scene's time-of-day lighting regardless of the prop's rotation. `drawDestroyed(context, prop, { ellipse, path, time })` can draw biome-specific remains instead of the default rubble.
 2. Add `{ type: 'yourPropName', weight: 2 }` to `placement.compoundPool` or `placement.roadPool`, copying the shared pool with array spread when retaining existing entries. Weights are relative. `compoundCount: { min, extra }` and `roadCount` control placement attempts before the environment's prop-density multiplier.
 3. Optionally add `cluster: [{ offset: [17, 3], chance: 0.5 }]` for nearby companions at world-space offsets; omit `type` to repeat the original prop. An explosive prop also sets `explosive: true`, positive `explosionRadius`, `explosionDamage` and `chainDamage`. Only actual barrel/crate variants should opt into `statistic: 'barrelsDestroyed'` or `'cratesDestroyed'`.
 
 Existing definitions can be reused with object spread from `SHARED_PROP_TYPES`. New prop types register automatically; no renderer or combat switch needs updating. Invalid definitions, duplicate names and invalid biome placement pools report explicit errors during the build and module initialization.
 
+Destroyed explosive props burn automatically; set `flammable: true` for other props, as used by desert fuel canopies and watchtowers. They reuse vehicle-wreck flames, sparks and lingering smoke: fire fades over 14 seconds, with smoke emitted for 18 seconds before the remaining puffs disperse. Flames scale to the prop's size, freeze while paused, and leave the existing ruins behind. Lingering fire is visual only; blast damage is unchanged.
+
+Fuel pumps and canopies use `destructionEffect: 'fuel'` for layered orange fireballs, pressure rings, heavy black smoke, debris and staggered secondary bursts. These effects use cached sprites and the shared particle budget, simplify with low effects or reduced motion, and never add blast damage or chain-reaction range. Secondary bursts freeze while paused and are discarded when their prop is removed.
+
 Desert maps also place roadside fuel stops (a canopy, three explosive petrol pumps and barrels) and compound watchtowers with sandbags. Towers are destructible scenery, not enemy weapons. `placement.landmarks` selects a root prop, `road` or `compound` anchor, and attempt count (per compound for compound anchors). `placementRadius` reserves ground clearance for a larger group; `rotateCluster: true` rotates companion offsets and headings with the root. Placement retries skip unsafe sites without forcing objects into roads, water, compounds or the landing area.
 
 `biomes/desert/terrain.js` draws seeded dune fields with soft ridge shading and fine wind ripples, baked into the Wave terrain before roads and lighting. Tune their density and wind direction in the desert config's `environment.dunes`; density zero disables them. Dunes are decorative and never change collision or movement. Other biomes retain their existing content, and tiled missions select content using `tiles.biome` rather than the rotating Wave layout.
+
+`biomes/desert/effects.js` adds rare drifting dust devils in dry desert weather: the first may appear after 45-90 seconds of play, with 90-180 seconds between subsequent appearances after each 16-20-second lifetime. The timer survives Wave changes. Whirlwinds stay anchored in world space, freeze while paused, and have no collision or damage. They are disabled with effects off, reduced motion, or rain.
 
 ## Controls
 
@@ -134,6 +140,8 @@ Map layouts repeat after the final CSV row, but early-wave pacing does not repea
 Edit `enemies.csv` in a spreadsheet or text editor, save it as comma-separated UTF-8, and run `npm run build`. The build validates the sheet and generates `enemy-data.js` and `blackout.js`; commit both generated files with the sheet. The game reads the built-in sheet data, so it also works when opening `index.html` directly offline. Editing the CSV alone does not change the game until it is rebuilt. Keep the header, row names, and column order unchanged; use non-negative numbers and `.` for decimals.
 
 Each row configures one enemy. Distances and speeds use game world units and world units per second; times are seconds, and angles are radians.
+
+Enemy movement multipliers include a 12% pursuit-speed increase across all difficulties (including drone strafing); the Commander advances at 18 world units per second. The shared damage multiplier is 1.21 before the existing Easy/Normal/Hard factors, a 10% increase from 1.1. Enemy health, firing rates and Wave budgets are unchanged by this tuning pass.
 
 | Columns | Meaning |
 | --- | --- |

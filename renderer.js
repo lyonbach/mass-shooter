@@ -119,6 +119,39 @@ export class Renderer {
     }
     return this.wreckFlame;
   }
+  fuelBlastTexture() {
+    if (!this.fuelBlast) {
+      const canvas = (this.canvas.ownerDocument || document).createElement('canvas'); canvas.width = canvas.height = 96;
+      const pc = canvas.getContext('2d'), gradient = pc.createRadialGradient(48, 48, 0, 48, 48, 48);
+      gradient.addColorStop(0, '#fff3bdee'); gradient.addColorStop(.22, '#ffd077ee');
+      gradient.addColorStop(.48, '#ef7c32df'); gradient.addColorStop(.72, '#9d3b20bb');
+      gradient.addColorStop(.88, '#392c2588'); gradient.addColorStop(1, '#28262000');
+      pc.fillStyle = gradient; pc.fillRect(0, 0, 96, 96); this.fuelBlast = canvas;
+    }
+    return this.fuelBlast;
+  }
+  fuelExplosion(c, e) {
+    const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const progress = clamp(1 - e.life / e.maxLife, 0, 1), growth = 1 - (1 - Math.min(1, progress / .45)) ** 3;
+    const fade = Math.min(1, (1 - progress) / .55), texture = this.fuelBlastTexture();
+    c.save(); c.translate(e.x, e.y);
+    if (!reduced) {
+      c.globalAlpha = (1 - progress) ** 2 * .5; c.strokeStyle = '#e9c18c'; c.lineWidth = 2 + 4 * (1 - progress);
+      c.beginPath(); c.ellipse(0, 0, e.size * (.15 + Math.sqrt(progress)), e.size * (.1 + Math.sqrt(progress) * .7), 0, 0, TAU); c.stroke();
+    }
+    const count = this.settings.effects && !reduced ? 7 : 3;
+    for (let i = 0; i < count; i++) {
+      const angle = i * 2.4 + e.x * .01, spread = e.size * (.08 + growth * .36);
+      const radius = e.size * (.17 + growth * .16) * (1 - progress * .25) * (1 + Math.sin(i * 3.7) * .15);
+      const x = Math.cos(angle) * spread, y = Math.sin(angle) * spread * .65 - (reduced ? 0 : progress * e.size * .3);
+      c.globalAlpha = fade * (reduced ? .45 : .85);
+      c.drawImage(texture, x - radius, y - radius * 1.2, radius * 2, radius * 2.4);
+    }
+    const core = e.size * (.25 + growth * .24);
+    c.globalAlpha = fade * (reduced ? .4 : .9) * (1 - progress * .7);
+    c.drawImage(texture, -core, -core * 1.15, core * 2, core * 2);
+    c.restore();
+  }
   weaponFlameTexture() {
     if (!this.launchFlame) {
       const canvas = (this.canvas.ownerDocument || document).createElement('canvas'); canvas.width = canvas.height = 64;
@@ -552,17 +585,26 @@ export class Renderer {
     const shadow = this.env ? TIME_OF_DAY[this.env.time].shadow : [6, 8], flash = p.hitFlash > 0;
     if (p.hitFlash > 0) p.hitFlash = Math.max(0, p.hitFlash - 1 / 60);
     if (p.destroyed) {
-      c.rotate(-p.rot);
-      if (p.scorch) { ellipse(c, 0, 0, p.radius * 2.1, p.radius * 1.6, '#0a0c0877'); ellipse(c, 0, 0, p.radius * 1.3, p.radius, '#050604aa'); }
-      else ellipse(c, 0, 0, p.radius * 1.3, p.radius * .9, '#1a1c1488');
-      for (let i = 0; i < 5; i++) { const a = i * 1.3 + p.id; ellipse(c, Math.cos(a) * p.radius * .8, Math.sin(a) * p.radius * .6, 2.5, 1.6, definition.debrisColor ?? '#3a3d36'); }
-      c.restore(); return;
+      if (definition.drawDestroyed) {
+        definition.drawDestroyed(c, p, { ellipse, path, time: t });
+      } else {
+        c.rotate(-p.rot);
+        if (p.scorch) { ellipse(c, 0, 0, p.radius * 2.1, p.radius * 1.6, '#0a0c0877'); ellipse(c, 0, 0, p.radius * 1.3, p.radius, '#050604aa'); }
+        else ellipse(c, 0, 0, p.radius * 1.3, p.radius * .9, '#1a1c1488');
+        for (let i = 0; i < 5; i++) { const a = i * 1.3 + p.id; ellipse(c, Math.cos(a) * p.radius * .8, Math.sin(a) * p.radius * .6, 2.5, 1.6, definition.debrisColor ?? '#3a3d36'); }
+      }
+      c.restore();
+      if (p.burnTime > 0) this.objectFire(c, { x: p.x, y: p.y, angle: p.rot, seed: p.id }, wreckFireState(p), p.age, Math.max(.5, p.radius / 25));
+      return;
     }
-    c.save(); c.rotate(-p.rot); c.translate(shadow[0] * .55, shadow[1] * .55); c.globalAlpha = .4;
-    if (definition.roundShadow) ellipse(c, 0, 0, p.radius, p.radius, '#0a120c'); else c.fillRect(-p.radius, -p.radius * .7, p.radius * 2, p.radius * 1.4);
-    c.restore();
+    if (!definition.customShadow) {
+      c.save(); c.rotate(-p.rot); c.translate(shadow[0] * .55, shadow[1] * .55); c.globalAlpha = .4;
+      if (definition.roundShadow) ellipse(c, 0, 0, p.radius, p.radius, '#0a120c'); else c.fillRect(-p.radius, -p.radius * .7, p.radius * 2, p.radius * 1.4);
+      c.restore();
+    }
+    const cos = Math.cos(p.rot), sin = Math.sin(p.rot), localShadow = [shadow[0] * cos + shadow[1] * sin, shadow[1] * cos - shadow[0] * sin];
     const damaged = p.health < p.maxHealth;
-    definition.draw(c, p, { flash, damaged, ellipse, time: t });
+    definition.draw(c, p, { flash, damaged, ellipse, path, shadow: localShadow, time: t });
     c.restore();
   }
   // Sparse twinkling highlights on rivers and lakes; frozen under reduced motion and skipped without effects.
@@ -1222,7 +1264,7 @@ export class Renderer {
     if (e.hit > 0) { c.globalAlpha = clamp(e.hit * 5, 0, .65); ellipse(c, 0, 0, 22, 17, '#fff6c4'); c.globalAlpha = 1; }
     if (e.charge > .4) { c.strokeStyle = `rgba(243,151,94,${e.charge * .6})`; c.lineWidth = 1; c.beginPath(); c.arc(0, 0, 31, 0, TAU * e.charge); c.stroke(); }
     c.restore();
-    if (e.specialBoss && !e.wreck && !char && e.health > 0 && e.damageFires?.length) this.vehicleFire(c, e, { level: .6, points: e.damageFires }, t);
+    if (e.specialBoss && !e.wreck && !char && e.health > 0 && e.damageFires?.length) this.objectFire(c, e, { level: .6, points: e.damageFires }, t, vehicle.scale);
     if (!e.wreck && e.health < e.maxHealth && e.type !== 'boss') { c.fillStyle = '#0f1b0eaa'; c.fillRect(e.x - 17, e.y - 35, 34, 3); c.fillStyle = '#e7b181'; c.fillRect(e.x - 17, e.y - 35, 34 * e.health / e.maxHealth, 3); }
   }
   wreck(c, d) {
@@ -1233,12 +1275,13 @@ export class Renderer {
     if (progress > 0) { c.globalAlpha = progress; this.enemy(c, { ...vehicle, charred: true }, 0); }
     c.restore();
     const fire = wreckFireState(d);
-    this.vehicleFire(c, d, fire);
+    const scale = d.movingVehicle?.scale ?? (d.specialBoss ? COMMANDER.scale : ENEMIES[d.type].scale);
+    this.objectFire(c, d, fire, d.age || 0, scale);
   }
-  vehicleFire(c, d, fire, age = d.age || 0) {
+  objectFire(c, d, fire, age = d.age || 0, scale = 1) {
     if (!fire.level) return;
     const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const seed = d.seed || 0, scale = d.movingVehicle?.scale ?? (d.specialBoss ? COMMANDER.scale : ENEMIES[d.type].scale), texture = this.wreckFlameTexture();
+    const seed = d.seed || 0, texture = this.wreckFlameTexture();
     c.save(); c.translate(d.x, d.y); c.scale(scale, scale);
     for (let i = 0; i < (this.settings.effects ? fire.points.length : Math.min(fire.points.length, d.specialBoss ? 5 : 2)); i++) {
       const { x, y, strength } = fire.points[i]; if (strength <= 0) continue;
@@ -1288,6 +1331,10 @@ export class Renderer {
     if (this.settings.effects) { c.save(); c.translate(camera.x * .3, camera.y * .3); const x = (t * 12) % (W + 600) - 300, cloud = c.createRadialGradient(x, H * .35, 30, x, H * .35, 380); cloud.addColorStop(0, '#14231524'); cloud.addColorStop(1, '#14231500'); c.fillStyle = cloud; c.fillRect(-W, -H, W * 3, H * 3); c.restore(); }
     this.waterGlints(c, t);
     this.weather(c, g, t, dt);
+    if (this.env.drawAtmosphere) this.env.drawAtmosphere(c, {
+      game: g, environment: this.env, geometry: this.geometry, state: this.biomeAtmosphere ??= {},
+      enabled: this.settings.effects && !matchMedia('(prefers-reduced-motion: reduce)').matches
+    });
     for (const p of g.pickups) {
       const bob = Math.sin(t * 3 + p.x) * 2; c.strokeStyle = '#d7ed9c44'; c.lineWidth = 1; c.beginPath(); c.arc(p.x, p.y, 23 + Math.sin(t * 3) * 3, 0, TAU); c.stroke();
       c.save(); c.translate(p.x, p.y + bob); c.rotate(Math.PI / 4); c.fillStyle = '#1c321d'; c.fillRect(-12, -12, 24, 24); c.strokeStyle = '#d4e89a'; c.strokeRect(-12, -12, 24, 24); c.rotate(-Math.PI / 4);
@@ -1313,7 +1360,7 @@ export class Renderer {
       if (g.player.invulnerable > 0) { c.strokeStyle = '#dbea9b40'; c.lineWidth = 1; c.beginPath(); c.arc(g.player.x, g.player.y, 43, 0, TAU); c.stroke(); }
     }
     for (const p of g.particles) { if (p.screenSmoke) continue; if (p.smoke) { this.smoke(c, p, p.fume ? .15 : p.gunFume ? .4 : 1); } else if (p.flare) { this.flare(c, p); } else if (p.flakFlash || p.contactFlash) { c.save(); c.globalAlpha = clamp(p.life / p.maxLife, 0, 1); const glow = c.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.size); glow.addColorStop(0, '#fff6d0ee'); glow.addColorStop(.4, '#ff9c4ca0'); glow.addColorStop(1, '#ff792600'); c.fillStyle = glow; c.fillRect(p.x - p.size, p.y - p.size, p.size * 2, p.size * 2); c.restore(); } else { c.globalAlpha = clamp(p.life / p.maxLife, 0, 1); c.strokeStyle = p.color; c.lineWidth = p.size; c.beginPath(); c.moveTo(p.x, p.y); c.lineTo(p.x - p.vx * .025, p.y - p.vy * .025); c.stroke(); c.globalAlpha = 1; } } c.globalAlpha = 1;
-    for (const e of g.explosions) { const progress = 1 - e.life / e.maxLife; c.globalAlpha = (1 - progress) * .75; c.strokeStyle = '#ffcf8b'; c.lineWidth = 3 * (1 - progress); c.beginPath(); c.arc(e.x, e.y, e.size * progress, 0, TAU); c.stroke(); if (progress < .4) { const flash = c.createRadialGradient(e.x, e.y, 0, e.x, e.y, e.size * .6); flash.addColorStop(0, '#fff6c9aa'); flash.addColorStop(1, '#ffc06b00'); c.fillStyle = flash; c.fillRect(e.x - e.size, e.y - e.size, e.size * 2, e.size * 2); } } c.globalAlpha = 1;
+    for (const e of g.explosions) { if (e.style === 'fuel') { this.fuelExplosion(c, e); continue; } const progress = 1 - e.life / e.maxLife; c.globalAlpha = (1 - progress) * .75; c.strokeStyle = '#ffcf8b'; c.lineWidth = 3 * (1 - progress); c.beginPath(); c.arc(e.x, e.y, e.size * progress, 0, TAU); c.stroke(); if (progress < .4) { const flash = c.createRadialGradient(e.x, e.y, 0, e.x, e.y, e.size * .6); flash.addColorStop(0, '#fff6c9aa'); flash.addColorStop(1, '#ffc06b00'); c.fillStyle = flash; c.fillRect(e.x - e.size, e.y - e.size, e.size * 2, e.size * 2); } } c.globalAlpha = 1;
     for (const f of g.floaters) { c.globalAlpha = clamp(f.life, 0, 1); c.font = `bold ${f.big ? 19 : 12}px monospace`; c.fillStyle = f.color; c.textAlign = 'center'; c.fillText(f.text, f.x, f.y); } c.globalAlpha = 1;
     // Enemy arrival indicators give the pilot time to react.
     if (g.state === 'playing') for (const e of g.enemies) { const left = camera.x, right = left + vw / zoom, top = camera.y, bottom = top + vh / zoom; if (e.x < left + 15 || e.x > right - 15 || e.y < top + 15 || e.y > bottom - 15) { const x = clamp(e.x, left + 18, right - 18), y = clamp(e.y, top + 100 / zoom, bottom - 70 / zoom); c.save(); c.translate(x, y); c.rotate(Math.atan2(e.y - (top + vh / (2 * zoom)), e.x - (left + vw / (2 * zoom)))); path(c, [[6, 0], [-5, -5], [-5, 5]], '#efaa76'); c.restore(); } }

@@ -282,7 +282,7 @@ test('commander can enter the wave fifteen map from each battlefield edge',async
   }
 });
 
-test('props are rebuilt per wave; destroyed barrels blast nearby enemies and props but spare the player',async()=>{
+test('props are rebuilt per wave; destroyed barrels blast nearby enemies, props and the player',async()=>{
   const game=createGame();await game.start();
   assert.ok(game.g.props.length>0);
   const barrel=game.g.props.find(q=>q.type==='barrel');
@@ -290,11 +290,12 @@ test('props are rebuilt per wave; destroyed barrels blast nearby enemies and pro
   const other=game.g.props.find(q=>q!==barrel&&!q.destroyed);
   other.x=barrel.x+30;other.y=barrel.y;other.health=other.maxHealth=1;
   game.g.enemies.push(enemy({x:barrel.x,y:barrel.y+40,health:100,maxHealth:100}));
+  Object.assign(game.g.player,{x:barrel.x,y:barrel.y,invulnerable:0});
   const target=game.g.enemies[0],hp=game.g.player.health;
   game.damageProp(barrel,1);
   assert.ok(barrel.destroyed&&other.destroyed);
   assert.equal(target.health,60);
-  assert.equal(game.g.player.health,hp);
+  assert.equal(game.g.player.health,hp-environment.PROP_TYPES.barrel.explosionDamage*game.g.plan.damage);
   assert.ok(game.g.props.every(q=>q.health<=q.maxHealth));
   const score=game.g.score,crate=game.g.props.find(q=>q.type==='crate'&&!q.destroyed);
   game.damageProp(crate,crate.maxHealth);assert.equal(game.g.score,score);

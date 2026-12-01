@@ -4,7 +4,7 @@
 // version-data.js
 // Generated from package.json and Git by scripts/build.mjs. Do not edit.
 const GAME_VERSION = "0.2.4";
-const GAME_REVISION = "ce7d01c";
+const GAME_REVISION = "0c28f25";
 
 // enemy-data.js
 // Generated from enemies.csv by scripts/build.mjs. Do not edit.
@@ -13,7 +13,7 @@ const ENEMY_DATA = {
     "health": 4,
     "healthPerWave": 0,
     "speed": 42,
-    "speedMultiplier": 1,
+    "speedMultiplier": 1.12,
     "points": 110,
     "radius": 25,
     "scale": 1,
@@ -56,7 +56,7 @@ const ENEMY_DATA = {
     "health": 2.5,
     "healthPerWave": 0,
     "speed": 100,
-    "speedMultiplier": 1,
+    "speedMultiplier": 1.12,
     "points": 140,
     "radius": 21,
     "scale": 1,
@@ -90,7 +90,7 @@ const ENEMY_DATA = {
     "hardInterval": 1,
     "speedPerWave": 1.5,
     "speedWaveCap": 22,
-    "strafeSpeed": 75,
+    "strafeSpeed": 84,
     "turnRate": 3,
     "turretRate": 2.5,
     "deathExplosion": 40
@@ -99,7 +99,7 @@ const ENEMY_DATA = {
     "health": 6,
     "healthPerWave": 0,
     "speed": 22,
-    "speedMultiplier": 1,
+    "speedMultiplier": 1.12,
     "points": 200,
     "radius": 26,
     "scale": 1,
@@ -142,7 +142,7 @@ const ENEMY_DATA = {
     "health": 1,
     "healthPerWave": 0,
     "speed": 100,
-    "speedMultiplier": 2,
+    "speedMultiplier": 2.24,
     "points": 160,
     "radius": 6.5625,
     "scale": 0.6875,
@@ -185,7 +185,7 @@ const ENEMY_DATA = {
     "health": 7,
     "healthPerWave": 0,
     "speed": 25,
-    "speedMultiplier": 1,
+    "speedMultiplier": 1.12,
     "points": 250,
     "radius": 27,
     "scale": 1,
@@ -228,7 +228,7 @@ const ENEMY_DATA = {
     "health": 8,
     "healthPerWave": 0,
     "speed": 35,
-    "speedMultiplier": 1.2,
+    "speedMultiplier": 1.344,
     "points": 300,
     "radius": 30,
     "scale": 1,
@@ -271,7 +271,7 @@ const ENEMY_DATA = {
     "health": 70,
     "healthPerWave": 5,
     "speed": 22,
-    "speedMultiplier": 1,
+    "speedMultiplier": 1.12,
     "points": 2500,
     "radius": 49,
     "scale": 1.8,
@@ -1823,7 +1823,7 @@ const MAPS = LEVEL_DATA;
 const WEAPONS = WEAPON_DATA;
 const DIFFICULTY_SCORE_MULTIPLIERS = { easy: .75, normal: 1, hard: 1.5 };
 const ARTILLERY = {deploymentTime:2,volleyCount:9,repositionMargin:90,turretOffset:-8,barrelTip:56};
-const COMMANDER = {wave:15,healthMultiplier:5,speed:16,radius:112,scale:1.8,shellCount:12,shellInterval:.3,shellBarrelTip:15+49*1.3,shellSpeedMultiplier:1.8,shellDamageMultiplier:2,reloadTime:1,cannonCount:30,cannonOffset:5,advanceTime:3,turnMultiplier:.125,spotlightFlickerTime:1.2,exhaustForward:-66,exhaustOffset:24,trackOffset:72,trackLength:96,trackWidth:24};
+const COMMANDER = {wave:15,healthMultiplier:5,speed:18,radius:112,scale:1.8,shellCount:12,shellInterval:.3,shellBarrelTip:15+49*1.3,shellSpeedMultiplier:1.8,shellDamageMultiplier:2,reloadTime:1,cannonCount:30,cannonOffset:5,advanceTime:3,turnMultiplier:.125,spotlightFlickerTime:1.2,exhaustForward:-66,exhaustOffset:24,trackOffset:72,trackLength:96,trackWidth:24};
 const ROCKET_IGNITION_DELAY = .3;
 const TAU = Math.PI * 2;
 const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
@@ -1853,7 +1853,7 @@ function wavePlan(wave, difficulty = 'normal', reinforcements = null) {
   const plan = { count: boss&&!specialBoss ? 5 + Math.floor(wave / 2) : Math.round((4 + wave * 2) * factor),specialBoss,
     interval: Math.max(0.4, 1.6 - wave * 0.065), boss,
     health: 1 + Math.floor((wave - 1) / 5) * 0.18,
-    damage: ({ easy: 0.7, normal: 1, hard: 1.3 }[difficulty] || 1) * 1.1,
+    damage: ({ easy: 0.7, normal: 1, hard: 1.3 }[difficulty] || 1) * 1.21,
     scoreMultiplier: DIFFICULTY_SCORE_MULTIPLIERS[difficulty] || 1 };
   if(reinforcements){
     const {count=boss&&!specialBoss?4+wave*2:4+wave*4,interval=2,batchSize=5,maxActive=28}=reinforcements;
@@ -1925,30 +1925,94 @@ const SHARED_PROP_PLACEMENT = {
 
 // biomes/desert/props.js
 
+function desertPropWear(c, p, x, y, width, height, color) {
+  c.fillStyle = color;
+  for (let i = 0; i < 9; i++) {
+    const u = (Math.sin((p.id + 1) * 7.13 + i * 4.7) + 1) / 2, v = (Math.sin((p.id + 1) * 3.71 + i * 9.3) + 1) / 2;
+    c.fillRect(x + u * (width - 4), y + v * (height - 2), 1 + i % 4, 1 + i % 2);
+  }
+}
+
+function drawDesertPumpIsland(c, ellipse) {
+  ellipse(c, 0, 0, 18, 19, '#403b3030');
+  c.fillStyle = '#655f4c'; c.fillRect(-15, -18, 30, 38);
+  c.fillStyle = '#b7ac8e'; c.fillRect(-15, -20, 30, 37);
+  c.fillStyle = '#d7cba8'; c.fillRect(-14, -20, 28, 2);
+  c.strokeStyle = '#8d805e'; c.lineWidth = 1; c.strokeRect(-15, -20, 30, 37);
+  for (const x of [-13, 11]) {
+    c.fillStyle = '#494636'; c.fillRect(x, 10, 3, 9);
+    c.fillStyle = '#d1ae50'; c.fillRect(x, 11, 3, 3); c.fillRect(x, 16, 3, 2);
+  }
+}
+
+function drawDesertForecourt(c, p, ellipse) {
+  c.fillStyle = '#a69d858f'; c.fillRect(-66, -106, 132, 142);
+  c.fillStyle = '#d4c29a33'; c.fillRect(-66, -106, 132, 3);
+  c.strokeStyle = '#635e4b45'; c.lineWidth = 1;
+  for (const x of [-22, 22]) { c.beginPath(); c.moveTo(x, -105); c.lineTo(x, 35); c.stroke(); }
+  c.beginPath(); c.moveTo(-66, -44); c.lineTo(66, -44); c.stroke();
+  for (const x of [-44, 0, 44]) {
+    ellipse(c, x + 3, -73, 12, 6, '#39392b27');
+    c.strokeStyle = '#d9c88788'; c.lineWidth = 2;
+    c.beginPath(); c.moveTo(x - 17, -100); c.lineTo(x - 17, -53); c.lineTo(x - 7, -53); c.stroke();
+    c.strokeStyle = '#4d493729'; c.lineWidth = 3;
+    c.beginPath(); c.moveTo(x + 13, -61); c.quadraticCurveTo(x + 18, -35, x + 8, -23); c.stroke();
+  }
+  desertPropWear(c, p, -64, -102, 128, 132, '#bfae803f');
+}
+
 const DESERT_PROPS = {
   types: {
     desertFuelPump: {
       health: 2, radius: 19, points: 45, explosive: true,
       explosionRadius: 95, explosionDamage: 40, chainDamage: 2,
-      debrisColor: '#713d2d', hitColor: '#d8b381',
-      draw(c, p, { flash, damaged, ellipse }) {
-        ellipse(c, 0, 3, 17, 12, '#584c3c66');
-        c.fillStyle = '#514b3f'; c.fillRect(-12, -12, 24, 27);
-        c.fillStyle = flash ? '#ffe4b4' : '#a14b37'; c.fillRect(-10, -14, 20, 26);
-        c.fillStyle = '#d1b987'; c.fillRect(-10, -14, 20, 5);
-        c.fillStyle = '#25332f'; c.fillRect(-7, -6, 14, 8);
-        c.fillStyle = '#b2c29b'; c.fillRect(-5, -4, 3, 2); c.fillRect(1, -4, 4, 2);
-        c.fillStyle = '#6e3228'; c.fillRect(-8, 6, 16, 5);
-        c.strokeStyle = '#252b26'; c.lineWidth = 2.5;
-        c.beginPath(); c.moveTo(10, -6); c.bezierCurveTo(22, -9, 20, 15, 13, 11); c.stroke();
-        c.strokeStyle = '#aba88b'; c.lineWidth = 3;
-        c.beginPath(); c.moveTo(13, 11); c.lineTo(13, 4); c.stroke();
-        if (damaged) { c.strokeStyle = '#35271e'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(-8, -8); c.lineTo(3, 4); c.lineTo(-2, 10); c.stroke(); }
+      destructionEffect: 'fuel',
+      debrisColor: '#713d2d', hitColor: '#d8b381', customShadow: true,
+      draw(c, p, { flash, damaged, ellipse, path, shadow }) {
+        drawDesertPumpIsland(c, ellipse);
+        c.fillStyle = '#1720163d'; c.fillRect(-10 + shadow[0] * .85, -16 + shadow[1] * .85, 23, 29);
+        path(c, [[-10, -13], [10, -13], [13, -9], [13, 13], [-10, 13]], '#543e31');
+        const paint = c.createLinearGradient(-10, 0, 10, 0);
+        paint.addColorStop(0, flash ? '#fff1cb' : '#c77250'); paint.addColorStop(.4, flash ? '#ffe3b5' : '#a94e37'); paint.addColorStop(1, '#79392d');
+        c.fillStyle = paint; c.fillRect(-10, -13, 20, 24);
+        c.fillStyle = '#534c3e'; c.fillRect(-11, 9, 22, 4);
+        c.fillStyle = flash ? '#fff1cf' : '#d7c7a2'; c.fillRect(-10, -15, 20, 14);
+        path(c, [[-10, -15], [-7, -18], [8, -18], [10, -15]], flash ? '#fff6db' : '#eee0bd');
+        c.fillStyle = '#8d8065'; c.fillRect(8, -14, 2, 12);
+        c.fillStyle = '#494a3b'; c.fillRect(-8, -12, 15, 9);
+        c.fillStyle = '#182a25'; c.fillRect(-7, -11, 13, 7);
+        c.fillStyle = '#b6cba3';
+        for (const x of [-5, -1, 3]) { c.fillRect(x, -10, 2, 1); c.fillRect(x + 1, -9, 1, 3); c.fillRect(x, -7, 2, 1); }
+        c.fillStyle = '#e5c783'; c.fillRect(-7, -2, 13, 1);
+        path(c, [[-3, 1], [-7, 6], [-6, 9], [-2, 9], [0, 6]], '#e4c77c');
+        c.strokeStyle = '#1c251f'; c.lineWidth = 3; c.lineCap = 'round';
+        c.beginPath(); c.moveTo(10, -11); c.bezierCurveTo(19, -10, 20, 12, 14, 12); c.quadraticCurveTo(10, 11, 13, 4); c.stroke();
+        c.strokeStyle = '#9b947855'; c.lineWidth = 1;
+        c.beginPath(); c.moveTo(11, -11); c.bezierCurveTo(18, -9, 19, 7, 16, 10); c.stroke();
+        path(c, [[11, 1], [16, 1], [17, 4], [14, 8], [11, 7]], '#494f43', '#191f1b');
+        c.strokeStyle = '#c1baa0'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(12, 1); c.lineTo(10, -3); c.stroke();
+        desertPropWear(c, p, -9, 0, 17, 10, '#e0b07b80');
+        if (damaged) {
+          path(c, [[-8, -13], [1, -9], [-2, -3], [-8, -5]], '#30372b');
+          c.strokeStyle = '#482d22'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(3, 0); c.lineTo(-2, 5); c.lineTo(4, 10); c.stroke();
+        }
+      },
+      drawDestroyed(c, p, { ellipse, path }) {
+        drawDesertPumpIsland(c, ellipse);
+        ellipse(c, 0, 0, 25, 21, '#171b1680'); ellipse(c, 0, 1, 14, 12, '#0f1714bb');
+        path(c, [[-10, -7], [6, -9], [10, 10], [-9, 11]], '#453f32', '#252b23');
+        c.fillStyle = '#79432f'; c.fillRect(-8, 0, 15, 9);
+        c.fillStyle = '#252e26'; c.fillRect(-7, -7, 3, 10); c.fillRect(3, -9, 3, 12);
+        path(c, [[-15, -13], [-3, -16], [1, -9], [-12, -7]], '#9b8c68');
+        c.strokeStyle = '#242c23'; c.lineWidth = 2;
+        c.beginPath(); c.moveTo(8, 1); c.bezierCurveTo(23, 12, 9, 22, 5, 13); c.stroke();
+        desertPropWear(c, p, -18, -13, 35, 29, '#827351');
       }
     },
     desertFuelCanopy: {
-      health: 12, radius: 58, placementRadius: 132, points: 60,
-      debrisColor: '#756450', hitColor: '#c4b38b', rotateCluster: true,
+      health: 12, radius: 58, placementRadius: 132, points: 60, flammable: true,
+      destructionEffect: 'fuel',
+      debrisColor: '#756450', hitColor: '#c4b38b', rotateCluster: true, customShadow: true,
       cluster: [
         { type: 'desertFuelPump', offset: [-44, -84] },
         { type: 'desertFuelPump', offset: [0, -84] },
@@ -1956,47 +2020,101 @@ const DESERT_PROPS = {
         { type: 'barrel', offset: [85, 0] },
         { type: 'barrel', offset: [85, 26] }
       ],
-      draw(c, p, { flash, damaged }) {
-        c.fillStyle = '#aaa18355'; c.fillRect(-66, -106, 132, 142);
-        c.strokeStyle = '#d0bf8c55'; c.lineWidth = 2;
-        for (const x of [-44, 0, 44]) { c.beginPath(); c.moveTo(x - 15, -100); c.lineTo(x - 15, -52); c.stroke(); }
-        c.fillStyle = '#25292144'; c.fillRect(-45, -16, 106, 50);
-        c.fillStyle = '#5c5644';
-        for (const x of [-43, 39]) c.fillRect(x, -17, 5, 37);
-        c.fillStyle = '#595447'; c.fillRect(-54, -25, 108, 50);
-        c.fillStyle = flash ? '#f5deb1' : '#ae9b70'; c.fillRect(-51, -22, 102, 44);
-        c.fillStyle = '#8b4937'; c.fillRect(-51, -22, 102, 8); c.fillRect(-51, 15, 102, 7);
-        c.strokeStyle = '#6f674f'; c.lineWidth = 1;
-        for (let x = -37; x < 50; x += 16) { c.beginPath(); c.moveTo(x, -12); c.lineTo(x, 13); c.stroke(); }
-        c.fillStyle = '#d7c29255'; c.fillRect(-49, -12, 98, 3);
-        if (damaged) { c.fillStyle = '#514737'; c.fillRect(-27, -7, 17, 9); c.fillRect(22, 4, 12, 7); }
+      draw(c, p, { flash, damaged, ellipse, path, shadow }) {
+        drawDesertForecourt(c, p, ellipse);
+        c.fillStyle = '#17201636'; c.fillRect(-54 + shadow[0] * 2, -25 + shadow[1] * 2, 108, 51);
+        for (const x of [-44, 40]) {
+          c.fillStyle = '#625f4a'; c.fillRect(x, -12, 6, 44);
+          c.fillStyle = '#c0b392'; c.fillRect(x, -12, 2, 41);
+          c.fillStyle = '#514b3a'; c.fillRect(x - 2, 27, 10, 5);
+        }
+        path(c, [[-54, -22], [54, -22], [54, 25], [-54, 25]], '#544b3b');
+        const roof = c.createLinearGradient(0, -25, 0, 20);
+        roof.addColorStop(0, flash ? '#fff0c8' : '#d2c49b'); roof.addColorStop(.45, flash ? '#f3ddb0' : '#b1a17a'); roof.addColorStop(1, '#877a59');
+        c.fillStyle = roof; c.fillRect(-53, -25, 106, 43);
+        c.fillStyle = '#ded0a477'; c.fillRect(-52, -25, 104, 2);
+        c.strokeStyle = '#61594366'; c.lineWidth = 1;
+        for (let x = -44; x < 53; x += 12) { c.beginPath(); c.moveTo(x, -22); c.lineTo(x, 15); c.stroke(); }
+        c.fillStyle = '#9b4936'; c.fillRect(-54, 15, 108, 9);
+        c.fillStyle = flash ? '#fff0c1' : '#e5d3a6'; c.fillRect(-54, 15, 108, 2);
+        c.fillStyle = '#582f25'; c.fillRect(-54, 23, 108, 3);
+        c.fillStyle = '#756349'; c.fillRect(-54, -25, 3, 48); c.fillRect(51, -25, 3, 48);
+        for (const x of [-45, 45]) { c.fillStyle = '#d3c8a9'; c.fillRect(x, 18, 3, 3); }
+        desertPropWear(c, p, -50, -22, 98, 35, '#76563a65');
+        desertPropWear(c, p, -52, 18, 103, 5, '#d6bc8b99');
+        if (damaged) {
+          path(c, [[-30, -15], [-14, -12], [-9, -2], [-24, 4], [-33, -4]], '#3d3f30');
+          path(c, [[20, 2], [35, -1], [39, 11], [25, 14]], '#58503b');
+          c.strokeStyle = '#bba377'; c.beginPath(); c.moveTo(-30, -15); c.lineTo(-23, 2); c.stroke();
+        }
+      },
+      drawDestroyed(c, p, { ellipse, path }) {
+        drawDesertForecourt(c, p, ellipse);
+        ellipse(c, 1, 5, 55, 33, '#272b215c');
+        path(c, [[-51, -16], [0, -24], [12, 10], [-40, 21]], '#84775a', '#514a37');
+        path(c, [[8, -16], [48, -10], [50, 19], [19, 25]], '#aa966b', '#64553c');
+        c.strokeStyle = '#504a39'; c.lineWidth = 2;
+        for (let x = -40; x < 0; x += 11) { c.beginPath(); c.moveTo(x, -15); c.lineTo(x + 8, 14); c.stroke(); }
+        path(c, [[-41, 15], [12, 8], [15, 14], [-37, 22]], '#8b4432');
+        c.fillStyle = '#595541'; c.fillRect(-44, 19, 6, 13); c.fillRect(40, -8, 6, 22);
+        desertPropWear(c, p, -53, -23, 106, 53, '#463f2b88');
       }
     },
     desertWatchtower: {
-      health: 14, radius: 48, placementRadius: 105, points: 75,
-      debrisColor: '#66553a', hitColor: '#c6b383', rotateCluster: true,
+      health: 14, radius: 48, placementRadius: 105, points: 75, flammable: true,
+      debrisColor: '#66553a', hitColor: '#c6b383', rotateCluster: true, customShadow: true,
       cluster: [
         { type: 'sandbags', offset: [-74, 14] },
         { type: 'sandbags', offset: [74, 14] }
       ],
-      draw(c, p, { flash, damaged }) {
-        c.fillStyle = '#34362933';
-        c.beginPath(); c.moveTo(-24, -23); c.lineTo(25, -23); c.lineTo(66, 59); c.lineTo(19, 62); c.closePath(); c.fill();
-        c.strokeStyle = '#514b35'; c.lineWidth = 4;
-        for (const x of [-26, 26]) {
-          c.beginPath(); c.moveTo(x, -23); c.lineTo(x + 5, 34); c.moveTo(x, 28); c.lineTo(-x, -18); c.stroke();
+      draw(c, p, { flash, damaged, ellipse, path, shadow }) {
+        c.fillStyle = '#17201638'; c.fillRect(-30 + shadow[0] * 3.2, -31 + shadow[1] * 3.2, 60, 45);
+        for (const x of [-29, 24]) for (const y of [-20, 28]) {
+          c.fillStyle = '#b4a687'; c.fillRect(x - 3, y - 2, 10, 7);
+          c.fillStyle = '#776d50'; c.fillRect(x - 3, y + 3, 10, 2);
         }
-        c.strokeStyle = '#a08c60'; c.lineWidth = 2;
-        c.beginPath(); c.moveTo(-9, 16); c.lineTo(-9, 43); c.moveTo(7, 16); c.lineTo(7, 43); c.stroke();
-        for (let y = 22; y < 44; y += 6) { c.beginPath(); c.moveTo(-9, y); c.lineTo(7, y); c.stroke(); }
-        c.fillStyle = '#534c36'; c.fillRect(-32, -31, 64, 54);
-        c.fillStyle = flash ? '#eee0ae' : '#a28c5f'; c.fillRect(-29, -28, 58, 48);
-        c.fillStyle = '#3a4536'; c.fillRect(-24, -21, 48, 34);
-        c.fillStyle = flash ? '#fff0bd' : '#b4a074'; c.fillRect(-20, -17, 40, 26);
-        c.fillStyle = '#6e6548'; c.fillRect(-20, -5, 40, 4);
-        c.strokeStyle = '#716446'; c.lineWidth = 1;
-        c.strokeRect(-29, -28, 58, 48);
-        if (damaged) { c.strokeStyle = '#322c20'; c.lineWidth = 2; c.beginPath(); c.moveTo(-18, -15); c.lineTo(-4, 0); c.lineTo(-12, 12); c.stroke(); }
+        c.strokeStyle = '#514833'; c.lineWidth = 4;
+        c.beginPath(); c.moveTo(-25, -22); c.lineTo(-29, 31); c.moveTo(24, -22); c.lineTo(29, 31); c.stroke();
+        c.strokeStyle = '#8a7551'; c.lineWidth = 2.5;
+        c.beginPath(); c.moveTo(-26, -8); c.lineTo(28, 27); c.moveTo(26, -8); c.lineTo(-28, 27); c.stroke();
+        c.fillStyle = '#524831'; c.fillRect(-32, -24, 64, 51);
+        c.fillStyle = '#a38d61'; c.fillRect(-30, -24, 60, 47);
+        c.strokeStyle = '#6a573c'; c.lineWidth = 1;
+        for (let y = -19; y < 24; y += 6) { c.beginPath(); c.moveTo(-29, y); c.lineTo(29, y); c.stroke(); }
+        c.fillStyle = '#354032'; c.fillRect(-25, -25, 50, 39);
+        const light = flash ? '#efe2b3' : '#8c986e', dark = flash ? '#cbbb8b' : '#5d694c';
+        path(c, [[-29, -31], [0, -23], [0, 5], [-30, 13]], light, '#4d5740');
+        path(c, [[0, -23], [28, -31], [30, 13], [0, 5]], dark, '#414d39');
+        path(c, [[-29, -31], [28, -31], [0, -23]], flash ? '#f7e9be' : '#a2a57a');
+        path(c, [[-30, 13], [0, 5], [30, 13]], '#4e5941');
+        c.strokeStyle = '#b3b18a88'; c.lineWidth = 1;
+        c.beginPath(); c.moveTo(0, -23); c.lineTo(0, 5); c.moveTo(-28, -30); c.lineTo(-29, 11); c.stroke();
+        c.strokeStyle = '#544a34'; c.lineWidth = 2.5;
+        for (const x of [-29, -16, 16, 29]) { c.beginPath(); c.moveTo(x, 14); c.lineTo(x, 26); c.stroke(); }
+        c.beginPath(); c.moveTo(-30, 17); c.lineTo(-10, 17); c.moveTo(10, 17); c.lineTo(30, 17); c.stroke();
+        c.strokeStyle = '#bdab7a'; c.lineWidth = 2;
+        c.beginPath(); c.moveTo(-8, 21); c.lineTo(-9, 44); c.moveTo(8, 21); c.lineTo(9, 44); c.stroke();
+        for (let y = 25; y < 44; y += 5) { c.beginPath(); c.moveTo(-8, y); c.lineTo(8, y); c.stroke(); }
+        c.strokeStyle = '#454d3b'; c.lineWidth = 1.5;
+        c.beginPath(); c.moveTo(22, -24); c.lineTo(22, -43); c.lineTo(27, -40); c.stroke();
+        ellipse(c, 22, -24, 3, 2, '#c1b58b');
+        desertPropWear(c, p, -25, -28, 49, 36, '#c2b38555');
+        if (damaged) {
+          path(c, [[-24, -15], [-9, -19], [-4, -2], [-20, 4]], '#2c3628');
+          c.strokeStyle = '#bcaa7c'; c.lineWidth = 2; c.beginPath(); c.moveTo(-22, -12); c.lineTo(-6, -3); c.stroke();
+        }
+      },
+      drawDestroyed(c, p, { ellipse, path }) {
+        ellipse(c, 0, 8, 44, 34, '#35382a55');
+        path(c, [[-29, -24], [-1, -16], [6, 19], [-31, 15]], '#6e7854', '#434c35');
+        path(c, [[4, -21], [27, -24], [34, 13], [8, 22]], '#536046', '#3c4531');
+        c.strokeStyle = '#796342'; c.lineWidth = 5;
+        c.beginPath(); c.moveTo(-35, 23); c.lineTo(25, -10); c.moveTo(-26, -31); c.lineTo(30, 30); c.stroke();
+        c.strokeStyle = '#aa9262'; c.lineWidth = 2;
+        for (let i = 0; i < 4; i++) { c.beginPath(); c.moveTo(-26 + i * 12, 23); c.lineTo(-12 + i * 11, 30); c.stroke(); }
+        c.strokeStyle = '#504a34'; c.lineWidth = 2;
+        c.beginPath(); c.moveTo(-9, 20); c.lineTo(-5, 43); c.moveTo(6, 19); c.lineTo(10, 41); c.stroke();
+        desertPropWear(c, p, -39, -28, 74, 65, '#beaa7666');
       }
     }
   },
@@ -2053,6 +2171,74 @@ function drawDesertDunes(c, { width: W, height: H, seed, geometry, environment }
   }
 }
 
+// biomes/desert/effects.js
+
+function drawDesertAtmosphere(c, { game: g, environment, geometry, state, enabled }) {
+  if (g.state !== 'playing' && g.state !== 'paused') return;
+  const time = g.time;
+  let dust = state.desertDust;
+  if (!dust || time < dust.lastTime) {
+    const random = seededRandom((g.map.seed ^ 0x7c193ab5) >>> 0);
+    dust = state.desertDust = { random, lastTime: time, mapSeed: g.map.seed, nextTime: time + 45 + random() * 45, active: null };
+  }
+  dust.lastTime = time;
+  if (dust.mapSeed !== g.map.seed) { dust.active = null; dust.mapSeed = g.map.seed; }
+  if (!enabled || environment.weather.type === 'rain') {
+    dust.active = null;
+    dust.nextTime = Math.max(dust.nextTime, time + 45);
+    return;
+  }
+  const random = dust.random, camera = g.camera, width = g.viewport.width / camera.zoom, height = g.viewport.height / camera.zoom;
+  if (dust.active && time - dust.active.start >= dust.active.life) dust.active = null;
+  if (!dust.active && time >= dust.nextTime && g.state === 'playing') {
+    dust.nextTime = time + 30 + random() * 30;
+    for (let attempt = 0; attempt < 16; attempt++) {
+      const x = camera.x + width * (.15 + random() * .7), y = camera.y + height * (.2 + random() * .6);
+      if (Math.hypot(x - g.player.x, y - g.player.y) < 260 || geometry.blocked(x, y, { margin: 65 }) ||
+        g.props.some(prop => !prop.destroyed && Math.hypot(x - prop.x, y - prop.y) < prop.radius + 65)) continue;
+      const life = 16 + random() * 4;
+      dust.active = {
+        x, y, start: time, life, phase: random() * Math.PI * 2,
+        vx: environment.weather.wind[0] * .12 + 3 + random() * 3,
+        vy: environment.weather.wind[1] * .12 + (random() - .5) * 5
+      };
+      dust.nextTime = time + life + 90 + random() * 90;
+      break;
+    }
+  }
+  const active = dust.active;
+  if (!active) return;
+  const age = time - active.start, x = active.x + active.vx * age, y = active.y + active.vy * age;
+  if (x + 90 < camera.x || x - 90 > camera.x + width || y + 40 < camera.y || y - 140 > camera.y + height) return;
+  const fade = clamp(Math.min(age / 2.5, (active.life - age) / 3), 0, 1);
+  const phase = active.phase + age * 4.5, lean = Math.sin(age * .65 + active.phase) * 13;
+  c.save(); c.translate(x, y); c.globalAlpha = fade * (environment.time === 'night' ? .45 : .85);
+  const ground = c.createRadialGradient(0, 0, 3, 0, 0, 62);
+  ground.addColorStop(0, '#b7915640'); ground.addColorStop(.55, '#c6a16c24'); ground.addColorStop(1, '#c6a16c00');
+  c.save(); c.scale(1, .4); c.fillStyle = ground; c.fillRect(-62, -62, 124, 124); c.restore();
+  const funnel = c.createLinearGradient(0, -120, 0, 10);
+  funnel.addColorStop(0, '#dcc39200'); funnel.addColorStop(.4, '#d2b37e22'); funnel.addColorStop(1, '#b3935f44');
+  c.fillStyle = funnel; c.beginPath(); c.moveTo(-8, 0);
+  c.bezierCurveTo(-12, -32, lean - 15, -73, lean - 26, -111);
+  c.quadraticCurveTo(lean, -122, lean + 26, -111);
+  c.bezierCurveTo(lean + 15, -72, 12, -30, 8, 0); c.closePath(); c.fill();
+  c.lineCap = 'round';
+  for (let band = 0; band < 18; band++) {
+    const h = band / 17, radius = (8 + h * 20) * (.9 + Math.sin(phase - h * 7) * .1), cy = -h * 112;
+    const angle = phase - h * 9;
+    c.strokeStyle = band % 2 ? '#e1c58e75' : '#a5845357'; c.lineWidth = 1.1 + (1 - h) * .8;
+    c.beginPath(); c.ellipse(lean * h * h, cy, radius, 3 + h * 5, 0, angle, angle + Math.PI * 1.3); c.stroke();
+  }
+  c.strokeStyle = '#d7bb8370'; c.lineWidth = 1;
+  c.beginPath(); c.ellipse(0, 0, 35, 10, 0, phase, phase + Math.PI * 1.6); c.stroke();
+  c.fillStyle = '#c9ad78a0';
+  for (let grain = 0; grain < 12; grain++) {
+    const h = (grain / 12 + age * .12) % 1, angle = phase + grain * 2.4, radius = 11 + h * 25;
+    c.fillRect(lean * h * h + Math.cos(angle) * radius, -h * 115 + Math.sin(angle) * 4, 1.2, 1.2);
+  }
+  c.restore();
+}
+
 // biomes/desert/config.js
 
 const DESERT_BIOME = {
@@ -2066,7 +2252,8 @@ const DESERT_BIOME = {
     lakes: [[.2, .2, .05, .045, -.3]]
   },
   props: DESERT_PROPS,
-  drawGround: drawDesertDunes
+  drawGround: drawDesertDunes,
+  drawAtmosphere: drawDesertAtmosphere
 };
 
 // biomes/valley/props.js
@@ -2117,8 +2304,10 @@ const BIOMES = { desert: DESERT_BIOME, valley: VALLEY_BIOME, canyon: CANYON_BIOM
 const PROP_TYPES = { ...SHARED_PROP_TYPES };
 
 for (const [biome, config] of Object.entries(BIOMES)) {
-  if (config.drawGround !== undefined && typeof config.drawGround !== 'function')
-    throw new Error(`Invalid biome ground renderer: ${biome}`);
+  for (const hook of ['drawGround', 'drawAtmosphere']) {
+    if (config[hook] !== undefined && typeof config[hook] !== 'function')
+      throw new Error(`Invalid biome ${hook} renderer: ${biome}`);
+  }
   for (const [type, definition] of Object.entries(config.props.types)) {
     if (Object.hasOwn(PROP_TYPES, type)) throw new Error(`Duplicate prop type ${type} in ${biome}`);
     PROP_TYPES[type] = definition;
@@ -2130,6 +2319,14 @@ for (const [type, definition] of Object.entries(PROP_TYPES)) {
     throw new Error(`Invalid prop definition: ${type}`);
   if (definition.statistic && !['barrelsDestroyed', 'cratesDestroyed'].includes(definition.statistic))
     throw new Error(`Invalid prop statistic: ${type}`);
+  if (definition.drawDestroyed !== undefined && typeof definition.drawDestroyed !== 'function')
+    throw new Error(`Invalid destroyed prop renderer: ${type}`);
+  if (definition.customShadow !== undefined && typeof definition.customShadow !== 'boolean')
+    throw new Error(`Invalid prop shadow setting: ${type}`);
+  if (definition.flammable !== undefined && typeof definition.flammable !== 'boolean')
+    throw new Error(`Invalid prop flammability: ${type}`);
+  if (definition.destructionEffect !== undefined && definition.destructionEffect !== 'fuel')
+    throw new Error(`Invalid prop destruction effect: ${type}`);
   if (definition.placementRadius !== undefined && (!Number.isFinite(definition.placementRadius) || definition.placementRadius < definition.radius))
     throw new Error(`Invalid prop placement radius: ${type}`);
   if (definition.explosive && ![definition.explosionRadius, definition.explosionDamage, definition.chainDamage].every(value => Number.isFinite(value) && value > 0))
@@ -2191,7 +2388,7 @@ function environmentFor(map) {
   const biome = BIOMES[map.tiles?.biome ?? map.layout] || BIOMES.desert, layout = biome.environment;
   const own = map.environment || {};
   const env = {
-    ...BASE, ...layout, drawGround: biome.drawGround, ...own,
+    ...BASE, ...layout, drawGround: biome.drawGround, drawAtmosphere: biome.drawAtmosphere, ...own,
     weather: { ...BASE.weather, ...layout.weather, ...own.weather },
     density: { ...BASE.density, ...layout.density, ...own.density },
     propPlacement: { ...biome.props.placement, ...own.propPlacement }
@@ -4147,6 +4344,39 @@ class Renderer {
     }
     return this.wreckFlame;
   }
+  fuelBlastTexture() {
+    if (!this.fuelBlast) {
+      const canvas = (this.canvas.ownerDocument || document).createElement('canvas'); canvas.width = canvas.height = 96;
+      const pc = canvas.getContext('2d'), gradient = pc.createRadialGradient(48, 48, 0, 48, 48, 48);
+      gradient.addColorStop(0, '#fff3bdee'); gradient.addColorStop(.22, '#ffd077ee');
+      gradient.addColorStop(.48, '#ef7c32df'); gradient.addColorStop(.72, '#9d3b20bb');
+      gradient.addColorStop(.88, '#392c2588'); gradient.addColorStop(1, '#28262000');
+      pc.fillStyle = gradient; pc.fillRect(0, 0, 96, 96); this.fuelBlast = canvas;
+    }
+    return this.fuelBlast;
+  }
+  fuelExplosion(c, e) {
+    const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const progress = clamp(1 - e.life / e.maxLife, 0, 1), growth = 1 - (1 - Math.min(1, progress / .45)) ** 3;
+    const fade = Math.min(1, (1 - progress) / .55), texture = this.fuelBlastTexture();
+    c.save(); c.translate(e.x, e.y);
+    if (!reduced) {
+      c.globalAlpha = (1 - progress) ** 2 * .5; c.strokeStyle = '#e9c18c'; c.lineWidth = 2 + 4 * (1 - progress);
+      c.beginPath(); c.ellipse(0, 0, e.size * (.15 + Math.sqrt(progress)), e.size * (.1 + Math.sqrt(progress) * .7), 0, 0, TAU); c.stroke();
+    }
+    const count = this.settings.effects && !reduced ? 7 : 3;
+    for (let i = 0; i < count; i++) {
+      const angle = i * 2.4 + e.x * .01, spread = e.size * (.08 + growth * .36);
+      const radius = e.size * (.17 + growth * .16) * (1 - progress * .25) * (1 + Math.sin(i * 3.7) * .15);
+      const x = Math.cos(angle) * spread, y = Math.sin(angle) * spread * .65 - (reduced ? 0 : progress * e.size * .3);
+      c.globalAlpha = fade * (reduced ? .45 : .85);
+      c.drawImage(texture, x - radius, y - radius * 1.2, radius * 2, radius * 2.4);
+    }
+    const core = e.size * (.25 + growth * .24);
+    c.globalAlpha = fade * (reduced ? .4 : .9) * (1 - progress * .7);
+    c.drawImage(texture, -core, -core * 1.15, core * 2, core * 2);
+    c.restore();
+  }
   weaponFlameTexture() {
     if (!this.launchFlame) {
       const canvas = (this.canvas.ownerDocument || document).createElement('canvas'); canvas.width = canvas.height = 64;
@@ -4580,17 +4810,26 @@ class Renderer {
     const shadow = this.env ? TIME_OF_DAY[this.env.time].shadow : [6, 8], flash = p.hitFlash > 0;
     if (p.hitFlash > 0) p.hitFlash = Math.max(0, p.hitFlash - 1 / 60);
     if (p.destroyed) {
-      c.rotate(-p.rot);
-      if (p.scorch) { ellipse(c, 0, 0, p.radius * 2.1, p.radius * 1.6, '#0a0c0877'); ellipse(c, 0, 0, p.radius * 1.3, p.radius, '#050604aa'); }
-      else ellipse(c, 0, 0, p.radius * 1.3, p.radius * .9, '#1a1c1488');
-      for (let i = 0; i < 5; i++) { const a = i * 1.3 + p.id; ellipse(c, Math.cos(a) * p.radius * .8, Math.sin(a) * p.radius * .6, 2.5, 1.6, definition.debrisColor ?? '#3a3d36'); }
-      c.restore(); return;
+      if (definition.drawDestroyed) {
+        definition.drawDestroyed(c, p, { ellipse, path, time: t });
+      } else {
+        c.rotate(-p.rot);
+        if (p.scorch) { ellipse(c, 0, 0, p.radius * 2.1, p.radius * 1.6, '#0a0c0877'); ellipse(c, 0, 0, p.radius * 1.3, p.radius, '#050604aa'); }
+        else ellipse(c, 0, 0, p.radius * 1.3, p.radius * .9, '#1a1c1488');
+        for (let i = 0; i < 5; i++) { const a = i * 1.3 + p.id; ellipse(c, Math.cos(a) * p.radius * .8, Math.sin(a) * p.radius * .6, 2.5, 1.6, definition.debrisColor ?? '#3a3d36'); }
+      }
+      c.restore();
+      if (p.burnTime > 0) this.objectFire(c, { x: p.x, y: p.y, angle: p.rot, seed: p.id }, wreckFireState(p), p.age, Math.max(.5, p.radius / 25));
+      return;
     }
-    c.save(); c.rotate(-p.rot); c.translate(shadow[0] * .55, shadow[1] * .55); c.globalAlpha = .4;
-    if (definition.roundShadow) ellipse(c, 0, 0, p.radius, p.radius, '#0a120c'); else c.fillRect(-p.radius, -p.radius * .7, p.radius * 2, p.radius * 1.4);
-    c.restore();
+    if (!definition.customShadow) {
+      c.save(); c.rotate(-p.rot); c.translate(shadow[0] * .55, shadow[1] * .55); c.globalAlpha = .4;
+      if (definition.roundShadow) ellipse(c, 0, 0, p.radius, p.radius, '#0a120c'); else c.fillRect(-p.radius, -p.radius * .7, p.radius * 2, p.radius * 1.4);
+      c.restore();
+    }
+    const cos = Math.cos(p.rot), sin = Math.sin(p.rot), localShadow = [shadow[0] * cos + shadow[1] * sin, shadow[1] * cos - shadow[0] * sin];
     const damaged = p.health < p.maxHealth;
-    definition.draw(c, p, { flash, damaged, ellipse, time: t });
+    definition.draw(c, p, { flash, damaged, ellipse, path, shadow: localShadow, time: t });
     c.restore();
   }
   // Sparse twinkling highlights on rivers and lakes; frozen under reduced motion and skipped without effects.
@@ -5250,7 +5489,7 @@ class Renderer {
     if (e.hit > 0) { c.globalAlpha = clamp(e.hit * 5, 0, .65); ellipse(c, 0, 0, 22, 17, '#fff6c4'); c.globalAlpha = 1; }
     if (e.charge > .4) { c.strokeStyle = `rgba(243,151,94,${e.charge * .6})`; c.lineWidth = 1; c.beginPath(); c.arc(0, 0, 31, 0, TAU * e.charge); c.stroke(); }
     c.restore();
-    if (e.specialBoss && !e.wreck && !char && e.health > 0 && e.damageFires?.length) this.vehicleFire(c, e, { level: .6, points: e.damageFires }, t);
+    if (e.specialBoss && !e.wreck && !char && e.health > 0 && e.damageFires?.length) this.objectFire(c, e, { level: .6, points: e.damageFires }, t, vehicle.scale);
     if (!e.wreck && e.health < e.maxHealth && e.type !== 'boss') { c.fillStyle = '#0f1b0eaa'; c.fillRect(e.x - 17, e.y - 35, 34, 3); c.fillStyle = '#e7b181'; c.fillRect(e.x - 17, e.y - 35, 34 * e.health / e.maxHealth, 3); }
   }
   wreck(c, d) {
@@ -5261,12 +5500,13 @@ class Renderer {
     if (progress > 0) { c.globalAlpha = progress; this.enemy(c, { ...vehicle, charred: true }, 0); }
     c.restore();
     const fire = wreckFireState(d);
-    this.vehicleFire(c, d, fire);
+    const scale = d.movingVehicle?.scale ?? (d.specialBoss ? COMMANDER.scale : ENEMIES[d.type].scale);
+    this.objectFire(c, d, fire, d.age || 0, scale);
   }
-  vehicleFire(c, d, fire, age = d.age || 0) {
+  objectFire(c, d, fire, age = d.age || 0, scale = 1) {
     if (!fire.level) return;
     const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const seed = d.seed || 0, scale = d.movingVehicle?.scale ?? (d.specialBoss ? COMMANDER.scale : ENEMIES[d.type].scale), texture = this.wreckFlameTexture();
+    const seed = d.seed || 0, texture = this.wreckFlameTexture();
     c.save(); c.translate(d.x, d.y); c.scale(scale, scale);
     for (let i = 0; i < (this.settings.effects ? fire.points.length : Math.min(fire.points.length, d.specialBoss ? 5 : 2)); i++) {
       const { x, y, strength } = fire.points[i]; if (strength <= 0) continue;
@@ -5316,6 +5556,10 @@ class Renderer {
     if (this.settings.effects) { c.save(); c.translate(camera.x * .3, camera.y * .3); const x = (t * 12) % (W + 600) - 300, cloud = c.createRadialGradient(x, H * .35, 30, x, H * .35, 380); cloud.addColorStop(0, '#14231524'); cloud.addColorStop(1, '#14231500'); c.fillStyle = cloud; c.fillRect(-W, -H, W * 3, H * 3); c.restore(); }
     this.waterGlints(c, t);
     this.weather(c, g, t, dt);
+    if (this.env.drawAtmosphere) this.env.drawAtmosphere(c, {
+      game: g, environment: this.env, geometry: this.geometry, state: this.biomeAtmosphere ??= {},
+      enabled: this.settings.effects && !matchMedia('(prefers-reduced-motion: reduce)').matches
+    });
     for (const p of g.pickups) {
       const bob = Math.sin(t * 3 + p.x) * 2; c.strokeStyle = '#d7ed9c44'; c.lineWidth = 1; c.beginPath(); c.arc(p.x, p.y, 23 + Math.sin(t * 3) * 3, 0, TAU); c.stroke();
       c.save(); c.translate(p.x, p.y + bob); c.rotate(Math.PI / 4); c.fillStyle = '#1c321d'; c.fillRect(-12, -12, 24, 24); c.strokeStyle = '#d4e89a'; c.strokeRect(-12, -12, 24, 24); c.rotate(-Math.PI / 4);
@@ -5341,7 +5585,7 @@ class Renderer {
       if (g.player.invulnerable > 0) { c.strokeStyle = '#dbea9b40'; c.lineWidth = 1; c.beginPath(); c.arc(g.player.x, g.player.y, 43, 0, TAU); c.stroke(); }
     }
     for (const p of g.particles) { if (p.screenSmoke) continue; if (p.smoke) { this.smoke(c, p, p.fume ? .15 : p.gunFume ? .4 : 1); } else if (p.flare) { this.flare(c, p); } else if (p.flakFlash || p.contactFlash) { c.save(); c.globalAlpha = clamp(p.life / p.maxLife, 0, 1); const glow = c.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.size); glow.addColorStop(0, '#fff6d0ee'); glow.addColorStop(.4, '#ff9c4ca0'); glow.addColorStop(1, '#ff792600'); c.fillStyle = glow; c.fillRect(p.x - p.size, p.y - p.size, p.size * 2, p.size * 2); c.restore(); } else { c.globalAlpha = clamp(p.life / p.maxLife, 0, 1); c.strokeStyle = p.color; c.lineWidth = p.size; c.beginPath(); c.moveTo(p.x, p.y); c.lineTo(p.x - p.vx * .025, p.y - p.vy * .025); c.stroke(); c.globalAlpha = 1; } } c.globalAlpha = 1;
-    for (const e of g.explosions) { const progress = 1 - e.life / e.maxLife; c.globalAlpha = (1 - progress) * .75; c.strokeStyle = '#ffcf8b'; c.lineWidth = 3 * (1 - progress); c.beginPath(); c.arc(e.x, e.y, e.size * progress, 0, TAU); c.stroke(); if (progress < .4) { const flash = c.createRadialGradient(e.x, e.y, 0, e.x, e.y, e.size * .6); flash.addColorStop(0, '#fff6c9aa'); flash.addColorStop(1, '#ffc06b00'); c.fillStyle = flash; c.fillRect(e.x - e.size, e.y - e.size, e.size * 2, e.size * 2); } } c.globalAlpha = 1;
+    for (const e of g.explosions) { if (e.style === 'fuel') { this.fuelExplosion(c, e); continue; } const progress = 1 - e.life / e.maxLife; c.globalAlpha = (1 - progress) * .75; c.strokeStyle = '#ffcf8b'; c.lineWidth = 3 * (1 - progress); c.beginPath(); c.arc(e.x, e.y, e.size * progress, 0, TAU); c.stroke(); if (progress < .4) { const flash = c.createRadialGradient(e.x, e.y, 0, e.x, e.y, e.size * .6); flash.addColorStop(0, '#fff6c9aa'); flash.addColorStop(1, '#ffc06b00'); c.fillStyle = flash; c.fillRect(e.x - e.size, e.y - e.size, e.size * 2, e.size * 2); } } c.globalAlpha = 1;
     for (const f of g.floaters) { c.globalAlpha = clamp(f.life, 0, 1); c.font = `bold ${f.big ? 19 : 12}px monospace`; c.fillStyle = f.color; c.textAlign = 'center'; c.fillText(f.text, f.x, f.y); } c.globalAlpha = 1;
     // Enemy arrival indicators give the pilot time to react.
     if (g.state === 'playing') for (const e of g.enemies) { const left = camera.x, right = left + vw / zoom, top = camera.y, bottom = top + vh / zoom; if (e.x < left + 15 || e.x > right - 15 || e.y < top + 15 || e.y > bottom - 15) { const x = clamp(e.x, left + 18, right - 18), y = clamp(e.y, top + 100 / zoom, bottom - 70 / zoom); c.save(); c.translate(x, y); c.rotate(Math.atan2(e.y - (top + vh / (2 * zoom)), e.x - (left + vw / (2 * zoom)))); path(c, [[6, 0], [-5, -5], [-5, 5]], '#efaa76'); c.restore(); } }
@@ -6229,9 +6473,27 @@ function fireSplinters(x,y,size){
   }
 }
 function destructionSound(x,y,gain=1){sound.play('explode',{position:{x,y},gain});}
-function explosion(x,y,size=75,life=.65,gain=1){
-  g.explosions.push({x,y,size,life,maxLife:life});burst(x,y,'#f9c57f',46,size/65);burst(x,y,'#28342a',16,.45,true);fireSplinters(x,y,size);
+function explosion(x,y,size=75,life=.65,gain=1,style){
+  g.explosions.push({x,y,size,life,maxLife:life,style});burst(x,y,'#f9c57f',46,size/65);burst(x,y,'#28342a',16,.45,true);fireSplinters(x,y,size);
   g.shake=Math.max(g.shake,size/6);destructionSound(x,y,gain);
+}
+function fuelExplosion(prop,size){
+  explosion(prop.x,prop.y,size,1.15,1,'fuel');
+  const reduced=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const full=settings.effects&&!reduced,limit=settings.effects?650:180;
+  for(let i=0;i<(full?24:6)&&g.particles.length<limit;i++){
+    const a=i*2.4,smoke=i%3===0,life=smoke?3.5+Math.random()*2:.5+Math.random()*.6,speed=smoke?15:100+Math.random()*170;
+    g.particles.push({x:prop.x+Math.cos(a)*size*.15,y:prop.y+Math.sin(a)*size*.1,
+      vx:Math.cos(a)*speed,vy:smoke?-28-Math.random()*24:Math.sin(a)*speed,
+      life,maxLife:life,smoke,persistent:smoke,color:i%2?'#ffad59':'#463629',size:smoke?20+Math.random()*14:2+Math.random()*3});
+  }
+  if(reduced)return;
+  const count=settings.effects?(prop.radius>30?4:2):1;
+  for(let i=0;i<count;i++){
+    const angle=prop.rot+i*TAU/count+.4,offset=size*(.2+i*.05);
+    g.deathBursts.push({x:prop.x+Math.cos(angle)*offset,y:prop.y+Math.sin(angle)*offset,
+      size:size*(.3+i*.035),life:.7,delay:.12+i*.16,gain:.45,style:'fuel',prop});
+  }
 }
 function flakBurst(x,y){
   const reduced=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -6317,7 +6579,11 @@ function emitCommanderSparks(tank,dt){
 function updateEffects(dt){
   for(const burst of g.deathBursts)burst.delay-=dt;
   const pendingBursts=[];
-  for(const burst of g.deathBursts){if(burst.delay<=0)explosion(burst.x,burst.y,burst.size,burst.life);else pendingBursts.push(burst);}
+  for(const burst of g.deathBursts){
+    if(burst.prop&&!g.props.includes(burst.prop))continue;
+    if(burst.delay<=0)explosion(burst.x,burst.y,burst.size,burst.life,burst.gain??1,burst.style);
+    else pendingBursts.push(burst);
+  }
   g.deathBursts=pendingBursts;
   for(const decal of g.decals){
     if(!decal.wreck)continue;
@@ -6374,16 +6640,20 @@ function updateEffects(dt){
   }
   for(const source of g.wreckSmoke){
     if(source.wreck&&!g.decals.includes(source.wreck)){source.life=0;continue;}
-    if(source.wreck){source.x=source.wreck.x;source.y=source.wreck.y;}
+    if(source.prop&&!g.props.includes(source.prop)){source.life=0;continue;}
+    if(source.prop){
+      source.prop.age+=dt;source.prop.burnTime=Math.max(0,WRECK_FIRE_TIME-source.prop.age);
+    }
+    const remains=source.wreck??source.prop;
+    if(remains){source.x=remains.x;source.y=remains.y;}
     source.life-=dt;source.timer-=dt;
     if(source.life>0&&source.timer<=0){emitWreckSmoke(source);source.timer*=1+(1-source.life/WRECK_SMOKE_TIME)*2;}
-    const wreck=source.wreck;
-    if(wreck&&wreck.type!=='artillery'&&wreck.burnTime>0&&settings.effects&&!(typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches)){
-      wreck.sparkTimer=(wreck.sparkTimer??(1+(wreck.seed||0)*.3))-dt;
-      if(wreck.sparkTimer<=0){burst(wreck.x,wreck.y,'#ffb65f',3,.35);wreck.sparkTimer=1.5+(wreck.seed||0)*.25;}
+    if(remains&&remains.type!=='artillery'&&remains.burnTime>0&&settings.effects&&!(typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches)){
+      remains.sparkTimer=(remains.sparkTimer??(1+(remains.seed||0)*.3))-dt;
+      if(remains.sparkTimer<=0){burst(remains.x,remains.y,'#ffb65f',3,.35);remains.sparkTimer=1.5+(remains.seed||0)*.25;}
     }
   }
-  g.wreckSmoke=g.wreckSmoke.filter(source=>source.life>0&&(!source.wreck||g.decals.includes(source.wreck)));
+  g.wreckSmoke=g.wreckSmoke.filter(source=>source.life>0&&(!source.wreck||g.decals.includes(source.wreck))&&(!source.prop||g.props.includes(source.prop)));
   for(const p of g.particles){
     const drag=p.screenSmoke?.12:p.persistent?0.35:p.smoke?1.5:3;
     const flareDrift=p.flare?Math.sin(g.time*15+p.flarePhase)*p.flareWobble:0;
@@ -6393,7 +6663,7 @@ function updateEffects(dt){
   for(const e of g.explosions)e.life-=dt;g.explosions=g.explosions.filter(e=>e.life>0);
   for(const f of g.floaters){f.y-=dt*30;f.life-=dt;}g.floaters=g.floaters.filter(f=>f.life>0);
 }
-  return {burst,fireSplinters,destructionSound,explosion,flakBurst,missileContact,float,emitWreckSmoke,emitScreenSmoke,updateEffects};
+  return {burst,fireSplinters,destructionSound,explosion,fuelExplosion,flakBurst,missileContact,float,emitWreckSmoke,emitScreenSmoke,updateEffects};
 }
 
 // game/waves.js
@@ -6767,13 +7037,28 @@ function damageProp(prop,damage){
   prop.health-=damage;prop.hitFlash=.12;
   burst(prop.x,prop.y,definition.hitColor??'#c9b27c',3,.2);
   if(prop.health>0)return;
-  prop.destroyed=true;prop.scorch=!!definition.explosive;
+  prop.destroyed=true;prop.scorch=!!(definition.explosive||definition.flammable);
+  if(prop.scorch){
+    prop.age=0;prop.burnTime=WRECK_FIRE_TIME;
+    const smoke={x:prop.x,y:prop.y,life:WRECK_SMOKE_TIME,timer:0,prop};
+    g.wreckSmoke.push(smoke);runtime.emitWreckSmoke(smoke);
+  }
   if(definition.statistic)runtime.recordStatistics(definition.statistic);
   if(prop.hostile){const points=awardScore(prop.points);float(`+${points}`,prop.x,prop.y-20,'#e0efa6');}
+  const fuel=definition.destructionEffect==='fuel';
+  if(fuel)runtime.fuelExplosion(prop,definition.explosionRadius??prop.radius*2);
   if(!definition.explosive)return;
-  explosion(prop.x,prop.y,definition.explosionRadius);
-  for(const e of g.enemies)if(e.health>0&&distance(e,prop)<definition.explosionRadius+e.radius)hitEnemy(e,definition.explosionDamage,'other');
-  for(const other of g.props)if(!other.destroyed&&distance(other,prop)<definition.explosionRadius)damageProp(other,definition.chainDamage);
+  if(!fuel)explosion(prop.x,prop.y,definition.explosionRadius);
+  if(distance(g.player,prop)<definition.explosionRadius+17)damagePlayer(definition.explosionDamage);
+  if(g.state!=='playing')return;
+  for(const e of g.enemies)if(e.health>0&&distance(e,prop)<definition.explosionRadius+e.radius){
+    hitEnemy(e,definition.explosionDamage,'other');
+    if(g.state!=='playing')return;
+  }
+  for(const other of g.props)if(!other.destroyed&&distance(other,prop)<definition.explosionRadius){
+    damageProp(other,definition.chainDamage);
+    if(g.state!=='playing')return;
+  }
 }
 // Ground units cannot wade through rivers or lakes: they steer to a bridge when water blocks the way
 // and are stopped at the shore otherwise. Air units ignore water.
@@ -6824,7 +7109,10 @@ function groundMove(e,vx,vy,dt){
 }
 function detonate(b){
   explosion(b.x,b.y,135);
-  for(const prop of g.props)if(!prop.destroyed&&distance(prop,b)<135)damageProp(prop,4);
+  for(const prop of g.props)if(!prop.destroyed&&distance(prop,b)<135){
+    damageProp(prop,4);
+    if(g.state!=='playing')return;
+  }
   for(const e of g.enemies){const d=distance(e,b);if(d<135+e.radius)hitEnemy(e,b.damage*(1-clamp(d/230,0,.65)),'rocket',b);}
   g.bullets.forEach(other=>{if(!other.friendly&&distance(other,b)<135)other.life=0;});
 }
@@ -6974,6 +7262,7 @@ function update(dt){
       if(target){b.life=0;if(b.kind==='rocket')detonate(b);else hitEnemy(target,b.damage,b.kind==='gun'?'cannon':'other',{x:target.x-b.vx,y:target.y-b.vy});}
       else if(prop){b.life=0;if(b.kind==='rocket')detonate(b);else damageProp(prop,1);}
       else if(b.kind==='rocket'&&b.life<=0)detonate(b);
+      if(g.state!=='playing')return;
     }else if(segmentHitsCircle(ox,oy,b.x,b.y,p.x,p.y,17)){
       if(b.kind==='enemyRocket'||b.kind==='heavyShell'){
         const dx=b.x-ox,dy=b.y-oy,fx=ox-p.x,fy=oy-p.y,a=dx*dx+dy*dy;

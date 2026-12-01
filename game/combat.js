@@ -143,13 +143,28 @@ function damageProp(prop,damage){
   prop.health-=damage;prop.hitFlash=.12;
   burst(prop.x,prop.y,definition.hitColor??'#c9b27c',3,.2);
   if(prop.health>0)return;
-  prop.destroyed=true;prop.scorch=!!definition.explosive;
+  prop.destroyed=true;prop.scorch=!!(definition.explosive||definition.flammable);
+  if(prop.scorch){
+    prop.age=0;prop.burnTime=WRECK_FIRE_TIME;
+    const smoke={x:prop.x,y:prop.y,life:WRECK_SMOKE_TIME,timer:0,prop};
+    g.wreckSmoke.push(smoke);runtime.emitWreckSmoke(smoke);
+  }
   if(definition.statistic)runtime.recordStatistics(definition.statistic);
   if(prop.hostile){const points=awardScore(prop.points);float(`+${points}`,prop.x,prop.y-20,'#e0efa6');}
+  const fuel=definition.destructionEffect==='fuel';
+  if(fuel)runtime.fuelExplosion(prop,definition.explosionRadius??prop.radius*2);
   if(!definition.explosive)return;
-  explosion(prop.x,prop.y,definition.explosionRadius);
-  for(const e of g.enemies)if(e.health>0&&distance(e,prop)<definition.explosionRadius+e.radius)hitEnemy(e,definition.explosionDamage,'other');
-  for(const other of g.props)if(!other.destroyed&&distance(other,prop)<definition.explosionRadius)damageProp(other,definition.chainDamage);
+  if(!fuel)explosion(prop.x,prop.y,definition.explosionRadius);
+  if(distance(g.player,prop)<definition.explosionRadius+17)damagePlayer(definition.explosionDamage);
+  if(g.state!=='playing')return;
+  for(const e of g.enemies)if(e.health>0&&distance(e,prop)<definition.explosionRadius+e.radius){
+    hitEnemy(e,definition.explosionDamage,'other');
+    if(g.state!=='playing')return;
+  }
+  for(const other of g.props)if(!other.destroyed&&distance(other,prop)<definition.explosionRadius){
+    damageProp(other,definition.chainDamage);
+    if(g.state!=='playing')return;
+  }
 }
 // Ground units cannot wade through rivers or lakes: they steer to a bridge when water blocks the way
 // and are stopped at the shore otherwise. Air units ignore water.
@@ -200,7 +215,10 @@ function groundMove(e,vx,vy,dt){
 }
 function detonate(b){
   explosion(b.x,b.y,135);
-  for(const prop of g.props)if(!prop.destroyed&&distance(prop,b)<135)damageProp(prop,4);
+  for(const prop of g.props)if(!prop.destroyed&&distance(prop,b)<135){
+    damageProp(prop,4);
+    if(g.state!=='playing')return;
+  }
   for(const e of g.enemies){const d=distance(e,b);if(d<135+e.radius)hitEnemy(e,b.damage*(1-clamp(d/230,0,.65)),'rocket',b);}
   g.bullets.forEach(other=>{if(!other.friendly&&distance(other,b)<135)other.life=0;});
 }
@@ -350,6 +368,7 @@ function update(dt){
       if(target){b.life=0;if(b.kind==='rocket')detonate(b);else hitEnemy(target,b.damage,b.kind==='gun'?'cannon':'other',{x:target.x-b.vx,y:target.y-b.vy});}
       else if(prop){b.life=0;if(b.kind==='rocket')detonate(b);else damageProp(prop,1);}
       else if(b.kind==='rocket'&&b.life<=0)detonate(b);
+      if(g.state!=='playing')return;
     }else if(segmentHitsCircle(ox,oy,b.x,b.y,p.x,p.y,17)){
       if(b.kind==='enemyRocket'||b.kind==='heavyShell'){
         const dx=b.x-ox,dy=b.y-oy,fx=ox-p.x,fy=oy-p.y,a=dx*dx+dy*dy;

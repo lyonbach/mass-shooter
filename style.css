@@ -307,6 +307,13 @@ h1>span:not(.title-dot) {
     color: #b4bda2
 }
 
+.frame-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0
+}
+
 .arena {
     position: relative;
     width: 100%;
@@ -449,13 +456,9 @@ canvas {
     color: #d2d8bf
 }
 
-.pause-button {
-    position: absolute;
-    right: 30px;
-    top: 115px;
-    z-index: 5;
-    width: 29px;
-    height: 29px;
+.frame-actions .pause-button {
+    width: 28px;
+    height: 26px;
     background: #151e14aa
 }
 
@@ -1605,10 +1608,6 @@ dialog .primary-button {
         margin-left: auto
     }
 
-    .pause-button {
-        right: 20px;
-        top: 110px
-    }
 }
 
 @media(max-width:520px) {
@@ -1741,13 +1740,6 @@ dialog .primary-button {
     .wave-hud>span:last-child {
         font-size: 5px;
         margin-top: 9px
-    }
-
-    .pause-button {
-        right: 13px;
-        top: 92px;
-        width: 26px;
-        height: 26px
     }
 
     .overlay {

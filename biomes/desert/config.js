@@ -1,5 +1,6 @@
 import { DESERT_PROPS } from './props.js';
 import { drawDesertDunes } from './terrain.js';
+import { drawDesertAtmosphere } from './effects.js';
 
 export const DESERT_BIOME = {
   mainRoad: [[-.05, .68], [.24, .43], [.43, .9], [.65, .61], [.84, .36], [.91, .56], [1.06, .24]],
@@ -12,5 +13,6 @@ export const DESERT_BIOME = {
     lakes: [[.2, .2, .05, .045, -.3]]
   },
   props: DESERT_PROPS,
-  drawGround: drawDesertDunes
+  drawGround: drawDesertDunes,
+  drawAtmosphere: drawDesertAtmosphere
 };
