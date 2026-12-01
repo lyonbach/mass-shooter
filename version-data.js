@@ -1,3 +1,3 @@
 // Generated from package.json and Git by scripts/build.mjs. Do not edit.
-export const GAME_VERSION = "0.2.4";
-export const GAME_REVISION = "0c28f25";
+export const GAME_VERSION = "0.3.0";
+export const GAME_REVISION = "e060d40";
