@@ -486,22 +486,20 @@ canvas {
 }
 
 .pickup-hud {
-    position: absolute;
-    bottom: 100%;
-    left: 0;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin-bottom: 10px;
-    max-width: 100%;
+    margin-top: 10px;
     font-size: 8px;
     line-height: 1.5
 }
 
 .pickup-hud span {
+    display: inline-block;
     padding: 5px 8px;
     background: #172013e8;
     border: 1px solid currentColor
+}
+
+.arena:not(.playing) .pickup-hud {
+    display: none
 }
 
 #pickup-status {
@@ -1101,14 +1099,19 @@ kbd {
     color: #b4c299
 }
 
-.boss-hud {
+.top-center-hud {
     position: absolute;
-    left: 25%;
-    right: 25%;
+    left: 7%;
+    right: 7%;
     top: 114px;
     z-index: 3;
     text-align: center;
     pointer-events: none
+}
+
+.boss-hud {
+    width: 58.14%;
+    margin: 0 auto
 }
 
 .boss-hud>span {
@@ -1132,11 +1135,9 @@ kbd {
 }
 
 .mission-objective {
-    position: absolute;
-    top: 158px;
-    left: 50%;
-    transform: translateX(-50%);
-    max-width: 86%;
+    width: fit-content;
+    max-width: 100%;
+    margin: 10px auto 0;
     padding: 8px 12px;
     background: #101c13db;
     border: 1px solid #dbea9b40;
@@ -1146,6 +1147,11 @@ kbd {
     color: var(--lime);
     pointer-events: none;
     z-index: 3
+}
+
+.boss-hud[hidden] + .pickup-hud,
+.boss-hud[hidden] + .pickup-hud[hidden] + .mission-objective {
+    margin-top: 44px
 }
 
 .mission-objective small {
@@ -1994,10 +2000,17 @@ dialog .primary-button {
         font-size: 5px
     }
 
-    .boss-hud {
-        left: 16%;
-        right: 16%;
+    .top-center-hud {
         top: 102px
+    }
+
+    .boss-hud {
+        width: 79.07%
+    }
+
+    .boss-hud[hidden] + .pickup-hud,
+    .boss-hud[hidden] + .pickup-hud[hidden] + .mission-objective {
+        margin-top: 56px
     }
 
     .boss-hud>span {
