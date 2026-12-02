@@ -1,10 +1,11 @@
-import { TAU, seededRandom, clamp, ENEMIES, COMMANDER, ARTILLERY } from './core.js';
+import { TAU, seededRandom, clamp, ENEMIES, COMMANDER, ARTILLERY, WEAPONS } from './core.js';
 import { environmentFor, environmentGeometry, TIME_OF_DAY, PROP_TYPES } from './environment.js';
 import { drawMissionTerrain, drawMissionRoads, drawMissionBridgeGround, drawMissionBridgeDetails } from './terrain.js';
-import { WRECK_TRANSITION_TIME, WRECK_COAST_TIME, WRECK_FIRE_TIME, ROCKET_NOZZLE_OFFSET, AA_MUZZLE_TIME, AA_FLASH_TIME, LAUNCHER_IGNITION_TIME, WEAPON_MUZZLE_TIME } from './game/constants.js';
+import { WRECK_TRANSITION_TIME, WRECK_COAST_TIME, WRECK_FIRE_TIME, ROCKET_NOZZLE_OFFSET, AA_MUZZLE_TIME, AA_FLASH_TIME, LAUNCHER_IGNITION_TIME, WEAPON_MUZZLE_TIME, FLARE_COOLDOWN } from './game/constants.js';
 import { createVehicle } from './game/vehicles.js';
 import { createGun } from './game/guns.js';
 import { POWERUPS, PICKUP_HOOK_TIME } from './game/powerups.js';
+import { t } from './i18n.js';
 
 const path = (c, points, fill, stroke) => {
   c.beginPath(); points.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.closePath();
@@ -98,7 +99,7 @@ export function wreckFireState(d) {
 }
 
 export class Renderer {
-  constructor(canvas, settings) { this.canvas = canvas; this.ctx = canvas.getContext('2d', { alpha: false }); this.settings = settings; this.smokePuffs = new Map(); this.tankShades = new WeakMap(); }
+  constructor(canvas, settings) { this.canvas = canvas; this.ctx = canvas.getContext('2d', { alpha: false }); this.settings = settings; this.smokePuffs = new Map(); this.tankShades = new WeakMap(); this.abilityHudStates = new WeakMap(); }
   tankShade(c) {
     let shade = this.tankShades.get(c);
     if (!shade) { shade = c.createLinearGradient(0, -16, 0, 16); shade.addColorStop(0, '#ffffff25'); shade.addColorStop(.5, '#ffffff00'); shade.addColorStop(1, '#10181055'); this.tankShades.set(c, shade); }
@@ -621,6 +622,77 @@ export class Renderer {
     c.strokeStyle = `${definition.color}55`; c.lineWidth = 1; c.strokeRect(-11, -11, 22, 22);
     drawPickupIcon(c, item.type, definition.color);
     c.restore();
+  }
+  activePowerups(c, player, camera, viewport) {
+    const active = [['shield', player.shieldTime], ['rapidFire', player.rapidFireTime]].filter(([, time]) => time > 0);
+    if (!active.length) return;
+    const right = camera.x + viewport.width / camera.zoom;
+    const x = clamp(player.x + (player.x + 114 > right ? -92 : 92), camera.x + 22, right - 22);
+    const top = camera.y + 22, bottom = camera.y + viewport.height / camera.zoom - 34;
+    const y = clamp(player.y - (active.length - 1) * 24, top, bottom - (active.length - 1) * 48);
+    for (const [index, [type, time]] of active.entries()) {
+      const definition = POWERUPS[type];
+      c.save(); c.translate(x, y + index * 48);
+      c.fillStyle = '#172013e8'; c.beginPath(); c.arc(0, 0, 18, 0, TAU); c.fill();
+      c.strokeStyle = `${definition.color}55`; c.lineWidth = 3; c.stroke();
+      c.strokeStyle = definition.color; c.beginPath(); c.arc(0, 0, 18, -Math.PI / 2, -Math.PI / 2 + TAU * clamp(time / definition.duration, 0, 1)); c.stroke();
+      drawPickupIcon(c, type, definition.color);
+      c.fillStyle = '#f1f6c3'; c.font = 'bold 10px monospace'; c.textAlign = 'center'; c.fillText(`${time.toFixed(1)}s`, 0, 30);
+      c.restore();
+    }
+  }
+  contextualAbilities(c, g, upgrades) {
+    const p = g.player, { camera } = g;
+    let state = this.abilityHudStates.get(p);
+    if (!state) {
+      state = { heatVisible: false, heatNoticeUntil: 0, previousHeat: p.heat, cooling: false, rockets: p.rockets, rocketNoticeUntil: 0 };
+      this.abilityHudStates.set(p, state);
+    }
+    if (p.heat > .75 && !state.heatVisible) {
+      state.heatVisible = true; state.heatNoticeUntil = g.time + 1;
+    }
+    if (p.heat < state.previousHeat) state.cooling = true;
+    else if (p.heat > state.previousHeat) state.cooling = false;
+    state.previousHeat = p.heat;
+    if (p.heat <= 0) { state.heatVisible = false; state.cooling = false; }
+    if (state.rockets !== p.rockets) state.rocketNoticeUntil = g.time + 1;
+    state.rockets = p.rockets;
+    if (this.settings.abilityHud === 'classic') return;
+    const heatWarning = p.heat > .9;
+    const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const dashDuration = 3.5 * Math.pow(.87, upgrades.engine || 0);
+    const rocketDuration = WEAPONS.rocket.rechargeTime * Math.pow(WEAPONS.rocket.rechargeUpgradeFactor, upgrades.rockets || 0);
+    const x = (p.x - camera.x) * camera.zoom, y = (p.y - camera.y) * camera.zoom;
+    const indicators = [
+      { angle: Math.PI / 2, visible: state.heatVisible, progress: p.heat, color: '#ff7969', flash: heatWarning },
+      { angle: 0, visible: p.rockets < p.maxRockets, progress: p.rocketTimer / rocketDuration, color: '#ffc17a' },
+      { angle: Math.PI, visible: p.dashCooldown > 0, progress: 1 - p.dashCooldown / dashDuration, color: '#83d7ed' },
+      { angle: -Math.PI / 2, visible: p.flareCooldown > 0, progress: 1 - p.flareCooldown / FLARE_COOLDOWN, color: '#ecb0ed' }
+    ];
+    for (const indicator of indicators) {
+      if (!indicator.visible) continue;
+      const start = indicator.angle - Math.PI / 4 + .045, span = Math.PI / 2 - .09;
+      c.save(); c.translate(x, y); c.lineWidth = 4 * camera.zoom; c.strokeStyle = indicator.color;
+      c.globalAlpha = .18; c.beginPath(); c.arc(0, 0, 54 * camera.zoom, start, start + span); c.stroke();
+      c.globalAlpha = indicator.flash && !reduced ? .65 + .3 * Math.cos(g.time * TAU * 2) : .65;
+      c.beginPath(); c.arc(0, 0, 54 * camera.zoom, start, start + span * clamp(indicator.progress, 0, 1)); c.stroke();
+      c.restore();
+    }
+    if (g.time < state.rocketNoticeUntil) {
+      c.save(); c.fillStyle = '#ffc17a'; c.font = `bold ${12 * camera.zoom}px monospace`; c.textAlign = 'center';
+      c.globalAlpha = reduced ? 1 : clamp((state.rocketNoticeUntil - g.time) / .25, 0, 1);
+      c.shadowColor = '#101810'; c.shadowBlur = 3;
+      const label = `${p.rockets} / ${p.maxRockets}`, padding = Math.min(c.measureText(label).width / 2 + 8, g.viewport.width / 2);
+      c.fillText(label, clamp(x + 64 * camera.zoom, padding, g.viewport.width - padding), Math.min(y + 47 * camera.zoom, g.viewport.height - 12));
+      c.restore();
+    }
+    if (state.heatVisible && (state.cooling || p.overheated || g.time < state.heatNoticeUntil)) {
+      c.save(); c.fillStyle = '#ff998b'; c.font = `bold ${17.1 * camera.zoom}px monospace`; c.textAlign = 'center';
+      c.shadowColor = '#101810'; c.shadowBlur = 3;
+      const label = t('heat.warning'), padding = Math.min(c.measureText(label).width / 2 + 8, g.viewport.width / 2);
+      c.fillText(label, clamp(x, padding, g.viewport.width - padding), Math.min(y + 76 * camera.zoom, g.viewport.height - 12), g.viewport.width - 16);
+      c.restore();
+    }
   }
   prop(c, p, t) {
     const definition = PROP_TYPES[p.type];
@@ -1343,7 +1415,7 @@ export class Renderer {
   screenSmoke(c, p, alpha) {
     this.smoke(c, p, alpha);
   }
-  draw(g, dt) {
+  draw(g, dt, upgrades = {}) {
     const c = this.ctx, W = g.world.width, H = g.world.height, vw = g.viewport.width, vh = g.viewport.height, t = g.visualTime, camera = g.camera, zoom = camera.zoom;
     c.setTransform(this.scale, 0, 0, this.scale, 0, 0); c.clearRect(0, 0, vw, vh);
     c.setTransform(this.scale * zoom, 0, 0, this.scale * zoom, -camera.x * this.scale * zoom, -camera.y * this.scale * zoom);
@@ -1402,6 +1474,7 @@ export class Renderer {
         c.lineWidth = 4; c.beginPath(); c.arc(g.player.x, g.player.y, 46, -Math.PI / 2, -Math.PI / 2 + TAU * g.player.shieldTime / POWERUPS.shield.duration); c.stroke(); c.restore();
       }
       if (g.player.invulnerable > 0) { c.strokeStyle = '#dbea9b40'; c.lineWidth = 1; c.beginPath(); c.arc(g.player.x, g.player.y, 43, 0, TAU); c.stroke(); }
+      this.activePowerups(c, g.player, camera, g.viewport);
     }
     for (const p of g.particles) { if (p.screenSmoke) continue; if (p.smoke) { this.smoke(c, p, p.fume ? .15 : p.gunFume ? .4 : 1); } else if (p.flare) { this.flare(c, p); } else if (p.flakFlash || p.contactFlash) { c.save(); c.globalAlpha = clamp(p.life / p.maxLife, 0, 1); const glow = c.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.size); glow.addColorStop(0, '#fff6d0ee'); glow.addColorStop(.4, '#ff9c4ca0'); glow.addColorStop(1, '#ff792600'); c.fillStyle = glow; c.fillRect(p.x - p.size, p.y - p.size, p.size * 2, p.size * 2); c.restore(); } else { c.globalAlpha = clamp(p.life / p.maxLife, 0, 1); c.strokeStyle = p.color; c.lineWidth = p.size; c.beginPath(); c.moveTo(p.x, p.y); c.lineTo(p.x - p.vx * .025, p.y - p.vy * .025); c.stroke(); c.globalAlpha = 1; } } c.globalAlpha = 1;
     for (const e of g.explosions) { if (e.style === 'fuel') { this.fuelExplosion(c, e); continue; } const progress = 1 - e.life / e.maxLife; c.globalAlpha = (1 - progress) * .75; c.strokeStyle = '#ffcf8b'; c.lineWidth = 3 * (1 - progress); c.beginPath(); c.arc(e.x, e.y, e.size * progress, 0, TAU); c.stroke(); if (progress < .4) { const flash = c.createRadialGradient(e.x, e.y, 0, e.x, e.y, e.size * .6); flash.addColorStop(0, '#fff6c9aa'); flash.addColorStop(1, '#ffc06b00'); c.fillStyle = flash; c.fillRect(e.x - e.size, e.y - e.size, e.size * 2, e.size * 2); } } c.globalAlpha = 1;
@@ -1418,14 +1491,16 @@ export class Renderer {
     }
     c.restore();
     c.setTransform(this.scale, 0, 0, this.scale, 0, 0);
+    if (g.state === 'playing' && g.player.health > 0) this.contextualAbilities(c, g, upgrades);
     if (g.state === 'playing' && !g.touch) {
       const x = (g.pointer.x - camera.x) * zoom, y = (g.pointer.y - camera.y) * zoom; c.save(); c.translate(x, y); c.strokeStyle = '#f1f6c3bb'; c.lineWidth = 1; c.beginPath(); c.arc(0, 0, 12, 0, TAU); c.moveTo(-21, 0); c.lineTo(-7, 0); c.moveTo(7, 0); c.lineTo(21, 0); c.moveTo(0, -21); c.lineTo(0, -7); c.moveTo(0, 7); c.lineTo(0, 21); c.stroke(); ellipse(c, 0, 0, 1.5, 1.5, '#f6f7c5'); c.restore();
     }
-    if (g.state === 'playing' && vw > 1000) {
-      const x = 95, y = vh - 100, r = 44, sweep = t * 1.3 % TAU;
+    const mobileControls = typeof matchMedia === 'function' && matchMedia('(pointer:coarse), (max-width:600px)').matches;
+    if (g.state === 'playing' && vw > 1000 && !mobileControls) {
+      const x = 110, y = vh - 130, r = 64, sweep = t * 1.3 % TAU;
       const radarRange = Math.max(1200, Math.hypot(vw, vh) / (2 * zoom) + 250), radarScale = (r - 7) / radarRange;
       c.save(); c.translate(x, y);
-      ellipse(c, 0, 0, r, r, '#111f12dd');
+      ellipse(c, 0, 0, r, r, '#111f1288');
       c.beginPath(); c.arc(0, 0, r, 0, TAU); c.clip();
       const trail = 1.2, segments = 32;
       c.fillStyle = '#dbea9b';

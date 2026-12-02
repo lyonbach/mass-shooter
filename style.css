@@ -295,48 +295,14 @@ h1>span:not(.title-dot) {
 }
 
 .powerup-hud {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    flex: 1;
-    min-width: 0;
-    gap: 6px
-}
-
-.powerup-label {
-    color: #a7b295
-}
-
-#powerup-empty {
-    color: #748269
-}
-
-.powerup-indicator {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 5px 8px 7px;
-    background: #172013e8;
-    border: 1px solid currentColor;
-    overflow: hidden;
-    white-space: nowrap
-}
-
-.powerup-indicator b {
-    color: inherit;
-    font-weight: 700;
-    font-variant-numeric: tabular-nums
-}
-
-.powerup-indicator>i {
     position: absolute;
-    bottom: 0;
-    left: 0;
-    height: 2px;
-    width: 100%;
-    background: currentColor;
-    transition: width .1s linear
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap
 }
 
 .feed-right {
@@ -351,7 +317,8 @@ h1>span:not(.title-dot) {
     display: flex;
     align-items: center;
     gap: 8px;
-    flex-shrink: 0
+    flex-shrink: 0;
+    margin-left: auto
 }
 
 .arena {
@@ -519,26 +486,21 @@ canvas {
 }
 
 .pickup-hud {
-    position: absolute;
-    bottom: 100%;
-    left: 0;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin-bottom: 10px;
-    max-width: 100%;
-    font-size: 8px;
+    margin-top: 10px;
     line-height: 1.5
 }
 
 .pickup-hud span {
-    padding: 5px 8px;
-    background: #172013e8;
-    border: 1px solid currentColor
+    display: inline-block
 }
 
 #pickup-status {
-    color: #dbea9b
+    color: var(--lime);
+    text-shadow: 0 1px 3px #101810, 0 0 6px #101810
+}
+
+.arena:not(.playing) .pickup-hud {
+    display: none
 }
 
 #shield-status {
@@ -573,7 +535,9 @@ canvas {
 
 .abilities {
     display: flex;
-    gap: 10px
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: flex-end
 }
 
 .ability {
@@ -1134,14 +1098,19 @@ kbd {
     color: #b4c299
 }
 
-.boss-hud {
+.top-center-hud {
     position: absolute;
-    left: 25%;
-    right: 25%;
+    left: 7%;
+    right: 7%;
     top: 114px;
     z-index: 3;
     text-align: center;
     pointer-events: none
+}
+
+.boss-hud {
+    width: 58.14%;
+    margin: 0 auto
 }
 
 .boss-hud>span {
@@ -1165,11 +1134,9 @@ kbd {
 }
 
 .mission-objective {
-    position: absolute;
-    top: 158px;
-    left: 50%;
-    transform: translateX(-50%);
-    max-width: 86%;
+    width: fit-content;
+    max-width: 100%;
+    margin: 10px auto 0;
     padding: 8px 12px;
     background: #101c13db;
     border: 1px solid #dbea9b40;
@@ -1179,6 +1146,11 @@ kbd {
     color: var(--lime);
     pointer-events: none;
     z-index: 3
+}
+
+.boss-hud[hidden] + .pickup-hud,
+.boss-hud[hidden] + .pickup-hud[hidden] + .mission-objective {
+    margin-top: 44px
 }
 
 .mission-objective small {
@@ -1262,6 +1234,16 @@ dialog h2 {
     color: #c2cdb2;
     padding: 16px 0;
     border-bottom: 1px solid #3c4930
+}
+
+.setting select {
+    max-width: 100%;
+    padding: 8px;
+    margin-top: 6px;
+    border: 1px solid #64774a;
+    background: #111b14;
+    color: var(--text);
+    font: inherit
 }
 
 .setting output {
@@ -1469,7 +1451,7 @@ dialog .primary-button {
 }
 
 .ability.overheated b {
-    color: #ffb586
+    color: #ff998b
 }
 
 .ability.overheated #heat-fill {
@@ -2027,10 +2009,17 @@ dialog .primary-button {
         font-size: 5px
     }
 
-    .boss-hud {
-        left: 16%;
-        right: 16%;
+    .top-center-hud {
         top: 102px
+    }
+
+    .boss-hud {
+        width: 79.07%
+    }
+
+    .boss-hud[hidden] + .pickup-hud,
+    .boss-hud[hidden] + .pickup-hud[hidden] + .mission-objective {
+        margin-top: 56px
     }
 
     .boss-hud>span {

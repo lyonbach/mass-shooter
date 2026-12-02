@@ -10,12 +10,13 @@ export function createState(){
   const $=id=>document.getElementById(id);
   const canvas=$('game'),arena=$('arena'),overlay=$('overlay'),dialog=$('settings-dialog');
   const panels=['intro-panel','pause-panel','over-panel','boss-debrief-panel','upgrade-panel'];
-  const defaults={volume:.6,musicVolume:.35,muted:false,music:true,shake:!matchMedia('(prefers-reduced-motion: reduce)').matches,effects:true,difficulty:'normal',language:'en'};
+  const defaults={volume:.6,musicVolume:.35,abilityHud:'helicopter',muted:false,music:true,shake:!matchMedia('(prefers-reduced-motion: reduce)').matches,effects:true,difficulty:'normal',language:'en'};
   const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback;}catch{return fallback;}};
   const stored=read('blackout.settings',{}),settings={...defaults};
   for(const key of ['muted','music','shake','effects'])if(typeof stored?.[key]==='boolean')settings[key]=stored[key];
   if(typeof stored?.volume==='number')settings.volume=clamp(stored.volume,0,1);
   if(Number.isFinite(stored?.musicVolume))settings.musicVolume=clamp(stored.musicVolume,0,1);
+  if(['helicopter','classic'].includes(stored?.abilityHud))settings.abilityHud=stored.abilityHud;
   if(['easy','normal','hard'].includes(stored?.difficulty))settings.difficulty=stored.difficulty;
   if(languages[stored?.language])settings.language=stored.language;
   setLocale(settings.language);

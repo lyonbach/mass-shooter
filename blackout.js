@@ -4,7 +4,7 @@
 // version-data.js
 // Generated from package.json and Git by scripts/build.mjs. Do not edit.
 const GAME_VERSION = "0.4.0";
-const GAME_REVISION = "02b0846";
+const GAME_REVISION = "e18d526";
 
 // enemy-data.js
 // Generated from enemies.csv by scripts/build.mjs. Do not edit.
@@ -1392,6 +1392,9 @@ const translations = {
     'footer.tip': 'Move. Fire. Survive.', 'footer.signoff': 'GOOD HUNTING, PILOT.',
     'settings.kicker': 'FLIGHT COMPUTER', 'settings.title': 'FLIGHT <em>SETTINGS</em>', 'settings.volume': 'Master volume',
     'settings.musicVolume': 'Music volume',
+    'settings.abilityHud': 'Ability indicators', 'settings.abilityHudHelicopter': 'Around helicopter', 'settings.abilityHudClassic': 'Classic bottom HUD',
+    'hud.flare': 'FLARES',
+    'heat.warning': 'CANNON OVERHEAT',
     'settings.music': 'Tactical music', 'settings.shake': 'Screen shake', 'settings.effects': 'Visual effects',
     'settings.note': 'Settings and your high score are saved in this browser.<br>Audio starts after your first interaction.',
     'settings.done': 'DONE <span>✓</span>', 'settings.close': 'Close settings', 'settings.label': 'Settings', 'settings.fullscreen': 'Fullscreen',
@@ -1500,6 +1503,9 @@ const translations = {
     'footer.tip': 'Hareket et. Ateş et. Hayatta kal.', 'footer.signoff': 'İYİ UÇUŞLAR, PİLOT.',
     'settings.kicker': 'UÇUŞ BİLGİSAYARI', 'settings.title': 'UÇUŞ <em>AYARLARI</em>', 'settings.volume': 'Ana ses',
     'settings.musicVolume': 'Müzik sesi',
+    'settings.abilityHud': 'Yetenek göstergeleri', 'settings.abilityHudHelicopter': 'Helikopterin çevresinde', 'settings.abilityHudClassic': 'Klasik alt panel',
+    'hud.flare': 'FİŞEKLER',
+    'heat.warning': 'TOP AŞIRI ISINIYOR',
     'settings.music': 'Taktik müzik', 'settings.shake': 'Ekran sarsıntısı', 'settings.effects': 'Yoğun efektler',
     'settings.note': 'Ayarların ve rekorun bu tarayıcıda saklanır.<br>Ses, ilk etkileşimden sonra başlar.',
     'settings.done': 'TAMAM <span>✓</span>', 'settings.close': 'Ayarları kapat', 'settings.label': 'Ayarlar', 'settings.fullscreen': 'Tam ekran',
@@ -1608,6 +1614,9 @@ const translations = {
     'footer.tip': 'Bewegen. Feuern. Überleben.', 'footer.signoff': 'GUTEN JAGDERFOLG, PILOT.',
     'settings.kicker': 'FLUGCOMPUTER', 'settings.title': 'FLUG-<em>EINSTELLUNGEN</em>', 'settings.volume': 'Gesamtlautstärke',
     'settings.musicVolume': 'Musiklautstärke',
+    'settings.abilityHud': 'Fähigkeitsanzeigen', 'settings.abilityHudHelicopter': 'Am Hubschrauber', 'settings.abilityHudClassic': 'Klassische untere Anzeige',
+    'hud.flare': 'TÄUSCHKÖRPER',
+    'heat.warning': 'KANONE ÜBERHITZT',
     'settings.music': 'Taktische Musik', 'settings.shake': 'Bildschirmwackeln', 'settings.effects': 'Visuelle Effekte',
     'settings.note': 'Einstellungen und Bestwert werden in diesem Browser gespeichert.<br>Audio startet nach der ersten Interaktion.',
     'settings.done': 'FERTIG <span>✓</span>', 'settings.close': 'Einstellungen schließen', 'settings.label': 'Einstellungen', 'settings.fullscreen': 'Vollbild',
@@ -1716,6 +1725,9 @@ const translations = {
     'footer.tip': 'Muévete. Dispara. Sobrevive.', 'footer.signoff': 'BUENA CAZA, PILOTO.',
     'settings.kicker': 'ORDENADOR DE VUELO', 'settings.title': 'AJUSTES DE <em>VUELO</em>', 'settings.volume': 'Volumen general',
     'settings.musicVolume': 'Volumen de música',
+    'settings.abilityHud': 'Indicadores de habilidades', 'settings.abilityHudHelicopter': 'Alrededor del helicóptero', 'settings.abilityHudClassic': 'Panel inferior clásico',
+    'hud.flare': 'BENGALAS',
+    'heat.warning': 'CAÑÓN SOBRECALENTADO',
     'settings.music': 'Música táctica', 'settings.shake': 'Vibración de pantalla', 'settings.effects': 'Efectos visuales',
     'settings.note': 'Los ajustes y tu récord se guardan en este navegador.<br>El audio comienza tras la primera interacción.',
     'settings.done': 'LISTO <span>✓</span>', 'settings.close': 'Cerrar ajustes', 'settings.label': 'Ajustes', 'settings.fullscreen': 'Pantalla completa',
@@ -1824,6 +1836,9 @@ const translations = {
     'footer.tip': 'Bougez. Tirez. Survivez.', 'footer.signoff': 'BONNE CHASSE, PILOTE.',
     'settings.kicker': 'ORDINATEUR DE VOL', 'settings.title': 'RÉGLAGES DE <em>VOL</em>', 'settings.volume': 'Volume principal',
     'settings.musicVolume': 'Volume de la musique',
+    'settings.abilityHud': 'Indicateurs de capacités', 'settings.abilityHudHelicopter': 'Autour de l’hélicoptère', 'settings.abilityHudClassic': 'Affichage inférieur classique',
+    'hud.flare': 'LEURRES',
+    'heat.warning': 'SURCHAUFFE DU CANON',
     'settings.music': 'Musique tactique', 'settings.shake': 'Secousses de l’écran', 'settings.effects': 'Effets visuels',
     'settings.note': 'Vos réglages et votre record sont enregistrés dans ce navigateur.<br>Le son démarre après votre première interaction.',
     'settings.done': 'TERMINÉ <span>✓</span>', 'settings.close': 'Fermer les réglages', 'settings.label': 'Réglages', 'settings.fullscreen': 'Plein écran',
@@ -4686,7 +4701,7 @@ function wreckFireState(d) {
 }
 
 class Renderer {
-  constructor(canvas, settings) { this.canvas = canvas; this.ctx = canvas.getContext('2d', { alpha: false }); this.settings = settings; this.smokePuffs = new Map(); this.tankShades = new WeakMap(); }
+  constructor(canvas, settings) { this.canvas = canvas; this.ctx = canvas.getContext('2d', { alpha: false }); this.settings = settings; this.smokePuffs = new Map(); this.tankShades = new WeakMap(); this.abilityHudStates = new WeakMap(); }
   tankShade(c) {
     let shade = this.tankShades.get(c);
     if (!shade) { shade = c.createLinearGradient(0, -16, 0, 16); shade.addColorStop(0, '#ffffff25'); shade.addColorStop(.5, '#ffffff00'); shade.addColorStop(1, '#10181055'); this.tankShades.set(c, shade); }
@@ -5209,6 +5224,77 @@ class Renderer {
     c.strokeStyle = `${definition.color}55`; c.lineWidth = 1; c.strokeRect(-11, -11, 22, 22);
     drawPickupIcon(c, item.type, definition.color);
     c.restore();
+  }
+  activePowerups(c, player, camera, viewport) {
+    const active = [['shield', player.shieldTime], ['rapidFire', player.rapidFireTime]].filter(([, time]) => time > 0);
+    if (!active.length) return;
+    const right = camera.x + viewport.width / camera.zoom;
+    const x = clamp(player.x + (player.x + 114 > right ? -92 : 92), camera.x + 22, right - 22);
+    const top = camera.y + 22, bottom = camera.y + viewport.height / camera.zoom - 34;
+    const y = clamp(player.y - (active.length - 1) * 24, top, bottom - (active.length - 1) * 48);
+    for (const [index, [type, time]] of active.entries()) {
+      const definition = POWERUPS[type];
+      c.save(); c.translate(x, y + index * 48);
+      c.fillStyle = '#172013e8'; c.beginPath(); c.arc(0, 0, 18, 0, TAU); c.fill();
+      c.strokeStyle = `${definition.color}55`; c.lineWidth = 3; c.stroke();
+      c.strokeStyle = definition.color; c.beginPath(); c.arc(0, 0, 18, -Math.PI / 2, -Math.PI / 2 + TAU * clamp(time / definition.duration, 0, 1)); c.stroke();
+      drawPickupIcon(c, type, definition.color);
+      c.fillStyle = '#f1f6c3'; c.font = 'bold 10px monospace'; c.textAlign = 'center'; c.fillText(`${time.toFixed(1)}s`, 0, 30);
+      c.restore();
+    }
+  }
+  contextualAbilities(c, g, upgrades) {
+    const p = g.player, { camera } = g;
+    let state = this.abilityHudStates.get(p);
+    if (!state) {
+      state = { heatVisible: false, heatNoticeUntil: 0, previousHeat: p.heat, cooling: false, rockets: p.rockets, rocketNoticeUntil: 0 };
+      this.abilityHudStates.set(p, state);
+    }
+    if (p.heat > .75 && !state.heatVisible) {
+      state.heatVisible = true; state.heatNoticeUntil = g.time + 1;
+    }
+    if (p.heat < state.previousHeat) state.cooling = true;
+    else if (p.heat > state.previousHeat) state.cooling = false;
+    state.previousHeat = p.heat;
+    if (p.heat <= 0) { state.heatVisible = false; state.cooling = false; }
+    if (state.rockets !== p.rockets) state.rocketNoticeUntil = g.time + 1;
+    state.rockets = p.rockets;
+    if (this.settings.abilityHud === 'classic') return;
+    const heatWarning = p.heat > .9;
+    const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const dashDuration = 3.5 * Math.pow(.87, upgrades.engine || 0);
+    const rocketDuration = WEAPONS.rocket.rechargeTime * Math.pow(WEAPONS.rocket.rechargeUpgradeFactor, upgrades.rockets || 0);
+    const x = (p.x - camera.x) * camera.zoom, y = (p.y - camera.y) * camera.zoom;
+    const indicators = [
+      { angle: Math.PI / 2, visible: state.heatVisible, progress: p.heat, color: '#ff7969', flash: heatWarning },
+      { angle: 0, visible: p.rockets < p.maxRockets, progress: p.rocketTimer / rocketDuration, color: '#ffc17a' },
+      { angle: Math.PI, visible: p.dashCooldown > 0, progress: 1 - p.dashCooldown / dashDuration, color: '#83d7ed' },
+      { angle: -Math.PI / 2, visible: p.flareCooldown > 0, progress: 1 - p.flareCooldown / FLARE_COOLDOWN, color: '#ecb0ed' }
+    ];
+    for (const indicator of indicators) {
+      if (!indicator.visible) continue;
+      const start = indicator.angle - Math.PI / 4 + .045, span = Math.PI / 2 - .09;
+      c.save(); c.translate(x, y); c.lineWidth = 4 * camera.zoom; c.strokeStyle = indicator.color;
+      c.globalAlpha = .18; c.beginPath(); c.arc(0, 0, 54 * camera.zoom, start, start + span); c.stroke();
+      c.globalAlpha = indicator.flash && !reduced ? .65 + .3 * Math.cos(g.time * TAU * 2) : .65;
+      c.beginPath(); c.arc(0, 0, 54 * camera.zoom, start, start + span * clamp(indicator.progress, 0, 1)); c.stroke();
+      c.restore();
+    }
+    if (g.time < state.rocketNoticeUntil) {
+      c.save(); c.fillStyle = '#ffc17a'; c.font = `bold ${12 * camera.zoom}px monospace`; c.textAlign = 'center';
+      c.globalAlpha = reduced ? 1 : clamp((state.rocketNoticeUntil - g.time) / .25, 0, 1);
+      c.shadowColor = '#101810'; c.shadowBlur = 3;
+      const label = `${p.rockets} / ${p.maxRockets}`, padding = Math.min(c.measureText(label).width / 2 + 8, g.viewport.width / 2);
+      c.fillText(label, clamp(x + 64 * camera.zoom, padding, g.viewport.width - padding), Math.min(y + 47 * camera.zoom, g.viewport.height - 12));
+      c.restore();
+    }
+    if (state.heatVisible && (state.cooling || p.overheated || g.time < state.heatNoticeUntil)) {
+      c.save(); c.fillStyle = '#ff998b'; c.font = `bold ${17.1 * camera.zoom}px monospace`; c.textAlign = 'center';
+      c.shadowColor = '#101810'; c.shadowBlur = 3;
+      const label = t('heat.warning'), padding = Math.min(c.measureText(label).width / 2 + 8, g.viewport.width / 2);
+      c.fillText(label, clamp(x, padding, g.viewport.width - padding), Math.min(y + 76 * camera.zoom, g.viewport.height - 12), g.viewport.width - 16);
+      c.restore();
+    }
   }
   prop(c, p, t) {
     const definition = PROP_TYPES[p.type];
@@ -5931,7 +6017,7 @@ class Renderer {
   screenSmoke(c, p, alpha) {
     this.smoke(c, p, alpha);
   }
-  draw(g, dt) {
+  draw(g, dt, upgrades = {}) {
     const c = this.ctx, W = g.world.width, H = g.world.height, vw = g.viewport.width, vh = g.viewport.height, t = g.visualTime, camera = g.camera, zoom = camera.zoom;
     c.setTransform(this.scale, 0, 0, this.scale, 0, 0); c.clearRect(0, 0, vw, vh);
     c.setTransform(this.scale * zoom, 0, 0, this.scale * zoom, -camera.x * this.scale * zoom, -camera.y * this.scale * zoom);
@@ -5990,6 +6076,7 @@ class Renderer {
         c.lineWidth = 4; c.beginPath(); c.arc(g.player.x, g.player.y, 46, -Math.PI / 2, -Math.PI / 2 + TAU * g.player.shieldTime / POWERUPS.shield.duration); c.stroke(); c.restore();
       }
       if (g.player.invulnerable > 0) { c.strokeStyle = '#dbea9b40'; c.lineWidth = 1; c.beginPath(); c.arc(g.player.x, g.player.y, 43, 0, TAU); c.stroke(); }
+      this.activePowerups(c, g.player, camera, g.viewport);
     }
     for (const p of g.particles) { if (p.screenSmoke) continue; if (p.smoke) { this.smoke(c, p, p.fume ? .15 : p.gunFume ? .4 : 1); } else if (p.flare) { this.flare(c, p); } else if (p.flakFlash || p.contactFlash) { c.save(); c.globalAlpha = clamp(p.life / p.maxLife, 0, 1); const glow = c.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.size); glow.addColorStop(0, '#fff6d0ee'); glow.addColorStop(.4, '#ff9c4ca0'); glow.addColorStop(1, '#ff792600'); c.fillStyle = glow; c.fillRect(p.x - p.size, p.y - p.size, p.size * 2, p.size * 2); c.restore(); } else { c.globalAlpha = clamp(p.life / p.maxLife, 0, 1); c.strokeStyle = p.color; c.lineWidth = p.size; c.beginPath(); c.moveTo(p.x, p.y); c.lineTo(p.x - p.vx * .025, p.y - p.vy * .025); c.stroke(); c.globalAlpha = 1; } } c.globalAlpha = 1;
     for (const e of g.explosions) { if (e.style === 'fuel') { this.fuelExplosion(c, e); continue; } const progress = 1 - e.life / e.maxLife; c.globalAlpha = (1 - progress) * .75; c.strokeStyle = '#ffcf8b'; c.lineWidth = 3 * (1 - progress); c.beginPath(); c.arc(e.x, e.y, e.size * progress, 0, TAU); c.stroke(); if (progress < .4) { const flash = c.createRadialGradient(e.x, e.y, 0, e.x, e.y, e.size * .6); flash.addColorStop(0, '#fff6c9aa'); flash.addColorStop(1, '#ffc06b00'); c.fillStyle = flash; c.fillRect(e.x - e.size, e.y - e.size, e.size * 2, e.size * 2); } } c.globalAlpha = 1;
@@ -6006,14 +6093,16 @@ class Renderer {
     }
     c.restore();
     c.setTransform(this.scale, 0, 0, this.scale, 0, 0);
+    if (g.state === 'playing' && g.player.health > 0) this.contextualAbilities(c, g, upgrades);
     if (g.state === 'playing' && !g.touch) {
       const x = (g.pointer.x - camera.x) * zoom, y = (g.pointer.y - camera.y) * zoom; c.save(); c.translate(x, y); c.strokeStyle = '#f1f6c3bb'; c.lineWidth = 1; c.beginPath(); c.arc(0, 0, 12, 0, TAU); c.moveTo(-21, 0); c.lineTo(-7, 0); c.moveTo(7, 0); c.lineTo(21, 0); c.moveTo(0, -21); c.lineTo(0, -7); c.moveTo(0, 7); c.lineTo(0, 21); c.stroke(); ellipse(c, 0, 0, 1.5, 1.5, '#f6f7c5'); c.restore();
     }
-    if (g.state === 'playing' && vw > 1000) {
-      const x = 95, y = vh - 100, r = 44, sweep = t * 1.3 % TAU;
+    const mobileControls = typeof matchMedia === 'function' && matchMedia('(pointer:coarse), (max-width:600px)').matches;
+    if (g.state === 'playing' && vw > 1000 && !mobileControls) {
+      const x = 110, y = vh - 130, r = 64, sweep = t * 1.3 % TAU;
       const radarRange = Math.max(1200, Math.hypot(vw, vh) / (2 * zoom) + 250), radarScale = (r - 7) / radarRange;
       c.save(); c.translate(x, y);
-      ellipse(c, 0, 0, r, r, '#111f12dd');
+      ellipse(c, 0, 0, r, r, '#111f1288');
       c.beginPath(); c.arc(0, 0, r, 0, TAU); c.clip();
       const trail = 1.2, segments = 32;
       c.fillStyle = '#dbea9b';
@@ -6784,12 +6873,13 @@ function createState(){
   const $=id=>document.getElementById(id);
   const canvas=$('game'),arena=$('arena'),overlay=$('overlay'),dialog=$('settings-dialog');
   const panels=['intro-panel','pause-panel','over-panel','boss-debrief-panel','upgrade-panel'];
-  const defaults={volume:.6,musicVolume:.35,muted:false,music:true,shake:!matchMedia('(prefers-reduced-motion: reduce)').matches,effects:true,difficulty:'normal',language:'en'};
+  const defaults={volume:.6,musicVolume:.35,abilityHud:'helicopter',muted:false,music:true,shake:!matchMedia('(prefers-reduced-motion: reduce)').matches,effects:true,difficulty:'normal',language:'en'};
   const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback;}catch{return fallback;}};
   const stored=read('blackout.settings',{}),settings={...defaults};
   for(const key of ['muted','music','shake','effects'])if(typeof stored?.[key]==='boolean')settings[key]=stored[key];
   if(typeof stored?.volume==='number')settings.volume=clamp(stored.volume,0,1);
   if(Number.isFinite(stored?.musicVolume))settings.musicVolume=clamp(stored.musicVolume,0,1);
+  if(['helicopter','classic'].includes(stored?.abilityHud))settings.abilityHud=stored.abilityHud;
   if(['easy','normal','hard'].includes(stored?.difficulty))settings.difficulty=stored.difficulty;
   if(languages[stored?.language])settings.language=stored.language;
   setLocale(settings.language);
@@ -6864,214 +6954,222 @@ function createState(){
 }
 
 // game/entities.js
-function createEntities(runtime){
-  const {g,settings,sound}=runtime;
-function burst(x,y,color,count=10,force=1,smoke=false){
-  const limit=settings.effects?650:180,amount=settings.effects?count:Math.ceil(count*.45);
-  for(let i=0;i<amount&&g.particles.length<limit;i++){
-    const a=Math.random()*TAU,speed=(30+Math.random()*170)*force,life=smoke?1.1+Math.random():.15+Math.random()*.5;
-    g.particles.push({x,y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,life,maxLife:life,color,size:smoke?6+Math.random()*12:1+Math.random()*2.5,smoke});
-  }
-}
-function fireSplinters(x,y,size){
-  const limit=settings.effects?650:180,amount=settings.effects?Math.ceil(10+size/12):Math.ceil(5+size/24);
-  for(let i=0;i<amount&&g.particles.length<limit;i++){
-    const a=Math.random()*TAU,speed=(100+Math.random()*240)*size/75,life=.16+Math.random()*.28;
-    g.particles.push({x,y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,life,maxLife:life,color:Math.random()<.45?'#fff0ad':'#ff9b59',size:.8+Math.random()*1.7,fireSplinter:true});
-  }
-}
-function destructionSound(x,y,gain=1){sound.play('explode',{position:{x,y},gain});}
-function explosion(x,y,size=75,life=.65,gain=1,style){
-  g.explosions.push({x,y,size,life,maxLife:life,style});burst(x,y,'#f9c57f',46,size/65);burst(x,y,'#28342a',16,.45,true);fireSplinters(x,y,size);
-  g.shake=Math.max(g.shake,size/6);destructionSound(x,y,gain);
-}
-function fuelExplosion(prop,size){
-  explosion(prop.x,prop.y,size,1.15,1,'fuel');
-  const reduced=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const full=settings.effects&&!reduced,limit=settings.effects?650:180;
-  for(let i=0;i<(full?24:6)&&g.particles.length<limit;i++){
-    const a=i*2.4,smoke=i%3===0,life=smoke?3.5+Math.random()*2:.5+Math.random()*.6,speed=smoke?15:100+Math.random()*170;
-    g.particles.push({x:prop.x+Math.cos(a)*size*.15,y:prop.y+Math.sin(a)*size*.1,
-      vx:Math.cos(a)*speed,vy:smoke?-28-Math.random()*24:Math.sin(a)*speed,
-      life,maxLife:life,smoke,persistent:smoke,color:i%2?'#ffad59':'#463629',size:smoke?20+Math.random()*14:2+Math.random()*3});
-  }
-  if(reduced)return;
-  const count=settings.effects?(prop.radius>30?4:2):1;
-  for(let i=0;i<count;i++){
-    const angle=prop.rot+i*TAU/count+.4,offset=size*(.2+i*.05);
-    g.deathBursts.push({x:prop.x+Math.cos(angle)*offset,y:prop.y+Math.sin(angle)*offset,
-      size:size*(.3+i*.035),life:.7,delay:.12+i*.16,gain:.45,style:'fuel',prop});
-  }
-}
-function flakBurst(x,y){
-  const reduced=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const limit=settings.effects?650:180,full=settings.effects&&!reduced;
-  const add=(particle,essential=false)=>{
-    if(g.particles.length<limit)g.particles.push(particle);
-    else if(essential&&g.particles.length){const index=g.particles.findIndex(p=>!p.screenSmoke&&!p.flakFlash);g.particles[index<0?0:index]=particle;}
-  };
-  if(!reduced)add({x,y,vx:0,vy:0,life:.1,maxLife:.1,flakFlash:true,size:12},true);
-  for(let i=0;i<(full?4:2);i++){
-    const a=i*TAU/4+.4,life=1.15+i*.12;
-    add({x:x+Math.cos(a)*4,y:y+Math.sin(a)*4,vx:Math.cos(a)*9,vy:Math.sin(a)*9-5,life,maxLife:life,smoke:true,flakSmoke:true,smokeVariant:i%3,size:10+i},reduced&&i===0);
-  }
-  if(full)for(let i=0;i<5;i++){
-    const a=i*TAU/5+.25,life=.18;
-    add({x,y,vx:Math.cos(a)*90,vy:Math.sin(a)*90,life,maxLife:life,color:'#ffc078',size:1.5});
-  }
-  g.shake=Math.max(g.shake,3);destructionSound(x,y);
-}
-function missileContact(x,y){
-  const reduced=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const limit=settings.effects?650:180;
-  const flash={x,y,vx:0,vy:0,life:.18,maxLife:.18,contactFlash:true,size:reduced?10:15};
-  if(g.particles.length<limit)g.particles.push(flash);
-  else {
-    const index=g.particles.findIndex(p=>!p.screenSmoke&&!p.flakFlash&&!p.contactFlash&&!p.flare);
-    if(index>=0)g.particles[index]=flash;
-  }
-  if(!settings.effects||reduced)return;
-  for(let i=0;i<4&&g.particles.length<limit;i++){
-    const a=i*TAU/4+.4;
-    g.particles.push({x,y,vx:Math.cos(a)*70,vy:Math.sin(a)*70,life:.16,maxLife:.16,color:'#ffd28b',size:1.5});
-  }
-  for(let i=0;i<2&&g.particles.length<limit;i++){
-    g.particles.push({x,y,vx:(i?1:-1)*12,vy:-15,life:.55,maxLife:.55,smoke:true,smokeVariant:i,size:7});
-  }
-}
-function float(text,x,y,color='#e2eda9',big=false){g.floaters.push({text,x,y,life:1.2,color,big});}
-function emitWreckSmoke(source){
-  const limit=settings.effects?650:180;
-  for(let i=0;i<(settings.effects?2:1)&&g.particles.length<limit;i++){
-    const life=4.5+Math.random()*2;
-    g.particles.push({x:source.x+(Math.random()-.5)*16,y:source.y-12,vx:(Math.random()-.5)*16,vy:-22-Math.random()*28,life,maxLife:life,smoke:true,persistent:true,color:'#111812b8',size:14+Math.random()*12});
-  }
-  source.timer=settings.effects?.32:.6;
-}
-function emitScreenSmoke(tank){
-  const reduced=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const limit=settings.effects?650:180;
-  if(g.particles.length<limit){
-    const a=tank.angle,life=SCREEN_SMOKE_LIFETIME*(.85+Math.random()*.3),side=(Math.random()-.5)*28,spread=(Math.random()-.5)*8;
-    g.particles.push({x:tank.x-Math.cos(a)*15-Math.sin(a)*side,y:tank.y-Math.sin(a)*15+Math.cos(a)*side,
-      vx:-Math.cos(a)*SCREEN_SMOKE_DRIFT-Math.sin(a)*spread,vy:-Math.sin(a)*SCREEN_SMOKE_DRIFT+Math.cos(a)*spread-3,
-      life,maxLife:life,smoke:true,screenSmoke:true,size:15+Math.random()*7});
-  }
-  tank.screenSmokeTimer=(settings.effects&&!reduced?SCREEN_SMOKE_INTERVAL:SCREEN_SMOKE_LOW_INTERVAL);
-}
-function emitCommanderFume(tank,dt){
-  const reduced=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if(!settings.effects||reduced)return;
-  tank.engineFumeTimer=(tank.engineFumeTimer||0)-dt;
-  if(tank.engineFumeTimer>0)return;
-  tank.engineFumeTimer=.09;
-  const cos=Math.cos(tank.angle),sin=Math.sin(tank.angle),forward=COMMANDER.exhaustForward*COMMANDER.scale;
-  for(const side of [-1,1]){
-    if(g.particles.length>=650)return;
-    const n=tank.engineFumeCount=(tank.engineFumeCount||0)+1,lateral=side*COMMANDER.exhaustOffset*COMMANDER.scale,life=.8+(Math.sin(n*4.1)+1)*.2;
-    g.particles.push({x:tank.x+forward*cos-lateral*sin,y:tank.y+forward*sin+lateral*cos,
-      vx:-cos*22+Math.sin(n*12.9898)*4,vy:-sin*22-5+Math.sin(n*78.233)*4,
-      life,maxLife:life,smoke:true,tankFume:true,smokeVariant:n%3,size:5+(Math.sin(n*2.3)+1)*1.5});
-  }
-}
-function emitCommanderSparks(tank,dt){
-  if(!tank.damageFires?.length)return;
-  const reduced=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if(!settings.effects||reduced)return;
-  tank.damageSparkTimer=(tank.damageSparkTimer||0)-dt;
-  if(tank.damageSparkTimer>0)return;
-  tank.damageSparkTimer=1.3+Math.random()*2;
-  const point=tank.damageFires[Math.floor(Math.random()*tank.damageFires.length)],x=point.x*COMMANDER.scale,y=point.y*COMMANDER.scale;
-  burst(tank.x+x*Math.cos(tank.angle)-y*Math.sin(tank.angle),tank.y+x*Math.sin(tank.angle)+y*Math.cos(tank.angle),'#ffc66d',5,.35);
-}
-function updateEffects(dt){
-  for(const burst of g.deathBursts)burst.delay-=dt;
-  const pendingBursts=[];
-  for(const burst of g.deathBursts){
-    if(burst.prop&&!g.props.includes(burst.prop))continue;
-    if(burst.delay<=0)explosion(burst.x,burst.y,burst.size,burst.life,burst.gain??1,burst.style);
-    else pendingBursts.push(burst);
-  }
-  g.deathBursts=pendingBursts;
-  for(const decal of g.decals){
-    if(!decal.wreck)continue;
-    const oldAge=decal.age||0,newAge=oldAge+dt;
-    if(decal.transition&&!decal.stopped){
-      const start=Math.min(oldAge,WRECK_COAST_TIME),end=Math.min(newAge,WRECK_COAST_TIME);
-      const travel=(end-start)-(end*end-start*start)/(2*WRECK_COAST_TIME);
-      const dx=decal.initialVx*travel,dy=decal.initialVy*travel,x=decal.x,y=decal.y;
-      decal.x+=dx;decal.y+=dy;
-      const vehicle=decal.movingVehicle;
-      const forward=dx*Math.cos(decal.angle)+dy*Math.sin(decal.angle),scale=vehicle?.scale??(decal.specialBoss?COMMANDER.scale:decal.type==='boss'?1.8:1);
-      decal.leftTrackPhase=((decal.leftTrackPhase??decal.trackPhase??0)+forward/scale)%6;
-      decal.rightTrackPhase=((decal.rightTrackPhase??decal.trackPhase??0)+forward/scale)%6;
-      decal.trackPhase=((decal.trackPhase||0)+forward/scale)%6;
-      const distance=Math.abs(forward),previous=decal.treadDistance||0;
-      for(let at=TREAD_MARK_SPACING-previous;at<=distance;at+=TREAD_MARK_SPACING){
-        const boss=decal.type==='boss',fraction=at/distance;
-        g.treadMarks.push({x:x+dx*fraction,y:y+dy*fraction,angle:decal.angle,life:TREAD_MARK_LIFETIME,maxLife:TREAD_MARK_LIFETIME,trackOffset:vehicle?.trackOffset??(decal.specialBoss?COMMANDER.trackOffset:boss?36:18),trackLength:vehicle?.trackLength??(decal.specialBoss?COMMANDER.trackLength:boss?30:16),trackWidth:vehicle?.trackWidth??(boss?24:6)});
-        if(g.treadMarks.length>TREAD_MARK_LIMIT)g.treadMarks.shift();
-      }
-      decal.treadDistance=(previous+distance)%TREAD_MARK_SPACING;
-      decal.vx=end===WRECK_COAST_TIME?0:decal.initialVx*(1-end/WRECK_COAST_TIME);decal.vy=end===WRECK_COAST_TIME?0:decal.initialVy*(1-end/WRECK_COAST_TIME);
-      if(end===WRECK_COAST_TIME){decal.stopped=true;decal.transitionAge=newAge-WRECK_COAST_TIME;}
-    }else if(decal.transition&&decal.stopped){
-      decal.transitionAge+=dt;
+function createEntities(runtime) {
+  const { g, settings, sound } = runtime;
+  function burst(x, y, color, count = 10, force = 1, smoke = false) {
+    const limit = settings.effects ? 650 : 180, amount = settings.effects ? count : Math.ceil(count * .45);
+    for (let i = 0; i < amount && g.particles.length < limit; i++) {
+      const a = Math.random() * TAU, speed = (30 + Math.random() * 170) * force, life = smoke ? 1.1 + Math.random() : .15 + Math.random() * .5;
+      g.particles.push({ x, y, vx: Math.cos(a) * speed, vy: Math.sin(a) * speed, life, maxLife: life, color, size: smoke ? 6 + Math.random() * 12 : 1 + Math.random() * 2.5, smoke });
     }
-    decal.age=newAge;decal.burnTime=Math.max(0,WRECK_FIRE_TIME-newAge);
-    if(decal.type==='artillery'&&decal.burnTime>0){
-      decal.ammoSparkTimer=(decal.ammoSparkTimer??.5)-dt;
-      decal.ammoExplosionTimer=(decal.ammoExplosionTimer??(1.5+Math.random()))-dt;
-      if(decal.ammoSparkTimer<=0||decal.ammoExplosionTimer<=0){
-        const forward=-26+Math.random()*12,side=(Math.random()<.5?-1:1)*(9+Math.random()*5);
-        const x=decal.x+Math.cos(decal.angle)*forward-Math.sin(decal.angle)*side,y=decal.y+Math.sin(decal.angle)*forward+Math.cos(decal.angle)*side;
-        if(decal.ammoSparkTimer<=0){
-          if(settings.effects&&!(typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches))burst(x,y,'#ffc66d',7,.55);
-          decal.ammoSparkTimer=.6+Math.random()*1.1;
+  }
+  function fireSplinters(x, y, size) {
+    const limit = settings.effects ? 650 : 180, amount = settings.effects ? Math.ceil(10 + size / 12) : Math.ceil(5 + size / 24);
+    for (let i = 0; i < amount && g.particles.length < limit; i++) {
+      const a = Math.random() * TAU, speed = (100 + Math.random() * 240) * size / 75, life = .16 + Math.random() * .28;
+      g.particles.push({ x, y, vx: Math.cos(a) * speed, vy: Math.sin(a) * speed, life, maxLife: life, color: Math.random() < .45 ? '#fff0ad' : '#ff9b59', size: .8 + Math.random() * 1.7, fireSplinter: true });
+    }
+  }
+  function destructionSound(x, y, gain = 1) { sound.play('explode', { position: { x, y }, gain }); }
+  function explosion(x, y, size = 75, life = .65, gain = 1, style) {
+    g.explosions.push({ x, y, size, life, maxLife: life, style }); burst(x, y, '#f9c57f', 46, size / 65); burst(x, y, '#28342a', 16, .45, true); fireSplinters(x, y, size);
+    g.shake = Math.max(g.shake, size / 6); destructionSound(x, y, gain);
+  }
+  function fuelExplosion(prop, size) {
+    explosion(prop.x, prop.y, size, 1.15, 1, 'fuel');
+    const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const full = settings.effects && !reduced, limit = settings.effects ? 650 : 180;
+    for (let i = 0; i < (full ? 24 : 6) && g.particles.length < limit; i++) {
+      const a = i * 2.4, smoke = i % 3 === 0, life = smoke ? 3.5 + Math.random() * 2 : .5 + Math.random() * .6, speed = smoke ? 15 : 100 + Math.random() * 170;
+      g.particles.push({
+        x: prop.x + Math.cos(a) * size * .15, y: prop.y + Math.sin(a) * size * .1,
+        vx: Math.cos(a) * speed, vy: smoke ? -28 - Math.random() * 24 : Math.sin(a) * speed,
+        life, maxLife: life, smoke, persistent: smoke, color: i % 2 ? '#ffad59' : '#463629', size: smoke ? 20 + Math.random() * 14 : 2 + Math.random() * 3
+      });
+    }
+    if (reduced) return;
+    const count = settings.effects ? (prop.radius > 30 ? 4 : 2) : 1;
+    for (let i = 0; i < count; i++) {
+      const angle = prop.rot + i * TAU / count + .4, offset = size * (.2 + i * .05);
+      g.deathBursts.push({
+        x: prop.x + Math.cos(angle) * offset, y: prop.y + Math.sin(angle) * offset,
+        size: size * (.3 + i * .035), life: .7, delay: .12 + i * .16, gain: .45, style: 'fuel', prop
+      });
+    }
+  }
+  function flakBurst(x, y) {
+    const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const limit = settings.effects ? 650 : 180, full = settings.effects && !reduced;
+    const add = (particle, essential = false) => {
+      if (g.particles.length < limit) g.particles.push(particle);
+      else if (essential && g.particles.length) { const index = g.particles.findIndex(p => !p.screenSmoke && !p.flakFlash); g.particles[index < 0 ? 0 : index] = particle; }
+    };
+    if (!reduced) add({ x, y, vx: 0, vy: 0, life: .1, maxLife: .1, flakFlash: true, size: 12 }, true);
+    for (let i = 0; i < (full ? 4 : 2); i++) {
+      const a = i * TAU / 4 + .4, life = 1.15 + i * .12;
+      add({ x: x + Math.cos(a) * 4, y: y + Math.sin(a) * 4, vx: Math.cos(a) * 9, vy: Math.sin(a) * 9 - 5, life, maxLife: life, smoke: true, flakSmoke: true, smokeVariant: i % 3, size: 10 + i }, reduced && i === 0);
+    }
+    if (full) for (let i = 0; i < 5; i++) {
+      const a = i * TAU / 5 + .25, life = .18;
+      add({ x, y, vx: Math.cos(a) * 90, vy: Math.sin(a) * 90, life, maxLife: life, color: '#ffc078', size: 1.5 });
+    }
+    g.shake = Math.max(g.shake, 3); destructionSound(x, y);
+  }
+  function missileContact(x, y) {
+    const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const limit = settings.effects ? 650 : 180;
+    const flash = { x, y, vx: 0, vy: 0, life: .18, maxLife: .18, contactFlash: true, size: reduced ? 10 : 15 };
+    if (g.particles.length < limit) g.particles.push(flash);
+    else {
+      const index = g.particles.findIndex(p => !p.screenSmoke && !p.flakFlash && !p.contactFlash && !p.flare);
+      if (index >= 0) g.particles[index] = flash;
+    }
+    if (!settings.effects || reduced) return;
+    for (let i = 0; i < 4 && g.particles.length < limit; i++) {
+      const a = i * TAU / 4 + .4;
+      g.particles.push({ x, y, vx: Math.cos(a) * 70, vy: Math.sin(a) * 70, life: .16, maxLife: .16, color: '#ffd28b', size: 1.5 });
+    }
+    for (let i = 0; i < 2 && g.particles.length < limit; i++) {
+      g.particles.push({ x, y, vx: (i ? 1 : -1) * 12, vy: -15, life: .55, maxLife: .55, smoke: true, smokeVariant: i, size: 7 });
+    }
+  }
+  function float(text, x, y, color = '#e2eda9', big = false) { g.floaters.push({ text, x, y, life: 1.2, color, big }); }
+  function emitWreckSmoke(source) {
+    const limit = settings.effects ? 650 : 180;
+    for (let i = 0; i < (settings.effects ? 2 : 1) && g.particles.length < limit; i++) {
+      const life = 4.5 + Math.random() * 2;
+      g.particles.push({ x: source.x + (Math.random() - .5) * 16, y: source.y - 12, vx: (Math.random() - .5) * 16, vy: -22 - Math.random() * 28, life, maxLife: life, smoke: true, persistent: true, color: '#111812b8', size: 14 + Math.random() * 12 });
+    }
+    source.timer = settings.effects ? .32 : .6;
+  }
+  function emitScreenSmoke(tank) {
+    const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const limit = settings.effects ? 650 : 180;
+    if (g.particles.length < limit) {
+      const a = tank.angle, life = SCREEN_SMOKE_LIFETIME * (.85 + Math.random() * .3), side = (Math.random() - .5) * 28, spread = (Math.random() - .5) * 8;
+      g.particles.push({
+        x: tank.x - Math.cos(a) * 15 - Math.sin(a) * side, y: tank.y - Math.sin(a) * 15 + Math.cos(a) * side,
+        vx: -Math.cos(a) * SCREEN_SMOKE_DRIFT - Math.sin(a) * spread, vy: -Math.sin(a) * SCREEN_SMOKE_DRIFT + Math.cos(a) * spread - 3,
+        life, maxLife: life, smoke: true, screenSmoke: true, size: 15 + Math.random() * 7
+      });
+    }
+    tank.screenSmokeTimer = (settings.effects && !reduced ? SCREEN_SMOKE_INTERVAL : SCREEN_SMOKE_LOW_INTERVAL);
+  }
+  function emitCommanderFume(tank, dt) {
+    const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!settings.effects || reduced) return;
+    tank.engineFumeTimer = (tank.engineFumeTimer || 0) - dt;
+    if (tank.engineFumeTimer > 0) return;
+    tank.engineFumeTimer = .09;
+    const cos = Math.cos(tank.angle), sin = Math.sin(tank.angle), forward = COMMANDER.exhaustForward * COMMANDER.scale;
+    for (const side of [-1, 1]) {
+      if (g.particles.length >= 650) return;
+      const n = tank.engineFumeCount = (tank.engineFumeCount || 0) + 1, lateral = side * COMMANDER.exhaustOffset * COMMANDER.scale, life = .8 + (Math.sin(n * 4.1) + 1) * .2;
+      g.particles.push({
+        x: tank.x + forward * cos - lateral * sin, y: tank.y + forward * sin + lateral * cos,
+        vx: -cos * 22 + Math.sin(n * 12.9898) * 4, vy: -sin * 22 - 5 + Math.sin(n * 78.233) * 4,
+        life, maxLife: life, smoke: true, tankFume: true, smokeVariant: n % 3, size: 5 + (Math.sin(n * 2.3) + 1) * 1.5
+      });
+    }
+  }
+  function emitCommanderSparks(tank, dt) {
+    if (!tank.damageFires?.length) return;
+    const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!settings.effects || reduced) return;
+    tank.damageSparkTimer = (tank.damageSparkTimer || 0) - dt;
+    if (tank.damageSparkTimer > 0) return;
+    tank.damageSparkTimer = 1.3 + Math.random() * 2;
+    const point = tank.damageFires[Math.floor(Math.random() * tank.damageFires.length)], x = point.x * COMMANDER.scale, y = point.y * COMMANDER.scale;
+    burst(tank.x + x * Math.cos(tank.angle) - y * Math.sin(tank.angle), tank.y + x * Math.sin(tank.angle) + y * Math.cos(tank.angle), '#ffc66d', 5, .35);
+  }
+  function updateEffects(dt) {
+    for (const burst of g.deathBursts) burst.delay -= dt;
+    const pendingBursts = [];
+    for (const burst of g.deathBursts) {
+      if (burst.prop && !g.props.includes(burst.prop)) continue;
+      if (burst.delay <= 0) explosion(burst.x, burst.y, burst.size, burst.life, burst.gain ?? 1, burst.style);
+      else pendingBursts.push(burst);
+    }
+    g.deathBursts = pendingBursts;
+    for (const decal of g.decals) {
+      if (!decal.wreck) continue;
+      const oldAge = decal.age || 0, newAge = oldAge + dt;
+      if (decal.transition && !decal.stopped) {
+        const start = Math.min(oldAge, WRECK_COAST_TIME), end = Math.min(newAge, WRECK_COAST_TIME);
+        const travel = (end - start) - (end * end - start * start) / (2 * WRECK_COAST_TIME);
+        const dx = decal.initialVx * travel, dy = decal.initialVy * travel, x = decal.x, y = decal.y;
+        decal.x += dx; decal.y += dy;
+        const vehicle = decal.movingVehicle;
+        const forward = dx * Math.cos(decal.angle) + dy * Math.sin(decal.angle), scale = vehicle?.scale ?? (decal.specialBoss ? COMMANDER.scale : decal.type === 'boss' ? 1.8 : 1);
+        decal.leftTrackPhase = ((decal.leftTrackPhase ?? decal.trackPhase ?? 0) + forward / scale) % 6;
+        decal.rightTrackPhase = ((decal.rightTrackPhase ?? decal.trackPhase ?? 0) + forward / scale) % 6;
+        decal.trackPhase = ((decal.trackPhase || 0) + forward / scale) % 6;
+        const distance = Math.abs(forward), previous = decal.treadDistance || 0;
+        for (let at = TREAD_MARK_SPACING - previous; at <= distance; at += TREAD_MARK_SPACING) {
+          const boss = decal.type === 'boss', fraction = at / distance;
+          g.treadMarks.push({ x: x + dx * fraction, y: y + dy * fraction, angle: decal.angle, life: TREAD_MARK_LIFETIME, maxLife: TREAD_MARK_LIFETIME, trackOffset: vehicle?.trackOffset ?? (decal.specialBoss ? COMMANDER.trackOffset : boss ? 36 : 18), trackLength: vehicle?.trackLength ?? (decal.specialBoss ? COMMANDER.trackLength : boss ? 30 : 16), trackWidth: vehicle?.trackWidth ?? (boss ? 24 : 6) });
+          if (g.treadMarks.length > TREAD_MARK_LIMIT) g.treadMarks.shift();
         }
-        if(decal.ammoExplosionTimer<=0){
-          explosion(x,y,16+Math.random()*12,.35,.5);
-          decal.ammoExplosionTimer=1.8+Math.random()*2.2;
+        decal.treadDistance = (previous + distance) % TREAD_MARK_SPACING;
+        decal.vx = end === WRECK_COAST_TIME ? 0 : decal.initialVx * (1 - end / WRECK_COAST_TIME); decal.vy = end === WRECK_COAST_TIME ? 0 : decal.initialVy * (1 - end / WRECK_COAST_TIME);
+        if (end === WRECK_COAST_TIME) { decal.stopped = true; decal.transitionAge = newAge - WRECK_COAST_TIME; }
+      } else if (decal.transition && decal.stopped) {
+        decal.transitionAge += dt;
+      }
+      decal.age = newAge; decal.burnTime = Math.max(0, WRECK_FIRE_TIME - newAge);
+      if (decal.type === 'artillery' && decal.burnTime > 0) {
+        decal.ammoSparkTimer = (decal.ammoSparkTimer ?? .5) - dt;
+        decal.ammoExplosionTimer = (decal.ammoExplosionTimer ?? (1.5 + Math.random())) - dt;
+        if (decal.ammoSparkTimer <= 0 || decal.ammoExplosionTimer <= 0) {
+          const forward = -26 + Math.random() * 12, side = (Math.random() < .5 ? -1 : 1) * (9 + Math.random() * 5);
+          const x = decal.x + Math.cos(decal.angle) * forward - Math.sin(decal.angle) * side, y = decal.y + Math.sin(decal.angle) * forward + Math.cos(decal.angle) * side;
+          if (decal.ammoSparkTimer <= 0) {
+            if (settings.effects && !(typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches)) burst(x, y, '#ffc66d', 7, .55);
+            decal.ammoSparkTimer = .6 + Math.random() * 1.1;
+          }
+          if (decal.ammoExplosionTimer <= 0) {
+            explosion(x, y, 16 + Math.random() * 12, .35, .5);
+            decal.ammoExplosionTimer = 1.8 + Math.random() * 2.2;
+          }
         }
       }
     }
-  }
-  for(const enemy of g.enemies){
-    if(enemy.health<=0)continue;
-    if(enemy.specialBoss){
-      enemy.spotlightFlicker=Math.max(0,(enemy.spotlightFlicker||0)-dt);
-      emitCommanderFume(enemy,dt);emitCommanderSparks(enemy,dt);
+    for (const enemy of g.enemies) {
+      if (enemy.health <= 0) continue;
+      if (enemy.specialBoss) {
+        enemy.spotlightFlicker = Math.max(0, (enemy.spotlightFlicker || 0) - dt);
+        emitCommanderFume(enemy, dt); emitCommanderSparks(enemy, dt);
+      }
+      if (!enemy.smokeScreen) continue;
+      enemy.screenSmokeTimer -= dt;
+      if (enemy.screenSmokeTimer <= 0) emitScreenSmoke(enemy);
     }
-    if(!enemy.smokeScreen)continue;
-    enemy.screenSmokeTimer-=dt;
-    if(enemy.screenSmokeTimer<=0)emitScreenSmoke(enemy);
-  }
-  for(const source of g.wreckSmoke){
-    if(source.wreck&&!g.decals.includes(source.wreck)){source.life=0;continue;}
-    if(source.prop&&!g.props.includes(source.prop)){source.life=0;continue;}
-    if(source.prop){
-      source.prop.age+=dt;source.prop.burnTime=Math.max(0,WRECK_FIRE_TIME-source.prop.age);
+    for (const source of g.wreckSmoke) {
+      if (source.wreck && !g.decals.includes(source.wreck)) { source.life = 0; continue; }
+      if (source.prop && !g.props.includes(source.prop)) { source.life = 0; continue; }
+      if (source.prop) {
+        source.prop.age += dt; source.prop.burnTime = Math.max(0, WRECK_FIRE_TIME - source.prop.age);
+      }
+      const remains = source.wreck ?? source.prop;
+      if (remains) { source.x = remains.x; source.y = remains.y; }
+      source.life -= dt; source.timer -= dt;
+      if (source.life > 0 && source.timer <= 0) { emitWreckSmoke(source); source.timer *= 1 + (1 - source.life / WRECK_SMOKE_TIME) * 2; }
+      if (remains && remains.type !== 'artillery' && remains.burnTime > 0 && settings.effects && !(typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+        remains.sparkTimer = (remains.sparkTimer ?? (1 + (remains.seed || 0) * .3)) - dt;
+        if (remains.sparkTimer <= 0) { burst(remains.x, remains.y, '#ffb65f', 3, .35); remains.sparkTimer = 1.5 + (remains.seed || 0) * .25; }
+      }
     }
-    const remains=source.wreck??source.prop;
-    if(remains){source.x=remains.x;source.y=remains.y;}
-    source.life-=dt;source.timer-=dt;
-    if(source.life>0&&source.timer<=0){emitWreckSmoke(source);source.timer*=1+(1-source.life/WRECK_SMOKE_TIME)*2;}
-    if(remains&&remains.type!=='artillery'&&remains.burnTime>0&&settings.effects&&!(typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches)){
-      remains.sparkTimer=(remains.sparkTimer??(1+(remains.seed||0)*.3))-dt;
-      if(remains.sparkTimer<=0){burst(remains.x,remains.y,'#ffb65f',3,.35);remains.sparkTimer=1.5+(remains.seed||0)*.25;}
+    g.wreckSmoke = g.wreckSmoke.filter(source => source.life > 0 && (!source.wreck || g.decals.includes(source.wreck)) && (!source.prop || g.props.includes(source.prop)));
+    for (const p of g.particles) {
+      const drag = p.screenSmoke ? .12 : p.persistent ? 0.35 : p.smoke ? 1.5 : 3;
+      const flareDrift = p.flare ? Math.sin(g.time * 15 + p.flarePhase) * p.flareWobble : 0;
+      p.x += (p.vx + flareDrift) * dt; p.y += (p.vy + flareDrift * .55) * dt; p.vx *= Math.exp(-dt * drag); p.vy *= Math.exp(-dt * drag); p.life -= dt;
     }
+    g.particles = g.particles.filter(p => p.life > 0);
+    for (const e of g.explosions) e.life -= dt; g.explosions = g.explosions.filter(e => e.life > 0);
+    for (const f of g.floaters) { f.y -= dt * 30; f.life -= dt; } g.floaters = g.floaters.filter(f => f.life > 0);
   }
-  g.wreckSmoke=g.wreckSmoke.filter(source=>source.life>0&&(!source.wreck||g.decals.includes(source.wreck))&&(!source.prop||g.props.includes(source.prop)));
-  for(const p of g.particles){
-    const drag=p.screenSmoke?.12:p.persistent?0.35:p.smoke?1.5:3;
-    const flareDrift=p.flare?Math.sin(g.time*15+p.flarePhase)*p.flareWobble:0;
-    p.x+=(p.vx+flareDrift)*dt;p.y+=(p.vy+flareDrift*.55)*dt;p.vx*=Math.exp(-dt*drag);p.vy*=Math.exp(-dt*drag);p.life-=dt;
-  }
-  g.particles=g.particles.filter(p=>p.life>0);
-  for(const e of g.explosions)e.life-=dt;g.explosions=g.explosions.filter(e=>e.life>0);
-  for(const f of g.floaters){f.y-=dt*30;f.life-=dt;}g.floaters=g.floaters.filter(f=>f.life>0);
-}
-  return {burst,fireSplinters,destructionSound,explosion,fuelExplosion,flakBurst,missileContact,float,emitWreckSmoke,emitScreenSmoke,updateEffects};
+  return { burst, fireSplinters, destructionSound, explosion, fuelExplosion, flakBurst, missileContact, float, emitWreckSmoke, emitScreenSmoke, updateEffects };
 }
 
 // game/waves.js
@@ -7297,7 +7395,7 @@ function createLoop(runtime){
       if(g.state==='playing'){g.visualTime+=dt;runtime.update(dt);runtime.updateEffects(dt);}
       else if(g.state==='ready'||g.state==='over'){if(!matchMedia('(prefers-reduced-motion:reduce)').matches)g.visualTime+=dt;runtime.updateEffects(dt);}
       sound.update(g.state==='playing'?Math.hypot(g.player.vx,g.player.vy)/300:0,runtime.upgrades.engine||0);
-      renderer.draw(g,dt);
+      renderer.draw(g,dt,runtime.upgrades);
     }
     requestAnimationFrame(frame);
   }
@@ -7305,411 +7403,415 @@ function createLoop(runtime){
 }
 
 // game/combat.js
-function createCombat(runtime){
-  const {g,settings,sound,keys,pointer,$,t}=runtime;
-  const burst=(...args)=>runtime.burst(...args),explosion=(...args)=>runtime.explosion(...args),float=(...args)=>runtime.float(...args);
-  const positionalAudio=source=>{const p=g.player,distanceToSource=distance(source,p),width=g.viewport.width;return {pan:clamp((source.x-p.x)/(width*.35),-1,1),gain:clamp(1-distanceToSource/(width*.7),.15,1)};};
-// Dark gunpowder fume is left in the world at the barrel tip, drifting forward then lingering.
-function emitMuzzleFume(){
-  const p=g.player,reduced=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if(!settings.effects||reduced)return;
-  const cos=Math.cos(p.cannonAngle),sin=Math.sin(p.cannonAngle);
-  for(let i=0;i<2&&g.particles.length<650;i++){
-    const n=p.muzzleFumeCount=(p.muzzleFumeCount||0)+1,life=.65+(Math.sin(n*5.7)+1)*.2;
-    g.particles.push({x:p.x+cos*MUZZLE_FUME_OFFSET,y:p.y+sin*MUZZLE_FUME_OFFSET,vx:cos*(22+i*10)+Math.sin(n*12.9898)*7,vy:sin*(22+i*10)+Math.sin(n*78.233)*7,
-      life,maxLife:life,smoke:true,gunFume:true,smokeVariant:n%3,size:3.2+(Math.sin(n*2.3)+1)*.9});
+function createCombat(runtime) {
+  const { g, settings, sound, keys, pointer, $, t } = runtime;
+  const burst = (...args) => runtime.burst(...args), explosion = (...args) => runtime.explosion(...args), float = (...args) => runtime.float(...args);
+  const positionalAudio = source => { const p = g.player, distanceToSource = distance(source, p), width = g.viewport.width; return { pan: clamp((source.x - p.x) / (width * .35), -1, 1), gain: clamp(1 - distanceToSource / (width * .7), .15, 1) }; };
+  // Dark gunpowder fume is left in the world at the barrel tip, drifting forward then lingering.
+  function emitMuzzleFume() {
+    const p = g.player, reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!settings.effects || reduced) return;
+    const cos = Math.cos(p.cannonAngle), sin = Math.sin(p.cannonAngle);
+    for (let i = 0; i < 2 && g.particles.length < 650; i++) {
+      const n = p.muzzleFumeCount = (p.muzzleFumeCount || 0) + 1, life = .65 + (Math.sin(n * 5.7) + 1) * .2;
+      g.particles.push({
+        x: p.x + cos * MUZZLE_FUME_OFFSET, y: p.y + sin * MUZZLE_FUME_OFFSET, vx: cos * (22 + i * 10) + Math.sin(n * 12.9898) * 7, vy: sin * (22 + i * 10) + Math.sin(n * 78.233) * 7,
+        life, maxLife: life, smoke: true, gunFume: true, smokeVariant: n % 3, size: 3.2 + (Math.sin(n * 2.3) + 1) * .9
+      });
+    }
   }
-}
-function gun(){
-  runtime.recordStatistics('cannon');
-  const p=g.player,w=WEAPONS.gun,a=p.cannonAngle+(Math.random()-.5)*w.spread,speed=w.speed;
-  p.cannonShotIndex=((p.cannonShotIndex||0)+1)%5;
-  g.bullets.push({x:p.x+Math.cos(a)*39,y:p.y+Math.sin(a)*39,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,life:w.life,friendly:true,damage:w.damage+(runtime.upgrades.damage||0)*w.damagePerUpgrade,kind:'gun',tracer:g.cannonTracersEnabled!==false&&p.cannonShotIndex===0});
-  p.cooldown=w.cooldown*Math.pow(w.cooldownUpgradeFactor,runtime.upgrades.fireRate||0)/(p.rapidFireTime>0?POWERUPS.rapidFire.fireRate:1);p.muzzle=w.muzzleTime;p.muzzleSmoke=WEAPON_MUZZLE_TIME;
-  p.heat=Math.min(1,p.heat+w.heatPerShot*(p.rapidFireTime>0?POWERUPS.rapidFire.heat:1));
-  if(p.heat>=1){p.overheated=true;float(t('heat.cooling'),p.x,p.y-55,'#ffb586',true);}
-  sound.play('shot',(p.x-g.camera.x)*g.camera.zoom/g.viewport.width*1.4-.7);
-  emitMuzzleFume();
-}
-const rocketRecharge=()=>WEAPONS.rocket.rechargeTime*Math.pow(WEAPONS.rocket.rechargeUpgradeFactor,runtime.upgrades.rockets||0);
-function launchRocket(){
-  const p=g.player,w=WEAPONS.rocket;if(g.state!=='playing'||!p.rockets||p.rocketCooldown>0)return;
-  runtime.recordStatistics('rocket');
-  let target=null,dist=Infinity;
-  for(const e of g.enemies){if(e.health<=0)continue;const d=distance(e,g.touch?p:pointer);if(d<dist){target=e;dist=d;}}
-  const a=target?Math.atan2(target.y-p.y,target.x-p.x):p.cannonAngle;
-  const railAngle=a+Math.PI/2,side=p.rocketSide;
-  p.rocketSide*=-1;
-  g.bullets.push({x:p.x+Math.cos(a)*ROCKET_RAIL_FORWARD+Math.cos(railAngle)*ROCKET_RAIL_OFFSET*side,y:p.y+Math.sin(a)*ROCKET_RAIL_FORWARD+Math.sin(railAngle)*ROCKET_RAIL_OFFSET*side,vx:Math.cos(a)*w.launchSpeed,vy:Math.sin(a)*w.launchSpeed,life:w.life,friendly:true,damage:w.damage+(runtime.upgrades.damage||0)*w.damagePerUpgrade,kind:'rocket',target,trail:0,launchAngle:a,launchDelay:ROCKET_IGNITION_DELAY});
-  p.rockets--;p.rocketCooldown=w.launchCooldown;sound.play('rocket');runtime.updateHud();
-}
-function dash(){
-  const p=g.player;if(g.state!=='playing'||p.dashCooldown>0)return;
-  const move=movement(),len=Math.hypot(move.x,move.y),a=len>.1?Math.atan2(move.y,move.x):p.angle;
-  p.vx=Math.cos(a)*850;p.vy=Math.sin(a)*850;p.dashTime=.22;p.invulnerable=.55;p.dashCooldown=3.5*Math.pow(.87,runtime.upgrades.engine||0);
-  burst(p.x,p.y,'#b2c382',12,.6);sound.play('dash');
-}
-function movement(){
-  let x=Number(keys.has('KeyD')||keys.has('ArrowRight'))-Number(keys.has('KeyA')||keys.has('ArrowLeft'))+runtime.joystick.x;
-  let y=Number(keys.has('KeyS')||keys.has('ArrowDown'))-Number(keys.has('KeyW')||keys.has('ArrowUp'))+runtime.joystick.y;
-  const length=Math.hypot(x,y);if(length>1){x/=length;y/=length;}return{x,y};
-}
-function updateCamera(dt,instant=false){
-  const {width:W,height:H}=g.world,camera=g.camera,p=g.player;
-  camera.zoom=matchMedia('(prefers-reduced-motion: reduce)').matches?1:1.08;
-  const width=g.viewport.width/camera.zoom,height=g.viewport.height/camera.zoom;
-  const x=clamp(p.x-width/2,0,W-width),y=clamp(p.y-height/2,0,H-height);
-  const response=instant?1:1-Math.exp(-3*dt);
-  camera.x=clamp(camera.x+(x-camera.x)*response,0,W-width);
-  camera.y=clamp(camera.y+(y-camera.y)*response,0,H-height);
-  if(pointer.screenX!==null){pointer.x=camera.x+pointer.screenX/camera.zoom;pointer.y=camera.y+pointer.screenY/camera.zoom;}
-}
-function awardScore(base){
-  const points=Math.round(base*g.plan.scoreMultiplier);
-  g.score+=points;
-  return points;
-}
-function hitEnemy(e,damage,source='other',origin){
-  if(e.health<=0)return;
-  e.health-=damage*armorDamageMultiplier(e,origin);e.hit=.12;
-  const ground=!flying(e),cannonWreck=ground&&source==='cannon'&&e.health<=0;
-  if(!cannonWreck)burst(e.x,e.y,'#ebd99c',4,.5);
-  if(e.specialBoss&&e.health>0){
-    const stage=e.health<=e.maxHealth/3?2:e.health<=e.maxHealth*2/3?1:0;
-    while((e.damageStage||0)<stage){
-      e.damageStage=(e.damageStage||0)+1;e.damageFires??=[];
-      e.spotlightFlicker=COMMANDER.spotlightFlickerTime;e.damageSparkTimer=.4;
-      for(let i=0;i<3;i++){
-        const x=(e.damageStage===1?-42:14)+(i-1)*14+(Math.random()-.5)*6,y=(i%2?1:-1)*(19+Math.random()*5);
-        e.damageFires.push({x,y,strength:.55});
-        const sx=x*COMMANDER.scale,sy=y*COMMANDER.scale;
-        explosion(e.x+sx*Math.cos(e.angle)-sy*Math.sin(e.angle),e.y+sx*Math.sin(e.angle)+sy*Math.cos(e.angle),28+Math.random()*14,.6);
+  function gun() {
+    runtime.recordStatistics('cannon');
+    const p = g.player, w = WEAPONS.gun, a = p.cannonAngle + (Math.random() - .5) * w.spread, speed = w.speed;
+    p.cannonShotIndex = ((p.cannonShotIndex || 0) + 1) % 5;
+    g.bullets.push({ x: p.x + Math.cos(a) * 39, y: p.y + Math.sin(a) * 39, vx: Math.cos(a) * speed, vy: Math.sin(a) * speed, life: w.life, friendly: true, damage: w.damage + (runtime.upgrades.damage || 0) * w.damagePerUpgrade, kind: 'gun', tracer: g.cannonTracersEnabled !== false && p.cannonShotIndex === 0 });
+    p.cooldown = w.cooldown * Math.pow(w.cooldownUpgradeFactor, runtime.upgrades.fireRate || 0) / (p.rapidFireTime > 0 ? POWERUPS.rapidFire.fireRate : 1); p.muzzle = w.muzzleTime; p.muzzleSmoke = WEAPON_MUZZLE_TIME;
+    p.heat = Math.min(1, p.heat + w.heatPerShot * (p.rapidFireTime > 0 ? POWERUPS.rapidFire.heat : 1));
+    if (p.heat >= 1) { p.overheated = true; float(t('heat.cooling'), p.x, p.y - 55, '#ff998b', true); }
+    sound.play('shot', (p.x - g.camera.x) * g.camera.zoom / g.viewport.width * 1.4 - .7);
+    emitMuzzleFume();
+  }
+  const rocketRecharge = () => WEAPONS.rocket.rechargeTime * Math.pow(WEAPONS.rocket.rechargeUpgradeFactor, runtime.upgrades.rockets || 0);
+  function launchRocket() {
+    const p = g.player, w = WEAPONS.rocket; if (g.state !== 'playing' || !p.rockets || p.rocketCooldown > 0) return;
+    runtime.recordStatistics('rocket');
+    let target = null, dist = Infinity;
+    for (const e of g.enemies) { if (e.health <= 0) continue; const d = distance(e, g.touch ? p : pointer); if (d < dist) { target = e; dist = d; } }
+    const a = target ? Math.atan2(target.y - p.y, target.x - p.x) : p.cannonAngle;
+    const railAngle = a + Math.PI / 2, side = p.rocketSide;
+    p.rocketSide *= -1;
+    g.bullets.push({ x: p.x + Math.cos(a) * ROCKET_RAIL_FORWARD + Math.cos(railAngle) * ROCKET_RAIL_OFFSET * side, y: p.y + Math.sin(a) * ROCKET_RAIL_FORWARD + Math.sin(railAngle) * ROCKET_RAIL_OFFSET * side, vx: Math.cos(a) * w.launchSpeed, vy: Math.sin(a) * w.launchSpeed, life: w.life, friendly: true, damage: w.damage + (runtime.upgrades.damage || 0) * w.damagePerUpgrade, kind: 'rocket', target, trail: 0, launchAngle: a, launchDelay: ROCKET_IGNITION_DELAY });
+    p.rockets--; p.rocketCooldown = w.launchCooldown; sound.play('rocket'); runtime.updateHud();
+  }
+  function dash() {
+    const p = g.player; if (g.state !== 'playing' || p.dashCooldown > 0) return;
+    const move = movement(), len = Math.hypot(move.x, move.y), a = len > .1 ? Math.atan2(move.y, move.x) : p.angle;
+    p.vx = Math.cos(a) * 850; p.vy = Math.sin(a) * 850; p.dashTime = .22; p.invulnerable = .55; p.dashCooldown = 3.5 * Math.pow(.87, runtime.upgrades.engine || 0);
+    burst(p.x, p.y, '#b2c382', 12, .6); sound.play('dash');
+  }
+  function movement() {
+    let x = Number(keys.has('KeyD') || keys.has('ArrowRight')) - Number(keys.has('KeyA') || keys.has('ArrowLeft')) + runtime.joystick.x;
+    let y = Number(keys.has('KeyS') || keys.has('ArrowDown')) - Number(keys.has('KeyW') || keys.has('ArrowUp')) + runtime.joystick.y;
+    const length = Math.hypot(x, y); if (length > 1) { x /= length; y /= length; } return { x, y };
+  }
+  function updateCamera(dt, instant = false) {
+    const { width: W, height: H } = g.world, camera = g.camera, p = g.player;
+    camera.zoom = matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 1.08;
+    const width = g.viewport.width / camera.zoom, height = g.viewport.height / camera.zoom;
+    const x = clamp(p.x - width / 2, 0, W - width), y = clamp(p.y - height / 2, 0, H - height);
+    const response = instant ? 1 : 1 - Math.exp(-3 * dt);
+    camera.x = clamp(camera.x + (x - camera.x) * response, 0, W - width);
+    camera.y = clamp(camera.y + (y - camera.y) * response, 0, H - height);
+    if (pointer.screenX !== null) { pointer.x = camera.x + pointer.screenX / camera.zoom; pointer.y = camera.y + pointer.screenY / camera.zoom; }
+  }
+  function awardScore(base) {
+    const points = Math.round(base * g.plan.scoreMultiplier);
+    g.score += points;
+    return points;
+  }
+  function hitEnemy(e, damage, source = 'other', origin) {
+    if (e.health <= 0) return;
+    e.health -= damage * armorDamageMultiplier(e, origin); e.hit = .12;
+    const ground = !flying(e), cannonWreck = ground && source === 'cannon' && e.health <= 0;
+    if (!cannonWreck) burst(e.x, e.y, '#ebd99c', 4, .5);
+    if (e.specialBoss && e.health > 0) {
+      const stage = e.health <= e.maxHealth / 3 ? 2 : e.health <= e.maxHealth * 2 / 3 ? 1 : 0;
+      while ((e.damageStage || 0) < stage) {
+        e.damageStage = (e.damageStage || 0) + 1; e.damageFires ??= [];
+        e.spotlightFlicker = COMMANDER.spotlightFlickerTime; e.damageSparkTimer = .4;
+        for (let i = 0; i < 3; i++) {
+          const x = (e.damageStage === 1 ? -42 : 14) + (i - 1) * 14 + (Math.random() - .5) * 6, y = (i % 2 ? 1 : -1) * (19 + Math.random() * 5);
+          e.damageFires.push({ x, y, strength: .55 });
+          const sx = x * COMMANDER.scale, sy = y * COMMANDER.scale;
+          explosion(e.x + sx * Math.cos(e.angle) - sy * Math.sin(e.angle), e.y + sx * Math.sin(e.angle) + sy * Math.cos(e.angle), 28 + Math.random() * 14, .6);
+        }
       }
     }
-  }
-  if(e.health<=0){
-    if(e.type==='boss'||e.specialBoss)g.bossDefeated=true;
-    delete e.aaMuzzle;delete e.launchIgnition;delete e.weaponMuzzle;delete e.commanderMuzzle;
-    g.kills++;g.combo=g.comboTimer>0?g.combo+1:1;g.comboTimer=4;
-    runtime.recordStatistics('kill',e.specialBoss?'commander':e.type);
-    const multiplier=Math.min(5,1+Math.floor(g.combo/3)),points=awardScore(e.points*multiplier);
-    float(`+${points}${multiplier>1?' ×'+multiplier:''}`,e.x,e.y-35,'#e0efa6',multiplier>1);
-    const stats=ENEMIES[e.type];
-    if(cannonWreck&&!e.specialBoss)runtime.destructionSound(e.x,e.y);
-    else explosion(e.x,e.y,stats.deathExplosion,e.specialBoss?BOSS_EXPLOSION_LIFE*2:e.type==='boss'?BOSS_EXPLOSION_LIFE:undefined);
-    if(e.specialBoss){
-      const largeBursts=new Set([2+Math.floor(Math.random()*3),7+Math.floor(Math.random()*3),12+Math.floor(Math.random()*3)]);
-      for(let i=0;i<15;i++){
-        const x=((i%5-2)*24+(Math.random()-.5)*8)*COMMANDER.scale,y=((Math.floor(i/5)-1)*24+(Math.random()-.5)*8)*COMMANDER.scale;
-        g.deathBursts.push({x:e.x+x*Math.cos(e.angle)-y*Math.sin(e.angle),y:e.y+x*Math.sin(e.angle)+y*Math.cos(e.angle),size:largeBursts.has(i)?72+Math.random()*28:24+Math.random()*18,life:1.3,delay:.16+i*.13});
+    if (e.health <= 0) {
+      if (e.type === 'boss' || e.specialBoss) g.bossDefeated = true;
+      delete e.aaMuzzle; delete e.launchIgnition; delete e.weaponMuzzle; delete e.commanderMuzzle;
+      g.kills++; g.combo = g.comboTimer > 0 ? g.combo + 1 : 1; g.comboTimer = 4;
+      runtime.recordStatistics('kill', e.specialBoss ? 'commander' : e.type);
+      const multiplier = Math.min(5, 1 + Math.floor(g.combo / 3)), points = awardScore(e.points * multiplier);
+      float(`+${points}${multiplier > 1 ? ' ×' + multiplier : ''}`, e.x, e.y - 35, '#e0efa6', multiplier > 1);
+      const stats = ENEMIES[e.type];
+      if (cannonWreck && !e.specialBoss) runtime.destructionSound(e.x, e.y);
+      else explosion(e.x, e.y, stats.deathExplosion, e.specialBoss ? BOSS_EXPLOSION_LIFE * 2 : e.type === 'boss' ? BOSS_EXPLOSION_LIFE : undefined);
+      if (e.specialBoss) {
+        const largeBursts = new Set([2 + Math.floor(Math.random() * 3), 7 + Math.floor(Math.random() * 3), 12 + Math.floor(Math.random() * 3)]);
+        for (let i = 0; i < 15; i++) {
+          const x = ((i % 5 - 2) * 24 + (Math.random() - .5) * 8) * COMMANDER.scale, y = ((Math.floor(i / 5) - 1) * 24 + (Math.random() - .5) * 8) * COMMANDER.scale;
+          g.deathBursts.push({ x: e.x + x * Math.cos(e.angle) - y * Math.sin(e.angle), y: e.y + x * Math.sin(e.angle) + y * Math.cos(e.angle), size: largeBursts.has(i) ? 72 + Math.random() * 28 : 24 + Math.random() * 18, life: 1.3, delay: .16 + i * .13 });
+        }
+      } else if (e.type === 'boss' && !cannonWreck) {
+        for (let i = 0; i < 5; i++) {
+          const a = Math.random() * TAU, distance = 10 + Math.random() * 38;
+          g.deathBursts.push({ x: e.x + Math.cos(a) * distance, y: e.y + Math.sin(a) * distance, size: 58 + Math.random() * 28, life: BOSS_EXPLOSION_LIFE, delay: (.1 + i * .12 + Math.random() * .05) * 2 });
+        }
       }
-    }else if(e.type==='boss'&&!cannonWreck){
-      for(let i=0;i<5;i++){
-        const a=Math.random()*TAU,distance=10+Math.random()*38;
-        g.deathBursts.push({x:e.x+Math.cos(a)*distance,y:e.y+Math.sin(a)*distance,size:58+Math.random()*28,life:BOSS_EXPLOSION_LIFE,delay:(.1+i*.12+Math.random()*.05)*2});
+      if (e.type === 'kamikaze' && distance(e, g.player) < stats.explosionRadius + 17) damagePlayer(stats.projectileDamage);
+      if (e.type === 'boss') sound.setMusicScene('waves');
+      if (ground) {
+        let vx = cannonWreck ? (e.vx || 0) : 0, vy = cannonWreck ? (e.vy || 0) : 0;
+        const stopped = Math.hypot(vx, vy) <= WRECK_STOP_SPEED;
+        if (stopped) vx = vy = 0;
+        const wreck = { ...e, wreck: true, age: 0, burnTime: WRECK_FIRE_TIME, transition: cannonWreck, stopped, transitionAge: 0, vx, vy, initialVx: vx, initialVy: vy };
+        g.decals.push(wreck); if (g.decals.length > 55) { const removed = g.decals.shift(); g.wreckSmoke = g.wreckSmoke.filter(source => source.wreck !== removed); }
+        const smoke = { x: e.x, y: e.y, life: WRECK_SMOKE_TIME, timer: 0, wreck };
+        g.wreckSmoke.push(smoke); runtime.emitWreckSmoke(smoke);
       }
+      runtime.dropPowerup(e, e.type === 'boss' ? POWERUP_DROPS.boss : POWERUP_DROPS.enemy);
+    } else sound.play('hit', { position: { x: e.x, y: e.y } });
+  }
+  function damagePlayer(amount, source = 'other') {
+    const p = g.player; if (p.invulnerable > 0 || p.shieldTime > 0 || g.state !== 'playing') return;
+    const previousHealth = p.health;
+    p.health = Math.max(0, p.health - amount * g.plan.damage); p.invulnerable = .65; g.shake = 10; g.combo = 0; g.comboTimer = 0;
+    runtime.recordStatisticsDamage(previousHealth - p.health);
+    burst(p.x, p.y, '#f5c78d', 14); sound.play(source === 'enemyRifle' || source === 'enemyGun' ? 'shot' : 'damage');
+    $('damage-flash').classList.remove('hit'); void $('damage-flash').offsetWidth; $('damage-flash').classList.add('hit');
+    if (p.health <= 25 && p.health > 0) runtime.announce(t('hull.repairing'), t('supply.collect'), t('supply.note'), 1.8);
+    if (p.health <= 0) {
+      if (g.testRange) { p.health = p.maxHealth; p.invulnerable = 1; p.x = g.world.width * .43; p.y = g.world.height * .52; }
+      else runtime.endGame();
+    } runtime.updateHud();
+  }
+  // Props are plain data from environment.js so missions and generated levels can rebuild them for any map.
+  const BOSS_EXPLOSION_LIFE = 1.3;
+  function refreshGeometry() { g.geometry = environmentGeometry(environmentFor(g.map), g.world.width, g.world.height, g.map.seed); }
+  function buildProps() { refreshGeometry(); g.props = generateProps(environmentFor(g.map), g.world.width, g.world.height, g.map.seed, g.geometry); }
+  function damageProp(prop, damage) {
+    if (prop.destroyed) return;
+    const definition = PROP_TYPES[prop.type];
+    prop.health -= damage; prop.hitFlash = .12;
+    burst(prop.x, prop.y, definition.hitColor ?? '#c9b27c', 3, .2);
+    if (prop.health > 0) return;
+    prop.destroyed = true; prop.scorch = !!(definition.explosive || definition.flammable);
+    if (prop.scorch) {
+      prop.age = 0; prop.burnTime = WRECK_FIRE_TIME;
+      const smoke = { x: prop.x, y: prop.y, life: WRECK_SMOKE_TIME, timer: 0, prop };
+      g.wreckSmoke.push(smoke); runtime.emitWreckSmoke(smoke);
     }
-    if(e.type==='kamikaze'&&distance(e,g.player)<stats.explosionRadius+17)damagePlayer(stats.projectileDamage);
-    if(e.type==='boss')sound.setMusicScene('waves');
-    if(ground){
-      let vx=cannonWreck?(e.vx||0):0,vy=cannonWreck?(e.vy||0):0;
-      const stopped=Math.hypot(vx,vy)<=WRECK_STOP_SPEED;
-      if(stopped)vx=vy=0;
-      const wreck={...e,wreck:true,age:0,burnTime:WRECK_FIRE_TIME,transition:cannonWreck,stopped,transitionAge:0,vx,vy,initialVx:vx,initialVy:vy};
-      g.decals.push(wreck);if(g.decals.length>55){const removed=g.decals.shift();g.wreckSmoke=g.wreckSmoke.filter(source=>source.wreck!==removed);}
-      const smoke={x:e.x,y:e.y,life:WRECK_SMOKE_TIME,timer:0,wreck};
-      g.wreckSmoke.push(smoke);runtime.emitWreckSmoke(smoke);
+    if (definition.statistic) runtime.recordStatistics(definition.statistic);
+    if (definition.statistic === 'cratesDestroyed') runtime.dropPowerup(prop, POWERUP_DROPS.crate);
+    if (prop.hostile) { const points = awardScore(prop.points); float(`+${points}`, prop.x, prop.y - 20, '#e0efa6'); }
+    const fuel = definition.destructionEffect === 'fuel';
+    if (fuel) runtime.fuelExplosion(prop, definition.explosionRadius ?? prop.radius * 2);
+    if (!definition.explosive) return;
+    if (!fuel) explosion(prop.x, prop.y, definition.explosionRadius);
+    if (distance(g.player, prop) < definition.explosionRadius + 17) damagePlayer(definition.explosionDamage);
+    if (g.state !== 'playing') return;
+    for (const e of g.enemies) if (e.health > 0 && distance(e, prop) < definition.explosionRadius + e.radius) {
+      hitEnemy(e, definition.explosionDamage, 'other');
+      if (g.state !== 'playing') return;
     }
-    runtime.dropPowerup(e,e.type==='boss'?POWERUP_DROPS.boss:POWERUP_DROPS.enemy);
-  }else sound.play('hit',{position:{x:e.x,y:e.y}});
-}
-function damagePlayer(amount,source='other'){
-  const p=g.player;if(p.invulnerable>0||p.shieldTime>0||g.state!=='playing')return;
-  const previousHealth=p.health;
-  p.health=Math.max(0,p.health-amount*g.plan.damage);p.invulnerable=.65;g.shake=10;g.combo=0;g.comboTimer=0;
-  runtime.recordStatisticsDamage(previousHealth-p.health);
-  burst(p.x,p.y,'#f5c78d',14);sound.play(source==='enemyRifle'||source==='enemyGun'?'shot':'damage');
-  $('damage-flash').classList.remove('hit');void $('damage-flash').offsetWidth;$('damage-flash').classList.add('hit');
-  if(p.health<=25&&p.health>0)runtime.announce(t('hull.repairing'),t('supply.collect'),t('supply.note'),1.8);
-  if(p.health<=0){
-    if(g.testRange){p.health=p.maxHealth;p.invulnerable=1;p.x=g.world.width*.43;p.y=g.world.height*.52;}
-    else runtime.endGame();
-  }runtime.updateHud();
-}
-// Props are plain data from environment.js so missions and generated levels can rebuild them for any map.
-const BOSS_EXPLOSION_LIFE=1.3;
-function refreshGeometry(){g.geometry=environmentGeometry(environmentFor(g.map),g.world.width,g.world.height,g.map.seed);}
-function buildProps(){refreshGeometry();g.props=generateProps(environmentFor(g.map),g.world.width,g.world.height,g.map.seed,g.geometry);}
-function damageProp(prop,damage){
-  if(prop.destroyed)return;
-  const definition=PROP_TYPES[prop.type];
-  prop.health-=damage;prop.hitFlash=.12;
-  burst(prop.x,prop.y,definition.hitColor??'#c9b27c',3,.2);
-  if(prop.health>0)return;
-  prop.destroyed=true;prop.scorch=!!(definition.explosive||definition.flammable);
-  if(prop.scorch){
-    prop.age=0;prop.burnTime=WRECK_FIRE_TIME;
-    const smoke={x:prop.x,y:prop.y,life:WRECK_SMOKE_TIME,timer:0,prop};
-    g.wreckSmoke.push(smoke);runtime.emitWreckSmoke(smoke);
-  }
-  if(definition.statistic)runtime.recordStatistics(definition.statistic);
-  if(definition.statistic==='cratesDestroyed')runtime.dropPowerup(prop,POWERUP_DROPS.crate);
-  if(prop.hostile){const points=awardScore(prop.points);float(`+${points}`,prop.x,prop.y-20,'#e0efa6');}
-  const fuel=definition.destructionEffect==='fuel';
-  if(fuel)runtime.fuelExplosion(prop,definition.explosionRadius??prop.radius*2);
-  if(!definition.explosive)return;
-  if(!fuel)explosion(prop.x,prop.y,definition.explosionRadius);
-  if(distance(g.player,prop)<definition.explosionRadius+17)damagePlayer(definition.explosionDamage);
-  if(g.state!=='playing')return;
-  for(const e of g.enemies)if(e.health>0&&distance(e,prop)<definition.explosionRadius+e.radius){
-    hitEnemy(e,definition.explosionDamage,'other');
-    if(g.state!=='playing')return;
-  }
-  for(const other of g.props)if(!other.destroyed&&distance(other,prop)<definition.explosionRadius){
-    damageProp(other,definition.chainDamage);
-    if(g.state!=='playing')return;
-  }
-}
-// Ground units cannot wade through rivers or lakes: they steer to a bridge when water blocks the way
-// and are stopped at the shore otherwise. Air units ignore water.
-const flying=e=>e.movingVehicle.airborne;
-function crossesWater(e,target){
-  const w=g.geometry;
-  for(let i=1;i<=12;i++){const f=i/12;if(w.inWater(e.x+(target.x-e.x)*f,e.y+(target.y-e.y)*f,e.radius*.5))return true;}
-  return false;
-}
-function groundGoal(e,target){
-  const w=g.geometry;
-  if(!w||flying(e)||!w.bridges.length||!crossesWater(e,target))return target;
-  let best=null,bestCost=Infinity;
-  for(const b of w.bridges){const cost=distance(e,b)+distance(b,target);if(cost<bestCost){best=b;bestCost=cost;}}
-  const half=best.length/2,ends=[-1,1].map(k=>({x:best.x+Math.cos(best.angle)*half*k,y:best.y+Math.sin(best.angle)*half*k}));
-  const [near,far]=distance(e,ends[0])<distance(e,ends[1])?ends:[ends[1],ends[0]];
-  return w.onBridge(e.x,e.y)||distance(e,near)<18?far:near;
-}
-// Water, trees and buildings are solid for ground units; a unit already inside one may still walk out of it.
-function groundMove(e,vx,vy,dt){
-  const w=g.geometry,r=e.radius*.5,bm=e.radius+22,{width:W,height:H}=g.world;
-  if(!w||flying(e))return [vx,vy];
-  const treeAt=(x,y)=>w.trees.find(t=>Math.hypot(t.x-x,t.y-y)<t.radius+r);
-  // Clearance zones around obstacles: full margin, 60% and the bare footprint. A unit already inside a
-  // zone may only move without entering the next, deeper one, so it can slide along walls and back out.
-  const at=(x,y,k)=>w.inWater(x,y,r*k)||w.trees.some(t=>Math.hypot(t.x-x,t.y-y)<t.radius+r*k)||w.inBuilding(x,y,bm*k);
-  const zone=at(e.x,e.y,1)?(at(e.x,e.y,.6)?(at(e.x,e.y,0)?3:2):1):0;
-  // Distance outside the nearest building footprint; used so a unit pressed into a wall may only back away or slide.
-  const gap=(x,y)=>w.buildings.reduce((best,b)=>{const cos=Math.cos(-b.angle),sin=Math.sin(-b.angle),dx=x-b.x,dy=y-b.y;return Math.min(best,Math.max(Math.abs(dx*cos-dy*sin)-b.hw,Math.abs(dx*sin+dy*cos)-b.hh));},Infinity);
-  const wallOnly=zone===2&&!w.inWater(e.x,e.y,r*.6)&&!w.trees.some(t=>Math.hypot(t.x-e.x,t.y-e.y)<t.radius+r*.6),here=wallOnly?gap(e.x,e.y):0;
-  const solid=(x,y)=>x>0&&x<W&&y>0&&y<H&&(zone===3?false:wallOnly?at(x,y,0)||(at(x,y,.6)&&gap(x,y)<here-.01):at(x,y,[1,.6,0][zone]));
-  if(!solid(e.x+vx*dt,e.y+vy*dt)){e.detour=0;return [vx,vy];}
-  if(Math.abs(vx)>.01&&!solid(e.x+vx*dt,e.y))return [vx,0];
-  if(Math.abs(vy)>.01&&!solid(e.x,e.y+vy*dt))return [0,vy];
-  // Wedged against an obstacle: slide around a tree trunk, or along a wall in a remembered direction.
-  const tree=treeAt(e.x+vx*dt,e.y+vy*dt),speed=Math.hypot(vx,vy);
-  if(tree){
-    const side=Math.sign((e.x-tree.x)*vy-(e.y-tree.y)*vx)||1,nx=-(e.y-tree.y),ny=e.x-tree.x,len=Math.hypot(nx,ny)||1;
-    const sx=nx/len*side*speed,sy=ny/len*side*speed;
-    if(!solid(e.x+sx*dt,e.y+sy*dt))return [sx,sy];
-  }
-  if(!e.detour)e.detour=Math.sign(vx*(g.player.y-e.y)-vy*(g.player.x-e.x))||1;
-  for(const side of [e.detour,-e.detour]){
-    const px=-vy*side,py=vx*side;
-    if(!solid(e.x+px*dt,e.y+py*dt)){e.detour=side;return [px,py];}
-  }
-  return [0,0];
-}
-function detonate(b){
-  explosion(b.x,b.y,135);
-  for(const prop of g.props)if(!prop.destroyed&&distance(prop,b)<135){
-    damageProp(prop,4);
-    if(g.state!=='playing')return;
-  }
-  for(const e of g.enemies){const d=distance(e,b);if(d<135+e.radius)hitEnemy(e,b.damage*(1-clamp(d/230,0,.65)),'rocket',b);}
-  g.bullets.forEach(other=>{if(!other.friendly&&distance(other,b)<135)other.life=0;});
-}
-function fireEnemy(e){
-  if(e.health<=0||!e.movingVehicle.canFire(e))return;
-  if(e.gun)e.gun.fire(e,runtime,positionalAudio(e));
-}
-function incomingMissile(){
-  const p=g.player;let threat=null,nearest=FLARE_RANGE;
-  for(const bullet of g.bullets){
-    if(bullet.kind!=='enemyRocket'||bullet.life<=0||bullet.decoyed)continue;
-    const d=distance(bullet,p),closing=bullet.vx*(p.x-bullet.x)+bullet.vy*(p.y-bullet.y)>0;
-    if(closing&&d<nearest){threat=bullet;nearest=d;}
-  }
-  return threat;
-}
-function deployFlares(){
-  const p=g.player;
-  if(g.state!=='playing'||p.flareCooldown>0)return false;
-  p.flareCooldown=FLARE_COOLDOWN;
-  for(const spread of [-.3,0,.3]){
-    const angle=p.angle+Math.PI+spread+(Math.random()-.5)*.24,life=.85;
-    const speed=(130+Math.random()*70)*3;
-    g.particles.push({x:p.x+Math.cos(angle)*25,y:p.y+Math.sin(angle)*25,vx:p.vx+Math.cos(angle)*speed,vy:p.vy+Math.sin(angle)*speed,life,maxLife:life,color:'#ffc866',size:5,flare:true,flarePhase:Math.random()*TAU,flareWobble:35+Math.random()*40});
-  }
-  const missile=incomingMissile();
-  if(missile&&Math.random()<FLARE_DEFLECTION_CHANCE){
-    missile.decoyed=true;missile.decoyTimer=.85;
-    runtime.recordStatistics('missilesAvoided');
-    missile.decoyX=p.x-Math.cos(p.angle)*48;missile.decoyY=p.y-Math.sin(p.angle)*48;
-  }
-  sound.play('flare');runtime.updateHud();
-  return true;
-}
-function rocketTrail(b,ox,oy,oldAngle){
-  const reduced=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const spacing=settings.effects&&!reduced?ROCKET_TRAIL_SPACING:ROCKET_TRAIL_LOW_SPACING;
-  const angle=Math.atan2(b.vy,b.vx),x0=ox-Math.cos(oldAngle)*ROCKET_NOZZLE_OFFSET,y0=oy-Math.sin(oldAngle)*ROCKET_NOZZLE_OFFSET;
-  const x1=b.x-Math.cos(angle)*ROCKET_NOZZLE_OFFSET,y1=b.y-Math.sin(angle)*ROCKET_NOZZLE_OFFSET;
-  const length=Math.hypot(x1-x0,y1-y0),previous=(b.trailDistance||0)%spacing,limit=settings.effects?650:180;
-  let emitted=0;
-  for(let at=spacing-previous;at<=length&&emitted<ROCKET_TRAIL_STEP_LIMIT&&g.particles.length<limit;at+=spacing){
-    const fraction=at/length,life=.8+Math.random()*.4;
-    g.particles.push({x:x0+(x1-x0)*fraction,y:y0+(y1-y0)*fraction,vx:(Math.random()-.5)*8,vy:(Math.random()-.5)*8,life,maxLife:life,smoke:true,exhaust:true,color:'#c1b89b',size:5+Math.random()*3});
-    emitted++;
-  }
-  b.trailDistance=(previous+length)%spacing;
-}
-// Dark fume is left in the world at both engine outlets, so it trails the helicopter like missile smoke.
-function emitHelicopterFume(dt){
-  const p=g.player,reduced=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if(!settings.effects||reduced)return;
-  p.fumeTimer=(p.fumeTimer||0)-dt;
-  if(p.fumeTimer>0)return;
-  p.fumeTimer=HELICOPTER_FUME_INTERVAL;
-  const cos=Math.cos(p.angle),sin=Math.sin(p.angle),speed=Math.hypot(p.vx,p.vy)/270;
-  for(const side of [-1,1]){
-    if(g.particles.length>=650)return;
-    // Deterministic jitter keeps cosmetic smoke from consuming gameplay random numbers.
-    const n=p.fumeCount=(p.fumeCount||0)+1,jx=Math.sin(n*12.9898)*4,jy=Math.sin(n*78.233)*4,life=.3+(Math.sin(n*4.1)+1)*.08,lx=HELICOPTER_FUME_OFFSET,ly=side*8;
-    g.particles.push({x:p.x+lx*cos-ly*sin,y:p.y+lx*sin+ly*cos,vx:-cos*(10+speed*10)+jx,vy:-sin*(10+speed*10)+jy,
-      life,maxLife:life,smoke:true,fume:true,smokeVariant:n%3,size:3.6+speed*1.4+(Math.sin(n*2.3)+1)*.6});
-  }
-}
-function update(dt){
-  const p=g.player,W=g.world.width,H=g.world.height;g.time+=dt;g.shake=Math.max(0,g.shake-dt*35);
-  runtime.updateStatistics(dt);
-  p.shieldTime=Math.max(0,p.shieldTime-dt);p.rapidFireTime=Math.max(0,p.rapidFireTime-dt);
-  p.cooldown-=dt;p.invulnerable-=dt;p.dashTime-=dt;p.dashCooldown=Math.max(0,p.dashCooldown-dt);p.flareCooldown=Math.max(0,p.flareCooldown-dt);p.missileAlarm-=dt;p.rocketCooldown-=dt;p.muzzle-=dt;p.muzzleSmoke=Math.max(0,(p.muzzleSmoke||0)-dt);
-  const move=movement(),speed=270*Math.pow(1.12,runtime.upgrades.engine||0),response=1-Math.exp(-(Math.hypot(move.x,move.y)>.01?PLAYER_ACCELERATION:PLAYER_DECELERATION)*dt);
-  if(p.dashTime<=0){p.vx+=(move.x*speed-p.vx)*response;p.vy+=(move.y*speed-p.vy)*response;}
-  p.x=clamp(p.x+p.vx*dt,34,W-34);p.y=clamp(p.y+p.vy*dt,104,H-42);
-  if((p.x===34&&p.vx<0)||(p.x===W-34&&p.vx>0))p.vx=0;
-  if((p.y===104&&p.vy<0)||(p.y===H-42&&p.vy>0))p.vy=0;
-  updateCamera(dt);
-  let aimAngle;
-  if(g.touch){let nearest=null,near=Infinity;for(const e of g.enemies){if(e.health<=0)continue;const d=distance(p,e);if(d<near){nearest=e;near=d;}}aimAngle=nearest?Math.atan2(nearest.y-p.y,nearest.x-p.x):Math.hypot(move.x,move.y)>.2?Math.atan2(move.y,move.x):p.angle;}
-  else aimAngle=Math.atan2(pointer.y-p.y,pointer.x-p.x);
-  p.angle=turn(p.angle,aimAngle,dt*(g.touch?PLAYER_TOUCH_TURN_RATE:PLAYER_TURN_RATE));
-  p.cannonAngle=turn(p.cannonAngle,aimAngle,dt*PLAYER_CANNON_TURN_RATE);
-  const forward=p.vx*Math.cos(p.angle)+p.vy*Math.sin(p.angle);
-  const lateral=-p.vx*Math.sin(p.angle)+p.vy*Math.cos(p.angle);
-  const tiltResponse=1-Math.exp(-PLAYER_BANK_RESPONSE*dt);
-  p.bank+=(clamp(lateral/270,-1,1)*.3-p.bank)*tiltResponse;
-  p.pitch+=(clamp(forward/270,-1,1)*.2-p.pitch)*tiltResponse;
-  emitHelicopterFume(dt);
-  const firing=pointer.down||keys.has('Space');
-  if(p.overheated||!firing){p.heat=Math.max(0,p.heat-dt/WEAPONS.gun.coolTime);if(p.overheated&&p.heat===0)p.overheated=false;}
-  if(firing&&!p.overheated&&p.cooldown<=0)gun();
-  if(p.rockets<p.maxRockets){p.rocketTimer+=dt;const delay=rocketRecharge();if(p.rocketTimer>=delay){p.rockets++;p.rocketTimer=0;}}else p.rocketTimer=0;
-  if(g.testRange){
-    if(g.enemies.length<g.testRange.maxActive){g.spawnTimer-=dt;if(g.spawnTimer<=0){runtime.spawnEnemy(g.testRange.enemy);g.spawnTimer=g.testRange.interval;}}
-  }else if(g.mode==='operation')runtime.updateWaveSpawns(dt);
-  else if(g.spawnRemaining>0){g.spawnTimer-=dt;if(g.spawnTimer<=0){if(runtime.spawnEnemy())g.spawnRemaining--;g.spawnTimer=g.plan.interval;}}
-  const field=g.testRange?{left:0,top:60,right:W,bottom:H}:{left:g.camera.x,top:g.camera.y+60,right:g.camera.x+g.viewport.width/g.camera.zoom,bottom:g.camera.y+g.viewport.height/g.camera.zoom};
-  for(const e of g.enemies){
-    if(e.health<=0)continue;e.hit=Math.max(0,e.hit-dt);
-    const stats=ENEMIES[e.type],a=Math.atan2(p.y-e.y,p.x-e.x),goal=groundGoal(e,p);
-    const reduced=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-    e.movingVehicle.move(e,{target:p,goal,enemies:g.enemies,time:g.time,dt,resolveMove:groundMove,world:g.world,field,treadMarks:g.treadMarks,reduced});
-    if(e.gun)e.gun.update(e,a,dt);
-    else{
-      e.turret=turn(e.turret,a,dt*stats.turretRate);
-      e.cooldown-=dt;e.charge=clamp(1-e.cooldown/.7,0,1);
+    for (const other of g.props) if (!other.destroyed && distance(other, prop) < definition.explosionRadius) {
+      damageProp(other, definition.chainDamage);
+      if (g.state !== 'playing') return;
     }
-    if(e.gun&&e.cooldown<=0&&e.x>field.left&&e.x<field.right&&e.y>field.top&&e.y<field.bottom)fireEnemy(e);
-    if(distance(e,p)<e.radius+22){if(e.movingVehicle.contactDetonation)hitEnemy(e,e.health);else damagePlayer(stats.contactDamage);}
-    if(g.state!=='playing')return;
   }
-  if(p.health<=p.maxHealth*.25){
-    if(!p.lowHealthAlarm){sound.play('lowHealth');p.lowHealthAlarm=true;}
-  }else p.lowHealthAlarm=false;
-  const missileThreat=incomingMissile();
-  if(missileThreat){
-    if(p.missileAlarm<=0){sound.play('missileAlert');p.missileAlarm=MISSILE_ALARM_INTERVAL;}
-    if(settings.difficulty!=='hard'&&p.flareCooldown<=0)deployFlares();
-  }else p.missileAlarm=0;
-  for(const b of g.bullets){
-    if(b.life<=0)continue;
-    let stepDt=dt;
-    if(b.kind==='rocket'&&b.launchDelay>0){
-      const ejectionDt=Math.min(dt,b.launchDelay);
-      b.launchDelay-=ejectionDt;
-      b.x+=b.vx*ejectionDt;b.y+=b.vy*ejectionDt;b.life-=ejectionDt;
-      if(b.launchDelay>0)continue;
-      stepDt-=ejectionDt;
-      if(stepDt<=0)continue;
+  // Ground units cannot wade through rivers or lakes: they steer to a bridge when water blocks the way
+  // and are stopped at the shore otherwise. Air units ignore water.
+  const flying = e => e.movingVehicle.airborne;
+  function crossesWater(e, target) {
+    const w = g.geometry;
+    for (let i = 1; i <= 12; i++) { const f = i / 12; if (w.inWater(e.x + (target.x - e.x) * f, e.y + (target.y - e.y) * f, e.radius * .5)) return true; }
+    return false;
+  }
+  function groundGoal(e, target) {
+    const w = g.geometry;
+    if (!w || flying(e) || !w.bridges.length || !crossesWater(e, target)) return target;
+    let best = null, bestCost = Infinity;
+    for (const b of w.bridges) { const cost = distance(e, b) + distance(b, target); if (cost < bestCost) { best = b; bestCost = cost; } }
+    const half = best.length / 2, ends = [-1, 1].map(k => ({ x: best.x + Math.cos(best.angle) * half * k, y: best.y + Math.sin(best.angle) * half * k }));
+    const [near, far] = distance(e, ends[0]) < distance(e, ends[1]) ? ends : [ends[1], ends[0]];
+    return w.onBridge(e.x, e.y) || distance(e, near) < 18 ? far : near;
+  }
+  // Water, trees and buildings are solid for ground units; a unit already inside one may still walk out of it.
+  function groundMove(e, vx, vy, dt) {
+    const w = g.geometry, r = e.radius * .5, bm = e.radius + 22, { width: W, height: H } = g.world;
+    if (!w || flying(e)) return [vx, vy];
+    const treeAt = (x, y) => w.trees.find(t => Math.hypot(t.x - x, t.y - y) < t.radius + r);
+    // Clearance zones around obstacles: full margin, 60% and the bare footprint. A unit already inside a
+    // zone may only move without entering the next, deeper one, so it can slide along walls and back out.
+    const at = (x, y, k) => w.inWater(x, y, r * k) || w.trees.some(t => Math.hypot(t.x - x, t.y - y) < t.radius + r * k) || w.inBuilding(x, y, bm * k);
+    const zone = at(e.x, e.y, 1) ? (at(e.x, e.y, .6) ? (at(e.x, e.y, 0) ? 3 : 2) : 1) : 0;
+    // Distance outside the nearest building footprint; used so a unit pressed into a wall may only back away or slide.
+    const gap = (x, y) => w.buildings.reduce((best, b) => { const cos = Math.cos(-b.angle), sin = Math.sin(-b.angle), dx = x - b.x, dy = y - b.y; return Math.min(best, Math.max(Math.abs(dx * cos - dy * sin) - b.hw, Math.abs(dx * sin + dy * cos) - b.hh)); }, Infinity);
+    const wallOnly = zone === 2 && !w.inWater(e.x, e.y, r * .6) && !w.trees.some(t => Math.hypot(t.x - e.x, t.y - e.y) < t.radius + r * .6), here = wallOnly ? gap(e.x, e.y) : 0;
+    const solid = (x, y) => x > 0 && x < W && y > 0 && y < H && (zone === 3 ? false : wallOnly ? at(x, y, 0) || (at(x, y, .6) && gap(x, y) < here - .01) : at(x, y, [1, .6, 0][zone]));
+    if (!solid(e.x + vx * dt, e.y + vy * dt)) { e.detour = 0; return [vx, vy]; }
+    if (Math.abs(vx) > .01 && !solid(e.x + vx * dt, e.y)) return [vx, 0];
+    if (Math.abs(vy) > .01 && !solid(e.x, e.y + vy * dt)) return [0, vy];
+    // Wedged against an obstacle: slide around a tree trunk, or along a wall in a remembered direction.
+    const tree = treeAt(e.x + vx * dt, e.y + vy * dt), speed = Math.hypot(vx, vy);
+    if (tree) {
+      const side = Math.sign((e.x - tree.x) * vy - (e.y - tree.y) * vx) || 1, nx = -(e.y - tree.y), ny = e.x - tree.x, len = Math.hypot(nx, ny) || 1;
+      const sx = nx / len * side * speed, sy = ny / len * side * speed;
+      if (!solid(e.x + sx * dt, e.y + sy * dt)) return [sx, sy];
     }
-    const ox=b.x,oy=b.y,oldAngle=Math.atan2(b.vy,b.vx);
-    if(b.kind==='rocket'){
-      if(b.target?.health<=0)b.target=g.enemies.find(e=>e.health>0)||null;
-      const speed=Math.min(WEAPONS.rocket.maxSpeed,Math.hypot(b.vx,b.vy)+WEAPONS.rocket.acceleration*stepDt);
-      const a=b.target?turn(Math.atan2(b.vy,b.vx),Math.atan2(b.target.y-b.y,b.target.x-b.x),stepDt*WEAPONS.rocket.turnRate):Math.atan2(b.vy,b.vx);
-      b.vx=Math.cos(a)*speed;b.vy=Math.sin(a)*speed;
-    }else if(b.kind==='enemyRocket'){
-      const speed=Math.min(b.maxSpeed,Math.hypot(b.vx,b.vy)+b.acceleration*stepDt);
-      if(b.decoyed){b.decoyTimer-=stepDt;if(b.decoyTimer<=0){b.life=0;burst(b.x,b.y,'#ffc866',5,.25);continue;}}
-      const target=b.decoyed?{x:b.decoyX,y:b.decoyY}:p;
-      const a=turn(Math.atan2(b.vy,b.vx),Math.atan2(target.y-b.y,target.x-b.x),stepDt*b.turn);
-      b.vx=Math.cos(a)*speed;b.vy=Math.sin(a)*speed;
+    if (!e.detour) e.detour = Math.sign(vx * (g.player.y - e.y) - vy * (g.player.x - e.x)) || 1;
+    for (const side of [e.detour, -e.detour]) {
+      const px = -vy * side, py = vx * side;
+      if (!solid(e.x + px * dt, e.y + py * dt)) { e.detour = side; return [px, py]; }
     }
-    b.x+=b.vx*stepDt;b.y+=b.vy*stepDt;b.life-=stepDt;
-    if(b.kind==='rocket'||b.kind==='enemyRocket')rocketTrail(b,ox,oy,oldAngle);
-    if(b.friendly){
-      let target=null,nearest=Infinity;
-      for(const e of g.enemies)if(e.health>0&&segmentHitsCircle(ox,oy,b.x,b.y,e.x,e.y,e.radius+(b.kind==='rocket'?8:2))){const d=Math.hypot(e.x-ox,e.y-oy);if(d<nearest){target=e;nearest=d;}}
-      const prop=target?null:g.props.find(q=>!q.destroyed&&segmentHitsCircle(ox,oy,b.x,b.y,q.x,q.y,q.radius+2));
-      if(target){b.life=0;if(b.kind==='rocket')detonate(b);else hitEnemy(target,b.damage,b.kind==='gun'?'cannon':'other',{x:target.x-b.vx,y:target.y-b.vy});}
-      else if(prop){b.life=0;if(b.kind==='rocket')detonate(b);else damageProp(prop,1);}
-      else if(b.kind==='rocket'&&b.life<=0)detonate(b);
-      if(g.state!=='playing')return;
-    }else if(segmentHitsCircle(ox,oy,b.x,b.y,p.x,p.y,17)){
-      if(b.kind==='enemyRocket'||b.kind==='heavyShell'){
-        const dx=b.x-ox,dy=b.y-oy,fx=ox-p.x,fy=oy-p.y,a=dx*dx+dy*dy;
-        const projection=fx*dx+fy*dy,discriminant=projection*projection-a*(fx*fx+fy*fy-17*17);
-        const contact=a>0?clamp((-projection-Math.sqrt(Math.max(0,discriminant)))/a,0,1):0;
-        const x=ox+dx*contact,y=oy+dy*contact;
-        if(b.kind==='heavyShell')explosion(x,y,55,.45);
-        else runtime.missileContact(x,y);
+    return [0, 0];
+  }
+  function detonate(b) {
+    explosion(b.x, b.y, 135);
+    for (const prop of g.props) if (!prop.destroyed && distance(prop, b) < 135) {
+      damageProp(prop, 4);
+      if (g.state !== 'playing') return;
+    }
+    for (const e of g.enemies) { const d = distance(e, b); if (d < 135 + e.radius) hitEnemy(e, b.damage * (1 - clamp(d / 230, 0, .65)), 'rocket', b); }
+    g.bullets.forEach(other => { if (!other.friendly && distance(other, b) < 135) other.life = 0; });
+  }
+  function fireEnemy(e) {
+    if (e.health <= 0 || !e.movingVehicle.canFire(e)) return;
+    if (e.gun) e.gun.fire(e, runtime, positionalAudio(e));
+  }
+  function incomingMissile() {
+    const p = g.player; let threat = null, nearest = FLARE_RANGE;
+    for (const bullet of g.bullets) {
+      if (bullet.kind !== 'enemyRocket' || bullet.life <= 0 || bullet.decoyed) continue;
+      const d = distance(bullet, p), closing = bullet.vx * (p.x - bullet.x) + bullet.vy * (p.y - bullet.y) > 0;
+      if (closing && d < nearest) { threat = bullet; nearest = d; }
+    }
+    return threat;
+  }
+  function deployFlares() {
+    const p = g.player;
+    if (g.state !== 'playing' || p.flareCooldown > 0) return false;
+    p.flareCooldown = FLARE_COOLDOWN;
+    for (const spread of [-.3, 0, .3]) {
+      const angle = p.angle + Math.PI + spread + (Math.random() - .5) * .24, life = .85;
+      const speed = (130 + Math.random() * 70) * 3;
+      g.particles.push({ x: p.x + Math.cos(angle) * 25, y: p.y + Math.sin(angle) * 25, vx: p.vx + Math.cos(angle) * speed, vy: p.vy + Math.sin(angle) * speed, life, maxLife: life, color: '#ffc866', size: 5, flare: true, flarePhase: Math.random() * TAU, flareWobble: 35 + Math.random() * 40 });
+    }
+    const missile = incomingMissile();
+    if (missile && Math.random() < FLARE_DEFLECTION_CHANCE) {
+      missile.decoyed = true; missile.decoyTimer = .85;
+      runtime.recordStatistics('missilesAvoided');
+      missile.decoyX = p.x - Math.cos(p.angle) * 48; missile.decoyY = p.y - Math.sin(p.angle) * 48;
+    }
+    sound.play('flare'); runtime.updateHud();
+    return true;
+  }
+  function rocketTrail(b, ox, oy, oldAngle) {
+    const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const spacing = settings.effects && !reduced ? ROCKET_TRAIL_SPACING : ROCKET_TRAIL_LOW_SPACING;
+    const angle = Math.atan2(b.vy, b.vx), x0 = ox - Math.cos(oldAngle) * ROCKET_NOZZLE_OFFSET, y0 = oy - Math.sin(oldAngle) * ROCKET_NOZZLE_OFFSET;
+    const x1 = b.x - Math.cos(angle) * ROCKET_NOZZLE_OFFSET, y1 = b.y - Math.sin(angle) * ROCKET_NOZZLE_OFFSET;
+    const length = Math.hypot(x1 - x0, y1 - y0), previous = (b.trailDistance || 0) % spacing, limit = settings.effects ? 650 : 180;
+    let emitted = 0;
+    for (let at = spacing - previous; at <= length && emitted < ROCKET_TRAIL_STEP_LIMIT && g.particles.length < limit; at += spacing) {
+      const fraction = at / length, life = .8 + Math.random() * .4;
+      g.particles.push({ x: x0 + (x1 - x0) * fraction, y: y0 + (y1 - y0) * fraction, vx: (Math.random() - .5) * 8, vy: (Math.random() - .5) * 8, life, maxLife: life, smoke: true, exhaust: true, color: '#c1b89b', size: 5 + Math.random() * 3 });
+      emitted++;
+    }
+    b.trailDistance = (previous + length) % spacing;
+  }
+  // Dark fume is left in the world at both engine outlets, so it trails the helicopter like missile smoke.
+  function emitHelicopterFume(dt) {
+    const p = g.player, reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!settings.effects || reduced) return;
+    p.fumeTimer = (p.fumeTimer || 0) - dt;
+    if (p.fumeTimer > 0) return;
+    p.fumeTimer = HELICOPTER_FUME_INTERVAL;
+    const cos = Math.cos(p.angle), sin = Math.sin(p.angle), speed = Math.hypot(p.vx, p.vy) / 270;
+    for (const side of [-1, 1]) {
+      if (g.particles.length >= 650) return;
+      // Deterministic jitter keeps cosmetic smoke from consuming gameplay random numbers.
+      const n = p.fumeCount = (p.fumeCount || 0) + 1, jx = Math.sin(n * 12.9898) * 4, jy = Math.sin(n * 78.233) * 4, life = .3 + (Math.sin(n * 4.1) + 1) * .08, lx = HELICOPTER_FUME_OFFSET, ly = side * 8;
+      g.particles.push({
+        x: p.x + lx * cos - ly * sin, y: p.y + lx * sin + ly * cos, vx: -cos * (10 + speed * 10) + jx, vy: -sin * (10 + speed * 10) + jy,
+        life, maxLife: life, smoke: true, fume: true, smokeVariant: n % 3, size: 3.6 + speed * 1.4 + (Math.sin(n * 2.3) + 1) * .6
+      });
+    }
+  }
+  function update(dt) {
+    const p = g.player, W = g.world.width, H = g.world.height; g.time += dt; g.shake = Math.max(0, g.shake - dt * 35);
+    runtime.updateStatistics(dt);
+    p.shieldTime = Math.max(0, p.shieldTime - dt); p.rapidFireTime = Math.max(0, p.rapidFireTime - dt);
+    p.cooldown -= dt; p.invulnerable -= dt; p.dashTime -= dt; p.dashCooldown = Math.max(0, p.dashCooldown - dt); p.flareCooldown = Math.max(0, p.flareCooldown - dt); p.missileAlarm -= dt; p.rocketCooldown -= dt; p.muzzle -= dt; p.muzzleSmoke = Math.max(0, (p.muzzleSmoke || 0) - dt);
+    const move = movement(), speed = 270 * Math.pow(1.12, runtime.upgrades.engine || 0), response = 1 - Math.exp(-(Math.hypot(move.x, move.y) > .01 ? PLAYER_ACCELERATION : PLAYER_DECELERATION) * dt);
+    if (p.dashTime <= 0) { p.vx += (move.x * speed - p.vx) * response; p.vy += (move.y * speed - p.vy) * response; }
+    p.x = clamp(p.x + p.vx * dt, 34, W - 34); p.y = clamp(p.y + p.vy * dt, 104, H - 42);
+    if ((p.x === 34 && p.vx < 0) || (p.x === W - 34 && p.vx > 0)) p.vx = 0;
+    if ((p.y === 104 && p.vy < 0) || (p.y === H - 42 && p.vy > 0)) p.vy = 0;
+    updateCamera(dt);
+    let aimAngle;
+    if (g.touch) { let nearest = null, near = Infinity; for (const e of g.enemies) { if (e.health <= 0) continue; const d = distance(p, e); if (d < near) { nearest = e; near = d; } } aimAngle = nearest ? Math.atan2(nearest.y - p.y, nearest.x - p.x) : Math.hypot(move.x, move.y) > .2 ? Math.atan2(move.y, move.x) : p.angle; }
+    else aimAngle = Math.atan2(pointer.y - p.y, pointer.x - p.x);
+    p.angle = turn(p.angle, aimAngle, dt * (g.touch ? PLAYER_TOUCH_TURN_RATE : PLAYER_TURN_RATE));
+    p.cannonAngle = turn(p.cannonAngle, aimAngle, dt * PLAYER_CANNON_TURN_RATE);
+    const forward = p.vx * Math.cos(p.angle) + p.vy * Math.sin(p.angle);
+    const lateral = -p.vx * Math.sin(p.angle) + p.vy * Math.cos(p.angle);
+    const tiltResponse = 1 - Math.exp(-PLAYER_BANK_RESPONSE * dt);
+    p.bank += (clamp(lateral / 270, -1, 1) * .3 - p.bank) * tiltResponse;
+    p.pitch += (clamp(forward / 270, -1, 1) * .2 - p.pitch) * tiltResponse;
+    emitHelicopterFume(dt);
+    const firing = pointer.down || keys.has('Space');
+    if (p.overheated || !firing) { p.heat = Math.max(0, p.heat - dt / WEAPONS.gun.coolTime); if (p.overheated && p.heat === 0) p.overheated = false; }
+    if (firing && !p.overheated && p.cooldown <= 0) gun();
+    if (p.rockets < p.maxRockets) { p.rocketTimer += dt; const delay = rocketRecharge(); if (p.rocketTimer >= delay) { p.rockets++; p.rocketTimer = 0; } } else p.rocketTimer = 0;
+    if (g.testRange) {
+      if (g.enemies.length < g.testRange.maxActive) { g.spawnTimer -= dt; if (g.spawnTimer <= 0) { runtime.spawnEnemy(g.testRange.enemy); g.spawnTimer = g.testRange.interval; } }
+    } else if (g.mode === 'operation') runtime.updateWaveSpawns(dt);
+    else if (g.spawnRemaining > 0) { g.spawnTimer -= dt; if (g.spawnTimer <= 0) { if (runtime.spawnEnemy()) g.spawnRemaining--; g.spawnTimer = g.plan.interval; } }
+    const field = g.testRange ? { left: 0, top: 60, right: W, bottom: H } : { left: g.camera.x, top: g.camera.y + 60, right: g.camera.x + g.viewport.width / g.camera.zoom, bottom: g.camera.y + g.viewport.height / g.camera.zoom };
+    for (const e of g.enemies) {
+      if (e.health <= 0) continue; e.hit = Math.max(0, e.hit - dt);
+      const stats = ENEMIES[e.type], a = Math.atan2(p.y - e.y, p.x - e.x), goal = groundGoal(e, p);
+      const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      e.movingVehicle.move(e, { target: p, goal, enemies: g.enemies, time: g.time, dt, resolveMove: groundMove, world: g.world, field, treadMarks: g.treadMarks, reduced });
+      if (e.gun) e.gun.update(e, a, dt);
+      else {
+        e.turret = turn(e.turret, a, dt * stats.turretRate);
+        e.cooldown -= dt; e.charge = clamp(1 - e.cooldown / .7, 0, 1);
       }
-      b.life=0;damagePlayer(b.damage,b.kind);if(g.state!=='playing')return;
+      if (e.gun && e.cooldown <= 0 && e.x > field.left && e.x < field.right && e.y > field.top && e.y < field.bottom) fireEnemy(e);
+      if (distance(e, p) < e.radius + 22) { if (e.movingVehicle.contactDetonation) hitEnemy(e, e.health); else damagePlayer(stats.contactDamage); }
+      if (g.state !== 'playing') return;
     }
-    if(b.x < -90 || b.x > W+90 || b.y < -90 || b.y > H+90)b.life=0;
+    if (p.health <= p.maxHealth * .25) {
+      if (!p.lowHealthAlarm) { sound.play('lowHealth'); p.lowHealthAlarm = true; }
+    } else p.lowHealthAlarm = false;
+    const missileThreat = incomingMissile();
+    if (missileThreat) {
+      if (p.missileAlarm <= 0) { sound.play('missileAlert'); p.missileAlarm = MISSILE_ALARM_INTERVAL; }
+      if (settings.difficulty !== 'hard' && p.flareCooldown <= 0) deployFlares();
+    } else p.missileAlarm = 0;
+    for (const b of g.bullets) {
+      if (b.life <= 0) continue;
+      let stepDt = dt;
+      if (b.kind === 'rocket' && b.launchDelay > 0) {
+        const ejectionDt = Math.min(dt, b.launchDelay);
+        b.launchDelay -= ejectionDt;
+        b.x += b.vx * ejectionDt; b.y += b.vy * ejectionDt; b.life -= ejectionDt;
+        if (b.launchDelay > 0) continue;
+        stepDt -= ejectionDt;
+        if (stepDt <= 0) continue;
+      }
+      const ox = b.x, oy = b.y, oldAngle = Math.atan2(b.vy, b.vx);
+      if (b.kind === 'rocket') {
+        if (b.target?.health <= 0) b.target = g.enemies.find(e => e.health > 0) || null;
+        const speed = Math.min(WEAPONS.rocket.maxSpeed, Math.hypot(b.vx, b.vy) + WEAPONS.rocket.acceleration * stepDt);
+        const a = b.target ? turn(Math.atan2(b.vy, b.vx), Math.atan2(b.target.y - b.y, b.target.x - b.x), stepDt * WEAPONS.rocket.turnRate) : Math.atan2(b.vy, b.vx);
+        b.vx = Math.cos(a) * speed; b.vy = Math.sin(a) * speed;
+      } else if (b.kind === 'enemyRocket') {
+        const speed = Math.min(b.maxSpeed, Math.hypot(b.vx, b.vy) + b.acceleration * stepDt);
+        if (b.decoyed) { b.decoyTimer -= stepDt; if (b.decoyTimer <= 0) { b.life = 0; burst(b.x, b.y, '#ffc866', 5, .25); continue; } }
+        const target = b.decoyed ? { x: b.decoyX, y: b.decoyY } : p;
+        const a = turn(Math.atan2(b.vy, b.vx), Math.atan2(target.y - b.y, target.x - b.x), stepDt * b.turn);
+        b.vx = Math.cos(a) * speed; b.vy = Math.sin(a) * speed;
+      }
+      b.x += b.vx * stepDt; b.y += b.vy * stepDt; b.life -= stepDt;
+      if (b.kind === 'rocket' || b.kind === 'enemyRocket') rocketTrail(b, ox, oy, oldAngle);
+      if (b.friendly) {
+        let target = null, nearest = Infinity;
+        for (const e of g.enemies) if (e.health > 0 && segmentHitsCircle(ox, oy, b.x, b.y, e.x, e.y, e.radius + (b.kind === 'rocket' ? 8 : 2))) { const d = Math.hypot(e.x - ox, e.y - oy); if (d < nearest) { target = e; nearest = d; } }
+        const prop = target ? null : g.props.find(q => !q.destroyed && segmentHitsCircle(ox, oy, b.x, b.y, q.x, q.y, q.radius + 2));
+        if (target) { b.life = 0; if (b.kind === 'rocket') detonate(b); else hitEnemy(target, b.damage, b.kind === 'gun' ? 'cannon' : 'other', { x: target.x - b.vx, y: target.y - b.vy }); }
+        else if (prop) { b.life = 0; if (b.kind === 'rocket') detonate(b); else damageProp(prop, 1); }
+        else if (b.kind === 'rocket' && b.life <= 0) detonate(b);
+        if (g.state !== 'playing') return;
+      } else if (segmentHitsCircle(ox, oy, b.x, b.y, p.x, p.y, 17)) {
+        if (b.kind === 'enemyRocket' || b.kind === 'heavyShell') {
+          const dx = b.x - ox, dy = b.y - oy, fx = ox - p.x, fy = oy - p.y, a = dx * dx + dy * dy;
+          const projection = fx * dx + fy * dy, discriminant = projection * projection - a * (fx * fx + fy * fy - 17 * 17);
+          const contact = a > 0 ? clamp((-projection - Math.sqrt(Math.max(0, discriminant))) / a, 0, 1) : 0;
+          const x = ox + dx * contact, y = oy + dy * contact;
+          if (b.kind === 'heavyShell') explosion(x, y, 55, .45);
+          else runtime.missileContact(x, y);
+        }
+        b.life = 0; damagePlayer(b.damage, b.kind); if (g.state !== 'playing') return;
+      }
+      if (b.x < -90 || b.x > W + 90 || b.y < -90 || b.y > H + 90) b.life = 0;
+    }
+    g.bullets = g.bullets.filter(b => b.life > 0); g.enemies = g.enemies.filter(e => e.health > 0);
+    for (const mark of g.treadMarks) mark.life -= dt; g.treadMarks = g.treadMarks.filter(mark => mark.life > 0);
+    for (const warning of g.warnings) {
+      warning.life -= dt;
+      if (warning.life <= 0) { runtime.flakBurst(warning.x, warning.y); if (distance(warning, p) < warning.radius + 17) damagePlayer(warning.damage); if (g.state !== 'playing') return; }
+    }
+    g.warnings = g.warnings.filter(warning => warning.life > 0);
+    runtime.updatePowerups(dt, move);
+    const areaCleared = !g.spawnRemaining && !g.enemies.length && !g.warnings.length;
+    if (g.mission) runtime.updateMission(dt, areaCleared);
+    if (!g.testRange && (!g.mission || g.mission.stage === 'complete') && areaCleared) {
+      if (g.specialBossPending) {
+        g.specialBossPending = false; g.bullets = g.bullets.filter(b => b.friendly);
+        runtime.spawnEnemy('commander'); sound.play('alert'); sound.setMusicScene('boss');
+        runtime.announce(t('wave.bossTag'), t('wave.commanderTitle'), t('wave.commanderNote'), 4);
+      } else if (g.waveWait < 0) { g.waveWait = g.decals.some(d => d.specialBoss) ? Math.max(1.4, ...g.deathBursts.map(b => b.delay + b.life)) : 1.4; g.bullets = g.bullets.filter(b => b.friendly); const points = awardScore(g.wave * 100); float(t(g.mission ? 'sortie.cleared' : 'wave.cleared', { score: points }), p.x, p.y - 65, '#e5f1ac', true); }
+      else { g.waveWait -= dt; if (g.waveWait <= 0) { runtime.completeWave(); return; } }
+    }
+    g.comboTimer -= dt; if (g.comboTimer <= 0) g.combo = 0;
+    if (g.bannerTime > 0) { g.bannerTime -= dt; if (g.bannerTime <= 0) $('announcement').classList.remove('visible'); }
+    g.hudTimer -= dt; if (g.hudTimer <= 0) { runtime.updateHud(); g.hudTimer = .08; }
   }
-  g.bullets=g.bullets.filter(b=>b.life>0);g.enemies=g.enemies.filter(e=>e.health>0);
-  for(const mark of g.treadMarks)mark.life-=dt;g.treadMarks=g.treadMarks.filter(mark=>mark.life>0);
-  for(const warning of g.warnings){
-    warning.life-=dt;
-    if(warning.life<=0){runtime.flakBurst(warning.x,warning.y);if(distance(warning,p)<warning.radius+17)damagePlayer(warning.damage);if(g.state!=='playing')return;}
-  }
-  g.warnings=g.warnings.filter(warning=>warning.life>0);
-  runtime.updatePowerups(dt,move);
-  const areaCleared=!g.spawnRemaining&&!g.enemies.length&&!g.warnings.length;
-  if(g.mission)runtime.updateMission(dt,areaCleared);
-  if(!g.testRange&&(!g.mission||g.mission.stage==='complete')&&areaCleared){
-    if(g.specialBossPending){
-      g.specialBossPending=false;g.bullets=g.bullets.filter(b=>b.friendly);
-      runtime.spawnEnemy('commander');sound.play('alert');sound.setMusicScene('boss');
-      runtime.announce(t('wave.bossTag'),t('wave.commanderTitle'),t('wave.commanderNote'),4);
-    }else if(g.waveWait<0){g.waveWait=g.decals.some(d=>d.specialBoss)?Math.max(1.4,...g.deathBursts.map(b=>b.delay+b.life)):1.4;g.bullets=g.bullets.filter(b=>b.friendly);const points=awardScore(g.wave*100);float(t(g.mission?'sortie.cleared':'wave.cleared',{score:points}),p.x,p.y-65,'#e5f1ac',true);}
-    else{g.waveWait-=dt;if(g.waveWait<=0){runtime.completeWave();return;}}
-  }
-  g.comboTimer-=dt;if(g.comboTimer<=0)g.combo=0;
-  if(g.bannerTime>0){g.bannerTime-=dt;if(g.bannerTime<=0)$('announcement').classList.remove('visible');}
-  g.hudTimer-=dt;if(g.hudTimer<=0){runtime.updateHud();g.hudTimer=.08;}
-}
-  return {buildProps,refreshGeometry,damageProp,gun,rocketRecharge,launchRocket,dash,movement,updateCamera,hitEnemy,damagePlayer,detonate,fireEnemy,incomingMissile,deployFlares,update};
+  return { buildProps, refreshGeometry, damageProp, gun, rocketRecharge, launchRocket, dash, movement, updateCamera, hitEnemy, damagePlayer, detonate, fireEnemy, incomingMissile, deployFlares, update };
 }
 
 // game/upgrades.js
@@ -7750,6 +7852,9 @@ function createUpgrades(runtime) {
     $('dash-status').textContent = p.dashCooldown > 0 ? `${p.dashCooldown.toFixed(1)} s` : t('dash.ready');
     $('dash-fill').style.width = `${(1 - p.dashCooldown / (3.5 * Math.pow(.87, runtime.upgrades.engine || 0))) * 100}%`;
     $('dash-ability').classList.toggle('cooldown', p.dashCooldown > 0);
+    $('flare-status').textContent = p.flareCooldown > 0 ? `${p.flareCooldown.toFixed(1)} s` : t('dash.ready');
+    $('flare-fill').style.width = `${clamp(1 - p.flareCooldown / FLARE_COOLDOWN, 0, 1) * 100}%`;
+    $('flare-ability').classList.toggle('cooldown', p.flareCooldown > 0);
     $('rocket-status').textContent = `${p.rockets} / ${p.maxRockets}`;
     $('rocket-fill').style.width = `${p.rockets === p.maxRockets ? 100 : p.rocketTimer / runtime.rocketRecharge() * 100}%`;
     $('rocket-ability').classList.toggle('cooldown', p.rockets === 0);
@@ -7846,6 +7951,8 @@ function createUpgrades(runtime) {
       $(id).value = settings[key] * 100; $(`${id}-value`).textContent = `${Math.round(settings[key] * 100)}%`;
     }
     ['music', 'shake', 'effects'].forEach(id => $(id).checked = settings[id]);
+    $('ability-hud').value = settings.abilityHud;
+    $('abilities').hidden = settings.abilityHud !== 'classic';
     $('sound-toggle').setAttribute('aria-pressed', String(settings.muted)); $('sound-toggle').setAttribute('aria-label', t(settings.muted ? 'nav.soundOn' : 'nav.soundOff')); $('sound-toggle').title = `${t(settings.muted ? 'nav.soundOn' : 'nav.soundOff')} (M)`;
     document.querySelectorAll('[data-difficulty]').forEach(button => {
       const selected = button.dataset.difficulty === settings.difficulty;
@@ -7886,6 +7993,7 @@ function createInput(runtime) {
   for (const [id, key] of [['volume', 'volume'], ['music-volume', 'musicVolume']])
     $(id).addEventListener('input', event => { settings[key] = event.target.value / 100; sound.init(); sound.configure(); runtime.saveSettings(); runtime.updateSettingsUI(); });
   for (const id of ['music', 'shake', 'effects']) $(id).addEventListener('change', () => { settings[id] = $(id).checked; sound.configure(); runtime.saveSettings(); if (id === 'effects') runtime.resize(); });
+  $('ability-hud').addEventListener('change', event => { settings.abilityHud = event.target.value; runtime.saveSettings(); runtime.updateSettingsUI(); });
   $('sound-toggle').addEventListener('click', runtime.toggleMute);
   $('fullscreen').addEventListener('click', async () => {
     try { if (document.fullscreenElement) await document.exitFullscreen(); else await document.querySelector('.game-frame').requestFullscreen(); } catch { runtime.announce(t('settings.fullscreen'), t('fullscreen.errorTitle'), t('fullscreen.errorNote'), 3); }
