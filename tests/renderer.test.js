@@ -20,6 +20,25 @@ function canvasDocument(){
   return {created,stops,createElement:()=>{const pc=context();pc.createRadialGradient=(...args)=>{pc.calls.push({name:'createRadialGradient',args});return{addColorStop:(...stop)=>stops.push(stop)};};const canvas={getContext:()=>pc,pc};created.push(canvas);return canvas;}};
 }
 
+test('active power-ups draw circular timers beside the player without leaving the viewport',()=>{
+  const renderer=new Renderer({getContext:()=>context()},{effects:true});
+  const camera={x:100,y:50,zoom:2},viewport={width:800,height:600};
+  const player={x:250,y:150,shieldTime:2.5,rapidFireTime:5};
+  const c=context();renderer.activePowerups(c,player,camera,viewport);
+  assert.deepEqual(c.calls.filter(call=>call.name==='translate').map(call=>call.args),[[320,126],[320,174]]);
+  assert.deepEqual(c.calls.filter(call=>call.name==='fillText').map(call=>call.args),[['2.5s',0,30],['5.0s',0,30]]);
+  const arcs=c.calls.filter(call=>call.name==='arc');
+  assert.equal(arcs.length,4);
+  assert.ok(arcs.every(call=>call.args[2]===18));
+  assert.ok(arcs.filter(call=>call.args[3]===-Math.PI/2).every(call=>call.args[4]===Math.PI/2));
+  assert.equal(c.calls.filter(call=>call.name==='save').length,c.calls.filter(call=>call.name==='restore').length);
+  const edge=context();renderer.activePowerups(edge,{...player,x:490,y:55,shieldTime:0},camera,viewport);
+  assert.deepEqual(edge.calls.find(call=>call.name==='translate').args,[420,72]);
+  assert.equal(edge.calls.filter(call=>call.name==='fillText').length,1);
+  const none=context();renderer.activePowerups(none,{...player,shieldTime:0,rapidFireTime:0},camera,viewport);
+  assert.equal(none.calls.length,0);
+});
+
 test('commander has four separate tracks and four independently recoiling barrels in live and wreck poses',()=>{
   const document=canvasDocument(),renderer=new Renderer({getContext:()=>context(),ownerDocument:document},{effects:true});
   const base={x:200,y:200,angle:.4,turret:1.2,cannonAngle:-.6,type:'boss',specialBoss:true,health:100,maxHealth:100,leftTrackPhase:1,rightTrackPhase:3};

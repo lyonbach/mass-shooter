@@ -295,48 +295,14 @@ h1>span:not(.title-dot) {
 }
 
 .powerup-hud {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    flex: 1;
-    min-width: 0;
-    gap: 6px
-}
-
-.powerup-label {
-    color: #a7b295
-}
-
-#powerup-empty {
-    color: #748269
-}
-
-.powerup-indicator {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 5px 8px 7px;
-    background: #172013e8;
-    border: 1px solid currentColor;
-    overflow: hidden;
-    white-space: nowrap
-}
-
-.powerup-indicator b {
-    color: inherit;
-    font-weight: 700;
-    font-variant-numeric: tabular-nums
-}
-
-.powerup-indicator>i {
     position: absolute;
-    bottom: 0;
-    left: 0;
-    height: 2px;
-    width: 100%;
-    background: currentColor;
-    transition: width .1s linear
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap
 }
 
 .feed-right {
@@ -351,7 +317,8 @@ h1>span:not(.title-dot) {
     display: flex;
     align-items: center;
     gap: 8px;
-    flex-shrink: 0
+    flex-shrink: 0;
+    margin-left: auto
 }
 
 .arena {
