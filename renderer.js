@@ -30,7 +30,12 @@ function drawPickupIcon(c, type, color) {
   if (type === 'basicRockets') for (const x of [-5, 5]) {
     path(c, [[x, -10], [x + 3, -5], [x + 3, 6], [x + 5, 9], [x, 7], [x - 5, 9], [x - 3, 6], [x - 3, -5]], color);
   }
+  if (type === 'incendiary') {
+    path(c, [[0, -11], [3, -3], [7, -6], [9, 2], [6, 8], [0, 10], [-6, 8], [-9, 2], [-5, -5], [-4, 1]], color);
+    path(c, [[0, -2], [4, 5], [0, 8], [-3, 5]], '#ffe4a0');
+  }
 }
+const INCENDIARY_FIRE_POINTS = [{ x: -7, y: -4, strength: .5 }, { x: 6, y: 4, strength: .45 }];
 const SCREEN_SMOKE_RENDER = { radius: 1.15, behind: .65, front: .45, stops: [[0, '#f8f9f4f2'], [.45, '#e8ebe6d0'], [1, '#d7dedb00']] };
 const SMOKE_STOPS = {
   screen: SCREEN_SMOKE_RENDER.stops,
@@ -212,7 +217,7 @@ export class Renderer {
       if (heavy) ellipse(c, b.x, b.y, 5, 5, '#ffe1a5');
       return;
     }
-    c.strokeStyle = color || (b.friendly ? '#f4f1ab' : '#ffac77'); c.lineWidth = b.friendly ? 2 : 3; c.lineCap = 'round'; c.beginPath(); const len = b.friendly ? 20 : 13, sp = Math.hypot(b.vx, b.vy) || 1; c.moveTo(b.x - b.vx / sp * len, b.y - b.vy / sp * len); c.lineTo(b.x, b.y); c.stroke(); if (!b.friendly) ellipse(c, b.x, b.y, 3, 3, '#ffd2a5');
+    c.strokeStyle = b.incendiary ? POWERUPS.incendiary.color : color || (b.friendly ? '#f4f1ab' : '#ffac77'); c.lineWidth = b.friendly ? 2 : 3; c.lineCap = 'round'; c.beginPath(); const len = b.friendly ? 20 : 13, sp = Math.hypot(b.vx, b.vy) || 1; c.moveTo(b.x - b.vx / sp * len, b.y - b.vy / sp * len); c.lineTo(b.x, b.y); c.stroke(); if (!b.friendly) ellipse(c, b.x, b.y, 3, 3, '#ffd2a5');
   }
   flareTexture() {
     if (!this.flareGlow) {
@@ -632,7 +637,7 @@ export class Renderer {
   activePowerups(c, player, camera, viewport) {
     const active = [
       ['shield', player.shieldTime], ['rapidFire', player.rapidFireTime],
-      ['doubleCannon', player.doubleCannonTime], ['basicRockets', player.basicRockets]
+      ['doubleCannon', player.doubleCannonTime], ['basicRockets', player.basicRockets], ['incendiary', player.incendiaryTime]
     ].filter(([, value]) => value > 0);
     if (!active.length) return;
     const right = camera.x + viewport.width / camera.zoom;
@@ -1420,6 +1425,9 @@ export class Renderer {
     if (e.charge > .4) { c.strokeStyle = `rgba(243,151,94,${e.charge * .6})`; c.lineWidth = 1; c.beginPath(); c.arc(0, 0, 31, 0, TAU * e.charge); c.stroke(); }
     c.restore();
     if (e.specialBoss && !e.wreck && !char && e.health > 0 && e.damageFires?.length) this.objectFire(c, e, { level: .6, points: e.damageFires }, t, vehicle.scale);
+    if (!e.wreck && !char && e.health > 0 && e.incendiaryBurnTime > 0) {
+      this.objectFire(c, { ...e, angle: drone ? (e.visualHeading ?? e.angle) : e.angle }, { level: .6, points: INCENDIARY_FIRE_POINTS }, t, vehicle.scale);
+    }
     if (!e.wreck && e.health < e.maxHealth && e.type !== 'boss') { c.fillStyle = '#0f1b0eaa'; c.fillRect(e.x - 17, e.y - 35, 34, 3); c.fillStyle = '#e7b181'; c.fillRect(e.x - 17, e.y - 35, 34 * e.health / e.maxHealth, 3); }
   }
   wreck(c, d) {
