@@ -86,6 +86,14 @@
                         <span data-i18n="powerup.rapidFire">RAPID FIRE</span><b id="rapid-fire-timer">0.0 s</b>
                         <i id="rapid-fire-duration-fill" aria-hidden="true"></i>
                     </span>
+                    <span class="powerup-indicator" id="double-cannon-status" hidden>
+                        <span data-i18n="powerup.doubleCannon">DOUBLE CANNON</span><b id="double-cannon-timer">0.0 s</b>
+                        <i id="double-cannon-duration-fill" aria-hidden="true"></i>
+                    </span>
+                    <span class="powerup-indicator" id="basic-rockets-status" hidden>
+                        <span data-i18n="powerup.basicRockets">BASIC ROCKETS</span><b id="basic-rockets-count">0 / 10</b>
+                        <i id="basic-rockets-ammo-fill" aria-hidden="true"></i>
+                    </span>
                 </div>
                 <div class="frame-actions">
                     <span class="feed-right"><span id="feed-status">STANDBY</span></span>
@@ -154,7 +162,7 @@
                         </div>
                         <div class="ability" id="dash-ability"><kbd>SHIFT</kbd><span data-i18n="hud.dash">DASH</span> <b
                                 id="dash-status">READY</b><i id="dash-fill"></i></div>
-                        <div class="ability" id="rocket-ability"><kbd>E</kbd><span data-i18n="hud.rocket">ROCKET</span>
+                        <div class="ability" id="rocket-ability"><kbd>E</kbd><span id="rocket-label" data-i18n="hud.rocket">ROCKET</span>
                             <b id="rocket-status">3 / 3</b><i id="rocket-fill"></i>
                         </div>
                         <div class="ability" id="flare-ability"><kbd>F</kbd><span data-i18n="hud.flare">FLARES</span>

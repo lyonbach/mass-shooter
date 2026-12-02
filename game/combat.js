@@ -9,33 +9,51 @@ export function createCombat(runtime) {
   const burst = (...args) => runtime.burst(...args), explosion = (...args) => runtime.explosion(...args), float = (...args) => runtime.float(...args);
   const positionalAudio = source => { const p = g.player, distanceToSource = distance(source, p), width = g.viewport.width; return { pan: clamp((source.x - p.x) / (width * .35), -1, 1), gain: clamp(1 - distanceToSource / (width * .7), .15, 1) }; };
   // Dark gunpowder fume is left in the world at the barrel tip, drifting forward then lingering.
-  function emitMuzzleFume() {
+  function emitMuzzleFume(offset = 0) {
     const p = g.player, reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (!settings.effects || reduced) return;
     const cos = Math.cos(p.cannonAngle), sin = Math.sin(p.cannonAngle);
     for (let i = 0; i < 2 && g.particles.length < 650; i++) {
       const n = p.muzzleFumeCount = (p.muzzleFumeCount || 0) + 1, life = .65 + (Math.sin(n * 5.7) + 1) * .2;
       g.particles.push({
-        x: p.x + cos * MUZZLE_FUME_OFFSET, y: p.y + sin * MUZZLE_FUME_OFFSET, vx: cos * (22 + i * 10) + Math.sin(n * 12.9898) * 7, vy: sin * (22 + i * 10) + Math.sin(n * 78.233) * 7,
+        x: p.x + cos * MUZZLE_FUME_OFFSET - sin * offset, y: p.y + sin * MUZZLE_FUME_OFFSET + cos * offset, vx: cos * (22 + i * 10) + Math.sin(n * 12.9898) * 7, vy: sin * (22 + i * 10) + Math.sin(n * 78.233) * 7,
         life, maxLife: life, smoke: true, gunFume: true, smokeVariant: n % 3, size: 3.2 + (Math.sin(n * 2.3) + 1) * .9
       });
     }
   }
   function gun() {
-    runtime.recordStatistics('cannon');
-    const p = g.player, w = WEAPONS.gun, a = p.cannonAngle + (Math.random() - .5) * w.spread, speed = w.speed;
+    const p = g.player, w = WEAPONS.gun, offsets = p.doubleCannonTime > 0 ? [-POWERUPS.doubleCannon.offset, POWERUPS.doubleCannon.offset] : [0];
     p.cannonShotIndex = ((p.cannonShotIndex || 0) + 1) % 5;
-    g.bullets.push({ x: p.x + Math.cos(a) * 39, y: p.y + Math.sin(a) * 39, vx: Math.cos(a) * speed, vy: Math.sin(a) * speed, life: w.life, friendly: true, damage: w.damage + (runtime.upgrades.damage || 0) * w.damagePerUpgrade, kind: 'gun', tracer: g.cannonTracersEnabled !== false && p.cannonShotIndex === 0 });
+    for (const offset of offsets) {
+      const a = p.cannonAngle + (Math.random() - .5) * w.spread;
+      runtime.recordStatistics('cannon');
+      g.bullets.push({ x: p.x + Math.cos(a) * 39 - Math.sin(p.cannonAngle) * offset, y: p.y + Math.sin(a) * 39 + Math.cos(p.cannonAngle) * offset, vx: Math.cos(a) * w.speed, vy: Math.sin(a) * w.speed, life: w.life, friendly: true, damage: w.damage + (runtime.upgrades.damage || 0) * w.damagePerUpgrade, kind: 'gun', tracer: g.cannonTracersEnabled !== false && p.cannonShotIndex === 0 });
+      emitMuzzleFume(offset);
+    }
     p.cooldown = w.cooldown * Math.pow(w.cooldownUpgradeFactor, runtime.upgrades.fireRate || 0) / (p.rapidFireTime > 0 ? POWERUPS.rapidFire.fireRate : 1); p.muzzle = w.muzzleTime; p.muzzleSmoke = WEAPON_MUZZLE_TIME;
     p.heat = Math.min(1, p.heat + w.heatPerShot * (p.rapidFireTime > 0 ? POWERUPS.rapidFire.heat : 1));
     if (p.heat >= 1) { p.overheated = true; float(t('heat.cooling'), p.x, p.y - 55, '#ff998b', true); }
     sound.play('shot', (p.x - g.camera.x) * g.camera.zoom / g.viewport.width * 1.4 - .7);
-    emitMuzzleFume();
   }
   const rocketRecharge = () => WEAPONS.rocket.rechargeTime * Math.pow(WEAPONS.rocket.rechargeUpgradeFactor, runtime.upgrades.rockets || 0);
   function launchRocket() {
-    const p = g.player, w = WEAPONS.rocket; if (g.state !== 'playing' || !p.rockets || p.rocketCooldown > 0) return;
+    const p = g.player, w = WEAPONS.rocket, basic = p.basicRockets > 0;
+    if (g.state !== 'playing' || (!basic && !p.rockets) || p.rocketCooldown > 0) return;
     runtime.recordStatistics('rocket');
+    if (basic) {
+      const definition = POWERUPS.basicRockets, a = p.cannonAngle, side = p.basicRocketSide;
+      const tube = Math.floor((definition.ammo - p.basicRockets) / 2);
+      const offset = definition.offset * side + (tube - (definition.ammo / 2 - 1) / 2) * definition.tubeSpacing;
+      g.bullets.push({
+        x: p.x + Math.cos(a) * definition.forward - Math.sin(a) * offset,
+        y: p.y + Math.sin(a) * definition.forward + Math.cos(a) * offset,
+        vx: Math.cos(a) * definition.speed, vy: Math.sin(a) * definition.speed,
+        life: w.life, friendly: true, damage: w.damage + (runtime.upgrades.damage || 0) * w.damagePerUpgrade,
+        kind: 'rocket', unguided: true, trail: 0, launchAngle: a, launchDelay: 0
+      });
+      p.basicRockets--; p.basicRocketSide *= -1; p.rocketCooldown = w.launchCooldown;
+      sound.play('rocket'); runtime.updateHud(); return;
+    }
     let target = null, dist = Infinity;
     for (const e of g.enemies) { if (e.health <= 0) continue; const d = distance(e, g.touch ? p : pointer); if (d < dist) { target = e; dist = d; } }
     const a = target ? Math.atan2(target.y - p.y, target.x - p.x) : p.cannonAngle;
@@ -294,6 +312,7 @@ export function createCombat(runtime) {
     const p = g.player, W = g.world.width, H = g.world.height; g.time += dt; g.shake = Math.max(0, g.shake - dt * 35);
     runtime.updateStatistics(dt);
     p.shieldTime = Math.max(0, p.shieldTime - dt); p.rapidFireTime = Math.max(0, p.rapidFireTime - dt);
+    p.doubleCannonTime = Math.max(0, p.doubleCannonTime - dt);
     p.cooldown -= dt; p.invulnerable -= dt; p.dashTime -= dt; p.dashCooldown = Math.max(0, p.dashCooldown - dt); p.flareCooldown = Math.max(0, p.flareCooldown - dt); p.missileAlarm -= dt; p.rocketCooldown -= dt; p.muzzle -= dt; p.muzzleSmoke = Math.max(0, (p.muzzleSmoke || 0) - dt);
     const move = movement(), speed = 270 * Math.pow(1.12, runtime.upgrades.engine || 0), response = 1 - Math.exp(-(Math.hypot(move.x, move.y) > .01 ? PLAYER_ACCELERATION : PLAYER_DECELERATION) * dt);
     if (p.dashTime <= 0) { p.vx += (move.x * speed - p.vx) * response; p.vy += (move.y * speed - p.vy) * response; }
@@ -355,7 +374,7 @@ export function createCombat(runtime) {
         if (stepDt <= 0) continue;
       }
       const ox = b.x, oy = b.y, oldAngle = Math.atan2(b.vy, b.vx);
-      if (b.kind === 'rocket') {
+      if (b.kind === 'rocket' && !b.unguided) {
         if (b.target?.health <= 0) b.target = g.enemies.find(e => e.health > 0) || null;
         const speed = Math.min(WEAPONS.rocket.maxSpeed, Math.hypot(b.vx, b.vy) + WEAPONS.rocket.acceleration * stepDt);
         const a = b.target ? turn(Math.atan2(b.vy, b.vx), Math.atan2(b.target.y - b.y, b.target.x - b.x), stepDt * WEAPONS.rocket.turnRate) : Math.atan2(b.vy, b.vx);

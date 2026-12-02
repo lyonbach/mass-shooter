@@ -24,6 +24,12 @@ function drawPickupIcon(c, type, color) {
     c.beginPath(); c.moveTo(-4, 0); c.lineTo(-1, 3); c.lineTo(4, -3); c.stroke();
   }
   if (type === 'rapidFire') for (const x of [-6, 0, 6]) path(c, [[x, -8], [x + 2, -4], [x + 2, 7], [x - 2, 7], [x - 2, -4]], color);
+  if (type === 'doubleCannon') for (const x of [-5, 5]) {
+    c.fillRect(x - 3, -3, 6, 11); c.fillRect(x - 1, -10, 2, 10);
+  }
+  if (type === 'basicRockets') for (const x of [-5, 5]) {
+    path(c, [[x, -10], [x + 3, -5], [x + 3, 6], [x + 5, 9], [x, 7], [x - 5, 9], [x - 3, 6], [x - 3, -5]], color);
+  }
 }
 const SCREEN_SMOKE_RENDER = { radius: 1.15, behind: .65, front: .45, stops: [[0, '#f8f9f4f2'], [.45, '#e8ebe6d0'], [1, '#d7dedb00']] };
 const SMOKE_STOPS = {
@@ -624,28 +630,34 @@ export class Renderer {
     c.restore();
   }
   activePowerups(c, player, camera, viewport) {
-    const active = [['shield', player.shieldTime], ['rapidFire', player.rapidFireTime]].filter(([, time]) => time > 0);
+    const active = [
+      ['shield', player.shieldTime], ['rapidFire', player.rapidFireTime],
+      ['doubleCannon', player.doubleCannonTime], ['basicRockets', player.basicRockets]
+    ].filter(([, value]) => value > 0);
     if (!active.length) return;
     const right = camera.x + viewport.width / camera.zoom;
     const x = clamp(player.x + (player.x + 114 > right ? -92 : 92), camera.x + 22, right - 22);
     const top = camera.y + 22, bottom = camera.y + viewport.height / camera.zoom - 34;
-    const y = clamp(player.y - (active.length - 1) * 24, top, bottom - (active.length - 1) * 48);
-    for (const [index, [type, time]] of active.entries()) {
+    const spacing = Math.min(48, (bottom - top) / Math.max(1, active.length - 1));
+    const y = clamp(player.y - (active.length - 1) * spacing / 2, top, bottom - (active.length - 1) * spacing);
+    for (const [index, [type, value]] of active.entries()) {
       const definition = POWERUPS[type];
-      c.save(); c.translate(x, y + index * 48);
+      const ammo = type === 'basicRockets';
+      c.save(); c.translate(x, y + index * spacing);
       c.fillStyle = '#172013e8'; c.beginPath(); c.arc(0, 0, 18, 0, TAU); c.fill();
       c.strokeStyle = `${definition.color}55`; c.lineWidth = 3; c.stroke();
-      c.strokeStyle = definition.color; c.beginPath(); c.arc(0, 0, 18, -Math.PI / 2, -Math.PI / 2 + TAU * clamp(time / definition.duration, 0, 1)); c.stroke();
+      c.strokeStyle = definition.color; c.beginPath(); c.arc(0, 0, 18, -Math.PI / 2, -Math.PI / 2 + TAU * clamp(value / (ammo ? definition.ammo : definition.duration), 0, 1)); c.stroke();
       drawPickupIcon(c, type, definition.color);
-      c.fillStyle = '#f1f6c3'; c.font = 'bold 10px monospace'; c.textAlign = 'center'; c.fillText(`${time.toFixed(1)}s`, 0, 30);
+      c.fillStyle = '#f1f6c3'; c.font = 'bold 10px monospace'; c.textAlign = 'center'; c.fillText(ammo ? `${value}/${definition.ammo}` : `${value.toFixed(1)}s`, 0, 30);
       c.restore();
     }
   }
   contextualAbilities(c, g, upgrades) {
     const p = g.player, { camera } = g;
+    const basic = p.basicRockets > 0, rockets = basic ? p.basicRockets : p.rockets, maxRockets = basic ? POWERUPS.basicRockets.ammo : p.maxRockets;
     let state = this.abilityHudStates.get(p);
     if (!state) {
-      state = { heatVisible: false, heatNoticeUntil: 0, previousHeat: p.heat, cooling: false, rockets: p.rockets, rocketNoticeUntil: 0 };
+      state = { heatVisible: false, heatNoticeUntil: 0, previousHeat: p.heat, cooling: false, rockets, basicRockets: basic, rocketNoticeUntil: 0 };
       this.abilityHudStates.set(p, state);
     }
     if (p.heat > .75 && !state.heatVisible) {
@@ -655,8 +667,8 @@ export class Renderer {
     else if (p.heat > state.previousHeat) state.cooling = false;
     state.previousHeat = p.heat;
     if (p.heat <= 0) { state.heatVisible = false; state.cooling = false; }
-    if (state.rockets !== p.rockets) state.rocketNoticeUntil = g.time + 1;
-    state.rockets = p.rockets;
+    if (state.rockets !== rockets || state.basicRockets !== basic) state.rocketNoticeUntil = g.time + 1;
+    state.rockets = rockets; state.basicRockets = basic;
     if (this.settings.abilityHud === 'classic') return;
     const heatWarning = p.heat > .9;
     const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -665,7 +677,7 @@ export class Renderer {
     const x = (p.x - camera.x) * camera.zoom, y = (p.y - camera.y) * camera.zoom;
     const indicators = [
       { angle: Math.PI / 2, visible: state.heatVisible, progress: p.heat, color: '#ff7969', flash: heatWarning },
-      { angle: 0, visible: p.rockets < p.maxRockets, progress: p.rocketTimer / rocketDuration, color: '#ffc17a' },
+      { angle: 0, visible: basic ? p.rocketCooldown > 0 : p.rockets < p.maxRockets, progress: basic ? 1 - p.rocketCooldown / WEAPONS.rocket.launchCooldown : p.rocketTimer / rocketDuration, color: basic ? POWERUPS.basicRockets.color : '#ffc17a' },
       { angle: Math.PI, visible: p.dashCooldown > 0, progress: 1 - p.dashCooldown / dashDuration, color: '#83d7ed' },
       { angle: -Math.PI / 2, visible: p.flareCooldown > 0, progress: 1 - p.flareCooldown / FLARE_COOLDOWN, color: '#ecb0ed' }
     ];
@@ -682,7 +694,7 @@ export class Renderer {
       c.save(); c.fillStyle = '#ffc17a'; c.font = `bold ${12 * camera.zoom}px monospace`; c.textAlign = 'center';
       c.globalAlpha = reduced ? 1 : clamp((state.rocketNoticeUntil - g.time) / .25, 0, 1);
       c.shadowColor = '#101810'; c.shadowBlur = 3;
-      const label = `${p.rockets} / ${p.maxRockets}`, padding = Math.min(c.measureText(label).width / 2 + 8, g.viewport.width / 2);
+      const label = `${rockets} / ${maxRockets}`, padding = Math.min(c.measureText(label).width / 2 + 8, g.viewport.width / 2);
       c.fillText(label, clamp(x + 64 * camera.zoom, padding, g.viewport.width - padding), Math.min(y + 47 * camera.zoom, g.viewport.height - 12));
       c.restore();
     }
@@ -862,16 +874,44 @@ export class Renderer {
       c.save(); c.translate(-5, 0); c.rotate(reduced ? 0 : t * 49); c.fillStyle = '#0b170c24'; c.fillRect(-48, -2, 96, 4); c.restore();
       c.restore();
     }
-    // The gun is anchored to the simulated firing axis, not the cosmetic hull pose.
-    c.save(); c.rotate(p.cannonAngle ?? p.angle); c.translate(20, 0); c.scale(.5, .5);
-    if (ghost) c.globalAlpha *= .3;
-    c.fillStyle = '#4c5940'; c.fillRect(-4, -5, 26, 10); c.fillStyle = '#b5ac7b'; c.fillRect(17, -2, 25, 4); c.fillStyle = '#303d32'; c.fillRect(-7, -3, 8, 6); c.fillStyle = '#e0e5b9'; c.fillRect(39, -1, 3, 2);
-    if (heat > 0) { c.save(); c.globalAlpha *= heat * .75; c.fillStyle = '#e78955'; c.fillRect(27, -2, 13, 4); c.restore(); }
-    if (!ghost && !reduced && this.settings.effects && canCache && heat > .1) {
-      this.smoke(c, { x: 46 + heat * 5, y: Math.sin(t * 2) * 2, size: 2 + heat * 2, life: .5, maxLife: 1, exhaust: true, smokeVariant: 2 }, heat * .24);
+    if (p.basicRockets > 0) {
+      const rack = POWERUPS.basicRockets, perSide = rack.ammo / 2;
+      c.save(); c.rotate(p.cannonAngle ?? p.angle);
+      if (ghost) c.globalAlpha *= .3;
+      for (const side of [-1, 1]) {
+        const remaining = Math.floor(p.basicRockets / 2) + (p.basicRockets % 2 && side === p.basicRocketSide ? 1 : 0);
+        c.fillStyle = '#475b48'; c.fillRect(-14, side * rack.offset - 10, 36, 20);
+        c.strokeStyle = '#f39e7999'; c.lineWidth = 1; c.strokeRect(-14, side * rack.offset - 10, 36, 20);
+        c.fillStyle = '#788a67'; c.fillRect(-8, side < 0 ? -rack.offset : 16, 8, rack.offset - 16);
+        for (let tube = 0; tube < perSide; tube++) {
+          const y = side * rack.offset + (tube - (perSide - 1) / 2) * rack.tubeSpacing;
+          c.fillStyle = '#17251c'; c.fillRect(-10, y - 1, 34, 2);
+          if (tube >= perSide - remaining) {
+            c.fillStyle = '#d7cba0'; c.fillRect(-7, y - 1, 27, 2);
+            path(c, [[20, y - 1.4], [rack.forward, y], [20, y + 1.4]], rack.color);
+          }
+        }
+      }
+      c.restore();
     }
-    if (!ghost && !reduced && canCache) this.playerMuzzle(c, p);
-    c.restore();
+    // The guns are anchored to the simulated firing axis, not the cosmetic hull pose.
+    const gunOffsets = p.doubleCannonTime > 0 ? [-POWERUPS.doubleCannon.offset, POWERUPS.doubleCannon.offset] : [0];
+    for (const offset of gunOffsets) {
+      c.save(); c.rotate(p.cannonAngle ?? p.angle); c.translate(20, offset); c.scale(.5, .5);
+      if (ghost) c.globalAlpha *= .3;
+      c.fillStyle = '#4c5940'; c.fillRect(-4, -5, 26, 10); c.fillStyle = '#b5ac7b'; c.fillRect(17, -2, 25, 4); c.fillStyle = '#303d32'; c.fillRect(-7, -3, 8, 6); c.fillStyle = '#e0e5b9'; c.fillRect(39, -1, 3, 2);
+      if (offset !== 0) {
+        c.fillStyle = POWERUPS.doubleCannon.color; c.fillRect(-3, -4, 4, 8);
+        c.strokeStyle = '#29392b'; c.lineWidth = 1;
+        for (const y of [-1, 1]) { c.beginPath(); c.moveTo(20, y); c.lineTo(39, y); c.stroke(); }
+      }
+      if (heat > 0) { c.save(); c.globalAlpha *= heat * .75; c.fillStyle = '#e78955'; c.fillRect(27, -2, 13, 4); c.restore(); }
+      if (!ghost && !reduced && this.settings.effects && canCache && heat > .1) {
+        this.smoke(c, { x: 46 + heat * 5, y: Math.sin(t * 2) * 2, size: 2 + heat * 2, life: .5, maxLife: 1, exhaust: true, smokeVariant: 2 }, heat * .24);
+      }
+      if (!ghost && !reduced && canCache) this.playerMuzzle(c, p);
+      c.restore();
+    }
 
     c.save();
     c.rotate(p.angle);
