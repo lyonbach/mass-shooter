@@ -144,7 +144,7 @@
                                     data-i18n="mission.sector">SECTOR
                                     07</span> · <span id="sector-name">DESERT FRONT</span></small></div>
                     </div>
-                    <div class="abilities">
+                    <div class="abilities" id="abilities" hidden>
                         <div class="ability" id="heat-ability"><span data-i18n="hud.cannonHeat">CANNON HEAT</span> <b
                                 id="heat-status">0%</b>
                             <div id="heat-meter" role="progressbar" aria-label="Cannon heat"
@@ -156,6 +156,9 @@
                                 id="dash-status">READY</b><i id="dash-fill"></i></div>
                         <div class="ability" id="rocket-ability"><kbd>E</kbd><span data-i18n="hud.rocket">ROCKET</span>
                             <b id="rocket-status">3 / 3</b><i id="rocket-fill"></i>
+                        </div>
+                        <div class="ability" id="flare-ability"><kbd>F</kbd><span data-i18n="hud.flare">FLARES</span>
+                            <b id="flare-status">READY</b><i id="flare-fill"></i>
                         </div>
                     </div>
                 </div>
@@ -342,6 +345,12 @@
                     <use href="#i-cross" />
                 </svg></button></div>
         <div id="settings-content">
+            <label class="setting" for="ability-hud"><span data-i18n="settings.abilityHud">Ability indicators</span>
+                <select id="ability-hud">
+                    <option value="helicopter" data-i18n="settings.abilityHudHelicopter">Around helicopter</option>
+                    <option value="classic" data-i18n="settings.abilityHudClassic">Classic bottom HUD</option>
+                </select>
+            </label>
             <label class="setting"
                 for="volume"><span data-i18n="settings.volume">Master volume</span><output
                     id="volume-value">60%</output><input id="volume" type="range" min="0" max="100"

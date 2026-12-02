@@ -120,6 +120,10 @@ Choose Çaylak, Pilot, or As before a new run. Sound volume, music, screen shake
 
 Smoke uses cached 64×64 gradient puffs (four palettes, three stable shapes). Missile exhaust is emitted from the nozzle every 12 world units, or 24 with low effects or reduced motion; player missiles leave no exhaust before ignition. Emission is capped at 24 puffs per missile update and shares the 650-particle (180 with low effects) budget, so exceptionally long steps or a full budget can leave gaps.
 
+## Ability indicators
+
+Ability indicators default to translucent quarter-circle arcs around the helicopter: cannon heat below (appears above 75% and remains until fully cool), missile reload on the right, dash cooldown on the left, and flare cooldown above. Each arc has a distinct color and the same stroke weight as the shield indicator. Ready abilities remain hidden. Settings → Ability indicators switches between these arcs and the classic bottom HUD, including a flare cooldown meter; the selection is saved locally. Active power-up timers remain separate. The larger desktop radar has a translucent background and stays hidden when mobile movement controls are shown.
+
 ## Boss debrief
 
 After every boss wave is cleared, including regular bosses and major commanders, a debrief shows statistics for the current Wave run rather than lifetime totals. It includes the completed boss wave, score, flight time, kills by type, damage, supplies and weapon usage. Gameplay and timed effects stay paused until **Continue to upgrades**, then normal upgrade selection resumes. The debrief does not end the run or affect Missions and Test Range, which remain excluded from run statistics.

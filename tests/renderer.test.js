@@ -25,7 +25,7 @@ test('active power-ups draw circular timers beside the player without leaving th
   const camera={x:100,y:50,zoom:2},viewport={width:800,height:600};
   const player={x:250,y:150,shieldTime:2.5,rapidFireTime:5};
   const c=context();renderer.activePowerups(c,player,camera,viewport);
-  assert.deepEqual(c.calls.filter(call=>call.name==='translate').map(call=>call.args),[[320,126],[320,174]]);
+  assert.deepEqual(c.calls.filter(call=>call.name==='translate').map(call=>call.args),[[342,126],[342,174]]);
   assert.deepEqual(c.calls.filter(call=>call.name==='fillText').map(call=>call.args),[['2.5s',0,30],['5.0s',0,30]]);
   const arcs=c.calls.filter(call=>call.name==='arc');
   assert.equal(arcs.length,4);
@@ -33,7 +33,7 @@ test('active power-ups draw circular timers beside the player without leaving th
   assert.ok(arcs.filter(call=>call.args[3]===-Math.PI/2).every(call=>call.args[4]===Math.PI/2));
   assert.equal(c.calls.filter(call=>call.name==='save').length,c.calls.filter(call=>call.name==='restore').length);
   const edge=context();renderer.activePowerups(edge,{...player,x:490,y:55,shieldTime:0},camera,viewport);
-  assert.deepEqual(edge.calls.find(call=>call.name==='translate').args,[420,72]);
+  assert.deepEqual(edge.calls.find(call=>call.name==='translate').args,[398,72]);
   assert.equal(edge.calls.filter(call=>call.name==='fillText').length,1);
   const none=context();renderer.activePowerups(none,{...player,shieldTime:0,rapidFireTime:0},camera,viewport);
   assert.equal(none.calls.length,0);

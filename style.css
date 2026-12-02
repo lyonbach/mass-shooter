@@ -494,6 +494,11 @@ canvas {
     display: inline-block
 }
 
+#pickup-status {
+    color: var(--lime);
+    text-shadow: 0 1px 3px #101810, 0 0 6px #101810
+}
+
 .arena:not(.playing) .pickup-hud {
     display: none
 }
@@ -530,7 +535,9 @@ canvas {
 
 .abilities {
     display: flex;
-    gap: 10px
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: flex-end
 }
 
 .ability {
@@ -1229,6 +1236,16 @@ dialog h2 {
     border-bottom: 1px solid #3c4930
 }
 
+.setting select {
+    max-width: 100%;
+    padding: 8px;
+    margin-top: 6px;
+    border: 1px solid #64774a;
+    background: #111b14;
+    color: var(--text);
+    font: inherit
+}
+
 .setting output {
     color: var(--lime);
     font-size: 10px
@@ -1434,7 +1451,7 @@ dialog .primary-button {
 }
 
 .ability.overheated b {
-    color: #ffb586
+    color: #ff998b
 }
 
 .ability.overheated #heat-fill {

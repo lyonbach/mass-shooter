@@ -7,6 +7,7 @@ export function createInput(runtime) {
   for (const [id, key] of [['volume', 'volume'], ['music-volume', 'musicVolume']])
     $(id).addEventListener('input', event => { settings[key] = event.target.value / 100; sound.init(); sound.configure(); runtime.saveSettings(); runtime.updateSettingsUI(); });
   for (const id of ['music', 'shake', 'effects']) $(id).addEventListener('change', () => { settings[id] = $(id).checked; sound.configure(); runtime.saveSettings(); if (id === 'effects') runtime.resize(); });
+  $('ability-hud').addEventListener('change', event => { settings.abilityHud = event.target.value; runtime.saveSettings(); runtime.updateSettingsUI(); });
   $('sound-toggle').addEventListener('click', runtime.toggleMute);
   $('fullscreen').addEventListener('click', async () => {
     try { if (document.fullscreenElement) await document.exitFullscreen(); else await document.querySelector('.game-frame').requestFullscreen(); } catch { runtime.announce(t('settings.fullscreen'), t('fullscreen.errorTitle'), t('fullscreen.errorNote'), 3); }

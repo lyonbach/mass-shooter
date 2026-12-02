@@ -1,6 +1,7 @@
 import { clamp, UPGRADES, DIFFICULTY_SCORE_MULTIPLIERS } from '../core.js';
 import { GAME_VERSION, GAME_REVISION } from '../version-data.js';
 import { POWERUPS, canUsePowerup } from './powerups.js';
+import { FLARE_COOLDOWN } from './constants.js';
 export function createUpgrades(runtime) {
   const { g, settings, sound, $, dialog, canvas, t, pad, clock, write, saveSettings } = runtime;
   function updatePilotLabel() {
@@ -38,6 +39,9 @@ export function createUpgrades(runtime) {
     $('dash-status').textContent = p.dashCooldown > 0 ? `${p.dashCooldown.toFixed(1)} s` : t('dash.ready');
     $('dash-fill').style.width = `${(1 - p.dashCooldown / (3.5 * Math.pow(.87, runtime.upgrades.engine || 0))) * 100}%`;
     $('dash-ability').classList.toggle('cooldown', p.dashCooldown > 0);
+    $('flare-status').textContent = p.flareCooldown > 0 ? `${p.flareCooldown.toFixed(1)} s` : t('dash.ready');
+    $('flare-fill').style.width = `${clamp(1 - p.flareCooldown / FLARE_COOLDOWN, 0, 1) * 100}%`;
+    $('flare-ability').classList.toggle('cooldown', p.flareCooldown > 0);
     $('rocket-status').textContent = `${p.rockets} / ${p.maxRockets}`;
     $('rocket-fill').style.width = `${p.rockets === p.maxRockets ? 100 : p.rocketTimer / runtime.rocketRecharge() * 100}%`;
     $('rocket-ability').classList.toggle('cooldown', p.rockets === 0);
@@ -134,6 +138,8 @@ export function createUpgrades(runtime) {
       $(id).value = settings[key] * 100; $(`${id}-value`).textContent = `${Math.round(settings[key] * 100)}%`;
     }
     ['music', 'shake', 'effects'].forEach(id => $(id).checked = settings[id]);
+    $('ability-hud').value = settings.abilityHud;
+    $('abilities').hidden = settings.abilityHud !== 'classic';
     $('sound-toggle').setAttribute('aria-pressed', String(settings.muted)); $('sound-toggle').setAttribute('aria-label', t(settings.muted ? 'nav.soundOn' : 'nav.soundOff')); $('sound-toggle').title = `${t(settings.muted ? 'nav.soundOn' : 'nav.soundOff')} (M)`;
     document.querySelectorAll('[data-difficulty]').forEach(button => {
       const selected = button.dataset.difficulty === settings.difficulty;

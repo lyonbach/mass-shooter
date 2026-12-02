@@ -28,7 +28,7 @@ export function createCombat(runtime) {
     g.bullets.push({ x: p.x + Math.cos(a) * 39, y: p.y + Math.sin(a) * 39, vx: Math.cos(a) * speed, vy: Math.sin(a) * speed, life: w.life, friendly: true, damage: w.damage + (runtime.upgrades.damage || 0) * w.damagePerUpgrade, kind: 'gun', tracer: g.cannonTracersEnabled !== false && p.cannonShotIndex === 0 });
     p.cooldown = w.cooldown * Math.pow(w.cooldownUpgradeFactor, runtime.upgrades.fireRate || 0) / (p.rapidFireTime > 0 ? POWERUPS.rapidFire.fireRate : 1); p.muzzle = w.muzzleTime; p.muzzleSmoke = WEAPON_MUZZLE_TIME;
     p.heat = Math.min(1, p.heat + w.heatPerShot * (p.rapidFireTime > 0 ? POWERUPS.rapidFire.heat : 1));
-    if (p.heat >= 1) { p.overheated = true; float(t('heat.cooling'), p.x, p.y - 55, '#ffb586', true); }
+    if (p.heat >= 1) { p.overheated = true; float(t('heat.cooling'), p.x, p.y - 55, '#ff998b', true); }
     sound.play('shot', (p.x - g.camera.x) * g.camera.zoom / g.viewport.width * 1.4 - .7);
     emitMuzzleFume();
   }

@@ -4,7 +4,7 @@
 // version-data.js
 // Generated from package.json and Git by scripts/build.mjs. Do not edit.
 const GAME_VERSION = "0.4.0";
-const GAME_REVISION = "3bc13eb";
+const GAME_REVISION = "e18d526";
 
 // enemy-data.js
 // Generated from enemies.csv by scripts/build.mjs. Do not edit.
@@ -1392,6 +1392,9 @@ const translations = {
     'footer.tip': 'Move. Fire. Survive.', 'footer.signoff': 'GOOD HUNTING, PILOT.',
     'settings.kicker': 'FLIGHT COMPUTER', 'settings.title': 'FLIGHT <em>SETTINGS</em>', 'settings.volume': 'Master volume',
     'settings.musicVolume': 'Music volume',
+    'settings.abilityHud': 'Ability indicators', 'settings.abilityHudHelicopter': 'Around helicopter', 'settings.abilityHudClassic': 'Classic bottom HUD',
+    'hud.flare': 'FLARES',
+    'heat.warning': 'CANNON OVERHEAT',
     'settings.music': 'Tactical music', 'settings.shake': 'Screen shake', 'settings.effects': 'Visual effects',
     'settings.note': 'Settings and your high score are saved in this browser.<br>Audio starts after your first interaction.',
     'settings.done': 'DONE <span>✓</span>', 'settings.close': 'Close settings', 'settings.label': 'Settings', 'settings.fullscreen': 'Fullscreen',
@@ -1500,6 +1503,9 @@ const translations = {
     'footer.tip': 'Hareket et. Ateş et. Hayatta kal.', 'footer.signoff': 'İYİ UÇUŞLAR, PİLOT.',
     'settings.kicker': 'UÇUŞ BİLGİSAYARI', 'settings.title': 'UÇUŞ <em>AYARLARI</em>', 'settings.volume': 'Ana ses',
     'settings.musicVolume': 'Müzik sesi',
+    'settings.abilityHud': 'Yetenek göstergeleri', 'settings.abilityHudHelicopter': 'Helikopterin çevresinde', 'settings.abilityHudClassic': 'Klasik alt panel',
+    'hud.flare': 'FİŞEKLER',
+    'heat.warning': 'TOP AŞIRI ISINIYOR',
     'settings.music': 'Taktik müzik', 'settings.shake': 'Ekran sarsıntısı', 'settings.effects': 'Yoğun efektler',
     'settings.note': 'Ayarların ve rekorun bu tarayıcıda saklanır.<br>Ses, ilk etkileşimden sonra başlar.',
     'settings.done': 'TAMAM <span>✓</span>', 'settings.close': 'Ayarları kapat', 'settings.label': 'Ayarlar', 'settings.fullscreen': 'Tam ekran',
@@ -1608,6 +1614,9 @@ const translations = {
     'footer.tip': 'Bewegen. Feuern. Überleben.', 'footer.signoff': 'GUTEN JAGDERFOLG, PILOT.',
     'settings.kicker': 'FLUGCOMPUTER', 'settings.title': 'FLUG-<em>EINSTELLUNGEN</em>', 'settings.volume': 'Gesamtlautstärke',
     'settings.musicVolume': 'Musiklautstärke',
+    'settings.abilityHud': 'Fähigkeitsanzeigen', 'settings.abilityHudHelicopter': 'Am Hubschrauber', 'settings.abilityHudClassic': 'Klassische untere Anzeige',
+    'hud.flare': 'TÄUSCHKÖRPER',
+    'heat.warning': 'KANONE ÜBERHITZT',
     'settings.music': 'Taktische Musik', 'settings.shake': 'Bildschirmwackeln', 'settings.effects': 'Visuelle Effekte',
     'settings.note': 'Einstellungen und Bestwert werden in diesem Browser gespeichert.<br>Audio startet nach der ersten Interaktion.',
     'settings.done': 'FERTIG <span>✓</span>', 'settings.close': 'Einstellungen schließen', 'settings.label': 'Einstellungen', 'settings.fullscreen': 'Vollbild',
@@ -1716,6 +1725,9 @@ const translations = {
     'footer.tip': 'Muévete. Dispara. Sobrevive.', 'footer.signoff': 'BUENA CAZA, PILOTO.',
     'settings.kicker': 'ORDENADOR DE VUELO', 'settings.title': 'AJUSTES DE <em>VUELO</em>', 'settings.volume': 'Volumen general',
     'settings.musicVolume': 'Volumen de música',
+    'settings.abilityHud': 'Indicadores de habilidades', 'settings.abilityHudHelicopter': 'Alrededor del helicóptero', 'settings.abilityHudClassic': 'Panel inferior clásico',
+    'hud.flare': 'BENGALAS',
+    'heat.warning': 'CAÑÓN SOBRECALENTADO',
     'settings.music': 'Música táctica', 'settings.shake': 'Vibración de pantalla', 'settings.effects': 'Efectos visuales',
     'settings.note': 'Los ajustes y tu récord se guardan en este navegador.<br>El audio comienza tras la primera interacción.',
     'settings.done': 'LISTO <span>✓</span>', 'settings.close': 'Cerrar ajustes', 'settings.label': 'Ajustes', 'settings.fullscreen': 'Pantalla completa',
@@ -1824,6 +1836,9 @@ const translations = {
     'footer.tip': 'Bougez. Tirez. Survivez.', 'footer.signoff': 'BONNE CHASSE, PILOTE.',
     'settings.kicker': 'ORDINATEUR DE VOL', 'settings.title': 'RÉGLAGES DE <em>VOL</em>', 'settings.volume': 'Volume principal',
     'settings.musicVolume': 'Volume de la musique',
+    'settings.abilityHud': 'Indicateurs de capacités', 'settings.abilityHudHelicopter': 'Autour de l’hélicoptère', 'settings.abilityHudClassic': 'Affichage inférieur classique',
+    'hud.flare': 'LEURRES',
+    'heat.warning': 'SURCHAUFFE DU CANON',
     'settings.music': 'Musique tactique', 'settings.shake': 'Secousses de l’écran', 'settings.effects': 'Effets visuels',
     'settings.note': 'Vos réglages et votre record sont enregistrés dans ce navigateur.<br>Le son démarre après votre première interaction.',
     'settings.done': 'TERMINÉ <span>✓</span>', 'settings.close': 'Fermer les réglages', 'settings.label': 'Réglages', 'settings.fullscreen': 'Plein écran',
@@ -4686,7 +4701,7 @@ function wreckFireState(d) {
 }
 
 class Renderer {
-  constructor(canvas, settings) { this.canvas = canvas; this.ctx = canvas.getContext('2d', { alpha: false }); this.settings = settings; this.smokePuffs = new Map(); this.tankShades = new WeakMap(); }
+  constructor(canvas, settings) { this.canvas = canvas; this.ctx = canvas.getContext('2d', { alpha: false }); this.settings = settings; this.smokePuffs = new Map(); this.tankShades = new WeakMap(); this.abilityHudStates = new WeakMap(); }
   tankShade(c) {
     let shade = this.tankShades.get(c);
     if (!shade) { shade = c.createLinearGradient(0, -16, 0, 16); shade.addColorStop(0, '#ffffff25'); shade.addColorStop(.5, '#ffffff00'); shade.addColorStop(1, '#10181055'); this.tankShades.set(c, shade); }
@@ -5214,7 +5229,7 @@ class Renderer {
     const active = [['shield', player.shieldTime], ['rapidFire', player.rapidFireTime]].filter(([, time]) => time > 0);
     if (!active.length) return;
     const right = camera.x + viewport.width / camera.zoom;
-    const x = clamp(player.x + (player.x + 92 > right ? -70 : 70), camera.x + 22, right - 22);
+    const x = clamp(player.x + (player.x + 114 > right ? -92 : 92), camera.x + 22, right - 22);
     const top = camera.y + 22, bottom = camera.y + viewport.height / camera.zoom - 34;
     const y = clamp(player.y - (active.length - 1) * 24, top, bottom - (active.length - 1) * 48);
     for (const [index, [type, time]] of active.entries()) {
@@ -5225,6 +5240,59 @@ class Renderer {
       c.strokeStyle = definition.color; c.beginPath(); c.arc(0, 0, 18, -Math.PI / 2, -Math.PI / 2 + TAU * clamp(time / definition.duration, 0, 1)); c.stroke();
       drawPickupIcon(c, type, definition.color);
       c.fillStyle = '#f1f6c3'; c.font = 'bold 10px monospace'; c.textAlign = 'center'; c.fillText(`${time.toFixed(1)}s`, 0, 30);
+      c.restore();
+    }
+  }
+  contextualAbilities(c, g, upgrades) {
+    const p = g.player, { camera } = g;
+    let state = this.abilityHudStates.get(p);
+    if (!state) {
+      state = { heatVisible: false, heatNoticeUntil: 0, previousHeat: p.heat, cooling: false, rockets: p.rockets, rocketNoticeUntil: 0 };
+      this.abilityHudStates.set(p, state);
+    }
+    if (p.heat > .75 && !state.heatVisible) {
+      state.heatVisible = true; state.heatNoticeUntil = g.time + 1;
+    }
+    if (p.heat < state.previousHeat) state.cooling = true;
+    else if (p.heat > state.previousHeat) state.cooling = false;
+    state.previousHeat = p.heat;
+    if (p.heat <= 0) { state.heatVisible = false; state.cooling = false; }
+    if (state.rockets !== p.rockets) state.rocketNoticeUntil = g.time + 1;
+    state.rockets = p.rockets;
+    if (this.settings.abilityHud === 'classic') return;
+    const heatWarning = p.heat > .9;
+    const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const dashDuration = 3.5 * Math.pow(.87, upgrades.engine || 0);
+    const rocketDuration = WEAPONS.rocket.rechargeTime * Math.pow(WEAPONS.rocket.rechargeUpgradeFactor, upgrades.rockets || 0);
+    const x = (p.x - camera.x) * camera.zoom, y = (p.y - camera.y) * camera.zoom;
+    const indicators = [
+      { angle: Math.PI / 2, visible: state.heatVisible, progress: p.heat, color: '#ff7969', flash: heatWarning },
+      { angle: 0, visible: p.rockets < p.maxRockets, progress: p.rocketTimer / rocketDuration, color: '#ffc17a' },
+      { angle: Math.PI, visible: p.dashCooldown > 0, progress: 1 - p.dashCooldown / dashDuration, color: '#83d7ed' },
+      { angle: -Math.PI / 2, visible: p.flareCooldown > 0, progress: 1 - p.flareCooldown / FLARE_COOLDOWN, color: '#ecb0ed' }
+    ];
+    for (const indicator of indicators) {
+      if (!indicator.visible) continue;
+      const start = indicator.angle - Math.PI / 4 + .045, span = Math.PI / 2 - .09;
+      c.save(); c.translate(x, y); c.lineWidth = 4 * camera.zoom; c.strokeStyle = indicator.color;
+      c.globalAlpha = .18; c.beginPath(); c.arc(0, 0, 54 * camera.zoom, start, start + span); c.stroke();
+      c.globalAlpha = indicator.flash && !reduced ? .65 + .3 * Math.cos(g.time * TAU * 2) : .65;
+      c.beginPath(); c.arc(0, 0, 54 * camera.zoom, start, start + span * clamp(indicator.progress, 0, 1)); c.stroke();
+      c.restore();
+    }
+    if (g.time < state.rocketNoticeUntil) {
+      c.save(); c.fillStyle = '#ffc17a'; c.font = `bold ${12 * camera.zoom}px monospace`; c.textAlign = 'center';
+      c.globalAlpha = reduced ? 1 : clamp((state.rocketNoticeUntil - g.time) / .25, 0, 1);
+      c.shadowColor = '#101810'; c.shadowBlur = 3;
+      const label = `${p.rockets} / ${p.maxRockets}`, padding = Math.min(c.measureText(label).width / 2 + 8, g.viewport.width / 2);
+      c.fillText(label, clamp(x + 64 * camera.zoom, padding, g.viewport.width - padding), Math.min(y + 47 * camera.zoom, g.viewport.height - 12));
+      c.restore();
+    }
+    if (state.heatVisible && (state.cooling || p.overheated || g.time < state.heatNoticeUntil)) {
+      c.save(); c.fillStyle = '#ff998b'; c.font = `bold ${17.1 * camera.zoom}px monospace`; c.textAlign = 'center';
+      c.shadowColor = '#101810'; c.shadowBlur = 3;
+      const label = t('heat.warning'), padding = Math.min(c.measureText(label).width / 2 + 8, g.viewport.width / 2);
+      c.fillText(label, clamp(x, padding, g.viewport.width - padding), Math.min(y + 76 * camera.zoom, g.viewport.height - 12), g.viewport.width - 16);
       c.restore();
     }
   }
@@ -5949,7 +6017,7 @@ class Renderer {
   screenSmoke(c, p, alpha) {
     this.smoke(c, p, alpha);
   }
-  draw(g, dt) {
+  draw(g, dt, upgrades = {}) {
     const c = this.ctx, W = g.world.width, H = g.world.height, vw = g.viewport.width, vh = g.viewport.height, t = g.visualTime, camera = g.camera, zoom = camera.zoom;
     c.setTransform(this.scale, 0, 0, this.scale, 0, 0); c.clearRect(0, 0, vw, vh);
     c.setTransform(this.scale * zoom, 0, 0, this.scale * zoom, -camera.x * this.scale * zoom, -camera.y * this.scale * zoom);
@@ -6025,6 +6093,7 @@ class Renderer {
     }
     c.restore();
     c.setTransform(this.scale, 0, 0, this.scale, 0, 0);
+    if (g.state === 'playing' && g.player.health > 0) this.contextualAbilities(c, g, upgrades);
     if (g.state === 'playing' && !g.touch) {
       const x = (g.pointer.x - camera.x) * zoom, y = (g.pointer.y - camera.y) * zoom; c.save(); c.translate(x, y); c.strokeStyle = '#f1f6c3bb'; c.lineWidth = 1; c.beginPath(); c.arc(0, 0, 12, 0, TAU); c.moveTo(-21, 0); c.lineTo(-7, 0); c.moveTo(7, 0); c.lineTo(21, 0); c.moveTo(0, -21); c.lineTo(0, -7); c.moveTo(0, 7); c.lineTo(0, 21); c.stroke(); ellipse(c, 0, 0, 1.5, 1.5, '#f6f7c5'); c.restore();
     }
@@ -6033,7 +6102,7 @@ class Renderer {
       const x = 110, y = vh - 130, r = 64, sweep = t * 1.3 % TAU;
       const radarRange = Math.max(1200, Math.hypot(vw, vh) / (2 * zoom) + 250), radarScale = (r - 7) / radarRange;
       c.save(); c.translate(x, y);
-      ellipse(c, 0, 0, r, r, '#111f12dd');
+      ellipse(c, 0, 0, r, r, '#111f1288');
       c.beginPath(); c.arc(0, 0, r, 0, TAU); c.clip();
       const trail = 1.2, segments = 32;
       c.fillStyle = '#dbea9b';
@@ -6804,12 +6873,13 @@ function createState(){
   const $=id=>document.getElementById(id);
   const canvas=$('game'),arena=$('arena'),overlay=$('overlay'),dialog=$('settings-dialog');
   const panels=['intro-panel','pause-panel','over-panel','boss-debrief-panel','upgrade-panel'];
-  const defaults={volume:.6,musicVolume:.35,muted:false,music:true,shake:!matchMedia('(prefers-reduced-motion: reduce)').matches,effects:true,difficulty:'normal',language:'en'};
+  const defaults={volume:.6,musicVolume:.35,abilityHud:'helicopter',muted:false,music:true,shake:!matchMedia('(prefers-reduced-motion: reduce)').matches,effects:true,difficulty:'normal',language:'en'};
   const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback;}catch{return fallback;}};
   const stored=read('blackout.settings',{}),settings={...defaults};
   for(const key of ['muted','music','shake','effects'])if(typeof stored?.[key]==='boolean')settings[key]=stored[key];
   if(typeof stored?.volume==='number')settings.volume=clamp(stored.volume,0,1);
   if(Number.isFinite(stored?.musicVolume))settings.musicVolume=clamp(stored.musicVolume,0,1);
+  if(['helicopter','classic'].includes(stored?.abilityHud))settings.abilityHud=stored.abilityHud;
   if(['easy','normal','hard'].includes(stored?.difficulty))settings.difficulty=stored.difficulty;
   if(languages[stored?.language])settings.language=stored.language;
   setLocale(settings.language);
@@ -7325,7 +7395,7 @@ function createLoop(runtime){
       if(g.state==='playing'){g.visualTime+=dt;runtime.update(dt);runtime.updateEffects(dt);}
       else if(g.state==='ready'||g.state==='over'){if(!matchMedia('(prefers-reduced-motion:reduce)').matches)g.visualTime+=dt;runtime.updateEffects(dt);}
       sound.update(g.state==='playing'?Math.hypot(g.player.vx,g.player.vy)/300:0,runtime.upgrades.engine||0);
-      renderer.draw(g,dt);
+      renderer.draw(g,dt,runtime.upgrades);
     }
     requestAnimationFrame(frame);
   }
@@ -7357,7 +7427,7 @@ function createCombat(runtime) {
     g.bullets.push({ x: p.x + Math.cos(a) * 39, y: p.y + Math.sin(a) * 39, vx: Math.cos(a) * speed, vy: Math.sin(a) * speed, life: w.life, friendly: true, damage: w.damage + (runtime.upgrades.damage || 0) * w.damagePerUpgrade, kind: 'gun', tracer: g.cannonTracersEnabled !== false && p.cannonShotIndex === 0 });
     p.cooldown = w.cooldown * Math.pow(w.cooldownUpgradeFactor, runtime.upgrades.fireRate || 0) / (p.rapidFireTime > 0 ? POWERUPS.rapidFire.fireRate : 1); p.muzzle = w.muzzleTime; p.muzzleSmoke = WEAPON_MUZZLE_TIME;
     p.heat = Math.min(1, p.heat + w.heatPerShot * (p.rapidFireTime > 0 ? POWERUPS.rapidFire.heat : 1));
-    if (p.heat >= 1) { p.overheated = true; float(t('heat.cooling'), p.x, p.y - 55, '#ffb586', true); }
+    if (p.heat >= 1) { p.overheated = true; float(t('heat.cooling'), p.x, p.y - 55, '#ff998b', true); }
     sound.play('shot', (p.x - g.camera.x) * g.camera.zoom / g.viewport.width * 1.4 - .7);
     emitMuzzleFume();
   }
@@ -7782,6 +7852,9 @@ function createUpgrades(runtime) {
     $('dash-status').textContent = p.dashCooldown > 0 ? `${p.dashCooldown.toFixed(1)} s` : t('dash.ready');
     $('dash-fill').style.width = `${(1 - p.dashCooldown / (3.5 * Math.pow(.87, runtime.upgrades.engine || 0))) * 100}%`;
     $('dash-ability').classList.toggle('cooldown', p.dashCooldown > 0);
+    $('flare-status').textContent = p.flareCooldown > 0 ? `${p.flareCooldown.toFixed(1)} s` : t('dash.ready');
+    $('flare-fill').style.width = `${clamp(1 - p.flareCooldown / FLARE_COOLDOWN, 0, 1) * 100}%`;
+    $('flare-ability').classList.toggle('cooldown', p.flareCooldown > 0);
     $('rocket-status').textContent = `${p.rockets} / ${p.maxRockets}`;
     $('rocket-fill').style.width = `${p.rockets === p.maxRockets ? 100 : p.rocketTimer / runtime.rocketRecharge() * 100}%`;
     $('rocket-ability').classList.toggle('cooldown', p.rockets === 0);
@@ -7878,6 +7951,8 @@ function createUpgrades(runtime) {
       $(id).value = settings[key] * 100; $(`${id}-value`).textContent = `${Math.round(settings[key] * 100)}%`;
     }
     ['music', 'shake', 'effects'].forEach(id => $(id).checked = settings[id]);
+    $('ability-hud').value = settings.abilityHud;
+    $('abilities').hidden = settings.abilityHud !== 'classic';
     $('sound-toggle').setAttribute('aria-pressed', String(settings.muted)); $('sound-toggle').setAttribute('aria-label', t(settings.muted ? 'nav.soundOn' : 'nav.soundOff')); $('sound-toggle').title = `${t(settings.muted ? 'nav.soundOn' : 'nav.soundOff')} (M)`;
     document.querySelectorAll('[data-difficulty]').forEach(button => {
       const selected = button.dataset.difficulty === settings.difficulty;
@@ -7918,6 +7993,7 @@ function createInput(runtime) {
   for (const [id, key] of [['volume', 'volume'], ['music-volume', 'musicVolume']])
     $(id).addEventListener('input', event => { settings[key] = event.target.value / 100; sound.init(); sound.configure(); runtime.saveSettings(); runtime.updateSettingsUI(); });
   for (const id of ['music', 'shake', 'effects']) $(id).addEventListener('change', () => { settings[id] = $(id).checked; sound.configure(); runtime.saveSettings(); if (id === 'effects') runtime.resize(); });
+  $('ability-hud').addEventListener('change', event => { settings.abilityHud = event.target.value; runtime.saveSettings(); runtime.updateSettingsUI(); });
   $('sound-toggle').addEventListener('click', runtime.toggleMute);
   $('fullscreen').addEventListener('click', async () => {
     try { if (document.fullscreenElement) await document.exitFullscreen(); else await document.querySelector('.game-frame').requestFullscreen(); } catch { runtime.announce(t('settings.fullscreen'), t('fullscreen.errorTitle'), t('fullscreen.errorNote'), 3); }
