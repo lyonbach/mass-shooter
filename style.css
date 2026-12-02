@@ -487,23 +487,15 @@ canvas {
 
 .pickup-hud {
     margin-top: 10px;
-    font-size: 8px;
     line-height: 1.5
 }
 
 .pickup-hud span {
-    display: inline-block;
-    padding: 5px 8px;
-    background: #172013e8;
-    border: 1px solid currentColor
+    display: inline-block
 }
 
 .arena:not(.playing) .pickup-hud {
     display: none
-}
-
-#pickup-status {
-    color: #dbea9b
 }
 
 #shield-status {

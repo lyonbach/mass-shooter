@@ -1440,8 +1440,9 @@ export class Renderer {
     if (g.state === 'playing' && !g.touch) {
       const x = (g.pointer.x - camera.x) * zoom, y = (g.pointer.y - camera.y) * zoom; c.save(); c.translate(x, y); c.strokeStyle = '#f1f6c3bb'; c.lineWidth = 1; c.beginPath(); c.arc(0, 0, 12, 0, TAU); c.moveTo(-21, 0); c.lineTo(-7, 0); c.moveTo(7, 0); c.lineTo(21, 0); c.moveTo(0, -21); c.lineTo(0, -7); c.moveTo(0, 7); c.lineTo(0, 21); c.stroke(); ellipse(c, 0, 0, 1.5, 1.5, '#f6f7c5'); c.restore();
     }
-    if (g.state === 'playing' && vw > 1000) {
-      const x = 95, y = vh - 100, r = 44, sweep = t * 1.3 % TAU;
+    const mobileControls = typeof matchMedia === 'function' && matchMedia('(pointer:coarse), (max-width:600px)').matches;
+    if (g.state === 'playing' && vw > 1000 && !mobileControls) {
+      const x = 110, y = vh - 130, r = 64, sweep = t * 1.3 % TAU;
       const radarRange = Math.max(1200, Math.hypot(vw, vh) / (2 * zoom) + 250), radarScale = (r - 7) / radarRange;
       c.save(); c.translate(x, y);
       ellipse(c, 0, 0, r, r, '#111f12dd');
