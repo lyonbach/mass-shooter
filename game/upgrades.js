@@ -42,15 +42,18 @@ export function createUpgrades(runtime) {
     $('flare-status').textContent = p.flareCooldown > 0 ? `${p.flareCooldown.toFixed(1)} s` : t('dash.ready');
     $('flare-fill').style.width = `${clamp(1 - p.flareCooldown / FLARE_COOLDOWN, 0, 1) * 100}%`;
     $('flare-ability').classList.toggle('cooldown', p.flareCooldown > 0);
-    $('rocket-status').textContent = `${p.rockets} / ${p.maxRockets}`;
-    $('rocket-fill').style.width = `${p.rockets === p.maxRockets ? 100 : p.rocketTimer / runtime.rocketRecharge() * 100}%`;
-    $('rocket-ability').classList.toggle('cooldown', p.rockets === 0);
+    const basic = p.basicRockets > 0, rockets = basic ? p.basicRockets : p.rockets, maxRockets = basic ? POWERUPS.basicRockets.ammo : p.maxRockets;
+    $('rocket-label').textContent = t(basic ? 'powerup.basicRockets' : 'hud.rocket');
+    $('rocket-status').textContent = `${rockets} / ${maxRockets}`;
+    $('rocket-fill').style.width = `${basic ? rockets / maxRockets * 100 : p.rockets === p.maxRockets ? 100 : p.rocketTimer / runtime.rocketRecharge() * 100}%`;
+    $('rocket-ability').classList.toggle('cooldown', rockets === 0);
     $('heat-status').textContent = p.overheated ? t('heat.cooling') : `${Math.round(p.heat * 100)}%`;
     $('heat-fill').style.width = `${p.heat * 100}%`;
     $('heat-ability').classList.toggle('overheated', p.overheated);
     $('heat-meter').setAttribute('aria-valuenow', String(Math.round(p.heat * 100)));
     $('heat-meter').setAttribute('aria-valuetext', p.overheated ? t('heat.cooling') : `${Math.round(p.heat * 100)}%`);
-    $('touch-dash').disabled = p.dashCooldown > 0; $('touch-rocket').disabled = p.rockets === 0;
+    $('touch-dash').disabled = p.dashCooldown > 0; $('touch-rocket').disabled = rockets === 0;
+    $('touch-rocket').setAttribute('aria-label', t(basic ? 'powerup.basicRockets' : 'touch.rocket'));
     $('touch-flare').hidden = settings.difficulty !== 'hard'; $('touch-flare').disabled = p.flareCooldown > 0;
     const hooked = p.pickupTargets.filter(item => g.pickups.includes(item));
     $('pickup-status').hidden = hooked.length === 0;
@@ -59,14 +62,16 @@ export function createUpgrades(runtime) {
       status: !canUsePowerup(item, p) ? t('powerup.waiting') : item.pickupProgress > 0 ? `${Math.round(item.pickupProgress * 100)}%` : t('powerup.holdStill')
     })).join(' | ');
     $('pickup-hud').hidden = hooked.length === 0;
-    const shieldActive = p.shieldTime > 0 && p.health > 0, rapidFireActive = p.rapidFireTime > 0 && p.health > 0;
-    $('shield-status').hidden = !shieldActive;
-    $('shield-timer').textContent = `${p.shieldTime.toFixed(1)} s`;
-    $('shield-duration-fill').style.width = `${clamp(p.shieldTime / POWERUPS.shield.duration, 0, 1) * 100}%`;
-    $('rapid-fire-status').hidden = !rapidFireActive;
-    $('rapid-fire-timer').textContent = `${p.rapidFireTime.toFixed(1)} s`;
-    $('rapid-fire-duration-fill').style.width = `${clamp(p.rapidFireTime / POWERUPS.rapidFire.duration, 0, 1) * 100}%`;
-    $('powerup-empty').hidden = shieldActive || rapidFireActive;
+    const effects = [['shield', 'shield', p.shieldTime], ['rapid-fire', 'rapidFire', p.rapidFireTime], ['double-cannon', 'doubleCannon', p.doubleCannonTime], ['incendiary', 'incendiary', p.incendiaryTime]];
+    for (const [id, type, time] of effects) {
+      $(`${id}-status`).hidden = time <= 0 || p.health <= 0;
+      $(`${id}-timer`).textContent = `${time.toFixed(1)} s`;
+      $(`${id}-duration-fill`).style.width = `${clamp(time / POWERUPS[type].duration, 0, 1) * 100}%`;
+    }
+    $('basic-rockets-status').hidden = !basic || p.health <= 0;
+    $('basic-rockets-count').textContent = `${p.basicRockets} / ${POWERUPS.basicRockets.ammo}`;
+    $('basic-rockets-ammo-fill').style.width = `${p.basicRockets / POWERUPS.basicRockets.ammo * 100}%`;
+    $('powerup-empty').hidden = p.health > 0 && (basic || effects.some(([, , time]) => time > 0));
     $('combo').hidden = multiplier < 2; $('combo-value').textContent = `×${multiplier}`;
     const boss = g.enemies.find(e => e.type === 'boss'); $('boss-hud').hidden = !boss || g.state === 'over';
     if (boss) { $('boss-fill').style.width = `${clamp(boss.health / boss.maxHealth * 100, 0, 100)}%`; $('boss-label').textContent = t(boss.specialBoss ? 'hud.commander' : 'hud.boss'); }

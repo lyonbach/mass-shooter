@@ -4,7 +4,10 @@ export const POWERUPS = {
   repair: { color: '#c4e38b', repair: 30 },
   rockets: { color: '#ffc17a' },
   shield: { color: '#83d7ed', duration: 5 },
-  rapidFire: { color: '#ecb0ed', duration: 10, fireRate: 1.5, heat: .5 }
+  rapidFire: { color: '#ecb0ed', duration: 10, fireRate: 1.5, heat: .5 },
+  doubleCannon: { color: '#f0d477', duration: 10, offset: 17 },
+  basicRockets: { color: '#f39e79', ammo: 10, speed: 1100, forward: 24, offset: 32, tubeSpacing: 3 },
+  incendiary: { color: '#ff9254', duration: 10, burnDuration: 3, burnDamage: 1 }
 };
 export const POWERUP_DROPS = { enemy: .15, crate: .35, boss: 1 };
 export const PICKUP_HOOK_RANGE = 120, PICKUP_HOOK_TIME = .18, PICKUP_RETRIEVAL_TIME = 1;
@@ -12,7 +15,8 @@ export const PICKUP_HOOK_CAPACITY = 3;
 
 export function canUsePowerup(item, player) {
   if (!Object.hasOwn(POWERUPS, item.type)) throw new Error(`Unknown power-up type: ${item.type}`);
-  return (item.type !== 'repair' || player.health < player.maxHealth) && (item.type !== 'rockets' || player.rockets < player.maxRockets);
+  return (item.type !== 'repair' || player.health < player.maxHealth) && (item.type !== 'rockets' || player.rockets < player.maxRockets)
+    && (item.type !== 'basicRockets' || player.basicRockets < POWERUPS.basicRockets.ammo);
 }
 
 export function createPowerups(runtime) {
@@ -69,6 +73,9 @@ export function createPowerups(runtime) {
       if (item.type === 'rockets') { p.rockets = p.maxRockets; p.rocketTimer = 0; }
       if (item.type === 'shield') p.shieldTime = definition.duration;
       if (item.type === 'rapidFire') p.rapidFireTime = definition.duration;
+      if (item.type === 'doubleCannon') p.doubleCannonTime = definition.duration;
+      if (item.type === 'incendiary') p.incendiaryTime = definition.duration;
+      if (item.type === 'basicRockets') { p.basicRockets = definition.ammo; p.basicRocketSide = -1; }
       runtime.recordStatistics('powerupsCollected');
       runtime.float(t(`powerup.${item.type}`), item.x, item.y - 26, definition.color, true);
       runtime.burst(item.x, item.y, definition.color, 15, .5); sound.play('pickup');
