@@ -4,7 +4,7 @@
 // version-data.js
 // Generated from package.json and Git by scripts/build.mjs. Do not edit.
 const GAME_VERSION = "0.4.2";
-const GAME_REVISION = "b20e966";
+const GAME_REVISION = "a553d3e";
 
 // enemy-data.js
 // Generated from enemies.csv by scripts/build.mjs. Do not edit.
@@ -1245,6 +1245,31 @@ const BADGE_RULES = [
   {
     "id": "pyromaniac",
     "metric": "barrelsDestroyed",
+    "threshold": 500
+  },
+  {
+    "id": "birthday_kid",
+    "metric": "cratesDestroyed",
+    "threshold": 10
+  },
+  {
+    "id": "crate_pirate",
+    "metric": "cratesDestroyed",
+    "threshold": 50
+  },
+  {
+    "id": "supply_officer",
+    "metric": "cratesDestroyed",
+    "threshold": 100
+  },
+  {
+    "id": "cargo_crusher",
+    "metric": "cratesDestroyed",
+    "threshold": 250
+  },
+  {
+    "id": "loot_king",
+    "metric": "cratesDestroyed",
     "threshold": 500
   },
   {

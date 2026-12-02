@@ -467,6 +467,31 @@ export const BADGE_RULES = [
     "threshold": 500
   },
   {
+    "id": "birthday_kid",
+    "metric": "cratesDestroyed",
+    "threshold": 10
+  },
+  {
+    "id": "crate_pirate",
+    "metric": "cratesDestroyed",
+    "threshold": 50
+  },
+  {
+    "id": "supply_officer",
+    "metric": "cratesDestroyed",
+    "threshold": 100
+  },
+  {
+    "id": "cargo_crusher",
+    "metric": "cratesDestroyed",
+    "threshold": 250
+  },
+  {
+    "id": "loot_king",
+    "metric": "cratesDestroyed",
+    "threshold": 500
+  },
+  {
     "id": "death_and_back",
     "metric": "lowHealthWaves",
     "threshold": 1

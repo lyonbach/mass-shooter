@@ -40,7 +40,7 @@ if (!embeddedBadgeRules || JSON.stringify(JSON.parse(embeddedBadgeRules)) !== JS
 const badgeIds = new Set();
 for (const rule of badgeRules) {
   if (!Object.hasOwn(badgeMapping, rule.id) || badgeIds.has(rule.id) ||
-    !['barrelsDestroyed', 'lowHealthWaves', 'damageFreeWaves', 'bestCannonStreak', 'bestRocketStreak'].includes(rule.metric) ||
+    !['barrelsDestroyed', 'cratesDestroyed', 'lowHealthWaves', 'damageFreeWaves', 'bestCannonStreak', 'bestRocketStreak'].includes(rule.metric) ||
     !Number.isSafeInteger(rule.threshold) || rule.threshold < 1) throw new Error(`Invalid badge rule: ${rule.id}`);
   badgeIds.add(rule.id);
 }
