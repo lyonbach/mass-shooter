@@ -3,8 +3,8 @@
 'use strict';
 // version-data.js
 // Generated from package.json and Git by scripts/build.mjs. Do not edit.
-const GAME_VERSION = "0.5.3";
-const GAME_REVISION = "a7555d7";
+const GAME_VERSION = "0.5.2";
+const GAME_REVISION = "609424b";
 
 // enemy-data.js
 // Generated from enemies.csv by scripts/build.mjs. Do not edit.
