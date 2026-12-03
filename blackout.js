@@ -3,8 +3,8 @@
 'use strict';
 // version-data.js
 // Generated from package.json and Git by scripts/build.mjs. Do not edit.
-const GAME_VERSION = "0.4.2";
-const GAME_REVISION = "a553d3e";
+const GAME_VERSION = "0.4.3";
+const GAME_REVISION = "c2d7a13";
 
 // enemy-data.js
 // Generated from enemies.csv by scripts/build.mjs. Do not edit.
@@ -1386,6 +1386,7 @@ const translations = {
     'statistics.runs': 'Runs started', 'statistics.deaths': 'Deaths', 'statistics.kills': 'Kills', 'statistics.flightTime': 'Flight time',
     'statistics.score': 'Best score', 'statistics.highestWave': 'Highest wave', 'statistics.barrelsDestroyed': 'Barrels destroyed', 'statistics.cratesDestroyed': 'Crates destroyed',
     'statistics.powerupsCollected': 'Power-ups collected', 'statistics.cannonShots': 'Cannon shots', 'statistics.rocketsFired': 'Rockets fired',
+    'statistics.cannonHits': 'Cannon hits', 'statistics.cannonAccuracy': 'Cannon accuracy', 'statistics.mostKillsWithOneShot': 'Most kills with one shot',
     'statistics.missilesAvoided': 'Missiles diverted by flares',
     'statistics.damageTaken': 'Damage taken', 'statistics.lowestHealthPercent': 'Lowest health (%)', 'statistics.completedWaves': 'Completed waves',
     'statistics.damageFreeWaves': 'Damage-free waves', 'statistics.lowHealthWaves': 'Waves survived below 20% health',
@@ -1500,6 +1501,7 @@ const translations = {
     'statistics.runs': 'Başlatılan uçuşlar', 'statistics.deaths': 'Ölümler', 'statistics.kills': 'İmhalar', 'statistics.flightTime': 'Uçuş süresi',
     'statistics.score': 'En iyi puan', 'statistics.highestWave': 'En yüksek dalga', 'statistics.barrelsDestroyed': 'İmha edilen fıçılar', 'statistics.cratesDestroyed': 'İmha edilen kasalar',
     'statistics.powerupsCollected': 'Toplanan güçlendirmeler', 'statistics.cannonShots': 'Top atışları', 'statistics.rocketsFired': 'Atılan roketler',
+    'statistics.cannonHits': 'İsabetli top atışları', 'statistics.cannonAccuracy': 'Top isabet oranı', 'statistics.mostKillsWithOneShot': 'Tek atışta en çok imha',
     'statistics.missilesAvoided': 'Fişekle saptırılan füzeler',
     'statistics.damageTaken': 'Alınan hasar', 'statistics.lowestHealthPercent': 'En düşük sağlık (%)', 'statistics.completedWaves': 'Tamamlanan dalgalar',
     'statistics.damageFreeWaves': 'Hasarsız dalgalar', 'statistics.lowHealthWaves': '%20 altında hayatta kalınan dalgalar',
@@ -1614,6 +1616,7 @@ const translations = {
     'statistics.runs': 'Gestartete Einsätze', 'statistics.deaths': 'Tode', 'statistics.kills': 'Abschüsse', 'statistics.flightTime': 'Flugzeit',
     'statistics.score': 'Beste Punktzahl', 'statistics.highestWave': 'Höchste Welle', 'statistics.barrelsDestroyed': 'Zerstörte Fässer', 'statistics.cratesDestroyed': 'Zerstörte Kisten',
     'statistics.powerupsCollected': 'Gesammelte Power-ups', 'statistics.cannonShots': 'Kanonenschüsse', 'statistics.rocketsFired': 'Abgefeuerte Raketen',
+    'statistics.cannonHits': 'Kanonentreffer', 'statistics.cannonAccuracy': 'Kanonen-Trefferquote', 'statistics.mostKillsWithOneShot': 'Meiste Abschüsse mit einem Schuss',
     'statistics.missilesAvoided': 'Durch Täuschkörper abgelenkte Raketen',
     'statistics.damageTaken': 'Erlittener Schaden', 'statistics.lowestHealthPercent': 'Niedrigste Gesundheit (%)', 'statistics.completedWaves': 'Abgeschlossene Wellen',
     'statistics.damageFreeWaves': 'Schadensfreie Wellen', 'statistics.lowHealthWaves': 'Unter 20% Gesundheit überlebte Wellen',
@@ -1728,6 +1731,7 @@ const translations = {
     'statistics.runs': 'Partidas iniciadas', 'statistics.deaths': 'Muertes', 'statistics.kills': 'Bajas', 'statistics.flightTime': 'Tiempo de vuelo',
     'statistics.score': 'Mejor puntuación', 'statistics.highestWave': 'Oleada más alta', 'statistics.barrelsDestroyed': 'Barriles destruidos', 'statistics.cratesDestroyed': 'Cajas destruidas',
     'statistics.powerupsCollected': 'Mejoras recogidas', 'statistics.cannonShots': 'Disparos de cañón', 'statistics.rocketsFired': 'Cohetes disparados',
+    'statistics.cannonHits': 'Impactos de cañón', 'statistics.cannonAccuracy': 'Precisión del cañón', 'statistics.mostKillsWithOneShot': 'Máximo de bajas con un disparo',
     'statistics.missilesAvoided': 'Misiles desviados por bengalas',
     'statistics.damageTaken': 'Daño recibido', 'statistics.lowestHealthPercent': 'Salud mínima (%)', 'statistics.completedWaves': 'Oleadas completadas',
     'statistics.damageFreeWaves': 'Oleadas sin daño', 'statistics.lowHealthWaves': 'Oleadas sobrevividas por debajo del 20% de salud',
@@ -1842,6 +1846,7 @@ const translations = {
     'statistics.runs': 'Parties commencées', 'statistics.deaths': 'Morts', 'statistics.kills': 'Éliminations', 'statistics.flightTime': 'Temps de vol',
     'statistics.score': 'Meilleur score', 'statistics.highestWave': 'Vague maximale', 'statistics.barrelsDestroyed': 'Barils détruits', 'statistics.cratesDestroyed': 'Caisses détruites',
     'statistics.powerupsCollected': 'Bonus collectés', 'statistics.cannonShots': 'Tirs de canon', 'statistics.rocketsFired': 'Roquettes tirées',
+    'statistics.cannonHits': 'Impacts de canon', 'statistics.cannonAccuracy': 'Précision du canon', 'statistics.mostKillsWithOneShot': 'Maximum de victimes en un tir',
     'statistics.missilesAvoided': 'Missiles détournés par les leurres',
     'statistics.damageTaken': 'Dégâts subis', 'statistics.lowestHealthPercent': 'Santé minimale (%)', 'statistics.completedWaves': 'Vagues terminées',
     'statistics.damageFreeWaves': 'Vagues sans dégâts', 'statistics.lowHealthWaves': 'Vagues survécues sous 20% de santé',
@@ -7521,7 +7526,7 @@ function createCombat(runtime) {
     for (const offset of offsets) {
       const a = p.cannonAngle + (Math.random() - .5) * w.spread;
       runtime.recordStatistics('cannon');
-      g.bullets.push({ x: p.x + Math.cos(a) * 39 - Math.sin(p.cannonAngle) * offset, y: p.y + Math.sin(a) * 39 + Math.cos(p.cannonAngle) * offset, vx: Math.cos(a) * w.speed, vy: Math.sin(a) * w.speed, life: w.life, friendly: true, damage: w.damage + (runtime.upgrades.damage || 0) * w.damagePerUpgrade, kind: 'gun', incendiary: p.incendiaryTime > 0, tracer: g.cannonTracersEnabled !== false && p.cannonShotIndex === 0 });
+      g.bullets.push({ x: p.x + Math.cos(a) * 39 - Math.sin(p.cannonAngle) * offset, y: p.y + Math.sin(a) * 39 + Math.cos(p.cannonAngle) * offset, vx: Math.cos(a) * w.speed, vy: Math.sin(a) * w.speed, life: w.life, friendly: true, damage: w.damage + (runtime.upgrades.damage || 0) * w.damagePerUpgrade, kind: 'gun', shot: { kills: 0 }, incendiary: p.incendiaryTime > 0, tracer: g.cannonTracersEnabled !== false && p.cannonShotIndex === 0 });
       emitMuzzleFume(offset);
     }
     p.cooldown = w.cooldown * Math.pow(w.cooldownUpgradeFactor, runtime.upgrades.fireRate || 0) / (p.rapidFireTime > 0 ? POWERUPS.rapidFire.fireRate : 1); p.muzzle = w.muzzleTime; p.muzzleSmoke = WEAPON_MUZZLE_TIME;
@@ -7543,7 +7548,7 @@ function createCombat(runtime) {
         y: p.y + Math.sin(a) * definition.forward + Math.cos(a) * offset,
         vx: Math.cos(a) * definition.speed, vy: Math.sin(a) * definition.speed,
         life: w.life, friendly: true, damage: w.damage + (runtime.upgrades.damage || 0) * w.damagePerUpgrade,
-        kind: 'rocket', unguided: true, trail: 0, launchAngle: a, launchDelay: 0
+        kind: 'rocket', shot: { kills: 0 }, unguided: true, trail: 0, launchAngle: a, launchDelay: 0
       });
       p.basicRockets--; p.basicRocketSide *= -1; p.rocketCooldown = w.launchCooldown;
       sound.play('rocket'); runtime.updateHud(); return;
@@ -7553,7 +7558,7 @@ function createCombat(runtime) {
     const a = target ? Math.atan2(target.y - p.y, target.x - p.x) : p.cannonAngle;
     const railAngle = a + Math.PI / 2, side = p.rocketSide;
     p.rocketSide *= -1;
-    g.bullets.push({ x: p.x + Math.cos(a) * ROCKET_RAIL_FORWARD + Math.cos(railAngle) * ROCKET_RAIL_OFFSET * side, y: p.y + Math.sin(a) * ROCKET_RAIL_FORWARD + Math.sin(railAngle) * ROCKET_RAIL_OFFSET * side, vx: Math.cos(a) * w.launchSpeed, vy: Math.sin(a) * w.launchSpeed, life: w.life, friendly: true, damage: w.damage + (runtime.upgrades.damage || 0) * w.damagePerUpgrade, kind: 'rocket', target, trail: 0, launchAngle: a, launchDelay: ROCKET_IGNITION_DELAY });
+    g.bullets.push({ x: p.x + Math.cos(a) * ROCKET_RAIL_FORWARD + Math.cos(railAngle) * ROCKET_RAIL_OFFSET * side, y: p.y + Math.sin(a) * ROCKET_RAIL_FORWARD + Math.sin(railAngle) * ROCKET_RAIL_OFFSET * side, vx: Math.cos(a) * w.launchSpeed, vy: Math.sin(a) * w.launchSpeed, life: w.life, friendly: true, damage: w.damage + (runtime.upgrades.damage || 0) * w.damagePerUpgrade, kind: 'rocket', shot: { kills: 0 }, target, trail: 0, launchAngle: a, launchDelay: ROCKET_IGNITION_DELAY });
     p.rockets--; p.rocketCooldown = w.launchCooldown; sound.play('rocket'); runtime.updateHud();
   }
   function dash() {
@@ -7582,7 +7587,7 @@ function createCombat(runtime) {
     g.score += points;
     return points;
   }
-  function hitEnemy(e, damage, source = 'other', origin) {
+  function hitEnemy(e, damage, source = 'other', origin, shot) {
     if (e.health <= 0) return;
     e.health -= damage * armorDamageMultiplier(e, origin); e.hit = .12;
     const ground = !flying(e), cannonWreck = ground && source === 'cannon' && e.health <= 0;
@@ -7605,6 +7610,8 @@ function createCombat(runtime) {
       delete e.aaMuzzle; delete e.launchIgnition; delete e.weaponMuzzle; delete e.commanderMuzzle;
       g.kills++; g.combo = g.comboTimer > 0 ? g.combo + 1 : 1; g.comboTimer = 4;
       runtime.recordStatistics('kill', e.specialBoss ? 'commander' : e.type);
+      if (shot) runtime.recordStatistics('mostKillsWithOneShot', ++shot.kills);
+      delete e.incendiaryShot;
       const multiplier = Math.min(5, 1 + Math.floor(g.combo / 3)), points = awardScore(e.points * multiplier);
       float(`+${points}${multiplier > 1 ? ' ×' + multiplier : ''}`, e.x, e.y - 35, '#e0efa6', multiplier > 1);
       const stats = ENEMIES[e.type];
@@ -7653,7 +7660,7 @@ function createCombat(runtime) {
   const BOSS_EXPLOSION_LIFE = 1.3;
   function refreshGeometry() { g.geometry = environmentGeometry(environmentFor(g.map), g.world.width, g.world.height, g.map.seed); }
   function buildProps() { refreshGeometry(); g.props = generateProps(environmentFor(g.map), g.world.width, g.world.height, g.map.seed, g.geometry); }
-  function damageProp(prop, damage) {
+  function damageProp(prop, damage, shot) {
     if (prop.destroyed) return;
     const definition = PROP_TYPES[prop.type];
     prop.health -= damage; prop.hitFlash = .12;
@@ -7675,11 +7682,11 @@ function createCombat(runtime) {
     if (distance(g.player, prop) < definition.explosionRadius + 17) damagePlayer(definition.explosionDamage);
     if (g.state !== 'playing') return;
     for (const e of g.enemies) if (e.health > 0 && distance(e, prop) < definition.explosionRadius + e.radius) {
-      hitEnemy(e, definition.explosionDamage, 'other');
+      hitEnemy(e, definition.explosionDamage, 'other', undefined, shot);
       if (g.state !== 'playing') return;
     }
     for (const other of g.props) if (!other.destroyed && distance(other, prop) < definition.explosionRadius) {
-      damageProp(other, definition.chainDamage);
+      damageProp(other, definition.chainDamage, shot);
       if (g.state !== 'playing') return;
     }
   }
@@ -7733,10 +7740,10 @@ function createCombat(runtime) {
   function detonate(b) {
     explosion(b.x, b.y, 135);
     for (const prop of g.props) if (!prop.destroyed && distance(prop, b) < 135) {
-      damageProp(prop, 4);
+      damageProp(prop, 4, b.shot);
       if (g.state !== 'playing') return;
     }
-    for (const e of g.enemies) { const d = distance(e, b); if (d < 135 + e.radius) hitEnemy(e, b.damage * (1 - clamp(d / 230, 0, .65)), 'rocket', b); }
+    for (const e of g.enemies) { const d = distance(e, b); if (d < 135 + e.radius) hitEnemy(e, b.damage * (1 - clamp(d / 230, 0, .65)), 'rocket', b, b.shot); }
     g.bullets.forEach(other => { if (!other.friendly && distance(other, b) < 135) other.life = 0; });
   }
   function fireEnemy(e) {
@@ -7843,9 +7850,10 @@ function createCombat(runtime) {
         e.incendiaryBurnTick += burnDt;
         while (e.incendiaryBurnTick >= 1 - 1e-9 && e.health > 0) {
           e.incendiaryBurnTick = Math.max(0, e.incendiaryBurnTick - 1);
-          hitEnemy(e, POWERUPS.incendiary.burnDamage, 'burn');
+          hitEnemy(e, POWERUPS.incendiary.burnDamage, 'burn', undefined, e.incendiaryShot);
           if (g.state !== 'playing') return;
         }
+        if (e.incendiaryBurnTime === 0) delete e.incendiaryShot;
         if (e.health <= 0) continue;
       }
       const stats = ENEMIES[e.type], a = Math.atan2(p.y - e.y, p.x - e.x), goal = groundGoal(e, p);
@@ -7902,14 +7910,16 @@ function createCombat(runtime) {
           b.life = 0;
           if (b.kind === 'rocket') detonate(b);
           else {
-            hitEnemy(target, b.damage, b.kind === 'gun' ? 'cannon' : 'other', { x: target.x - b.vx, y: target.y - b.vy });
+            if (b.kind === 'gun') runtime.recordStatistics('cannonHits');
+            hitEnemy(target, b.damage, b.kind === 'gun' ? 'cannon' : 'other', { x: target.x - b.vx, y: target.y - b.vy }, b.shot);
             if (b.incendiary && target.health > 0) {
               if (!(target.incendiaryBurnTime > 0)) target.incendiaryBurnTick = 0;
               target.incendiaryBurnTime = POWERUPS.incendiary.burnDuration;
+              target.incendiaryShot = b.shot;
             }
           }
         }
-        else if (prop) { b.life = 0; if (b.kind === 'rocket') detonate(b); else damageProp(prop, 1); }
+        else if (prop) { b.life = 0; if (b.kind === 'rocket') detonate(b); else damageProp(prop, 1, b.shot); }
         else if (b.kind === 'rocket' && b.life <= 0) detonate(b);
         if (g.state !== 'playing') return;
       } else if (segmentHitsCircle(ox, oy, b.x, b.y, p.x, p.y, 17)) {
@@ -8494,8 +8504,8 @@ function createScores(runtime){
 
 const STATISTICS_KEY = 'blackout.statistics';
 const STATISTICS_SESSION_KEY = 'blackout.session';
-const STATISTICS_METRICS = ['flightTime', 'barrelsDestroyed', 'cratesDestroyed', 'powerupsCollected', 'cannonShots', 'rocketsFired', 'missilesAvoided', 'damageTaken', 'completedWaves', 'damageFreeWaves', 'lowHealthWaves', 'cannonOnlyWaves', 'rocketOnlyWaves'];
-const STATISTICS_MAXIMA = ['score', 'highestWave', 'bestCannonStreak', 'bestRocketStreak'];
+const STATISTICS_METRICS = ['flightTime', 'barrelsDestroyed', 'cratesDestroyed', 'powerupsCollected', 'cannonShots', 'cannonHits', 'rocketsFired', 'missilesAvoided', 'damageTaken', 'completedWaves', 'damageFreeWaves', 'lowHealthWaves', 'cannonOnlyWaves', 'rocketOnlyWaves'];
+const STATISTICS_MAXIMA = ['score', 'highestWave', 'bestCannonStreak', 'bestRocketStreak', 'mostKillsWithOneShot'];
 const STATISTICS_ENEMIES = ['tank', 'drone', 'artillery', 'kamikaze', 'aa', 'rocketSemi', 'boss', 'commander'];
 
 class StatisticsApiError extends Error {
@@ -8514,8 +8524,11 @@ function validStatisticsRun(run) {
     return run && typeof run.id === 'string' && /^[a-f0-9-]{36}$/.test(run.id) && Number.isSafeInteger(run.sequence) && run.sequence >= 0
         && ['easy', 'normal', 'hard'].includes(run.difficulty) && typeof run.finished === 'boolean' && [0, 1].includes(run.deaths)
         && [...STATISTICS_METRICS, ...STATISTICS_MAXIMA].every(key => Number.isFinite(run[key]) && run[key] >= 0)
+        && Number.isSafeInteger(run.cannonHits) && run.cannonHits <= run.cannonShots
+        && Number.isSafeInteger(run.mostKillsWithOneShot)
         && Number.isFinite(run.lowestHealthPercent) && run.lowestHealthPercent >= 0 && run.lowestHealthPercent <= 100
-        && run.kills && Object.entries(run.kills).every(([key, value]) => STATISTICS_ENEMIES.includes(key) && Number.isSafeInteger(value) && value >= 0);
+        && run.kills && Object.entries(run.kills).every(([key, value]) => STATISTICS_ENEMIES.includes(key) && Number.isSafeInteger(value) && value >= 0)
+        && run.mostKillsWithOneShot <= Object.values(run.kills).reduce((sum, value) => sum + value, 0);
 }
 
 function createStatistics(runtime) {
@@ -8523,21 +8536,25 @@ function createStatistics(runtime) {
     const localMock = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
         && new URLSearchParams(location.search).get('api') !== 'aws';
     const api = localMock ? 'http://127.0.0.1:8765' : 'https://a6t64sc26dq24stqchpsw46mqy0mgvhu.lambda-url.eu-central-1.on.aws';
-    let profiles = read(STATISTICS_KEY, { version: 2, profiles: {} });
-    const migrate = profiles?.version === 1 && profiles.profiles && typeof profiles.profiles === 'object' && !Array.isArray(profiles.profiles);
+    let profiles = read(STATISTICS_KEY, { version: 3, profiles: {} });
+    const migrate = [1, 2].includes(profiles?.version) && profiles.profiles && typeof profiles.profiles === 'object' && !Array.isArray(profiles.profiles);
     if (migrate) {
         for (const profile of Object.values(profiles.profiles)) {
             if (!Array.isArray(profile?.runs)) continue;
             for (const run of profile.runs) {
                 if (run && typeof run === 'object' && !Object.hasOwn(run, 'missilesAvoided')) run.missilesAvoided = 0;
+                if (run && typeof run === 'object') {
+                    if (!Object.hasOwn(run, 'cannonHits')) run.cannonHits = 0;
+                    if (!Object.hasOwn(run, 'mostKillsWithOneShot')) run.mostKillsWithOneShot = 0;
+                }
             }
         }
-        profiles.version = 2;
+        profiles.version = 3;
     }
-    if (!profiles || profiles.version !== 2 || !profiles.profiles || typeof profiles.profiles !== 'object' || Array.isArray(profiles.profiles)
+    if (!profiles || profiles.version !== 3 || !profiles.profiles || typeof profiles.profiles !== 'object' || Array.isArray(profiles.profiles)
         || !Object.values(profiles.profiles).every(profile => profile && Array.isArray(profile.runs) && profile.runs.every(validStatisticsRun))) {
         console.warn('Invalid saved statistics');
-        profiles = { version: 2, profiles: {} };
+        profiles = { version: 3, profiles: {} };
         runtime.announce(t('statistics.title'), t('statistics.invalid'), '', 5);
     }
     let account = null, token = null, active = null, wave = null, elapsed = 0, syncing = false, authenticating = false, storageWarning = false;
@@ -8567,10 +8584,11 @@ function createStatistics(runtime) {
     }
     function renderStatisticsValues(list, result, kills, scoreLabel = 'statistics.score') {
         list.replaceChildren();
-        for (const [key, value] of Object.entries(result)) {
+        const values = { ...result, cannonAccuracy: result.cannonShots ? result.cannonHits / result.cannonShots : 0 };
+        for (const [key, value] of Object.entries(values)) {
             const label = document.createElement('dt'), number = document.createElement('dd');
             label.textContent = t(key === 'score' ? scoreLabel : `statistics.${key}`);
-            number.textContent = key === 'flightTime' ? runtime.clock(value) : value.toLocaleString(settings.language, { maximumFractionDigits: 1 });
+            number.textContent = key === 'flightTime' ? runtime.clock(value) : value.toLocaleString(settings.language, { maximumFractionDigits: 1, ...(key === 'cannonAccuracy' ? { style: 'percent' } : {}) });
             list.append(label, number);
         }
         for (const type of STATISTICS_ENEMIES) {
@@ -8787,6 +8805,7 @@ function createStatistics(runtime) {
     function recordStatistics(type, value = 1) {
         if (!active || g.testRange) return;
         if (type === 'kill') { active.kills[value] = (active.kills[value] ?? 0) + 1; return; }
+        if (type === 'mostKillsWithOneShot') { active.mostKillsWithOneShot = Math.max(active.mostKillsWithOneShot, value); return; }
         if (type === 'cannon' || type === 'rocket') {
             active[type === 'cannon' ? 'cannonShots' : 'rocketsFired']++;
             if (wave) wave[type]++;

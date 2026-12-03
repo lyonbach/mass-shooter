@@ -92,6 +92,7 @@ class Run(BaseModel):
     cratesDestroyed: Count
     powerupsCollected: Count
     cannonShots: Count
+    cannonHits: Count = 0
     rocketsFired: Count
     missilesAvoided: Count = 0
     damageTaken: Amount
@@ -102,11 +103,16 @@ class Run(BaseModel):
     rocketOnlyWaves: Count
     bestCannonStreak: Count
     bestRocketStreak: Count
+    mostKillsWithOneShot: Count = 0
 
     @model_validator(mode="after")
     def consistent(self):
         if self.deaths and not self.finished:
             raise ValueError("A death must end the run")
+        if self.cannonHits > self.cannonShots:
+            raise ValueError("Cannon hits cannot exceed cannon shots")
+        if self.mostKillsWithOneShot > sum(self.kills.values()):
+            raise ValueError("Single-shot kills cannot exceed total kills")
         for count in [
             self.damageFreeWaves, self.lowHealthWaves, self.cannonOnlyWaves,
             self.rocketOnlyWaves, self.bestCannonStreak, self.bestRocketStreak,

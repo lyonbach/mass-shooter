@@ -27,7 +27,7 @@ export function createCombat(runtime) {
     for (const offset of offsets) {
       const a = p.cannonAngle + (Math.random() - .5) * w.spread;
       runtime.recordStatistics('cannon');
-      g.bullets.push({ x: p.x + Math.cos(a) * 39 - Math.sin(p.cannonAngle) * offset, y: p.y + Math.sin(a) * 39 + Math.cos(p.cannonAngle) * offset, vx: Math.cos(a) * w.speed, vy: Math.sin(a) * w.speed, life: w.life, friendly: true, damage: w.damage + (runtime.upgrades.damage || 0) * w.damagePerUpgrade, kind: 'gun', incendiary: p.incendiaryTime > 0, tracer: g.cannonTracersEnabled !== false && p.cannonShotIndex === 0 });
+      g.bullets.push({ x: p.x + Math.cos(a) * 39 - Math.sin(p.cannonAngle) * offset, y: p.y + Math.sin(a) * 39 + Math.cos(p.cannonAngle) * offset, vx: Math.cos(a) * w.speed, vy: Math.sin(a) * w.speed, life: w.life, friendly: true, damage: w.damage + (runtime.upgrades.damage || 0) * w.damagePerUpgrade, kind: 'gun', shot: { kills: 0 }, incendiary: p.incendiaryTime > 0, tracer: g.cannonTracersEnabled !== false && p.cannonShotIndex === 0 });
       emitMuzzleFume(offset);
     }
     p.cooldown = w.cooldown * Math.pow(w.cooldownUpgradeFactor, runtime.upgrades.fireRate || 0) / (p.rapidFireTime > 0 ? POWERUPS.rapidFire.fireRate : 1); p.muzzle = w.muzzleTime; p.muzzleSmoke = WEAPON_MUZZLE_TIME;
@@ -49,7 +49,7 @@ export function createCombat(runtime) {
         y: p.y + Math.sin(a) * definition.forward + Math.cos(a) * offset,
         vx: Math.cos(a) * definition.speed, vy: Math.sin(a) * definition.speed,
         life: w.life, friendly: true, damage: w.damage + (runtime.upgrades.damage || 0) * w.damagePerUpgrade,
-        kind: 'rocket', unguided: true, trail: 0, launchAngle: a, launchDelay: 0
+        kind: 'rocket', shot: { kills: 0 }, unguided: true, trail: 0, launchAngle: a, launchDelay: 0
       });
       p.basicRockets--; p.basicRocketSide *= -1; p.rocketCooldown = w.launchCooldown;
       sound.play('rocket'); runtime.updateHud(); return;
@@ -59,7 +59,7 @@ export function createCombat(runtime) {
     const a = target ? Math.atan2(target.y - p.y, target.x - p.x) : p.cannonAngle;
     const railAngle = a + Math.PI / 2, side = p.rocketSide;
     p.rocketSide *= -1;
-    g.bullets.push({ x: p.x + Math.cos(a) * ROCKET_RAIL_FORWARD + Math.cos(railAngle) * ROCKET_RAIL_OFFSET * side, y: p.y + Math.sin(a) * ROCKET_RAIL_FORWARD + Math.sin(railAngle) * ROCKET_RAIL_OFFSET * side, vx: Math.cos(a) * w.launchSpeed, vy: Math.sin(a) * w.launchSpeed, life: w.life, friendly: true, damage: w.damage + (runtime.upgrades.damage || 0) * w.damagePerUpgrade, kind: 'rocket', target, trail: 0, launchAngle: a, launchDelay: ROCKET_IGNITION_DELAY });
+    g.bullets.push({ x: p.x + Math.cos(a) * ROCKET_RAIL_FORWARD + Math.cos(railAngle) * ROCKET_RAIL_OFFSET * side, y: p.y + Math.sin(a) * ROCKET_RAIL_FORWARD + Math.sin(railAngle) * ROCKET_RAIL_OFFSET * side, vx: Math.cos(a) * w.launchSpeed, vy: Math.sin(a) * w.launchSpeed, life: w.life, friendly: true, damage: w.damage + (runtime.upgrades.damage || 0) * w.damagePerUpgrade, kind: 'rocket', shot: { kills: 0 }, target, trail: 0, launchAngle: a, launchDelay: ROCKET_IGNITION_DELAY });
     p.rockets--; p.rocketCooldown = w.launchCooldown; sound.play('rocket'); runtime.updateHud();
   }
   function dash() {
@@ -88,7 +88,7 @@ export function createCombat(runtime) {
     g.score += points;
     return points;
   }
-  function hitEnemy(e, damage, source = 'other', origin) {
+  function hitEnemy(e, damage, source = 'other', origin, shot) {
     if (e.health <= 0) return;
     e.health -= damage * armorDamageMultiplier(e, origin); e.hit = .12;
     const ground = !flying(e), cannonWreck = ground && source === 'cannon' && e.health <= 0;
@@ -111,6 +111,8 @@ export function createCombat(runtime) {
       delete e.aaMuzzle; delete e.launchIgnition; delete e.weaponMuzzle; delete e.commanderMuzzle;
       g.kills++; g.combo = g.comboTimer > 0 ? g.combo + 1 : 1; g.comboTimer = 4;
       runtime.recordStatistics('kill', e.specialBoss ? 'commander' : e.type);
+      if (shot) runtime.recordStatistics('mostKillsWithOneShot', ++shot.kills);
+      delete e.incendiaryShot;
       const multiplier = Math.min(5, 1 + Math.floor(g.combo / 3)), points = awardScore(e.points * multiplier);
       float(`+${points}${multiplier > 1 ? ' ×' + multiplier : ''}`, e.x, e.y - 35, '#e0efa6', multiplier > 1);
       const stats = ENEMIES[e.type];
@@ -159,7 +161,7 @@ export function createCombat(runtime) {
   const BOSS_EXPLOSION_LIFE = 1.3;
   function refreshGeometry() { g.geometry = environmentGeometry(environmentFor(g.map), g.world.width, g.world.height, g.map.seed); }
   function buildProps() { refreshGeometry(); g.props = generateProps(environmentFor(g.map), g.world.width, g.world.height, g.map.seed, g.geometry); }
-  function damageProp(prop, damage) {
+  function damageProp(prop, damage, shot) {
     if (prop.destroyed) return;
     const definition = PROP_TYPES[prop.type];
     prop.health -= damage; prop.hitFlash = .12;
@@ -181,11 +183,11 @@ export function createCombat(runtime) {
     if (distance(g.player, prop) < definition.explosionRadius + 17) damagePlayer(definition.explosionDamage);
     if (g.state !== 'playing') return;
     for (const e of g.enemies) if (e.health > 0 && distance(e, prop) < definition.explosionRadius + e.radius) {
-      hitEnemy(e, definition.explosionDamage, 'other');
+      hitEnemy(e, definition.explosionDamage, 'other', undefined, shot);
       if (g.state !== 'playing') return;
     }
     for (const other of g.props) if (!other.destroyed && distance(other, prop) < definition.explosionRadius) {
-      damageProp(other, definition.chainDamage);
+      damageProp(other, definition.chainDamage, shot);
       if (g.state !== 'playing') return;
     }
   }
@@ -239,10 +241,10 @@ export function createCombat(runtime) {
   function detonate(b) {
     explosion(b.x, b.y, 135);
     for (const prop of g.props) if (!prop.destroyed && distance(prop, b) < 135) {
-      damageProp(prop, 4);
+      damageProp(prop, 4, b.shot);
       if (g.state !== 'playing') return;
     }
-    for (const e of g.enemies) { const d = distance(e, b); if (d < 135 + e.radius) hitEnemy(e, b.damage * (1 - clamp(d / 230, 0, .65)), 'rocket', b); }
+    for (const e of g.enemies) { const d = distance(e, b); if (d < 135 + e.radius) hitEnemy(e, b.damage * (1 - clamp(d / 230, 0, .65)), 'rocket', b, b.shot); }
     g.bullets.forEach(other => { if (!other.friendly && distance(other, b) < 135) other.life = 0; });
   }
   function fireEnemy(e) {
@@ -349,9 +351,10 @@ export function createCombat(runtime) {
         e.incendiaryBurnTick += burnDt;
         while (e.incendiaryBurnTick >= 1 - 1e-9 && e.health > 0) {
           e.incendiaryBurnTick = Math.max(0, e.incendiaryBurnTick - 1);
-          hitEnemy(e, POWERUPS.incendiary.burnDamage, 'burn');
+          hitEnemy(e, POWERUPS.incendiary.burnDamage, 'burn', undefined, e.incendiaryShot);
           if (g.state !== 'playing') return;
         }
+        if (e.incendiaryBurnTime === 0) delete e.incendiaryShot;
         if (e.health <= 0) continue;
       }
       const stats = ENEMIES[e.type], a = Math.atan2(p.y - e.y, p.x - e.x), goal = groundGoal(e, p);
@@ -408,14 +411,16 @@ export function createCombat(runtime) {
           b.life = 0;
           if (b.kind === 'rocket') detonate(b);
           else {
-            hitEnemy(target, b.damage, b.kind === 'gun' ? 'cannon' : 'other', { x: target.x - b.vx, y: target.y - b.vy });
+            if (b.kind === 'gun') runtime.recordStatistics('cannonHits');
+            hitEnemy(target, b.damage, b.kind === 'gun' ? 'cannon' : 'other', { x: target.x - b.vx, y: target.y - b.vy }, b.shot);
             if (b.incendiary && target.health > 0) {
               if (!(target.incendiaryBurnTime > 0)) target.incendiaryBurnTick = 0;
               target.incendiaryBurnTime = POWERUPS.incendiary.burnDuration;
+              target.incendiaryShot = b.shot;
             }
           }
         }
-        else if (prop) { b.life = 0; if (b.kind === 'rocket') detonate(b); else damageProp(prop, 1); }
+        else if (prop) { b.life = 0; if (b.kind === 'rocket') detonate(b); else damageProp(prop, 1, b.shot); }
         else if (b.kind === 'rocket' && b.life <= 0) detonate(b);
         if (g.state !== 'playing') return;
       } else if (segmentHitsCircle(ox, oy, b.x, b.y, p.x, p.y, 17)) {

@@ -28,9 +28,9 @@ SESSION_LIFETIME = 86400
 PASSWORD_ITERATIONS = 600_000
 STATISTICS_COUNTS = {
     "sequence", "score", "highestWave", "barrelsDestroyed", "cratesDestroyed",
-    "powerupsCollected", "cannonShots", "rocketsFired", "missilesAvoided",
+    "powerupsCollected", "cannonShots", "cannonHits", "rocketsFired", "missilesAvoided",
     "completedWaves", "damageFreeWaves", "lowHealthWaves", "cannonOnlyWaves",
-    "rocketOnlyWaves", "bestCannonStreak", "bestRocketStreak",
+    "rocketOnlyWaves", "bestCannonStreak", "bestRocketStreak", "mostKillsWithOneShot",
 }
 STATISTICS_AMOUNTS = {"flightTime", "damageTaken", "lowestHealthPercent"}
 STATISTICS_ENEMIES = {
@@ -317,13 +317,20 @@ def get_current_account(event):
     })
 
 
+def _read_run_snapshot(snapshot):
+    data = json.loads(snapshot)
+    data.setdefault("cannonHits", 0)
+    data.setdefault("mostKillsWithOneShot", 0)
+    return data
+
+
 def _get_statistics(event):
     session = _get_session(event)
     if session is None:
         return _response(401, {"error": "Unauthorized"})
     items = _query_items(f"user#{session['user_id']}", "run#")
     return _response(200, {
-        "runs": [json.loads(item["snapshot"]) for item in items],
+        "runs": [_read_run_snapshot(item["snapshot"]) for item in items],
         "badges": _get_badges(session["user_id"]),
     })
 
@@ -407,6 +414,8 @@ def put_statistics(event, run_id):
     if body_id != canonical_id:
         return _response(422, {"error": "Run ID mismatch"})
     data = {**data, "id": canonical_id}
+    data.setdefault("cannonHits", 0)
+    data.setdefault("mostKillsWithOneShot", 0)
     fields = STATISTICS_COUNTS | STATISTICS_AMOUNTS | {
         "id", "difficulty", "finished", "deaths", "kills",
     }
@@ -431,6 +440,10 @@ def put_statistics(event, run_id):
         for key, value in kills.items()
     ):
         return _response(422, {"error": "Invalid kills by enemy type"})
+    if data["cannonHits"] > data["cannonShots"]:
+        return _response(422, {"error": "cannonHits exceeds cannonShots"})
+    if data["mostKillsWithOneShot"] > sum(kills.values()):
+        return _response(422, {"error": "mostKillsWithOneShot exceeds total kills"})
     for key in (
         "damageFreeWaves", "lowHealthWaves", "cannonOnlyWaves", "rocketOnlyWaves",
         "bestCannonStreak", "bestRocketStreak",
@@ -444,7 +457,7 @@ def put_statistics(event, run_id):
     for _ in range(3):
         previous = table.get_item(Key=key, ConsistentRead=True).get("Item")
         if previous:
-            previous_data = json.loads(previous["snapshot"])
+            previous_data = _read_run_snapshot(previous["snapshot"])
             if previous["sequence"] == data["sequence"] and previous_data != data:
                 return _response(409, {"error": "Conflicting snapshot sequence"})
             if previous["sequence"] >= data["sequence"]:
