@@ -24,7 +24,7 @@ function nextWave(){
   announce(t(boss?'wave.bossTag':'wave.enemyTag'),t(boss?'wave.bossTitle':'wave.title',{wave:pad(g.wave,2)}),`${renderer.mapLabel} · ${t(boss?'wave.bossNote':g.wave===1?'wave.firstNote':'wave.note')}`,3.2);
   sound.play(boss?'alert':'wave');
   if(boss)runtime.spawnEnemy('boss');
-  sound.setMusicScene(boss?'boss':'waves',g.map.tiles?.biome??g.map.layout);
+  sound.setMusicScene(boss?'boss':'waves',g.map.tiles?.biome??g.map.layout,g.wave);
 }
 function updateWaveSpawns(dt){
   if(g.spawnRemaining<=0)return;

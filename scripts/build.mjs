@@ -19,18 +19,33 @@ if (!musicTracks || typeof musicTracks !== 'object' || Array.isArray(musicTracks
   Object.keys(musicTracks).some(key => !['menu', 'waves', 'boss', 'biomes'].includes(key)) ||
   Object.keys(musicTracks.biomes).some(biome => !Object.hasOwn(BIOMES, biome)))
   throw new Error('Invalid music track configuration');
-const musicPaths = ['menu', 'waves', 'boss'].map(scene => [scene, musicTracks[scene]]);
-for (const biome of Object.keys(BIOMES)) {
-  if (!Object.hasOwn(musicTracks.biomes, biome)) throw new Error(`Missing music configuration for biome: ${biome}`);
-  if (musicTracks.biomes[biome] !== null) musicPaths.push([biome, musicTracks.biomes[biome]]);
-}
-for (const [name, path] of musicPaths) {
+async function musicPathAvailable(name, path, optional = false) {
   if (typeof path !== 'string' || !path.trim() || path !== path.trim() || /[\\:?#]/.test(path) ||
     path.split('/').some(part => !part || part === '.' || part === '..'))
     throw new Error(`Invalid music path for ${name}`);
-  if (!(await stat(new URL(path, root))).isFile()) throw new Error(`Music path is not a file: ${path}`);
+  try {
+    if (!(await stat(new URL(path, root))).isFile()) throw new Error(`Music path is not a file: ${path}`);
+  } catch (error) {
+    if (!optional || error.code !== 'ENOENT') throw error;
+    console.warn(`Skipping missing biome music: ${path}`);
+    return false;
+  }
+  return true;
 }
-await writeFile(new URL('audio/music/track-data.js', root), `// Generated from audio/music/tracks.json by scripts/build.mjs. Do not edit.\nexport const MUSIC_TRACKS = ${JSON.stringify(musicTracks, null, 2)};\n`);
+for (const scene of ['menu', 'waves', 'boss']) await musicPathAvailable(scene, musicTracks[scene]);
+const availableMusicTracks = { ...musicTracks, biomes: {} };
+for (const biome of Object.keys(BIOMES)) {
+  if (!Object.hasOwn(musicTracks.biomes, biome)) throw new Error(`Missing music configuration for biome: ${biome}`);
+  const configured = musicTracks.biomes[biome];
+  if (configured === null) { availableMusicTracks.biomes[biome] = []; continue; }
+  const paths = Array.isArray(configured) ? configured : [configured];
+  if (!paths.length || paths.length > 3) throw new Error(`Expected one to three music tracks for ${biome}`);
+  availableMusicTracks.biomes[biome] = [];
+  for (const path of paths) {
+    if (await musicPathAvailable(biome, path, true)) availableMusicTracks.biomes[biome].push(path);
+  }
+}
+await writeFile(new URL('audio/music/track-data.js', root), `// Generated from audio/music/tracks.json by scripts/build.mjs. Do not edit.\nexport const MUSIC_TRACKS = ${JSON.stringify(availableMusicTracks, null, 2)};\n`);
 const badgeMapping = JSON.parse(await readFile(new URL('assets/badges/badge_mapping.json', root), 'utf8'));
 const badgeRules = JSON.parse(await readFile(new URL('server/badge-rules.json', root), 'utf8'));
 const lambdaSource = await readFile(new URL('server/lambda.py', root), 'utf8');

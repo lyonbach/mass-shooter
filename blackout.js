@@ -3,8 +3,8 @@
 'use strict';
 // version-data.js
 // Generated from package.json and Git by scripts/build.mjs. Do not edit.
-const GAME_VERSION = "0.4.3";
-const GAME_REVISION = "c2d7a13";
+const GAME_VERSION = "0.4.5";
+const GAME_REVISION = "3ec613f";
 
 // enemy-data.js
 // Generated from enemies.csv by scripts/build.mjs. Do not edit.
@@ -4410,9 +4410,15 @@ const MUSIC_TRACKS = {
   "waves": "audio/music/Blackout Protocol - Enemy Waves.mp3",
   "boss": "audio/music/Blackout Protocol - Goliath On The Run.mp3",
   "biomes": {
-    "desert": "audio/music/Desert Front.mp3",
-    "valley": null,
-    "canyon": null
+    "desert": [
+      "audio/music/Desert Front.mp3"
+    ],
+    "valley": [
+      "audio/music/Blackout Protocol - Enemy Waves.mp3"
+    ],
+    "canyon": [
+      "audio/music/Blackout Protocol - Enemy Waves.mp3"
+    ]
   }
 };
 
@@ -4422,7 +4428,8 @@ const MUSIC_TRACKS = {
 class MusicPlayer {
     constructor(engine, { AudioClass = globalThis.Audio } = {}) {
         this.engine = engine; this.AudioClass = AudioClass;
-        this.scene = 'menu'; this.biome = null; this.current = null; this.tracks = new Map();
+        this.scene = 'menu'; this.biome = null; this.wave = 1; this.current = null; this.tracks = new Map();
+        this.failedPaths = new Set();
         this.timers = new Set(); this.disposed = false;
     }
     fadeOut(track) {
@@ -4435,11 +4442,17 @@ class MusicPlayer {
         this.timers.add(timer);
     }
     get path() {
-        return this.scene === 'waves' ? MUSIC_TRACKS.biomes[this.biome] ?? MUSIC_TRACKS.waves : MUSIC_TRACKS[this.scene];
+        let paths;
+        if (this.scene === 'waves') {
+            const playlist = (MUSIC_TRACKS.biomes[this.biome] ?? []).filter(path => !this.failedPaths.has(path));
+            const index = playlist.length ? Math.floor((this.wave - 1) / 5) % playlist.length : 0;
+            paths = [...playlist.slice(index), ...playlist.slice(0, index), MUSIC_TRACKS.waves];
+        } else paths = [MUSIC_TRACKS[this.scene]];
+        return paths.find(path => path && !this.failedPaths.has(path)) ?? null;
     }
-    setScene(scene, biome = this.biome) {
+    setScene(scene, biome = this.biome, wave = this.wave) {
         const previousPath = this.path;
-        this.scene = scene; this.biome = biome;
+        this.scene = scene; this.biome = biome; this.wave = wave;
         if (this.path === previousPath) {
             if (this.current) this.current.scene = scene;
             return;
@@ -4448,10 +4461,24 @@ class MusicPlayer {
         this.current = null;
         this.play();
     }
+    fail(track, path, error) {
+        if (this.disposed || this.failedPaths.has(path)) return;
+        this.failedPaths.add(path);
+        if (track) { track.status = 'failed'; track.attempt++; track.audio.pause(); }
+        console.warn(`Could not play music ${path}; trying another track or synthesized music.`, error);
+        if (!this.current || this.current === track) {
+            this.current = null;
+            this.play();
+        }
+    }
     play() {
         const ctx = this.engine.ctx, path = this.path;
         if (!ctx || this.disposed || !this.AudioClass || !path) return;
         if (this.current?.path === path) return;
+        if (this.current) {
+            this.fadeOut(this.current);
+            this.current = null;
+        }
         let track = this.tracks.get(path);
         if (track?.status === 'failed') return;
         try {
@@ -4465,6 +4492,7 @@ class MusicPlayer {
                 gain.gain.value = 0; source.connect(gain); gain.connect(this.engine.bus('music'));
                 track = { audio, source, gain, path, scene: this.scene, status: 'loading', attempt: 0 };
                 this.tracks.set(path, track);
+                audio.onerror = () => this.fail(track, path, audio.error);
             }
             track.scene = this.scene;
             this.current = track;
@@ -4477,15 +4505,17 @@ class MusicPlayer {
                 track.gain.gain.setTargetAtTime(1, ctx.currentTime, 0.35);
             }).catch(error => {
                 if (this.disposed || attempt !== track.attempt) return;
-                track.status = error?.name === 'AbortError' ? 'ready' : 'failed';
-                if (this.current === track) this.current = null;
-                track.audio.pause();
-                if (track.status === 'failed') console.warn(`Could not play music ${track.path}; using synthesized music.`, error);
+                if (error?.name === 'AbortError' || error?.name === 'NotAllowedError') {
+                    track.status = 'ready';
+                    if (this.current === track) this.current = null;
+                    track.audio.pause();
+                    if (error.name === 'NotAllowedError') console.warn('Music playback needs user interaction.', error);
+                    return;
+                }
+                this.fail(track, path, error);
             });
         } catch (error) {
-            if (track) { track.status = 'failed'; track.audio.pause(); }
-            this.current = null;
-            console.warn(`Could not load music ${path}; using synthesized music.`, error);
+            this.fail(track, path, error);
         }
     }
     dispose() {
@@ -4493,6 +4523,7 @@ class MusicPlayer {
         for (const timer of this.timers) clearTimeout(timer);
         this.timers.clear();
         for (const track of this.tracks.values()) {
+            track.audio.onerror = null;
             track.audio.pause(); track.source.disconnect(); track.gain.disconnect();
         }
         this.tracks.clear(); this.current = null;
@@ -4522,6 +4553,7 @@ class SoundEngine {
         this.active = false;
         this.musicScene = 'menu';
         this.musicBiome = null;
+        this.musicWave = 1;
     }
     get ctx() { return this.engine.ctx; }
     get musicTrack() { return this.musicPlayer.current; }
@@ -4550,11 +4582,11 @@ class SoundEngine {
         if (this.active && !this.settings.muted) this.rotor.start();
         else this.rotor.stop();
     }
-    setMusicScene(scene, biome = this.musicBiome) {
-        if (scene === this.musicScene && biome === this.musicBiome) return;
+    setMusicScene(scene, biome = this.musicBiome, wave = this.musicWave) {
+        if (scene === this.musicScene && biome === this.musicBiome && wave === this.musicWave) return;
         if (scene !== this.musicScene) this.score.setScene(scene);
-        this.musicScene = scene; this.musicBiome = biome;
-        this.musicPlayer.setScene(scene, biome);
+        this.musicScene = scene; this.musicBiome = biome; this.musicWave = wave;
+        this.musicPlayer.setScene(scene, biome, wave);
     }
     play(name, panOrOptions = 0, gain = 1) {
         if (this.settings.muted) return null;
@@ -7033,7 +7065,7 @@ function createState(){
       const best=read(mode==='missions'?'blackout.missions.best':'blackout.best',0);
       g.best=typeof best==='number'&&Number.isFinite(best)?Math.max(0,best):0;
       if(mode==='missions')g.missionSeed=Math.floor(Math.random()*4294967296);
-      g.player=newPlayer();runtime.upgrades=g.testRange?{...g.testRange.upgrades}:{};applyStartingUpgrades();for(const key of ['enemies','bullets','particles','pickups','explosions','deathBursts','warnings','floaters','decals','props','treadMarks','wreckSmoke'])g[key]=[];g.time=0;g.wave=0;g.score=0;g.kills=0;g.combo=0;g.comboTimer=0;g.shake=0;g.waveWait=-1;g.specialBossPending=false;g.bossDefeated=false;pointer.x=g.player.x;pointer.y=g.player.y-150;pointer.screenX=null;pointer.screenY=null;runtime.updateCamera(0,true);runtime.startStatisticsRun();setState('playing');if(g.testRange){g.wave=1;g.plan=wavePlan(1,settings.difficulty);g.spawnRemaining=0;g.spawnTimer=0;g.map=mapForWave(1);renderer.setMap(g.map);runtime.buildProps();renderer.mapLabel=t(`map.${g.map.layout}`);$('sector-name').textContent=renderer.mapLabel;$('wave').innerHTML='TEST RANGE';sound.setMusicScene('waves',g.map.tiles?.biome??g.map.layout);}else runtime.nextWave();runtime.updateHud();canvas.focus({preventScroll:true});
+      g.player=newPlayer();runtime.upgrades=g.testRange?{...g.testRange.upgrades}:{};applyStartingUpgrades();for(const key of ['enemies','bullets','particles','pickups','explosions','deathBursts','warnings','floaters','decals','props','treadMarks','wreckSmoke'])g[key]=[];g.time=0;g.wave=0;g.score=0;g.kills=0;g.combo=0;g.comboTimer=0;g.shake=0;g.waveWait=-1;g.specialBossPending=false;g.bossDefeated=false;pointer.x=g.player.x;pointer.y=g.player.y-150;pointer.screenX=null;pointer.screenY=null;runtime.updateCamera(0,true);runtime.startStatisticsRun();setState('playing');if(g.testRange){g.wave=1;g.plan=wavePlan(1,settings.difficulty);g.spawnRemaining=0;g.spawnTimer=0;g.map=mapForWave(1);renderer.setMap(g.map);runtime.buildProps();renderer.mapLabel=t(`map.${g.map.layout}`);$('sector-name').textContent=renderer.mapLabel;$('wave').innerHTML='TEST RANGE';sound.setMusicScene('waves',g.map.tiles?.biome??g.map.layout,g.wave);}else runtime.nextWave();runtime.updateHud();canvas.focus({preventScroll:true});
     }finally{runtime.starting=false;}
   }
   function applyLanguage(){setLocale(settings.language);document.documentElement.lang=settings.language;document.querySelectorAll('[data-i18n]').forEach(element=>{element.innerHTML=t(element.dataset.i18n);});document.querySelectorAll('[data-i18n-aria]').forEach(element=>element.setAttribute('aria-label',t(element.dataset.i18nAria)));document.querySelectorAll('[data-difficulty]').forEach(button=>{button.textContent=t(`difficulty.${button.dataset.difficulty}`);});$('language').value=settings.language;$('language').setAttribute('aria-label',t('nav.language'));$('settings-open').setAttribute('aria-label',t('settings.label'));$('settings-open').title=t('settings.label');$('fullscreen').setAttribute('aria-label',t('settings.fullscreen'));$('fullscreen').title=t('settings.fullscreen');$('fullscreen-exit').textContent=t('frame.exit');$('sound-toggle').title=`${t(settings.muted?'nav.soundOn':'nav.soundOff')} (M)`;renderer.mapLabel=g.mission?.name??t(g.mode==='missions'?'sortie.bridge':`map.${g.map.layout}`);$('sector-name').textContent=renderer.mapLabel;updateStateText();runtime.updateSettingsUI();runtime.updateHud();}
@@ -7295,7 +7327,7 @@ function nextWave(){
   announce(t(boss?'wave.bossTag':'wave.enemyTag'),t(boss?'wave.bossTitle':'wave.title',{wave:pad(g.wave,2)}),`${renderer.mapLabel} · ${t(boss?'wave.bossNote':g.wave===1?'wave.firstNote':'wave.note')}`,3.2);
   sound.play(boss?'alert':'wave');
   if(boss)runtime.spawnEnemy('boss');
-  sound.setMusicScene(boss?'boss':'waves',g.map.tiles?.biome??g.map.layout);
+  sound.setMusicScene(boss?'boss':'waves',g.map.tiles?.biome??g.map.layout,g.wave);
 }
 function updateWaveSpawns(dt){
   if(g.spawnRemaining<=0)return;
@@ -7411,7 +7443,7 @@ function createMissions(runtime) {
     $('sector-name').textContent = renderer.mapLabel;
     runtime.startStatisticsWave();
     runtime.announce(t('sortie.label'), g.mission.name ?? t('sortie.title', { number: pad(number, 2) }), t('sortie.brief', { seconds: blueprint.objectives[1].seconds }), 4);
-    sound.play('wave'); sound.setMusicScene('waves',map.tiles?.biome??map.layout);
+    sound.play('wave'); sound.setMusicScene('waves',map.tiles?.biome??map.layout,g.wave);
   }
 
   function missionSpawnPoint(radius) {

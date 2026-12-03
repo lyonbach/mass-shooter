@@ -4,8 +4,14 @@ export const MUSIC_TRACKS = {
   "waves": "audio/music/Blackout Protocol - Enemy Waves.mp3",
   "boss": "audio/music/Blackout Protocol - Goliath On The Run.mp3",
   "biomes": {
-    "desert": "audio/music/Desert Front.mp3",
-    "valley": null,
-    "canyon": null
+    "desert": [
+      "audio/music/Desert Front.mp3"
+    ],
+    "valley": [
+      "audio/music/Blackout Protocol - Enemy Waves.mp3"
+    ],
+    "canyon": [
+      "audio/music/Blackout Protocol - Enemy Waves.mp3"
+    ]
   }
 };

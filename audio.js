@@ -10,6 +10,7 @@ export class SoundEngine {
         this.active = false;
         this.musicScene = 'menu';
         this.musicBiome = null;
+        this.musicWave = 1;
     }
     get ctx() { return this.engine.ctx; }
     get musicTrack() { return this.musicPlayer.current; }
@@ -38,11 +39,11 @@ export class SoundEngine {
         if (this.active && !this.settings.muted) this.rotor.start();
         else this.rotor.stop();
     }
-    setMusicScene(scene, biome = this.musicBiome) {
-        if (scene === this.musicScene && biome === this.musicBiome) return;
+    setMusicScene(scene, biome = this.musicBiome, wave = this.musicWave) {
+        if (scene === this.musicScene && biome === this.musicBiome && wave === this.musicWave) return;
         if (scene !== this.musicScene) this.score.setScene(scene);
-        this.musicScene = scene; this.musicBiome = biome;
-        this.musicPlayer.setScene(scene, biome);
+        this.musicScene = scene; this.musicBiome = biome; this.musicWave = wave;
+        this.musicPlayer.setScene(scene, biome, wave);
     }
     play(name, panOrOptions = 0, gain = 1) {
         if (this.settings.muted) return null;

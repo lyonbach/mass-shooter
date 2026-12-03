@@ -49,7 +49,7 @@ export function createMissions(runtime) {
     $('sector-name').textContent = renderer.mapLabel;
     runtime.startStatisticsWave();
     runtime.announce(t('sortie.label'), g.mission.name ?? t('sortie.title', { number: pad(number, 2) }), t('sortie.brief', { seconds: blueprint.objectives[1].seconds }), 4);
-    sound.play('wave'); sound.setMusicScene('waves',map.tiles?.biome??map.layout);
+    sound.play('wave'); sound.setMusicScene('waves',map.tiles?.biome??map.layout,g.wave);
   }
 
   function missionSpawnPoint(radius) {
