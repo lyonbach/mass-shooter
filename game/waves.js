@@ -1,4 +1,4 @@
-import { TAU, enemyType, mapForWave, wavePlan, MAPS, ENEMIES, COMMANDER } from '../core.js';
+import { TAU, enemyType, mapForWave, wavePlan, MAPS, ENEMIES, COMMANDER, JETS } from '../core.js';
 import { SCREEN_SMOKE_CHANCE } from './constants.js';
 import { createVehicle } from './vehicles.js';
 import { createGun } from './guns.js';
@@ -45,23 +45,26 @@ function spawnEnemy(forced,entrySide){
   const reinforcement=g.mode==='operation'&&!g.testRange&&!forced;
   let type=specialBoss?'boss':forced||(g.mission?.spawnTypes?g.mission.spawnTypes[g.spawnIndex]:enemyType(g.wave,g.spawnIndex));
   if(reinforcement&&['aa','artillery'].includes(type)&&g.enemies.filter(enemy=>enemy.health>0&&enemy.type===type).length>=2)type='tank';
+  if(reinforcement&&JETS[type]&&g.enemies.filter(enemy=>enemy.health>0&&enemy.type===type).length>=JETS[type].maxActive)type='tank';
   const stats=ENEMIES[type],health=(stats.health+stats.healthPerWave*g.wave)*g.plan.health;
   const p=g.player,left=g.testRange?0:g.camera.x,top=g.testRange?0:g.camera.y;
   const width=g.testRange?g.world.width:g.viewport.width/g.camera.zoom,height=g.testRange?g.world.height:g.viewport.height/g.camera.zoom;let x,y;
-  if(g.mission){
+  if(g.mission&&!JETS[type]){
     const point=runtime.missionSpawnPoint(specialBoss?COMMANDER.radius:stats.radius);
     if(!point)return null;
     ({x,y}=point);
   }else{
   const bounds=enemySpawnBounds(specialBoss?COMMANDER.radius:stats.radius);
+  if(JETS[type]){bounds.left-=500;bounds.right+=500;bounds.top-=500;bounds.bottom+=500;}
+  const random=g.mission?.random??Math.random;
   // Spawn just beyond the camera rather than at distant map edges to keep wave pacing.
   let valid=false;
   for(let attempt=0;attempt<32;attempt++){
-    const side=entrySide===undefined?Math.floor(Math.random()*4):(entrySide+Math.floor(attempt/8))%4;
-    x=side===0?bounds.left:side===1?bounds.right:left+60+Math.random()*Math.max(0,width-120);
-    y=side===2?bounds.top:side===3?bounds.bottom:top+110+Math.random()*Math.max(0,height-170);
-    if(Math.hypot(x-p.x,y-p.y)>(g.testRange?.distance??300)&&!g.geometry?.inWater(x,y,30)&&!g.geometry?.inBuilding(x,y,(specialBoss?COMMANDER.radius:stats.radius)+22)&&
-      (!reinforcement||(x>stats.radius+24&&x<g.world.width-stats.radius-24&&y>stats.radius+24&&y<g.world.height-stats.radius-24&&
+    const side=entrySide===undefined?Math.floor(random()*4):(entrySide+Math.floor(attempt/8))%4;
+    x=side===0?bounds.left:side===1?bounds.right:left+60+random()*Math.max(0,width-120);
+    y=side===2?bounds.top:side===3?bounds.bottom:top+110+random()*Math.max(0,height-170);
+    if(Math.hypot(x-p.x,y-p.y)>(g.testRange?.distance??300)&&(JETS[type]||(!g.geometry?.inWater(x,y,30)&&!g.geometry?.inBuilding(x,y,(specialBoss?COMMANDER.radius:stats.radius)+22)))&&
+      (!reinforcement||((JETS[type]||(x>stats.radius+24&&x<g.world.width-stats.radius-24&&y>stats.radius+24&&y<g.world.height-stats.radius-24))&&
         !g.enemies.some(enemy=>enemy.health>0&&Math.hypot(x-enemy.x,y-enemy.y)<stats.radius+enemy.radius+24)))){
       valid=true;break;
     }
@@ -72,6 +75,7 @@ function spawnEnemy(forced,entrySide){
     g.map={...g.map,environment:{...g.map.environment,time:'night'}};renderer.setMap(g.map);
   }
   const enemy={x,y,type,health,maxHealth:health,speed:(stats.speed+Math.min(g.wave*stats.speedPerWave,stats.speedWaveCap))*stats.speedMultiplier,points:stats.points,radius:stats.radius,angle:Math.atan2(p.y-y,p.x-x),turret:0,cooldown:stats.initialCooldown+Math.random()*stats.initialRandom,charge:0,hit:0,seed:Math.random()*TAU};
+  if(JETS[type])enemy.jetPassLimit=Math.max(1,Math.floor(g.wave/5));
   if(specialBoss){
     enemy.specialBoss=true;enemy.health*=COMMANDER.healthMultiplier;enemy.maxHealth=enemy.health;
     enemy.speed=COMMANDER.speed;enemy.radius=COMMANDER.radius;enemy.points*=COMMANDER.healthMultiplier;

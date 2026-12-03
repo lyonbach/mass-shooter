@@ -2,7 +2,7 @@ import { seededRandom } from '../core.js';
 
 export const MISSION_BLUEPRINT_VERSION = 3;
 export const MISSION_GRID = { columns: 64, rows: 64, tileSize: 400 };
-export const MISSION_ENEMY_TYPES = ['tank', 'drone', 'artillery', 'kamikaze', 'aa', 'rocketSemi'];
+export const MISSION_ENEMY_TYPES = ['tank', 'drone', 'artillery', 'kamikaze', 'aa', 'rocketSemi', 'a10', 'f16'];
 export const MISSION_MAX_DEFENDERS = 2000;
 export const MISSION_EDITOR_DRAFT_KEY = 'blackout.editor.draft';
 export const MISSION_EDITOR_PLAY_KEY = 'blackout.editor.play';
@@ -53,9 +53,10 @@ export function validateMissionBlueprint(value) {
       Object.keys(value.enemyCounts).some(type => !MISSION_ENEMY_TYPES.includes(type)))
       throw new MissionBlueprintError(`Enemy counts may include only: ${MISSION_ENEMY_TYPES.join(', ')}.`);
     if (value.defenders !== null) throw new MissionBlueprintError('Use either per-type enemy counts or an automatic defender total, not both.');
-    enemyCounts = Object.fromEntries(MISSION_ENEMY_TYPES.map(type => [
-      type, missionInteger(value.enemyCounts[type], 0, MISSION_MAX_DEFENDERS, `${type} count`)
-    ]));
+    enemyCounts = Object.fromEntries(MISSION_ENEMY_TYPES.map(type => {
+      const count = Object.hasOwn(value.enemyCounts, type) ? value.enemyCounts[type] : ['a10', 'f16'].includes(type) ? 0 : undefined;
+      return [type, missionInteger(count, 0, MISSION_MAX_DEFENDERS, `${type} count`)];
+    }));
     missionInteger(Object.values(enemyCounts).reduce((total, count) => total + count, 0), 0, MISSION_MAX_DEFENDERS, 'Total defender count');
   }
   const objectives = value.objectives;

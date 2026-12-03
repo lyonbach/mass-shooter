@@ -40,12 +40,14 @@ export class Minigun extends LoopingSound {
         this.motor = motor; this.fireGain = fireGain; this.snapGain = snapGain; this.output = voice.output;
     }
 
-    update({ spin = 0, firing = false } = {}) {
+    update({ spin = 0, firing = false, pan = 0, gain = 1 } = {}) {
         if (spin <= 0) { this.stop(); return; }
-        if (!this.start()) return;
+        const voice = this.start();
+        if (!voice) return;
         const at = this.engine.ctx.currentTime;
         this.motor.frequency.setTargetAtTime(this.n('motorHz') * (.3 + spin * .7), at, .025);
-        this.output.gain.setTargetAtTime(this.outputGain * spin, at, .02);
+        this.output.gain.setTargetAtTime(this.outputGain * spin * gain, at, .02);
+        voice.panner?.pan.setTargetAtTime(pan, at, .02);
         this.fireGain.gain.setTargetAtTime(firing ? this.n('fireGain') : 0, at, .008);
         this.snapGain.gain.setTargetAtTime(firing ? this.n('snapGain') : 0, at, .008);
     }

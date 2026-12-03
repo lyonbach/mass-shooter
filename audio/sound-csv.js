@@ -18,7 +18,8 @@ export const SOUND_PARAMETERS = {
     missileAlert: 'toneGain', pickup: 'noteGain', upgrade: 'noteGain',
     wave: 'noteGain', ui: 'toneGain',
     rotor: 'bladePulseHz bladeAirHz noiseCutoff bodyGain pulseGain airQ airGain airPulseGain motorHz motorGain',
-    minigun: 'motorHz motorGain fireCutoff fireHz fireGain snapHz snapDuration snapGain'
+    minigun: 'motorHz motorGain fireCutoff fireHz fireGain snapHz snapDuration snapGain',
+    jet: 'bodyCutoff bodyGain airHz airQ airGain rumbleHz rumbleGain turbineHz turbineGain'
 };
 
 export function validateParameter(name, { value, spread, unit }, effect) {

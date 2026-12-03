@@ -2,7 +2,7 @@ import { environmentFor, environmentGeometry, generateProps, PROP_TYPES } from '
 import { TAU, clamp, distance, turn, segmentHitsCircle, armorDamageMultiplier, ENEMIES, WEAPONS, COMMANDER, ROCKET_IGNITION_DELAY } from '../core.js';
 import { FLARE_RANGE, FLARE_COOLDOWN, FLARE_DEFLECTION_CHANCE, MISSILE_ALARM_INTERVAL, PLAYER_ACCELERATION, PLAYER_BANK_RESPONSE, PLAYER_DECELERATION, PLAYER_TOUCH_TURN_RATE, PLAYER_TURN_RATE, PLAYER_CANNON_TURN_RATE, ROCKET_RAIL_FORWARD, ROCKET_RAIL_OFFSET, ROCKET_NOZZLE_OFFSET, ROCKET_TRAIL_SPACING, ROCKET_TRAIL_LOW_SPACING, ROCKET_TRAIL_STEP_LIMIT, WRECK_SMOKE_TIME, WRECK_FIRE_TIME, WRECK_STOP_SPEED } from './constants.js';
 import { MUZZLE_FUME_OFFSET, HELICOPTER_FUME_INTERVAL, HELICOPTER_FUME_OFFSET, WEAPON_MUZZLE_TIME } from './constants.js';
-import { ENEMY_FIRE_MARGIN } from './constants.js';
+import { ENEMY_FIRE_MARGIN, JET_FLARES } from './constants.js';
 import { POWERUPS, POWERUP_DROPS } from './powerups.js';
 export { updateDroneVisual } from './vehicles.js';
 export function createCombat(runtime) {
@@ -92,7 +92,7 @@ export function createCombat(runtime) {
     return points;
   }
   function hitEnemy(e, damage, source = 'other', origin, shot) {
-    if (e.health <= 0) return;
+    if (e.health <= 0 || e.escaped) return;
     e.health -= damage * armorDamageMultiplier(e, origin); e.hit = .12;
     const ground = !flying(e), cannonWreck = ground && source === 'cannon' && e.health <= 0;
     if (!cannonWreck) burst(e.x, e.y, '#ebd99c', 4, .5);
@@ -119,7 +119,8 @@ export function createCombat(runtime) {
       const multiplier = Math.min(5, 1 + Math.floor(g.combo / 3)), points = awardScore(e.points * multiplier);
       float(`+${points}${multiplier > 1 ? ' ×' + multiplier : ''}`, e.x, e.y - 35, '#e0efa6', multiplier > 1);
       const stats = ENEMIES[e.type];
-      if (cannonWreck && !e.specialBoss) runtime.destructionSound(e.x, e.y);
+      if (e.movingVehicle.jet) runtime.startJetCrash(e);
+      else if (cannonWreck && !e.specialBoss) runtime.destructionSound(e.x, e.y);
       else explosion(e.x, e.y, stats.deathExplosion, e.specialBoss ? BOSS_EXPLOSION_LIFE * 2 : e.type === 'boss' ? BOSS_EXPLOSION_LIFE : undefined);
       if (e.specialBoss) {
         const largeBursts = new Set([2 + Math.floor(Math.random() * 3), 7 + Math.floor(Math.random() * 3), 12 + Math.floor(Math.random() * 3)]);
@@ -144,7 +145,7 @@ export function createCombat(runtime) {
         const smoke = { x: e.x, y: e.y, life: WRECK_SMOKE_TIME, timer: 0, wreck };
         g.wreckSmoke.push(smoke); runtime.emitWreckSmoke(smoke);
       }
-      runtime.dropPowerup(e, e.type === 'boss' ? POWERUP_DROPS.boss : POWERUP_DROPS.enemy);
+      if (!e.movingVehicle.jet) runtime.dropPowerup(e, e.type === 'boss' ? POWERUP_DROPS.boss : POWERUP_DROPS.enemy);
     } else sound.play('hit', { position: { x: e.x, y: e.y } });
   }
   function damagePlayer(amount, source = 'other') {
@@ -281,6 +282,31 @@ export function createCombat(runtime) {
     sound.play('flare'); runtime.updateHud();
     return true;
   }
+  function updateJetFlares(e, dt) {
+    if (e.type !== 'f16') return;
+    e.jetFlareCooldown = Math.max(0, (e.jetFlareCooldown || 0) - dt);
+    e.jetFlareTimer = Math.max(0, (e.jetFlareTimer || 0) - dt);
+    const incoming = g.bullets.filter(b => b.friendly && b.kind === 'rocket' && !b.unguided && !b.decoyed
+      && b.life > 0 && b.target === e && distance(b, e) < JET_FLARES.range);
+    if (!e.jetFlareRemaining && !e.jetFlareCooldown && incoming.length) {
+      e.jetFlareRemaining = JET_FLARES.count; e.jetFlareCooldown = JET_FLARES.cooldown; e.jetFlareTimer = 0;
+    }
+    if (!e.jetFlareRemaining || e.jetFlareTimer > 0) return;
+    const side = e.jetFlareRemaining % 2 ? 1 : -1, angle = e.angle + Math.PI + side * .65;
+    const point = { x: e.x - Math.cos(e.angle) * 32 - Math.sin(e.angle) * side * 12,
+      y: e.y - Math.sin(e.angle) * 32 + Math.cos(e.angle) * side * 12 };
+    if (g.particles.length < 650) g.particles.push({ ...point, vx: e.vx * .35 + Math.cos(angle) * 260,
+      vy: e.vy * .35 + Math.sin(angle) * 260, life: JET_FLARES.life, maxLife: JET_FLARES.life,
+      color: '#ffc866', size: 5, flare: true, flarePhase: e.seed + side, flareWobble: 45 });
+    const missile = incoming[0];
+    if (missile && Math.random() < JET_FLARES.chance) {
+      missile.decoyed = true; missile.decoyTimer = JET_FLARES.life;
+      missile.decoyX = point.x + Math.cos(angle) * 100; missile.decoyY = point.y + Math.sin(angle) * 100;
+      missile.target = null;
+    }
+    e.jetFlareRemaining--; e.jetFlareTimer = JET_FLARES.interval;
+    sound.play('flare', positionalAudio(e));
+  }
   function rocketTrail(b, ox, oy, oldAngle) {
     const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
     const spacing = settings.effects && !reduced ? ROCKET_TRAIL_SPACING : ROCKET_TRAIL_LOW_SPACING;
@@ -366,7 +392,7 @@ export function createCombat(runtime) {
     sound.updateMinigun?.(p.minigunSpin, p.minigunFiring);
     if (p.rockets < p.maxRockets) { p.rocketTimer += dt; const delay = rocketRecharge(); if (p.rocketTimer >= delay) { p.rockets++; p.rocketTimer = 0; } } else p.rocketTimer = 0;
     if (g.testRange) {
-      if (g.enemies.length < g.testRange.maxActive) { g.spawnTimer -= dt; if (g.spawnTimer <= 0) { runtime.spawnEnemy(g.testRange.enemy); g.spawnTimer = g.testRange.interval; } }
+      if (g.enemies.filter(e => e.health > 0 && !e.escaped).length < g.testRange.maxActive) { g.spawnTimer -= dt; if (g.spawnTimer <= 0) { runtime.spawnEnemy(g.testRange.enemy); g.spawnTimer = g.testRange.interval; } }
     } else if (g.mode === 'operation') runtime.updateWaveSpawns(dt);
     else if (g.spawnRemaining > 0) { g.spawnTimer -= dt; if (g.spawnTimer <= 0) { if (runtime.spawnEnemy()) g.spawnRemaining--; g.spawnTimer = g.plan.interval; } }
     const field = g.testRange ? { left: 0, top: 60, right: W, bottom: H } : { left: g.camera.x, top: g.camera.y + 60, right: g.camera.x + g.viewport.width / g.camera.zoom, bottom: g.camera.y + g.viewport.height / g.camera.zoom };
@@ -374,6 +400,8 @@ export function createCombat(runtime) {
       left: Math.max(0, field.left - ENEMY_FIRE_MARGIN), top: Math.max(0, field.top - ENEMY_FIRE_MARGIN),
       right: Math.min(W, field.right + ENEMY_FIRE_MARGIN), bottom: Math.min(H, field.bottom + ENEMY_FIRE_MARGIN)
     };
+    const jetFiringField = { left: field.left - ENEMY_FIRE_MARGIN, top: field.top - ENEMY_FIRE_MARGIN,
+      right: field.right + ENEMY_FIRE_MARGIN, bottom: field.bottom + ENEMY_FIRE_MARGIN };
     for (const e of g.enemies) {
       if (e.health <= 0) continue; e.hit = Math.max(0, e.hit - dt);
       if (e.incendiaryBurnTime > 0) {
@@ -390,16 +418,21 @@ export function createCombat(runtime) {
       }
       const stats = ENEMIES[e.type], a = Math.atan2(p.y - e.y, p.x - e.x), goal = groundGoal(e, p);
       const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      e.previousX = e.x; e.previousY = e.y;
       e.movingVehicle.move(e, { target: p, goal, enemies: g.enemies, time: g.time, dt, resolveMove: groundMove, world: g.world, field, firingField, treadMarks: g.treadMarks, reduced });
+      if (e.escaped) continue;
+      updateJetFlares(e, dt);
       if (e.gun) e.gun.update(e, a, dt);
       else {
         e.turret = turn(e.turret, a, dt * stats.turretRate);
         e.cooldown -= dt; e.charge = clamp(1 - e.cooldown / .7, 0, 1);
       }
-      if (e.gun && e.cooldown <= 0 && e.x > firingField.left && e.x < firingField.right && e.y > firingField.top && e.y < firingField.bottom) fireEnemy(e);
+      const weaponField = e.movingVehicle.jet ? jetFiringField : firingField;
+      if (e.gun && e.cooldown <= 0 && e.x > weaponField.left && e.x < weaponField.right && e.y > weaponField.top && e.y < weaponField.bottom) fireEnemy(e);
       if (distance(e, p) < e.radius + 22) { if (e.movingVehicle.contactDetonation) hitEnemy(e, e.health); else damagePlayer(stats.contactDamage); }
       if (g.state !== 'playing') return;
     }
+    sound.updateEnemyAircraft?.(g.enemies, p, g.viewport.width);
     if (p.health <= p.maxHealth * .25) {
       if (!p.lowHealthAlarm) { sound.play('lowHealth'); p.lowHealthAlarm = true; }
     } else p.lowHealthAlarm = false;
@@ -421,9 +454,13 @@ export function createCombat(runtime) {
       }
       const ox = b.x, oy = b.y, oldAngle = Math.atan2(b.vy, b.vx);
       if (b.kind === 'rocket' && !b.unguided) {
-        if (b.target?.health <= 0) b.target = g.enemies.find(e => e.health > 0) || null;
+        if (b.decoyed) {
+          b.decoyTimer -= stepDt;
+          if (b.decoyTimer <= 0) { b.life = 0; burst(b.x, b.y, '#ffc866', 5, .25); continue; }
+        } else if (b.target?.health <= 0 || b.target?.escaped) b.target = g.enemies.find(e => e.health > 0 && !e.escaped) || null;
+        const target = b.decoyed ? { x: b.decoyX, y: b.decoyY } : b.target;
         const speed = Math.min(WEAPONS.rocket.maxSpeed, Math.hypot(b.vx, b.vy) + WEAPONS.rocket.acceleration * stepDt);
-        const a = b.target ? turn(Math.atan2(b.vy, b.vx), Math.atan2(b.target.y - b.y, b.target.x - b.x), stepDt * WEAPONS.rocket.turnRate) : Math.atan2(b.vy, b.vx);
+        const a = target ? turn(Math.atan2(b.vy, b.vx), Math.atan2(target.y - b.y, target.x - b.x), stepDt * WEAPONS.rocket.turnRate) : Math.atan2(b.vy, b.vx);
         b.vx = Math.cos(a) * speed; b.vy = Math.sin(a) * speed;
       } else if (b.kind === 'enemyRocket') {
         const speed = Math.min(b.maxSpeed, Math.hypot(b.vx, b.vy) + b.acceleration * stepDt);
@@ -433,10 +470,20 @@ export function createCombat(runtime) {
         b.vx = Math.cos(a) * speed; b.vy = Math.sin(a) * speed;
       }
       b.x += b.vx * stepDt; b.y += b.vy * stepDt; b.life -= stepDt;
-      if (b.kind === 'rocket' || b.kind === 'enemyRocket') rocketTrail(b, ox, oy, oldAngle);
+      if (b.kind === 'rocket' || b.kind === 'enemyRocket' || b.kind === 'enemyUnguidedRocket') rocketTrail(b, ox, oy, oldAngle);
       if (b.friendly) {
         let target = null, nearest = Infinity;
-        for (const e of g.enemies) if (e.health > 0 && segmentHitsCircle(ox, oy, b.x, b.y, e.x, e.y, e.radius + (b.kind === 'rocket' ? 8 : 2))) { const d = Math.hypot(e.x - ox, e.y - oy); if (d < nearest) { target = e; nearest = d; } }
+        // Sweep against jet motion too, so fast passes cannot skip through cannon rounds.
+        for (const e of g.enemies) {
+          if (e.health <= 0 || e.escaped) continue;
+          const fraction = dt > 0 ? stepDt / dt : 0;
+          const dx = e.movingVehicle.jet ? (e.x - e.previousX) * fraction : 0;
+          const dy = e.movingVehicle.jet ? (e.y - e.previousY) * fraction : 0;
+          if (segmentHitsCircle(ox + dx, oy + dy, b.x, b.y, e.x, e.y, e.radius + (b.kind === 'rocket' ? 8 : 2))) {
+            const d = Math.hypot(e.x - ox, e.y - oy);
+            if (d < nearest) { target = e; nearest = d; }
+          }
+        }
         const prop = target ? null : g.props.find(q => !q.destroyed && segmentHitsCircle(ox, oy, b.x, b.y, q.x, q.y, q.radius + 2));
         if (target) {
           b.life = 0;
@@ -455,7 +502,7 @@ export function createCombat(runtime) {
         else if (b.kind === 'rocket' && b.life <= 0) detonate(b);
         if (g.state !== 'playing') return;
       } else if (segmentHitsCircle(ox, oy, b.x, b.y, p.x, p.y, 17)) {
-        if (b.kind === 'enemyRocket' || b.kind === 'heavyShell') {
+        if (b.kind === 'enemyRocket' || b.kind === 'enemyUnguidedRocket' || b.kind === 'heavyShell') {
           const dx = b.x - ox, dy = b.y - oy, fx = ox - p.x, fy = oy - p.y, a = dx * dx + dy * dy;
           const projection = fx * dx + fy * dy, discriminant = projection * projection - a * (fx * fx + fy * fy - 17 * 17);
           const contact = a > 0 ? clamp((-projection - Math.sqrt(Math.max(0, discriminant))) / a, 0, 1) : 0;
@@ -465,9 +512,11 @@ export function createCombat(runtime) {
         }
         b.life = 0; damagePlayer(b.damage, b.kind); if (g.state !== 'playing') return;
       }
-      if (b.x < -90 || b.x > W + 90 || b.y < -90 || b.y > H + 90) b.life = 0;
+      if (!b.jetProjectile && !b.target?.movingVehicle.jet && (b.x < -90 || b.x > W + 90 || b.y < -90 || b.y > H + 90)) b.life = 0;
     }
-    g.bullets = g.bullets.filter(b => b.life > 0); g.enemies = g.enemies.filter(e => e.health > 0);
+    g.bullets = g.bullets.filter(b => b.life > 0);
+    // Let the last aircraft finish falling before the wave can clear.
+    g.enemies = g.enemies.filter(e => !e.escaped && (e.health > 0 || e.jetCrash));
     for (const mark of g.treadMarks) mark.life -= dt; g.treadMarks = g.treadMarks.filter(mark => mark.life > 0);
     for (const warning of g.warnings) {
       warning.life -= dt;

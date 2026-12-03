@@ -1,5 +1,54 @@
 // Generated from sounds.csv by scripts/build-sounds.mjs. Do not edit.
 export const SOUND_DATA = {
+  "jet": {
+    "spatial": true,
+    "maxVoices": 1,
+    "bodyCutoff": {
+      "value": 280,
+      "spread": 0.06,
+      "unit": "hertz"
+    },
+    "bodyGain": {
+      "value": 0.85,
+      "spread": 0.06,
+      "unit": "gain"
+    },
+    "airHz": {
+      "value": 1350,
+      "spread": 0.06,
+      "unit": "hertz"
+    },
+    "airQ": {
+      "value": 0.65,
+      "spread": 0,
+      "unit": "ratio"
+    },
+    "airGain": {
+      "value": 0.38,
+      "spread": 0.05,
+      "unit": "gain"
+    },
+    "rumbleHz": {
+      "value": 85,
+      "spread": 0.04,
+      "unit": "hertz"
+    },
+    "rumbleGain": {
+      "value": 0.06,
+      "spread": 0.05,
+      "unit": "gain"
+    },
+    "turbineHz": {
+      "value": 820,
+      "spread": 0.04,
+      "unit": "hertz"
+    },
+    "turbineGain": {
+      "value": 0.025,
+      "spread": 0.05,
+      "unit": "gain"
+    }
+  },
   "minigun": {
     "spatial": false,
     "maxVoices": 1,

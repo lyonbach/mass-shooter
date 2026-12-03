@@ -34,7 +34,7 @@ export function createUpgrades(runtime) {
     $('hull').classList.toggle('critical', percent <= 25);
     $('hull-status').textContent = t(percent <= 25 ? 'hud.critical' : percent <= 60 ? 'hud.damaged' : 'hud.healthy'); $('hull-status').style.color = percent <= 25 ? '#ff3b3b' : '';
     $('score').textContent = pad(g.score); $('best').textContent = pad(Math.max(g.best, g.score));
-    $('hostiles').textContent = g.state === 'ready' ? t('hud.scanning') : `${g.enemies.length + g.spawnRemaining} ${t('hud.hostiles')}`;
+    $('hostiles').textContent = g.state === 'ready' ? t('hud.scanning') : `${g.enemies.filter(e => e.health > 0 && !e.escaped).length + g.spawnRemaining} ${t('hud.hostiles')}`;
     $('flight-time').textContent = `${t('flight.label')} ${clock(g.time)}`;
     $('dash-status').textContent = p.dashCooldown > 0 ? `${p.dashCooldown.toFixed(1)} s` : t('dash.ready');
     $('dash-fill').style.width = `${(1 - p.dashCooldown / (3.5 * Math.pow(.87, runtime.upgrades.engine || 0))) * 100}%`;

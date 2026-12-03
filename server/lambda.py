@@ -34,7 +34,7 @@ STATISTICS_COUNTS = {
 }
 STATISTICS_AMOUNTS = {"flightTime", "damageTaken", "lowestHealthPercent"}
 STATISTICS_ENEMIES = {
-    "tank", "drone", "artillery", "kamikaze", "aa", "rocketSemi", "boss", "commander",
+    "tank", "drone", "artillery", "kamikaze", "aa", "rocketSemi", "a10", "f16", "boss", "commander",
 }
 
 BADGE_RULES = [

@@ -1,4 +1,4 @@
-import { TAU, clamp, turn, ENEMIES, WEAPONS, ARTILLERY, COMMANDER } from '../core.js';
+import { TAU, clamp, turn, ENEMIES, WEAPONS, ARTILLERY, COMMANDER, JETS, distance } from '../core.js';
 import { AA_MUZZLE_TIME, WEAPON_MUZZLE_TIME, LAUNCHER_IGNITION_TIME, PLAYER_CANNON_TURN_RATE } from './constants.js';
 
 export class Gun {
@@ -26,7 +26,7 @@ export class Gun {
   fireShot(e,{g},angle){
     const stats=this.stats,speed=stats.projectileSpeed+Math.min(g.wave*stats.projectileSpeedPerWave,stats.projectileSpeedCap);
     const point=this.position(e,this.tip);
-    g.bullets.push({...point,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,life:stats.projectileLife,friendly:false,kind:this.projectileKind,damage:stats.projectileDamage,turn:stats.rocketTurn,acceleration:stats.rocketAcceleration,maxSpeed:stats.rocketMaxSpeed,trail:0});
+    g.bullets.push({...point,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,life:stats.projectileLife,friendly:false,kind:this.projectileKind,damage:stats.projectileDamage,turn:stats.rocketTurn,acceleration:stats.rocketAcceleration,maxSpeed:stats.rocketMaxSpeed,trail:0,jetProjectile:Boolean(e.movingVehicle?.jet)});
   }
 
   interval(e,{g}){
@@ -157,6 +157,68 @@ export class CommanderGun extends Gun {
   drawWeapon(renderer,c,e,char){renderer.commanderTurret(c,e,char);}
 }
 
+export class JetGun extends Gun {
+  constructor(stats){super(stats,{tip:49,muzzleTip:51});}
+
+  initialize(e){
+    e.jetGunPass=e.jetPass;e.jetShots=0;e.jetMissiles=0;e.jetGunClock=0;e.jetMissileClock=0;
+    e.jetSpin=0;e.jetFiring=false;
+  }
+
+  update(e,aim,dt){
+    if(e.jetGunPass!==e.jetPass)this.initialize(e);
+    super.update(e,e.angle,dt);
+    e.turret=e.angle;e.cooldown=0;e.charge=0;e.jetFiring=false;
+    e.jetGunClock=Math.max(-dt,e.jetGunClock-dt);
+    e.jetMissileClock=Math.max(0,e.jetMissileClock-dt);
+    if(e.type==='a10')e.jetSpin=clamp(e.jetSpin+(e.jetPhase==='attack'?dt/JETS.a10.spinUp:-dt/.4),0,1);
+  }
+
+  launchMissile(e,runtime,audio){
+    const config=JETS[e.type],side=e.jetMissiles%2?1:-1,point=this.position(e,3,e.angle,side*27);
+    const speed=e.speed+80;
+    runtime.g.bullets.push({...point,vx:Math.cos(e.angle)*speed,vy:Math.sin(e.angle)*speed,
+      friendly:false,kind:'enemyRocket',life:3,damage:config.missileDamage,jetProjectile:true,
+      turn:this.stats.rocketTurn,acceleration:this.stats.rocketAcceleration,maxSpeed:this.stats.rocketMaxSpeed,trail:0});
+    e.jetMissiles++;e.jetMissileClock=config.missileInterval;e.launchIgnition=LAUNCHER_IGNITION_TIME;
+    runtime.sound.play('missile',audio.pan,audio.gain);
+  }
+
+  fire(e,runtime,audio){
+    if(e.health<=0||e.jetPhase!=='attack')return;
+    const config=JETS[e.type],target=runtime.g.player,range=distance(e,target);
+    const aim=Math.atan2(target.y-e.y,target.x-e.x),delta=Math.atan2(Math.sin(aim-e.angle),Math.cos(aim-e.angle));
+    if(range>config.attackRange||Math.abs(delta)>.3)return;
+    if(e.type==='a10'){
+      if(e.jetSpin===1){
+        e.jetFiring=true;
+        while(e.jetGunClock<=0){
+          this.projectileKind='enemyGun';
+          this.fireShot(e,runtime,e.angle+(Math.random()-.5)*this.stats.spread);
+          this.startMuzzle(e);e.jetGunClock+=this.stats.fireInterval;
+        }
+      }
+    }else{
+      const count=this.stats.shotCount*config.rocketBursts;
+      while(e.jetShots<count&&e.jetGunClock<=0){
+        const side=e.jetShots%2?1:-1,point=this.position(e,7,e.angle,side*23);
+        const angle=e.angle+(Math.random()-.5)*this.stats.spread,speed=this.stats.projectileSpeed;
+        runtime.g.bullets.push({...point,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,
+          friendly:false,kind:'enemyUnguidedRocket',life:this.stats.projectileLife,damage:this.stats.projectileDamage,trail:0,jetProjectile:true});
+        e.jetShots++;e.launchIgnition=LAUNCHER_IGNITION_TIME;
+        e.jetGunClock+=e.jetShots%this.stats.shotCount?this.stats.burstInterval:this.stats.fireInterval;
+        runtime.sound.play('rocket',audio.pan,audio.gain*.65);
+      }
+      if(e.jetShots<count)return;
+    }
+    if(range<=config.missileRange&&e.jetMissiles<config.missileCount&&e.jetMissileClock<=0)this.launchMissile(e,runtime,audio);
+  }
+
+  draw(renderer,c,e,char,{reduced=false}={}){
+    if(!char&&e.health>0&&e.weaponMuzzle&&!reduced)renderer.muzzleEffect(c,e.weaponMuzzle,51,9,.075);
+  }
+}
+
 export function createGun(type,specialBoss=false){
   const stats=ENEMIES[type];
   if(specialBoss)return new CommanderGun(stats);
@@ -168,6 +230,7 @@ export function createGun(type,specialBoss=false){
     case 'rocketSemi':return new RocketGun(stats);
     case 'drone':return new DroneGun(stats);
     case 'kamikaze':return null;
+    case 'a10':case 'f16':return new JetGun(stats);
     default:throw new RangeError(`Unknown gun type: ${type}`);
   }
 }

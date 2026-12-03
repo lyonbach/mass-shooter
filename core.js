@@ -8,6 +8,10 @@ export const DIFFICULTY_SCORE_MULTIPLIERS = { easy: .75, normal: 1, hard: 1.5 };
 export const ARTILLERY = {deploymentTime:2,volleyCount:9,repositionMargin:90,turretOffset:-8,barrelTip:56};
 export const COMMANDER = {wave:15,healthMultiplier:5,speed:18,radius:112,scale:1.8,shellCount:12,shellInterval:.3,shellBarrelTip:15+49*1.3,shellSpeedMultiplier:1.8,shellDamageMultiplier:2,reloadTime:1,cannonCount:30,cannonOffset:5,advanceTime:3,turnMultiplier:.125,spotlightFlickerTime:1.2,exhaustForward:-66,exhaustOffset:24,trackOffset:72,trackLength:96,trackWidth:24};
 export const ROCKET_IGNITION_DELAY = .3;
+export const JETS = {
+  a10: { name: 'HM-AJ Warpig', attackRange: 1200, missileRange: 500, missileCount: 1, missileDamage: 14, missileInterval: .18, spinUp: .6, maxActive: 2 },
+  f16: { name: 'FRM Fighter', attackRange: 1600, missileRange: 550, missileCount: 2, missileDamage: 16, missileInterval: .16, rocketBursts: 2, maxActive: 1 }
+};
 export const TAU = Math.PI * 2;
 export const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
 export const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -45,7 +49,7 @@ export function wavePlan(wave, difficulty = 'normal', reinforcements = null) {
   return plan;
 }
 export function enemyType(wave, index) {
-  for (const type of ['rocketSemi','aa','kamikaze','artillery','drone']) {
+  for (const type of ['f16','a10','rocketSemi','aa','kamikaze','artillery','drone']) {
     const stats=ENEMIES[type];
     if (stats.spawnModulo && wave >= stats.spawnWave && index % stats.spawnModulo === stats.spawnRemainder) return type;
   }

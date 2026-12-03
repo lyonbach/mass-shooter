@@ -1,10 +1,11 @@
 import { validBadgeAwards } from './badges.js';
+import { JETS } from '../core.js';
 
 const STATISTICS_KEY = 'blackout.statistics';
 const STATISTICS_SESSION_KEY = 'blackout.session';
 const STATISTICS_METRICS = ['flightTime', 'barrelsDestroyed', 'cratesDestroyed', 'powerupsCollected', 'cannonShots', 'cannonHits', 'rocketsFired', 'missilesAvoided', 'damageTaken', 'completedWaves', 'damageFreeWaves', 'lowHealthWaves', 'cannonOnlyWaves', 'rocketOnlyWaves'];
 const STATISTICS_MAXIMA = ['score', 'highestWave', 'bestCannonStreak', 'bestRocketStreak', 'mostKillsWithOneShot'];
-const STATISTICS_ENEMIES = ['tank', 'drone', 'artillery', 'kamikaze', 'aa', 'rocketSemi', 'boss', 'commander'];
+const STATISTICS_ENEMIES = ['tank', 'drone', 'artillery', 'kamikaze', 'aa', 'rocketSemi', 'a10', 'f16', 'boss', 'commander'];
 
 class StatisticsApiError extends Error {
     constructor(status) {
@@ -91,7 +92,7 @@ export function createStatistics(runtime) {
         }
         for (const type of STATISTICS_ENEMIES) {
             const label = document.createElement('dt'), number = document.createElement('dd');
-            label.textContent = `${t('statistics.kills')} / ${type.toUpperCase()}`;
+            label.textContent = `${t('statistics.kills')} / ${(JETS[type]?.name ?? type).toUpperCase()}`;
             number.textContent = (kills[type] ?? 0).toLocaleString(settings.language);
             list.append(label, number);
         }

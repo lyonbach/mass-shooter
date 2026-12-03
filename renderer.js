@@ -50,7 +50,9 @@ const SMOKE_STOPS = {
   exhaust: [[0, '#e4d9bccc'], [.45, '#b5aa91aa'], [1, '#938c7900']],
   fume: [[0, '#c4c8c4d0'], [.5, '#b4b9b4ac'], [1, '#a8aea800']],
   tankFume: [[0, '#101310e8'], [.5, '#181c18c0'], [1, '#20242000']],
-  gunFume: [[0, '#3a3e3ad8'], [.5, '#4a4f4aa8'], [1, '#575c5700']]
+  gunFume: [[0, '#3a3e3ad8'], [.5, '#4a4f4aa8'], [1, '#575c5700']],
+  jetGray: [[0, '#8e9294cc'], [.45, '#686e70aa'], [1, '#5a606200']],
+  jetBlack: [[0, '#111315e8'], [.45, '#181b1dd0'], [1, '#20232600']]
 };
 const SMOKE_SHAPES = [[1, 1], [1, .78], [.78, 1]], SMOKE_PUFF_SIZE = 64;
 const WRECK_FIRE_PEAK_TRANSITION = 4;
@@ -124,7 +126,7 @@ export class Renderer {
   smoke(c, p, alpha = 1) {
     const progress = clamp(1 - p.life / p.maxLife, 0, 1), radius = p.size * (.8 + progress * 1.5) * (p.screenSmoke ? SCREEN_SMOKE_RENDER.radius : 1);
     if (!(radius > 0)) return;
-    const kind = p.screenSmoke ? 'screen' : p.tankFume ? 'tankFume' : p.fume ? 'fume' : p.gunFume ? 'gunFume' : p.exhaust ? 'exhaust' : p.persistent ? 'wreck' : p.flakSmoke ? 'flak' : 'explosion';
+    const kind = p.jetSmoke || (p.screenSmoke ? 'screen' : p.tankFume ? 'tankFume' : p.fume ? 'fume' : p.gunFume ? 'gunFume' : p.exhaust ? 'exhaust' : p.persistent ? 'wreck' : p.flakSmoke ? 'flak' : 'explosion');
     if (p.smokeVariant === undefined) p.smokeVariant = Math.abs(Math.floor(p.x * 13 + p.y * 7)) % SMOKE_SHAPES.length;
     const variant = ((p.smokeVariant % SMOKE_SHAPES.length) + SMOKE_SHAPES.length) % SMOKE_SHAPES.length, key = `${kind}:${variant}`;
     let puff = this.smokePuffs.get(key);
@@ -137,7 +139,7 @@ export class Renderer {
       pc.fillStyle = gradient; pc.fillRect(-half, -half, SMOKE_PUFF_SIZE, SMOKE_PUFF_SIZE);
       this.smokePuffs.set(key, puff);
     }
-    c.save(); c.globalAlpha *= alpha * (p.persistent ? Math.min(1, .2 + progress * 4) * Math.min(1, (1 - progress) * 2) : Math.sin(Math.PI * progress));
+    c.save(); c.globalAlpha *= alpha * (p.jetSmoke ? Math.min(1, .65 + progress * 4) * (1 - progress) : p.persistent ? Math.min(1, .2 + progress * 4) * Math.min(1, (1 - progress) * 2) : Math.sin(Math.PI * progress));
     c.drawImage(puff, p.x - radius, p.y - radius, radius * 2, radius * 2); c.restore();
   }
   wreckFlameTexture() {
@@ -1419,14 +1421,58 @@ export class Renderer {
     if (launching && !reduced) this.launcherIgnition(c, e.launchIgnition);
     c.restore();
   }
+  jet(c, e, char, time, reduced) {
+    const attacker = e.type === 'a10', armor = char ? '#38403d' : attacker ? '#7d8b72' : '#899da7';
+    const light = char ? '#535b50' : attacker ? '#b1b59a' : '#c1d0d0', dark = char ? '#252e2b' : attacker ? '#4a5b48' : '#455b66';
+    for (const side of [-1, 1]) {
+      const points = attacker ? [[9, 8], [5, 51], [-8, 53], [-14, 9]]
+        : [[18, 7], [-19, 39], [-29, 38], [-16, 8]];
+      path(c, points.map(([x, y]) => [x, y * side]), armor, '#20302b99');
+      const tail = attacker ? [[-32, 6], [-34, 25], [-44, 25], [-46, 5]]
+        : [[-26, 6], [-39, 23], [-47, 21], [-42, 4]];
+      path(c, tail.map(([x, y]) => [x, y * side]), dark, '#20302b99');
+      c.strokeStyle = light; c.lineWidth = 1;
+      c.beginPath(); c.moveTo(attacker ? 2 : 8, side * 15); c.lineTo(attacker ? 0 : -20, side * (attacker ? 47 : 33)); c.stroke();
+      c.fillStyle = dark; c.fillRect(attacker ? -9 : -23, side < 0 ? (attacker ? -48 : -35) : (attacker ? 46 : 33), 7, 2);
+      if (!char) {
+        const rack = side * (attacker ? 28 : 23);
+        path(c, [[-7, rack - 2], [12, rack - 2], [17, rack], [12, rack + 2], [-7, rack + 2]], '#d3ccb0', '#526258');
+        if (e.launchIgnition > 0 && !reduced) ellipse(c, -11, rack, 9, 3, '#ffc66d');
+      }
+    }
+    if (attacker) for (const side of [-1, 1]) {
+      const y = side * 13;
+      path(c, [[-42, y - 5], [-12, y - 5], [-7, y], [-12, y + 5], [-42, y + 5]], dark, light);
+      ellipse(c, -41, y, 3, 5, '#26352f');
+      if (!char && e.health > 0) path(c, [[-44, y], [-54 - (reduced ? 0 : Math.sin(time * 31) * 2), y], [-43, y + 2]], '#e6ae6e88');
+      path(c, [[-40, side * 19], [-32, side * 19], [-36, side * 22], [-46, side * 22]], armor, light);
+    }
+    else if (!char && e.health > 0) {
+      path(c, [[-37, -5], [-58 - (reduced ? 0 : Math.sin(time * 37) * 4), 0], [-37, 5]], '#e5a56fcc');
+      path(c, [[-39, -2], [-51, 0], [-39, 2]], '#fff0bd');
+    }
+    const body = attacker ? [[51, 0], [36, -7], [-31, -8], [-46, -4], [-48, 0], [-46, 4], [-31, 8], [36, 7]]
+      : [[56, 0], [29, -5], [8, -9], [-28, -8], [-43, -5], [-43, 5], [-28, 8], [8, 9], [29, 5]];
+    path(c, body, armor, '#22352b'); path(c, body, this.tankShade(c));
+    path(c, [[attacker ? 33 : 30, 0], [18, -4], [9, -3], [6, 0], [9, 3], [18, 4]], char ? dark : '#263f48', light);
+    c.strokeStyle = light; c.lineWidth = 1; c.beginPath(); c.moveTo(-26, 0); c.lineTo(3, 0); c.stroke();
+    if (attacker) {
+      c.fillStyle = '#283b32'; c.fillRect(44, -3, 10, 4);
+      for (const y of [-2, 0]) { c.fillStyle = light; c.fillRect(48, y, 6, 1); }
+    } else path(c, [[-40, 0], [-28, -3], [-13, 0], [-28, 3]], dark, light);
+    if (!char) { ellipse(c, attacker ? 1 : -21, attacker ? -49 : -36, 1.5, 1, '#e78b73'); ellipse(c, attacker ? 1 : -21, attacker ? 49 : 36, 1.5, 1, '#b9daa0'); }
+  }
   enemy(c, e, t) {
     const vehicle = e.movingVehicle || createVehicle(e.type, e.specialBoss), gun = 'gun' in e ? e.gun : createGun(e.type, e.specialBoss), drone = vehicle.airborne;
     const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (drone) { c.save(); c.translate(e.x + 5, e.y + 8); c.rotate(e.visualHeading ?? e.angle); c.scale(vehicle.scale, vehicle.scale); ellipse(c, 0, 0, 23, 14, '#10231638'); ellipse(c, 0, 0, 16, 9, '#10231620'); c.restore(); }
+    const descent = e.jetCrash?.progress ?? 0, scale = vehicle.scale * (1 - descent * .35);
+    if (drone) { c.save(); c.translate(e.x + 5 * (1 - descent), e.y + 8 * (1 - descent)); c.rotate(e.visualHeading ?? e.angle); c.scale(scale, scale); ellipse(c, 0, 0, vehicle.jet ? 47 : 23, vehicle.jet ? 32 : 14, '#10231638'); ellipse(c, 0, 0, 16, 9, '#10231620'); c.restore(); }
     c.save(); c.translate(e.x, e.y); c.rotate(drone ? (e.visualHeading ?? e.angle) : e.angle);
-    const char = e.charred; c.scale(vehicle.scale, vehicle.scale);
+    const char = e.charred; c.scale(scale, scale);
     let heading = e.angle;
-    if (drone) {
+    if (vehicle.jet) {
+      c.scale(1 - descent * .3, 1 - Math.abs(reduced ? 0 : e.visualBank || 0) * .5);
+    } else if (drone) {
       const bank = reduced ? 0 : (e.visualBank || 0), pitch = reduced ? 0 : (e.visualPitch || 0);
       c.translate(pitch * 4, bank * 4 + (reduced ? 0 : Math.sin(t * 2 + (e.seed || 0)) * 1.2)); c.rotate(bank * .4); c.scale(1 - Math.abs(pitch) * .2, 1 - Math.abs(bank) * .3);
       heading = (e.visualHeading ?? e.angle) + bank * .4;
@@ -1441,7 +1487,7 @@ export class Renderer {
     if (!e.wreck && !char && e.health > 0 && e.incendiaryBurnTime > 0) {
       this.objectFire(c, { ...e, angle: drone ? (e.visualHeading ?? e.angle) : e.angle }, { level: .6, points: INCENDIARY_FIRE_POINTS }, t, vehicle.scale);
     }
-    if (!e.wreck && e.health < e.maxHealth && e.type !== 'boss') { c.fillStyle = '#0f1b0eaa'; c.fillRect(e.x - 17, e.y - 35, 34, 3); c.fillStyle = '#e7b181'; c.fillRect(e.x - 17, e.y - 35, 34 * e.health / e.maxHealth, 3); }
+    if (!e.wreck && e.health > 0 && e.health < e.maxHealth && e.type !== 'boss') { c.fillStyle = '#0f1b0eaa'; c.fillRect(e.x - 17, e.y - 35, 34, 3); c.fillStyle = '#e7b181'; c.fillRect(e.x - 17, e.y - 35, 34 * e.health / e.maxHealth, 3); }
   }
   wreck(c, d) {
     const progress = d.transition ? clamp((d.transitionAge || 0) / WRECK_TRANSITION_TIME, 0, 1) : 1;
@@ -1518,7 +1564,7 @@ export class Renderer {
     for (const p of g.particles) if (p.screenSmoke) this.screenSmoke(c, p, SCREEN_SMOKE_RENDER.front);
     if (g.state === 'ready') { this.enemy(c, { x: camera.x + vw * .7 / zoom, y: camera.y + vh * .73 / zoom, angle: -2.2, type: 'tank', health: 3, maxHealth: 3 }, t); this.enemy(c, { x: camera.x + vw * .87 / zoom, y: camera.y + vh * .57 / zoom, angle: -2.5, type: 'tank', health: 3, maxHealth: 3 }, t); }
     for (const b of g.bullets) {
-      if (b.kind === 'rocket' || b.kind === 'enemyRocket') this.missile(c, b);
+      if (b.kind === 'rocket' || b.kind === 'enemyRocket' || b.kind === 'enemyUnguidedRocket') this.missile(c, b);
       else if (b.friendly && b.kind === 'gun' && b.tracer) this.gunProjectile(c, b);
       else this.bullet(c, b);
     }
@@ -1541,7 +1587,15 @@ export class Renderer {
     for (const e of g.explosions) { if (e.style === 'fuel') { this.fuelExplosion(c, e); continue; } const progress = 1 - e.life / e.maxLife; c.globalAlpha = (1 - progress) * .75; c.strokeStyle = '#ffcf8b'; c.lineWidth = 3 * (1 - progress); c.beginPath(); c.arc(e.x, e.y, e.size * progress, 0, TAU); c.stroke(); if (progress < .4) { const flash = c.createRadialGradient(e.x, e.y, 0, e.x, e.y, e.size * .6); flash.addColorStop(0, '#fff6c9aa'); flash.addColorStop(1, '#ffc06b00'); c.fillStyle = flash; c.fillRect(e.x - e.size, e.y - e.size, e.size * 2, e.size * 2); } } c.globalAlpha = 1;
     for (const f of g.floaters) { c.globalAlpha = clamp(f.life, 0, 1); c.font = `bold ${f.big ? 19 : 12}px monospace`; c.fillStyle = f.color; c.textAlign = 'center'; c.fillText(f.text, f.x, f.y); } c.globalAlpha = 1;
     // Enemy arrival indicators give the pilot time to react.
-    if (g.state === 'playing') for (const e of g.enemies) { const left = camera.x, right = left + vw / zoom, top = camera.y, bottom = top + vh / zoom; if (e.x < left + 15 || e.x > right - 15 || e.y < top + 15 || e.y > bottom - 15) { const x = clamp(e.x, left + 18, right - 18), y = clamp(e.y, top + 100 / zoom, bottom - 70 / zoom); c.save(); c.translate(x, y); c.rotate(Math.atan2(e.y - (top + vh / (2 * zoom)), e.x - (left + vw / (2 * zoom)))); path(c, [[6, 0], [-5, -5], [-5, 5]], '#efaa76'); c.restore(); } }
+    if (g.state === 'playing') for (const e of g.enemies) {
+      if (e.health <= 0 || e.escaped) continue;
+      const left = camera.x, right = left + vw / zoom, top = camera.y, bottom = top + vh / zoom;
+      if (e.x < left + 15 || e.x > right - 15 || e.y < top + 15 || e.y > bottom - 15) {
+        const x = clamp(e.x, left + 18, right - 18), y = clamp(e.y, top + 100 / zoom, bottom - 70 / zoom);
+        c.save(); c.translate(x, y); c.rotate(Math.atan2(e.y - (top + vh / (2 * zoom)), e.x - (left + vw / (2 * zoom))));
+        path(c, [[6, 0], [-5, -5], [-5, 5]], '#efaa76'); c.restore();
+      }
+    }
     if (g.mission?.target && g.state === 'playing') {
       const tx = g.mission.target[0] * W, ty = g.mission.target[1] * H;
       const x = clamp(tx, camera.x + 35 / zoom, camera.x + (vw - 35) / zoom), y = clamp(ty, camera.y + 220 / zoom, camera.y + (vh - 90) / zoom);

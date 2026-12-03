@@ -176,6 +176,40 @@ export class DroneVehicle extends MovingVehicle {
   draw(renderer,c,e,char,t,reduced){renderer.drone(c,e,t,reduced,this.contactDetonation);}
 }
 
+export class JetVehicle extends MovingVehicle {
+  constructor(stats){
+    super(stats);this.airborne=true;this.jet=true;this.antenna=false;this.directionalArmor=false;
+  }
+
+  initialize(e){
+    e.jetPhase='attack';e.jetPass=1;e.jetPassLimit??=1;e.visualHeading=e.angle;
+    e.vx=Math.cos(e.angle)*e.speed;e.vy=Math.sin(e.angle)*e.speed;
+  }
+
+  move(e,{target,field,dt,reduced}){
+    const dx=target.x-e.x,dy=target.y-e.y;
+    const aim=Math.atan2(dy+(target.vy||0)*.25,dx+(target.vx||0)*.25);
+    if(e.jetPhase==='attack'&&dx*Math.cos(e.angle)+dy*Math.sin(e.angle)<0)e.jetPhase=e.jetPass>=e.jetPassLimit?'depart':'outbound';
+    // Leave room for the whole turning circle before beginning the return pass.
+    const padding=220+2*e.speed/this.stats.turnRate;
+    const outside=e.x<field.left-padding||e.x>field.right+padding||e.y<field.top-padding||e.y>field.bottom+padding;
+    if(e.jetPhase==='depart'&&outside&&distance(e,target)>Math.max(1800,(field.right-field.left)*1.7)){e.escaped=true;return;}
+    if(e.jetPhase==='outbound'&&outside)e.jetPhase='turn';
+    const delta=Math.atan2(Math.sin(aim-e.angle),Math.cos(aim-e.angle));
+    const rate=e.jetPhase==='turn'?this.stats.turnRate:e.jetPhase==='attack'?.25:0;
+    const bank=clamp(delta*2,-1,1);
+    e.angle+=clamp(delta,-rate*dt,rate*dt);
+    if(e.jetPhase==='turn'&&Math.abs(delta)<.12){e.jetPhase='attack';e.jetPass++;}
+    e.vx=Math.cos(e.angle)*e.speed;e.vy=Math.sin(e.angle)*e.speed;
+    e.x+=e.vx*dt;e.y+=e.vy*dt;e.visualHeading=e.angle;
+    const desired=reduced||!rate?0:bank*.5;
+    e.visualBank=(e.visualBank||0)+(desired-(e.visualBank||0))*(1-Math.exp(-5*dt));
+  }
+
+  canFire(e){return e.jetPhase==='attack';}
+  draw(renderer,c,e,char,t,reduced){renderer.jet(c,e,char,t,reduced);}
+}
+
 export function createVehicle(type,specialBoss=false){
   const stats=ENEMIES[type];
   if(specialBoss)return new CommanderVehicle(stats);
@@ -187,6 +221,7 @@ export function createVehicle(type,specialBoss=false){
     case 'rocketSemi':return new RocketVehicle(stats);
     case 'drone':return new DroneVehicle(stats);
     case 'kamikaze':return new DroneVehicle(stats,{dart:true});
+    case 'a10':case 'f16':return new JetVehicle(stats);
     default:throw new RangeError(`Unknown vehicle type: ${type}`);
   }
 }

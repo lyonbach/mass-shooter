@@ -1,4 +1,4 @@
-import { createAudioEngine } from './audio/index.js';
+import { createAudioEngine, Minigun, JetEngine } from './audio/index.js';
 import { MusicPlayer } from './audio/music/player.js';
 
 // Compatibility facade: the game can keep sound.play(name, pan, gain).
@@ -11,6 +11,7 @@ export class SoundEngine {
         this.musicScene = 'menu';
         this.musicBiome = null;
         this.musicWave = 1;
+        this.enemyAircraft = new Map();
     }
     get ctx() { return this.engine.ctx; }
     get musicTrack() { return this.musicPlayer.current; }
@@ -32,12 +33,14 @@ export class SoundEngine {
     configure() {
         this.engine.configure(this.settings);
         if (!this.active || this.settings.muted) this.engine.effect('minigun').stop();
+        if (!this.active || this.settings.muted) this.stopEnemyAircraft();
         if (!this.active || this.settings.muted) this.rotor.stop();
         else if (this.ctx?.state === 'running') this.rotor.start();
     }
     setActive(active) {
         this.active = Boolean(active);
         if (!this.active) this.engine.effect('minigun').stop();
+        if (!this.active) this.stopEnemyAircraft();
         if (this.active && !this.settings.muted) this.rotor.start();
         else this.rotor.stop();
     }
@@ -45,6 +48,35 @@ export class SoundEngine {
         const effect = this.engine.effect('minigun');
         if (!this.active || this.settings.muted) { effect.stop(); return; }
         effect.update({ spin, firing });
+    }
+    stopEnemyAircraft() {
+        for (const sounds of this.enemyAircraft.values()) { sounds.jet.stop(); sounds.minigun?.stop(); }
+        this.enemyAircraft.clear();
+    }
+    updateEnemyAircraft(enemies, listener, width) {
+        if (!this.active || this.settings.muted) { this.stopEnemyAircraft(); return; }
+        const range = Math.max(1600, width * 1.5);
+        const audible = new Set(enemies.filter(e => e.health > 0 && !e.escaped && e.movingVehicle.jet
+            && Math.hypot(e.x - listener.x, e.y - listener.y) < range));
+        for (const [enemy, sounds] of this.enemyAircraft) if (!audible.has(enemy)) {
+            sounds.jet.stop(); sounds.minigun?.stop(); this.enemyAircraft.delete(enemy);
+        }
+        for (const enemy of audible) {
+            let sounds = this.enemyAircraft.get(enemy);
+            if (!sounds) {
+                sounds = { jet: new JetEngine(this.engine), minigun: enemy.type === 'a10' ? new Minigun(this.engine) : null };
+                this.enemyAircraft.set(enemy, sounds);
+            }
+            const dx = enemy.x - listener.x, dy = enemy.y - listener.y, distance = Math.hypot(dx, dy);
+            const pan = Math.max(-1, Math.min(1, dx / (width * .35)));
+            // Radial speed changes sign at the pass, dropping the turbine pitch as it recedes.
+            const radial = ((enemy.vx - listener.vx) * dx + (enemy.vy - listener.vy) * dy) / Math.max(1, distance);
+            const doppler = Math.max(.7, Math.min(1.35, 5000 / (5000 + radial)));
+            const attacker = enemy.type === 'a10', gain = Math.pow(1 - distance / range, 1.3);
+            sounds.jet.update({ pan, gain: gain * (attacker ? .85 : 1.15), pitch: doppler * (attacker ? .82 : 1.12) });
+            const gunGain = Math.max(0, 1 - distance / width) * .65;
+            sounds.minigun?.update({ spin: gunGain > 0 ? enemy.jetSpin : 0, firing: enemy.jetFiring, pan, gain: gunGain });
+        }
     }
     setMusicScene(scene, biome = this.musicBiome, wave = this.musicWave) {
         if (scene === this.musicScene && biome === this.musicBiome && wave === this.musicWave) return;
@@ -63,5 +95,5 @@ export class SoundEngine {
         this.rotor.update({ speed, rotorUpgrade });
         this.score.update(this.ctx.currentTime, this.settings.music && !this.settings.muted, this.musicScene, this.musicTrack);
     }
-    async dispose() { this.musicPlayer.dispose(); await this.engine.dispose(); }
+    async dispose() { this.stopEnemyAircraft(); this.musicPlayer.dispose(); await this.engine.dispose(); }
 }
