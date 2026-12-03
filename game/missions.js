@@ -1,4 +1,4 @@
-import { wavePlan, seededRandom } from '../core.js';
+import { wavePlan, seededRandom, earlyJetEncounter } from '../core.js';
 import { generateMissionMap, MissionMapError, MISSION_WORLD } from './mission-map.js';
 import { createMissionBlueprint, MissionBlueprintError, MISSION_ENEMY_TYPES } from './mission-blueprint.js';
 
@@ -33,6 +33,10 @@ export function createMissions(runtime) {
     g.wave = number;
     g.plan = { ...wavePlan(number, settings.difficulty), boss: false, specialBoss: false };
     g.plan.count = spawnTypes?.length ?? blueprint.defenders ?? g.plan.count;
+    if (!spawnTypes) {
+      g.plan.surpriseJet = earlyJetEncounter(number, g.plan.count, seededRandom(seed ^ 0x3c6ef372));
+      if (g.plan.surpriseJet) g.plan.count++;
+    }
     g.spawnRemaining = g.plan.count; g.spawnIndex = 0; g.spawnTimer = 2.4; g.waveWait = -1; g.specialBossPending = false;
     g.mission = { seed, name: custom ? blueprint.name : null, objectives: blueprint.objectives, objectiveIndex: -1, spawnTypes, random: seededRandom(seed ^ 0x51ed270b) };
     g.map = map; g.decals = []; g.treadMarks = []; g.wreckSmoke = []; g.pickups = [];

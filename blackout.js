@@ -3,8 +3,8 @@
 'use strict';
 // version-data.js
 // Generated from package.json and Git by scripts/build.mjs. Do not edit.
-const GAME_VERSION = "0.5.0";
-const GAME_REVISION = "eb68c66";
+const GAME_VERSION = "0.5.3";
+const GAME_REVISION = "a7555d7";
 
 // enemy-data.js
 // Generated from enemies.csv by scripts/build.mjs. Do not edit.
@@ -2070,6 +2070,17 @@ function segmentHitsCircle(ax, ay, bx, by, cx, cy, radius) {
   const t = clamp(((cx - ax) * dx + (cy - ay) * dy) / (dx * dx + dy * dy || 1), 0, 1);
   return Math.hypot(ax + dx * t - cx, ay + dy * t - cy) <= radius;
 }
+function segmentCircleHitTime(ax, ay, bx, by, cx, cy, radius) {
+  const dx = bx - ax, dy = by - ay, fx = ax - cx, fy = ay - cy;
+  const c = fx * fx + fy * fy - radius * radius;
+  if (c <= 0) return 0;
+  const a = dx * dx + dy * dy, projection = fx * dx + fy * dy;
+  if (!a || projection >= 0) return null;
+  const discriminant = projection * projection - a * c;
+  if (discriminant < 0) return null;
+  const time = (-projection - Math.sqrt(discriminant)) / a;
+  return time >= 0 && time <= 1 ? time : null;
+}
 function wavePlan(wave, difficulty = 'normal', reinforcements = null) {
   const factor = { easy: 0.8, normal: 1, hard: 1.2 }[difficulty] || 1;
   const boss = wave % 5 === 0;
@@ -2091,6 +2102,11 @@ function enemyType(wave, index) {
     if (stats.spawnModulo && wave >= stats.spawnWave && index % stats.spawnModulo === stats.spawnRemainder) return type;
   }
   return 'tank';
+}
+function earlyJetEncounter(wave, count, random = Math.random) {
+  const types = Object.keys(JETS);
+  if (wave < 1 || wave >= Math.min(...types.map(type => ENEMIES[type].spawnWave)) || count < 1 || random() >= .05) return null;
+  return { type: types[Math.floor(random() * types.length)], index: Math.floor(random() * (count + 1)) };
 }
 function seededRandom(seed = 73) {
   return () => { seed = (Math.imul(1664525, seed) + 1013904223) >>> 0; return seed / 4294967296; };
@@ -6037,7 +6053,7 @@ class Renderer {
         c.strokeStyle = '#f39e7999'; c.lineWidth = 1; c.strokeRect(-14, side * rack.offset - 10, 36, 20);
         c.fillStyle = '#788a67'; c.fillRect(-8, side < 0 ? -rack.offset : 16, 8, rack.offset - 16);
         for (let tube = 0; tube < perSide; tube++) {
-          const y = side * rack.offset + (tube - (perSide - 1) / 2) * rack.tubeSpacing;
+          const y = side * (rack.offset + (tube - (perSide - 1) / 2) * rack.tubeSpacing);
           c.fillStyle = '#17251c'; c.fillRect(-10, y - 1, 34, 2);
           if (tube >= perSide - remaining) {
             c.fillStyle = '#d7cba0'; c.fillRect(-7, y - 1, 27, 2);
@@ -6862,6 +6878,7 @@ const JET_GRAY_SMOKE_HEALTH=.5,JET_BLACK_SMOKE_HEALTH=.15,JET_CRASH_TIME=1.5;
 const MISSILE_ALARM_INTERVAL=1.2;
 const ENEMY_FIRE_MARGIN=300;
 const ENEMY_ROCKET_FIRE_MARGIN=450;
+const MISSILE_INTERCEPT_RADIUS=9;
 const ROCKET_RAIL_FORWARD=28,ROCKET_RAIL_OFFSET=15;
 const HELICOPTER_FUME_INTERVAL=.07,HELICOPTER_FUME_OFFSET=-30,MUZZLE_FUME_OFFSET=40;
 const ROCKET_NOZZLE_OFFSET=9,ROCKET_TRAIL_SPACING=12,ROCKET_TRAIL_LOW_SPACING=24,ROCKET_TRAIL_STEP_LIMIT=24;
@@ -8091,7 +8108,10 @@ function nextWave(){
   if(g.mode==='missions'){runtime.beginMission();return;}
   g.wave++;g.map=mapForWave(g.wave);
   const reinforcements=g.wave<=MAPS.length?g.map.reinforcements:null;
-  g.plan=wavePlan(g.wave,settings.difficulty,reinforcements??{});g.spawnRemaining=g.plan.count;g.spawnIndex=0;g.spawnTimer=2.4;g.waveWait=-1;
+  g.plan=wavePlan(g.wave,settings.difficulty,reinforcements??{});
+  g.plan.surpriseJet=earlyJetEncounter(g.wave,g.plan.count);
+  if(g.plan.surpriseJet)g.plan.count++;
+  g.spawnRemaining=g.plan.count;g.spawnIndex=0;g.spawnTimer=2.4;g.waveWait=-1;
   runtime.startStatisticsWave();
   g.specialBossPending=g.plan.specialBoss;
   g.decals=[];g.treadMarks=[];g.wreckSmoke=[];g.particles=g.particles.filter(particle=>!particle.smoke);renderer.setMap(g.map);runtime.buildProps();
@@ -8120,7 +8140,10 @@ function updateWaveSpawns(dt){
 function spawnEnemy(forced,entrySide){
   const specialBoss=forced==='commander';
   const reinforcement=g.mode==='operation'&&!g.testRange&&!forced;
-  let type=specialBoss?'boss':forced||(g.mission?.spawnTypes?g.mission.spawnTypes[g.spawnIndex]:enemyType(g.wave,g.spawnIndex));
+  const surpriseJet=!g.testRange?g.plan.surpriseJet:null;
+  const encounter=!forced&&surpriseJet?.index===g.spawnIndex?surpriseJet:null;
+  const regularIndex=g.spawnIndex-(surpriseJet&&g.spawnIndex>surpriseJet.index?1:0);
+  let type=specialBoss?'boss':forced||encounter?.type||(g.mission?.spawnTypes?g.mission.spawnTypes[regularIndex]:enemyType(g.wave,regularIndex));
   if(reinforcement&&['aa','artillery'].includes(type)&&g.enemies.filter(enemy=>enemy.health>0&&enemy.type===type).length>=2)type='tank';
   if(reinforcement&&JETS[type]&&g.enemies.filter(enemy=>enemy.health>0&&enemy.type===type).length>=JETS[type].maxActive)type='tank';
   const stats=ENEMIES[type],health=(stats.health+stats.healthPerWave*g.wave)*g.plan.health;
@@ -8205,6 +8228,10 @@ function createMissions(runtime) {
     g.wave = number;
     g.plan = { ...wavePlan(number, settings.difficulty), boss: false, specialBoss: false };
     g.plan.count = spawnTypes?.length ?? blueprint.defenders ?? g.plan.count;
+    if (!spawnTypes) {
+      g.plan.surpriseJet = earlyJetEncounter(number, g.plan.count, seededRandom(seed ^ 0x3c6ef372));
+      if (g.plan.surpriseJet) g.plan.count++;
+    }
     g.spawnRemaining = g.plan.count; g.spawnIndex = 0; g.spawnTimer = 2.4; g.waveWait = -1; g.specialBossPending = false;
     g.mission = { seed, name: custom ? blueprint.name : null, objectives: blueprint.objectives, objectiveIndex: -1, spawnTypes, random: seededRandom(seed ^ 0x51ed270b) };
     g.map = map; g.decals = []; g.treadMarks = []; g.wreckSmoke = []; g.pickups = [];
@@ -8354,7 +8381,7 @@ function createCombat(runtime) {
     if (basic) {
       const definition = POWERUPS.basicRockets, a = p.cannonAngle, side = p.basicRocketSide;
       const tube = Math.floor((definition.ammo - p.basicRockets) / 2);
-      const offset = definition.offset * side + (tube - (definition.ammo / 2 - 1) / 2) * definition.tubeSpacing;
+      const offset = side * (definition.offset + (tube - (definition.ammo / 2 - 1) / 2) * definition.tubeSpacing);
       g.bullets.push({
         x: p.x + Math.cos(a) * definition.forward - Math.sin(a) * offset,
         y: p.y + Math.sin(a) * definition.forward + Math.cos(a) * offset,
@@ -8629,6 +8656,51 @@ function createCombat(runtime) {
     }
     b.trailDistance = (previous + length) % spacing;
   }
+  function interceptEnemyMissiles(steps, dt) {
+    const events = [];
+    const missiles = steps.filter(({ b }) => !b.friendly && (b.kind === 'enemyRocket' || b.kind === 'enemyUnguidedRocket'));
+    if (!missiles.length) return;
+    for (const missile of missiles) missile.playerHit = segmentCircleHitTime(missile.ox, missile.oy, missile.b.x, missile.b.y, g.player.x, g.player.y, 17);
+    for (const round of steps) {
+      const { b, ox, oy, stepDt } = round;
+      if (!b.friendly || b.kind !== 'gun') continue;
+      const candidates = [];
+      for (const missile of missiles) {
+        const time = segmentCircleHitTime(ox - missile.ox, oy - missile.oy, b.x - missile.b.x, b.y - missile.b.y, 0, 0, MISSILE_INTERCEPT_RADIUS);
+        if (time === null || time * stepDt > b.life || time * missile.stepDt > missile.b.life) continue;
+        if (missile.playerHit !== null && time >= missile.playerHit) continue;
+        candidates.push({ round, missile, time });
+      }
+      if (!candidates.length) continue;
+      let blockedAt = Infinity;
+      for (const enemy of g.enemies) {
+        if (enemy.health <= 0 || enemy.escaped) continue;
+        const fraction = dt > 0 ? stepDt / dt : 0;
+        const dx = enemy.movingVehicle.jet ? (enemy.x - enemy.previousX) * fraction : 0;
+        const dy = enemy.movingVehicle.jet ? (enemy.y - enemy.previousY) * fraction : 0;
+        const time = segmentCircleHitTime(ox + dx, oy + dy, b.x, b.y, enemy.x, enemy.y, enemy.radius + 2);
+        if (time !== null) blockedAt = Math.min(blockedAt, time);
+      }
+      for (const prop of g.props) {
+        if (prop.destroyed) continue;
+        const time = segmentCircleHitTime(ox, oy, b.x, b.y, prop.x, prop.y, prop.radius + 2);
+        if (time !== null) blockedAt = Math.min(blockedAt, time);
+      }
+      for (const event of candidates) if (event.time < blockedAt) events.push(event);
+    }
+    // Resolve moving-projectile contacts before player hits, independent of bullet array order.
+    events.sort((a, b) => a.time - b.time);
+    for (const { round, missile, time } of events) {
+      if (round.b.life <= 0 || missile.b.life <= 0) continue;
+      const x = missile.ox + (missile.b.x - missile.ox) * time, y = missile.oy + (missile.b.y - missile.oy) * time;
+      missile.b.x = x; missile.b.y = y;
+      rocketTrail(missile.b, missile.ox, missile.oy, missile.oldAngle);
+      round.b.life = 0; missile.b.life = 0;
+      runtime.recordStatistics('cannonHits');
+      runtime.missileContact(x, y);
+      sound.play('hit', { position: { x, y }, gain: .7 });
+    }
+  }
   // Dark fume is left in the world at both engine outlets, so it trails the helicopter like missile smoke.
   function emitHelicopterFume(dt) {
     const p = g.player, reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -8753,6 +8825,7 @@ function createCombat(runtime) {
       if (p.missileAlarm <= 0) { sound.play('missileAlert'); p.missileAlarm = MISSILE_ALARM_INTERVAL; }
       if (settings.difficulty !== 'hard' && p.flareCooldown <= 0) deployFlares();
     } else p.missileAlarm = 0;
+    const projectileSteps = [];
     for (const b of g.bullets) {
       if (b.life <= 0) continue;
       let stepDt = dt;
@@ -8781,7 +8854,13 @@ function createCombat(runtime) {
         const a = turn(Math.atan2(b.vy, b.vx), Math.atan2(target.y - b.y, target.x - b.x), stepDt * b.turn);
         b.vx = Math.cos(a) * speed; b.vy = Math.sin(a) * speed;
       }
-      b.x += b.vx * stepDt; b.y += b.vy * stepDt; b.life -= stepDt;
+      b.x += b.vx * stepDt; b.y += b.vy * stepDt;
+      projectileSteps.push({ b, ox, oy, stepDt, oldAngle, life: b.life - stepDt });
+    }
+    interceptEnemyMissiles(projectileSteps, dt);
+    for (const { b, ox, oy, stepDt, oldAngle, life } of projectileSteps) {
+      if (b.life <= 0) continue;
+      b.life = life;
       if (b.kind === 'rocket' || b.kind === 'enemyRocket' || b.kind === 'enemyUnguidedRocket') rocketTrail(b, ox, oy, oldAngle);
       if (b.friendly) {
         let target = null, nearest = Infinity;

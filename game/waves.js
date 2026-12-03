@@ -1,4 +1,4 @@
-import { TAU, enemyType, mapForWave, wavePlan, MAPS, ENEMIES, COMMANDER, JETS } from '../core.js';
+import { TAU, enemyType, earlyJetEncounter, mapForWave, wavePlan, MAPS, ENEMIES, COMMANDER, JETS } from '../core.js';
 import { SCREEN_SMOKE_CHANCE } from './constants.js';
 import { createVehicle } from './vehicles.js';
 import { createGun } from './guns.js';
@@ -14,7 +14,10 @@ function nextWave(){
   if(g.mode==='missions'){runtime.beginMission();return;}
   g.wave++;g.map=mapForWave(g.wave);
   const reinforcements=g.wave<=MAPS.length?g.map.reinforcements:null;
-  g.plan=wavePlan(g.wave,settings.difficulty,reinforcements??{});g.spawnRemaining=g.plan.count;g.spawnIndex=0;g.spawnTimer=2.4;g.waveWait=-1;
+  g.plan=wavePlan(g.wave,settings.difficulty,reinforcements??{});
+  g.plan.surpriseJet=earlyJetEncounter(g.wave,g.plan.count);
+  if(g.plan.surpriseJet)g.plan.count++;
+  g.spawnRemaining=g.plan.count;g.spawnIndex=0;g.spawnTimer=2.4;g.waveWait=-1;
   runtime.startStatisticsWave();
   g.specialBossPending=g.plan.specialBoss;
   g.decals=[];g.treadMarks=[];g.wreckSmoke=[];g.particles=g.particles.filter(particle=>!particle.smoke);renderer.setMap(g.map);runtime.buildProps();
@@ -43,7 +46,10 @@ function updateWaveSpawns(dt){
 function spawnEnemy(forced,entrySide){
   const specialBoss=forced==='commander';
   const reinforcement=g.mode==='operation'&&!g.testRange&&!forced;
-  let type=specialBoss?'boss':forced||(g.mission?.spawnTypes?g.mission.spawnTypes[g.spawnIndex]:enemyType(g.wave,g.spawnIndex));
+  const surpriseJet=!g.testRange?g.plan.surpriseJet:null;
+  const encounter=!forced&&surpriseJet?.index===g.spawnIndex?surpriseJet:null;
+  const regularIndex=g.spawnIndex-(surpriseJet&&g.spawnIndex>surpriseJet.index?1:0);
+  let type=specialBoss?'boss':forced||encounter?.type||(g.mission?.spawnTypes?g.mission.spawnTypes[regularIndex]:enemyType(g.wave,regularIndex));
   if(reinforcement&&['aa','artillery'].includes(type)&&g.enemies.filter(enemy=>enemy.health>0&&enemy.type===type).length>=2)type='tank';
   if(reinforcement&&JETS[type]&&g.enemies.filter(enemy=>enemy.health>0&&enemy.type===type).length>=JETS[type].maxActive)type='tank';
   const stats=ENEMIES[type],health=(stats.health+stats.healthPerWave*g.wave)*g.plan.health;

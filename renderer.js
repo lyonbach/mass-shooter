@@ -994,7 +994,7 @@ export class Renderer {
         c.strokeStyle = '#f39e7999'; c.lineWidth = 1; c.strokeRect(-14, side * rack.offset - 10, 36, 20);
         c.fillStyle = '#788a67'; c.fillRect(-8, side < 0 ? -rack.offset : 16, 8, rack.offset - 16);
         for (let tube = 0; tube < perSide; tube++) {
-          const y = side * rack.offset + (tube - (perSide - 1) / 2) * rack.tubeSpacing;
+          const y = side * (rack.offset + (tube - (perSide - 1) / 2) * rack.tubeSpacing);
           c.fillStyle = '#17251c'; c.fillRect(-10, y - 1, 34, 2);
           if (tube >= perSide - remaining) {
             c.fillStyle = '#d7cba0'; c.fillRect(-7, y - 1, 27, 2);

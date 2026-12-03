@@ -1,8 +1,8 @@
 import { environmentFor, environmentGeometry, generateProps, PROP_TYPES } from '../environment.js';
-import { TAU, clamp, distance, turn, segmentHitsCircle, armorDamageMultiplier, selectRocketTarget, ENEMIES, WEAPONS, COMMANDER, ROCKET_IGNITION_DELAY } from '../core.js';
+import { TAU, clamp, distance, turn, segmentHitsCircle, segmentCircleHitTime, armorDamageMultiplier, selectRocketTarget, ENEMIES, WEAPONS, COMMANDER, ROCKET_IGNITION_DELAY } from '../core.js';
 import { FLARE_RANGE, FLARE_COOLDOWN, FLARE_DEFLECTION_CHANCE, MISSILE_ALARM_INTERVAL, PLAYER_ACCELERATION, PLAYER_BANK_RESPONSE, PLAYER_DECELERATION, PLAYER_TOUCH_TURN_RATE, PLAYER_TURN_RATE, PLAYER_CANNON_TURN_RATE, ROCKET_RAIL_FORWARD, ROCKET_RAIL_OFFSET, ROCKET_NOZZLE_OFFSET, ROCKET_TRAIL_SPACING, ROCKET_TRAIL_LOW_SPACING, ROCKET_TRAIL_STEP_LIMIT, WRECK_SMOKE_TIME, WRECK_FIRE_TIME, WRECK_STOP_SPEED } from './constants.js';
 import { MUZZLE_FUME_OFFSET, HELICOPTER_FUME_INTERVAL, HELICOPTER_FUME_OFFSET, WEAPON_MUZZLE_TIME } from './constants.js';
-import { ENEMY_FIRE_MARGIN, ENEMY_ROCKET_FIRE_MARGIN, JET_FLARES } from './constants.js';
+import { ENEMY_FIRE_MARGIN, ENEMY_ROCKET_FIRE_MARGIN, MISSILE_INTERCEPT_RADIUS, JET_FLARES } from './constants.js';
 import { POWERUPS, POWERUP_DROPS } from './powerups.js';
 export { updateDroneVisual } from './vehicles.js';
 export function createCombat(runtime) {
@@ -46,7 +46,7 @@ export function createCombat(runtime) {
     if (basic) {
       const definition = POWERUPS.basicRockets, a = p.cannonAngle, side = p.basicRocketSide;
       const tube = Math.floor((definition.ammo - p.basicRockets) / 2);
-      const offset = definition.offset * side + (tube - (definition.ammo / 2 - 1) / 2) * definition.tubeSpacing;
+      const offset = side * (definition.offset + (tube - (definition.ammo / 2 - 1) / 2) * definition.tubeSpacing);
       g.bullets.push({
         x: p.x + Math.cos(a) * definition.forward - Math.sin(a) * offset,
         y: p.y + Math.sin(a) * definition.forward + Math.cos(a) * offset,
@@ -321,6 +321,51 @@ export function createCombat(runtime) {
     }
     b.trailDistance = (previous + length) % spacing;
   }
+  function interceptEnemyMissiles(steps, dt) {
+    const events = [];
+    const missiles = steps.filter(({ b }) => !b.friendly && (b.kind === 'enemyRocket' || b.kind === 'enemyUnguidedRocket'));
+    if (!missiles.length) return;
+    for (const missile of missiles) missile.playerHit = segmentCircleHitTime(missile.ox, missile.oy, missile.b.x, missile.b.y, g.player.x, g.player.y, 17);
+    for (const round of steps) {
+      const { b, ox, oy, stepDt } = round;
+      if (!b.friendly || b.kind !== 'gun') continue;
+      const candidates = [];
+      for (const missile of missiles) {
+        const time = segmentCircleHitTime(ox - missile.ox, oy - missile.oy, b.x - missile.b.x, b.y - missile.b.y, 0, 0, MISSILE_INTERCEPT_RADIUS);
+        if (time === null || time * stepDt > b.life || time * missile.stepDt > missile.b.life) continue;
+        if (missile.playerHit !== null && time >= missile.playerHit) continue;
+        candidates.push({ round, missile, time });
+      }
+      if (!candidates.length) continue;
+      let blockedAt = Infinity;
+      for (const enemy of g.enemies) {
+        if (enemy.health <= 0 || enemy.escaped) continue;
+        const fraction = dt > 0 ? stepDt / dt : 0;
+        const dx = enemy.movingVehicle.jet ? (enemy.x - enemy.previousX) * fraction : 0;
+        const dy = enemy.movingVehicle.jet ? (enemy.y - enemy.previousY) * fraction : 0;
+        const time = segmentCircleHitTime(ox + dx, oy + dy, b.x, b.y, enemy.x, enemy.y, enemy.radius + 2);
+        if (time !== null) blockedAt = Math.min(blockedAt, time);
+      }
+      for (const prop of g.props) {
+        if (prop.destroyed) continue;
+        const time = segmentCircleHitTime(ox, oy, b.x, b.y, prop.x, prop.y, prop.radius + 2);
+        if (time !== null) blockedAt = Math.min(blockedAt, time);
+      }
+      for (const event of candidates) if (event.time < blockedAt) events.push(event);
+    }
+    // Resolve moving-projectile contacts before player hits, independent of bullet array order.
+    events.sort((a, b) => a.time - b.time);
+    for (const { round, missile, time } of events) {
+      if (round.b.life <= 0 || missile.b.life <= 0) continue;
+      const x = missile.ox + (missile.b.x - missile.ox) * time, y = missile.oy + (missile.b.y - missile.oy) * time;
+      missile.b.x = x; missile.b.y = y;
+      rocketTrail(missile.b, missile.ox, missile.oy, missile.oldAngle);
+      round.b.life = 0; missile.b.life = 0;
+      runtime.recordStatistics('cannonHits');
+      runtime.missileContact(x, y);
+      sound.play('hit', { position: { x, y }, gain: .7 });
+    }
+  }
   // Dark fume is left in the world at both engine outlets, so it trails the helicopter like missile smoke.
   function emitHelicopterFume(dt) {
     const p = g.player, reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -445,6 +490,7 @@ export function createCombat(runtime) {
       if (p.missileAlarm <= 0) { sound.play('missileAlert'); p.missileAlarm = MISSILE_ALARM_INTERVAL; }
       if (settings.difficulty !== 'hard' && p.flareCooldown <= 0) deployFlares();
     } else p.missileAlarm = 0;
+    const projectileSteps = [];
     for (const b of g.bullets) {
       if (b.life <= 0) continue;
       let stepDt = dt;
@@ -473,7 +519,13 @@ export function createCombat(runtime) {
         const a = turn(Math.atan2(b.vy, b.vx), Math.atan2(target.y - b.y, target.x - b.x), stepDt * b.turn);
         b.vx = Math.cos(a) * speed; b.vy = Math.sin(a) * speed;
       }
-      b.x += b.vx * stepDt; b.y += b.vy * stepDt; b.life -= stepDt;
+      b.x += b.vx * stepDt; b.y += b.vy * stepDt;
+      projectileSteps.push({ b, ox, oy, stepDt, oldAngle, life: b.life - stepDt });
+    }
+    interceptEnemyMissiles(projectileSteps, dt);
+    for (const { b, ox, oy, stepDt, oldAngle, life } of projectileSteps) {
+      if (b.life <= 0) continue;
+      b.life = life;
       if (b.kind === 'rocket' || b.kind === 'enemyRocket' || b.kind === 'enemyUnguidedRocket') rocketTrail(b, ox, oy, oldAngle);
       if (b.friendly) {
         let target = null, nearest = Infinity;

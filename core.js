@@ -42,6 +42,17 @@ export function segmentHitsCircle(ax, ay, bx, by, cx, cy, radius) {
   const t = clamp(((cx - ax) * dx + (cy - ay) * dy) / (dx * dx + dy * dy || 1), 0, 1);
   return Math.hypot(ax + dx * t - cx, ay + dy * t - cy) <= radius;
 }
+export function segmentCircleHitTime(ax, ay, bx, by, cx, cy, radius) {
+  const dx = bx - ax, dy = by - ay, fx = ax - cx, fy = ay - cy;
+  const c = fx * fx + fy * fy - radius * radius;
+  if (c <= 0) return 0;
+  const a = dx * dx + dy * dy, projection = fx * dx + fy * dy;
+  if (!a || projection >= 0) return null;
+  const discriminant = projection * projection - a * c;
+  if (discriminant < 0) return null;
+  const time = (-projection - Math.sqrt(discriminant)) / a;
+  return time >= 0 && time <= 1 ? time : null;
+}
 export function wavePlan(wave, difficulty = 'normal', reinforcements = null) {
   const factor = { easy: 0.8, normal: 1, hard: 1.2 }[difficulty] || 1;
   const boss = wave % 5 === 0;
@@ -63,6 +74,11 @@ export function enemyType(wave, index) {
     if (stats.spawnModulo && wave >= stats.spawnWave && index % stats.spawnModulo === stats.spawnRemainder) return type;
   }
   return 'tank';
+}
+export function earlyJetEncounter(wave, count, random = Math.random) {
+  const types = Object.keys(JETS);
+  if (wave < 1 || wave >= Math.min(...types.map(type => ENEMIES[type].spawnWave)) || count < 1 || random() >= .05) return null;
+  return { type: types[Math.floor(random() * types.length)], index: Math.floor(random() * (count + 1)) };
 }
 export function seededRandom(seed = 73) {
   return () => { seed = (Math.imul(1664525, seed) + 1013904223) >>> 0; return seed / 4294967296; };
