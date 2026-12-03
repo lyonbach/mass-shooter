@@ -9,13 +9,22 @@ export const ARTILLERY = {deploymentTime:2,volleyCount:9,repositionMargin:90,tur
 export const COMMANDER = {wave:15,healthMultiplier:5,speed:18,radius:112,scale:1.8,shellCount:12,shellInterval:.3,shellBarrelTip:15+49*1.3,shellSpeedMultiplier:1.8,shellDamageMultiplier:2,reloadTime:1,cannonCount:30,cannonOffset:5,advanceTime:3,turnMultiplier:.125,spotlightFlickerTime:1.2,exhaustForward:-66,exhaustOffset:24,trackOffset:72,trackLength:96,trackWidth:24};
 export const ROCKET_IGNITION_DELAY = .3;
 export const JETS = {
-  a10: { name: 'HM-AJ Warpig', attackRange: 1200, missileRange: 500, missileCount: 1, missileDamage: 14, missileInterval: .18, spinUp: .6, maxActive: 2 },
-  f16: { name: 'FRM Fighter', attackRange: 1600, missileRange: 550, missileCount: 2, missileDamage: 16, missileInterval: .16, rocketBursts: 2, maxActive: 1 }
+  a10: { name: 'HM-AJ Warpig', attackRange: 1200, missileRange: 750, missileLife: 4.5, missileCount: 1, missileDamage: 18, missileInterval: .18, spinUp: .6, maxActive: 2 },
+  f16: { name: 'FRM Fighter', attackRange: 1600, missileRange: 825, missileLife: 4.5, missileCount: 2, missileDamage: 20, missileInterval: .16, rocketBursts: 2, maxActive: 1 }
 };
 export const TAU = Math.PI * 2;
 export const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
 export const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 export const lerp = (a, b, t) => a + (b - a) * t;
+export function selectRocketTarget(enemies, origin) {
+  let target = null, nearest = Infinity;
+  for (const enemy of enemies) {
+    if (enemy.health <= 0 || enemy.escaped) continue;
+    const d = distance(enemy, origin);
+    if (d < nearest) { target = enemy; nearest = d; }
+  }
+  return target;
+}
 export function armorDamageMultiplier(enemy,origin){
   const directional=enemy.movingVehicle?.directionalArmor??['tank','boss','artillery','aa'].includes(enemy.type);
   if(!origin||!directional)return 1;

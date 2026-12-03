@@ -1,4 +1,4 @@
-import { TAU, seededRandom, clamp, ENEMIES, COMMANDER, ARTILLERY, WEAPONS } from './core.js';
+import { TAU, seededRandom, clamp, selectRocketTarget, ENEMIES, COMMANDER, ARTILLERY, WEAPONS } from './core.js';
 import { environmentFor, environmentGeometry, TIME_OF_DAY, PROP_TYPES } from './environment.js';
 import { drawMissionTerrain, drawMissionRoads, drawMissionBridgeGround, drawMissionBridgeDetails } from './terrain.js';
 import { WRECK_TRANSITION_TIME, WRECK_COAST_TIME, WRECK_FIRE_TIME, ROCKET_NOZZLE_OFFSET, AA_MUZZLE_TIME, AA_FLASH_TIME, LAUNCHER_IGNITION_TIME, WEAPON_MUZZLE_TIME, FLARE_COOLDOWN } from './game/constants.js';
@@ -48,9 +48,12 @@ const SMOKE_STOPS = {
   explosion: [[0, '#606858cc'], [.45, '#394539aa'], [1, '#28342a00']],
   flak: [[0, '#30342fd9'], [.45, '#42463eb0'], [1, '#30383000']],
   exhaust: [[0, '#e4d9bccc'], [.45, '#b5aa91aa'], [1, '#938c7900']],
+  enemyExhaust: [[0, '#fff0d9e0'], [.45, '#d3b498b8'], [1, '#a9958500']],
   fume: [[0, '#c4c8c4d0'], [.5, '#b4b9b4ac'], [1, '#a8aea800']],
   tankFume: [[0, '#101310e8'], [.5, '#181c18c0'], [1, '#20242000']],
   gunFume: [[0, '#3a3e3ad8'], [.5, '#4a4f4aa8'], [1, '#575c5700']],
+  jetExhaust: [[0, '#9ba2a428'], [.45, '#7b85851a'], [1, '#6d777700']],
+  jetVapor: [[0, '#f2f8f6a0'], [.45, '#e1eeec66'], [1, '#d3e2e000']],
   jetGray: [[0, '#8e9294cc'], [.45, '#686e70aa'], [1, '#5a606200']],
   jetBlack: [[0, '#111315e8'], [.45, '#181b1dd0'], [1, '#20232600']]
 };
@@ -126,7 +129,7 @@ export class Renderer {
   smoke(c, p, alpha = 1) {
     const progress = clamp(1 - p.life / p.maxLife, 0, 1), radius = p.size * (.8 + progress * 1.5) * (p.screenSmoke ? SCREEN_SMOKE_RENDER.radius : 1);
     if (!(radius > 0)) return;
-    const kind = p.jetSmoke || (p.screenSmoke ? 'screen' : p.tankFume ? 'tankFume' : p.fume ? 'fume' : p.gunFume ? 'gunFume' : p.exhaust ? 'exhaust' : p.persistent ? 'wreck' : p.flakSmoke ? 'flak' : 'explosion');
+    const kind = p.jetSmoke || (p.screenSmoke ? 'screen' : p.tankFume ? 'tankFume' : p.fume ? 'fume' : p.gunFume ? 'gunFume' : p.enemyExhaust ? 'enemyExhaust' : p.exhaust ? 'exhaust' : p.persistent ? 'wreck' : p.flakSmoke ? 'flak' : 'explosion');
     if (p.smokeVariant === undefined) p.smokeVariant = Math.abs(Math.floor(p.x * 13 + p.y * 7)) % SMOKE_SHAPES.length;
     const variant = ((p.smokeVariant % SMOKE_SHAPES.length) + SMOKE_SHAPES.length) % SMOKE_SHAPES.length, key = `${kind}:${variant}`;
     let puff = this.smokePuffs.get(key);
@@ -300,10 +303,12 @@ export class Renderer {
     c.drawImage(this.playerGlowTexture(), 42 - 48, -48, 96, 96); c.restore();
     c.drawImage(this.playerMuzzleTexture(), 40, -12, 50, 24);
   }
-  launcherIgnition(c, life) {
+  launcherIgnition(c, life, reduced = false) {
     const texture = this.weaponFlameTexture();
     const progress = clamp(1 - life / LAUNCHER_IGNITION_TIME, 0, 1), alpha = Math.min(1, life / .08);
     c.save(); c.globalAlpha *= alpha;
+    if (reduced) { ellipse(c, 30, 0, 9, 4, '#ffd39b'); c.restore(); return; }
+    if (this.settings.effects) c.drawImage(this.playerGlowTexture(), 0, -30, 60, 60);
     c.drawImage(texture, 24, -7, 22 + progress * 5, 14);
     c.drawImage(texture, 27, -4, 12, 8);
     if (this.settings.effects) this.smoke(c, { x: 30 + progress * 7, y: 0, size: 5, life, maxLife: LAUNCHER_IGNITION_TIME, exhaust: true, smokeVariant: 0 }, .55);
@@ -312,12 +317,30 @@ export class Renderer {
   missile(c, b) {
     const powered = b.kind === 'enemyRocket' || !(b.launchDelay > 0);
     c.save(); c.translate(b.x, b.y); c.rotate(Math.atan2(b.vy, b.vx));
+    c.scale(1, .75);
+    if (!b.friendly) {
+      c.scale(1.3, 1.3);
+      if (this.settings.effects) { c.save(); c.globalAlpha *= .65; c.drawImage(this.playerGlowTexture(), -36, -22, 44, 44); c.restore(); }
+      path(c, [[-10, -3], [3, -3], [9, 0], [3, 3], [-10, 3]], '#192624', '#ffcf9f');
+    }
     if (powered) ellipse(c, -14, 0, 9, 5, '#ff9b4838');
     path(c, [[-8, -2], [-12, -6], [-4, -3], [3, -3], [6, 0], [3, 3], [-4, 3], [-12, 6], [-8, 2]], b.friendly ? '#9caa85' : '#a35c4c');
     path(c, [[-9, -2], [2, -2], [7, 0], [2, 2], [-9, 2]], b.friendly ? '#e4dfb2' : '#ee9875');
     c.fillStyle = b.friendly ? '#fff5cd' : '#ffc0a0'; c.fillRect(-6, -2, 8, 1);
     c.fillStyle = b.friendly ? '#849078' : '#843f35'; c.fillRect(-7, -2, 2, 4);
     if (powered) { path(c, [[-ROCKET_NOZZLE_OFFSET, -2], [-19, 0], [-ROCKET_NOZZLE_OFFSET, 2]], '#ff9b48'); path(c, [[-ROCKET_NOZZLE_OFFSET, -1], [-15, 0], [-ROCKET_NOZZLE_OFFSET, 1]], '#fff1aa'); }
+    c.restore();
+  }
+  missileImpact(c, p) {
+    const progress = clamp(1 - p.life / p.maxLife, 0, 1), radius = p.size * (p.reduced ? 1 : .65 + progress * .65);
+    c.save(); c.globalAlpha *= 1 - progress;
+    c.drawImage(this.playerGlowTexture(), p.x - radius, p.y - radius, radius * 2, radius * 2);
+    ellipse(c, p.x, p.y, radius * .4, radius * .32, '#ffb36b');
+    ellipse(c, p.x, p.y, radius * .19, radius * .16, '#fff2c9');
+    if (!p.reduced) {
+      c.strokeStyle = '#ffd6a4'; c.lineWidth = 2 * (1 - progress);
+      c.beginPath(); c.arc(p.x, p.y, p.size * (.35 + progress), 0, TAU); c.stroke();
+    }
     c.restore();
   }
   resize(world, rect, map, viewport = world) {
@@ -663,6 +686,81 @@ export class Renderer {
       c.fillStyle = '#f1f6c3'; c.font = 'bold 10px monospace'; c.textAlign = 'center'; c.fillText(ammo ? `${value}/${definition.ammo}` : `${value.toFixed(1)}s`, 0, 30);
       c.restore();
     }
+  }
+  missileLocks(c, g) {
+    const p = g.player, { camera, viewport } = g, targets = new Set();
+    for (const b of g.bullets) {
+      if (b.friendly && b.kind === 'rocket' && !b.unguided && !b.decoyed && b.life > 0 && b.target?.health > 0 && !b.target.escaped) targets.add(b.target);
+    }
+    const preview = p.basicRockets > 0 || p.rockets <= 0 ? null : selectRocketTarget(g.enemies, g.touch ? p : g.pointer);
+    const active = new Set(targets);
+    if (preview) targets.add(preview);
+    for (const target of targets) {
+      const locked = active.has(target), color = locked ? '#dbea9b' : '#ffc17a';
+      const x = (target.x - camera.x) * camera.zoom, y = (target.y - camera.y) * camera.zoom;
+      const offscreen = x < 20 || x > viewport.width - 20 || y < 100 || y > viewport.height - 65;
+      const radius = Math.max(18, (target.movingVehicle?.jet ? Math.max(target.radius, 58 * target.movingVehicle.scale) : target.radius) * camera.zoom + 9);
+      c.save(); c.strokeStyle = color; c.fillStyle = color; c.lineWidth = locked ? 1.8 : 1.2;
+      c.shadowColor = '#101810'; c.shadowBlur = 3; c.font = 'bold 10px monospace'; c.textAlign = 'center';
+      let lx = x, ly = y - radius - 7;
+      if (offscreen) {
+        lx = clamp(x, 42, viewport.width - 42);
+        const my = clamp(y, 112, viewport.height - 80);
+        c.save(); c.translate(lx, my);
+        c.rotate(Math.atan2(target.y - p.y, target.x - p.x));
+        path(c, [[11, 0], [-8, -8], [-3, 0], [-8, 8]], null, color); c.restore();
+        ly = my + 22;
+      } else {
+        if (!locked) c.setLineDash([4, 3]);
+        const corner = Math.min(12, radius * .4);
+        c.beginPath();
+        for (const sx of [-1, 1]) for (const sy of [-1, 1]) {
+          c.moveTo(x + sx * (radius - corner), y + sy * radius);
+          c.lineTo(x + sx * radius, y + sy * radius);
+          c.lineTo(x + sx * radius, y + sy * (radius - corner));
+        }
+        c.stroke(); c.setLineDash([]);
+      }
+      const label = t(locked ? 'missile.locked' : 'missile.target'), padding = Math.min(c.measureText(label).width / 2 + 8, viewport.width / 2);
+      c.fillText(label, clamp(lx, padding, viewport.width - padding), clamp(ly, 110, viewport.height - 60), viewport.width - 16);
+      c.restore();
+    }
+  }
+  missileWarnings(c, g) {
+    const p = g.player, { camera, viewport } = g, threats = [], range = 900;
+    for (const b of g.bullets) {
+      if (b.friendly || b.life <= 0 || b.decoyed || (b.kind !== 'enemyRocket' && b.kind !== 'enemyUnguidedRocket')) continue;
+      const dx = p.x - b.x, dy = p.y - b.y, distance = Math.hypot(dx, dy);
+      const vx = b.vx - p.vx, vy = b.vy - p.vy, closing = vx * dx + vy * dy;
+      if (distance > range || closing <= 0) continue;
+      if (b.kind === 'enemyUnguidedRocket' && distance * distance - closing * closing / (vx * vx + vy * vy) > 120 * 120) continue;
+      threats.push({ b, distance });
+    }
+    if (!threats.length) return;
+    threats.sort((a, b) => a.distance - b.distance);
+    const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const x = (p.x - camera.x) * camera.zoom, y = (p.y - camera.y) * camera.zoom;
+    c.save(); c.lineWidth = 2; c.shadowColor = '#101810'; c.shadowBlur = 4;
+    c.globalAlpha = reduced ? 1 : .8 + .2 * Math.cos(g.visualTime * TAU * 1.5);
+    for (const { b, distance } of threats.slice(0, 3)) {
+      const bx = (b.x - camera.x) * camera.zoom, by = (b.y - camera.y) * camera.zoom;
+      const angle = Math.atan2(by - y, bx - x), color = distance < 300 ? '#ff8975' : '#ffd18b';
+      c.strokeStyle = color;
+      c.beginPath(); c.arc(x, y, 76, angle - .16, angle + .16); c.stroke();
+      const mx = clamp(bx, 24, viewport.width - 24), my = clamp(by, 110, viewport.height - 75);
+      if (mx !== bx || my !== by) {
+        c.save(); c.translate(mx, my); c.rotate(angle);
+        path(c, [[10, 0], [-7, -7], [-3, 0], [-7, 7]], color, '#182720'); c.restore();
+      } else {
+        c.strokeRect(mx - 11, my - 11, 22, 22);
+      }
+    }
+    c.font = `bold ${17.1 * camera.zoom}px monospace`; c.textAlign = 'center'; c.textBaseline = 'middle';
+    const label = t('missile.warning'), padding = Math.min(c.measureText(label).width / 2 + 8, viewport.width / 2);
+    const lx = clamp(x, padding, viewport.width - padding), ly = clamp(y - 94, 112, viewport.height - 90);
+    c.fillStyle = threats[0].distance < 300 ? '#ff8975' : '#ffd18b';
+    c.fillText(label, lx, ly, viewport.width - 16);
+    c.restore();
   }
   contextualAbilities(c, g, upgrades) {
     const p = g.player, { camera } = g;
@@ -1418,7 +1516,7 @@ export class Renderer {
     }
     c.fillStyle = dark; c.fillRect(1, -15, 8, 3);
     c.fillStyle = live ? (launching ? '#ee8162' : e.cooldown < .7 ? '#b3df9a' : '#e5ba72') : '#596250'; c.fillRect(3, -14, 4, 1);
-    if (launching && !reduced) this.launcherIgnition(c, e.launchIgnition);
+    if (launching) this.launcherIgnition(c, e.launchIgnition, reduced);
     c.restore();
   }
   jet(c, e, char, time, reduced) {
@@ -1434,16 +1532,38 @@ export class Renderer {
       c.strokeStyle = light; c.lineWidth = 1;
       c.beginPath(); c.moveTo(attacker ? 2 : 8, side * 15); c.lineTo(attacker ? 0 : -20, side * (attacker ? 47 : 33)); c.stroke();
       c.fillStyle = dark; c.fillRect(attacker ? -9 : -23, side < 0 ? (attacker ? -48 : -35) : (attacker ? 46 : 33), 7, 2);
+      c.save(); c.scale(1, side);
+      c.strokeStyle = char ? '#11191788' : '#263c4266'; c.lineWidth = .65;
+      c.beginPath();
+      c.moveTo(attacker ? -9 : -18, 14); c.lineTo(attacker ? -5 : -23, attacker ? 48 : 35);
+      c.moveTo(-10, 21); c.lineTo(attacker ? 6 : 1, 21);
+      c.moveTo(attacker ? -8 : -22, attacker ? 40 : 32); c.lineTo(attacker ? 4 : -14, attacker ? 40 : 32);
+      c.moveTo(-36, 10); c.lineTo(-40, attacker ? 23 : 19);
+      c.stroke();
+      c.fillStyle = char ? '#68706566' : '#d5dcc288';
+      for (let i = 0; i < 5; i++) c.fillRect(attacker ? -7 + i * .45 : -13 - i * 1.6, 15 + i * 5, .8, .8);
+      if (!char) {
+        const mx = attacker ? -2 : -15, my = attacker ? 36 : 29;
+        path(c, [[mx, my - 3], [mx + 3, my], [mx, my + 3], [mx - 3, my]], '#d6d8bcbb', '#334b4b88');
+        c.fillStyle = dark; c.fillRect(mx - 1, my - 1, 2, 2);
+        c.fillStyle = '#d6d8bc88'; c.fillRect(mx - 5, my - .5, 2, 1); c.fillRect(mx + 3, my - .5, 2, 1);
+        c.fillStyle = '#28363230'; c.fillRect(attacker ? -6 : -24, attacker ? 43 : 34, 3, 5);
+        c.strokeStyle = '#e0dbc04d'; c.beginPath(); c.moveTo(-38, 11); c.lineTo(-40, 16); c.stroke();
+      }
+      c.restore();
       if (!char) {
         const rack = side * (attacker ? 28 : 23);
         path(c, [[-7, rack - 2], [12, rack - 2], [17, rack], [12, rack + 2], [-7, rack + 2]], '#d3ccb0', '#526258');
-        if (e.launchIgnition > 0 && !reduced) ellipse(c, -11, rack, 9, 3, '#ffc66d');
       }
     }
     if (attacker) for (const side of [-1, 1]) {
       const y = side * 13;
       path(c, [[-42, y - 5], [-12, y - 5], [-7, y], [-12, y + 5], [-42, y + 5]], dark, light);
+      c.strokeStyle = '#172c3277'; c.lineWidth = .7;
+      for (const x of [-35, -24, -15]) { c.beginPath(); c.moveTo(x, y - 4); c.lineTo(x, y + 4); c.stroke(); }
+      c.fillStyle = '#17231f55'; c.fillRect(-45, y - 4, 8, 8);
       ellipse(c, -41, y, 3, 5, '#26352f');
+      ellipse(c, -41, y, 1.5, 3.5, '#101e22'); ellipse(c, -40, y, .65, 2, '#8e9b8c88');
       if (!char && e.health > 0) path(c, [[-44, y], [-54 - (reduced ? 0 : Math.sin(time * 31) * 2), y], [-43, y + 2]], '#e6ae6e88');
       path(c, [[-40, side * 19], [-32, side * 19], [-36, side * 22], [-46, side * 22]], armor, light);
     }
@@ -1454,24 +1574,53 @@ export class Renderer {
     const body = attacker ? [[51, 0], [36, -7], [-31, -8], [-46, -4], [-48, 0], [-46, 4], [-31, 8], [36, 7]]
       : [[56, 0], [29, -5], [8, -9], [-28, -8], [-43, -5], [-43, 5], [-28, 8], [8, 9], [29, 5]];
     path(c, body, armor, '#22352b'); path(c, body, this.tankShade(c));
+    c.strokeStyle = char ? '#17221e88' : '#293f4666'; c.lineWidth = .7;
+    for (const x of [-23, -10, 2, 36]) {
+      c.beginPath(); c.moveTo(x, -5); c.lineTo(x, 5); c.stroke();
+    }
+    c.strokeRect(-22, -4, 10, 8);
+    c.fillStyle = char ? '#61695b66' : '#d4dcc899';
+    for (const x of [-21, -13, 0, 35]) for (const y of [-5, 5]) c.fillRect(x, y, .8, .8);
+    if (!char) {
+      for (const side of [-1, 1]) {
+        c.fillStyle = '#20333b99'; c.fillRect(attacker ? -4 : -18, side < 0 ? -8 : 5, attacker ? 8 : 12, 3);
+        c.fillStyle = '#b7c8c077';
+        for (let i = 0; i < 4; i++) c.fillRect((attacker ? -3 : -17) + i * 2.5, side < 0 ? -8 : 5, .7, 3);
+      }
+      path(c, [[37, -4], [46, -2], [45, 0], [36, -2]], '#d6dcc23b');
+      path(c, [[-30, -5], [-23, -4], [-18, -1], [-30, -2]], '#172c303b');
+      c.save(); c.fillStyle = '#e1dfc7bb'; c.font = 'bold 5px monospace'; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillText(attacker ? 'WP-07' : 'FR-21', -12, 0); c.restore();
+    }
     path(c, [[attacker ? 33 : 30, 0], [18, -4], [9, -3], [6, 0], [9, 3], [18, 4]], char ? dark : '#263f48', light);
+    if (!char) {
+      path(c, [[attacker ? 28 : 26, -.5], [18, -2.7], [11, -2], [9, -.3], [18, -.8]], '#b6d7dc88');
+      c.strokeStyle = '#d0d5bd99'; c.lineWidth = .7;
+      c.beginPath(); c.moveTo(18, -4); c.lineTo(17, 4); c.stroke();
+    }
     c.strokeStyle = light; c.lineWidth = 1; c.beginPath(); c.moveTo(-26, 0); c.lineTo(3, 0); c.stroke();
     if (attacker) {
       c.fillStyle = '#283b32'; c.fillRect(44, -3, 10, 4);
       for (const y of [-2, 0]) { c.fillStyle = light; c.fillRect(48, y, 6, 1); }
-    } else path(c, [[-40, 0], [-28, -3], [-13, 0], [-28, 3]], dark, light);
+    } else {
+      path(c, [[-40, 0], [-28, -3], [-13, 0], [-28, 3]], dark, light);
+      ellipse(c, -41, 0, 2, 4, '#243239');
+      ellipse(c, -41, 0, 1, 2.8, char ? dark : '#101e27');
+      c.strokeStyle = '#b2bdba88'; c.lineWidth = .6;
+      for (const y of [-3, 0, 3]) { c.beginPath(); c.moveTo(-39, y); c.lineTo(-35, y * .8); c.stroke(); }
+    }
     if (!char) { ellipse(c, attacker ? 1 : -21, attacker ? -49 : -36, 1.5, 1, '#e78b73'); ellipse(c, attacker ? 1 : -21, attacker ? 49 : 36, 1.5, 1, '#b9daa0'); }
   }
   enemy(c, e, t) {
     const vehicle = e.movingVehicle || createVehicle(e.type, e.specialBoss), gun = 'gun' in e ? e.gun : createGun(e.type, e.specialBoss), drone = vehicle.airborne;
     const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const descent = e.jetCrash?.progress ?? 0, scale = vehicle.scale * (1 - descent * .35);
+    const descent = e.jetCrash?.progress ?? 0, scale = vehicle.scale * (1 - descent * .5);
     if (drone) { c.save(); c.translate(e.x + 5 * (1 - descent), e.y + 8 * (1 - descent)); c.rotate(e.visualHeading ?? e.angle); c.scale(scale, scale); ellipse(c, 0, 0, vehicle.jet ? 47 : 23, vehicle.jet ? 32 : 14, '#10231638'); ellipse(c, 0, 0, 16, 9, '#10231620'); c.restore(); }
     c.save(); c.translate(e.x, e.y); c.rotate(drone ? (e.visualHeading ?? e.angle) : e.angle);
     const char = e.charred; c.scale(scale, scale);
     let heading = e.angle;
     if (vehicle.jet) {
-      c.scale(1 - descent * .3, 1 - Math.abs(reduced ? 0 : e.visualBank || 0) * .5);
+      if (!e.jetCrash) c.scale(1, 1 - Math.abs(reduced ? 0 : e.visualBank || 0) * .5);
     } else if (drone) {
       const bank = reduced ? 0 : (e.visualBank || 0), pitch = reduced ? 0 : (e.visualPitch || 0);
       c.translate(pitch * 4, bank * 4 + (reduced ? 0 : Math.sin(t * 2 + (e.seed || 0)) * 1.2)); c.rotate(bank * .4); c.scale(1 - Math.abs(pitch) * .2, 1 - Math.abs(bank) * .3);
@@ -1583,7 +1732,7 @@ export class Renderer {
       if (g.player.invulnerable > 0) { c.strokeStyle = '#dbea9b40'; c.lineWidth = 1; c.beginPath(); c.arc(g.player.x, g.player.y, 43, 0, TAU); c.stroke(); }
       this.activePowerups(c, g.player, camera, g.viewport);
     }
-    for (const p of g.particles) { if (p.screenSmoke) continue; if (p.smoke) { this.smoke(c, p, p.fume ? .15 : p.gunFume ? .4 : 1); } else if (p.flare) { this.flare(c, p); } else if (p.flakFlash || p.contactFlash) { c.save(); c.globalAlpha = clamp(p.life / p.maxLife, 0, 1); const glow = c.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.size); glow.addColorStop(0, '#fff6d0ee'); glow.addColorStop(.4, '#ff9c4ca0'); glow.addColorStop(1, '#ff792600'); c.fillStyle = glow; c.fillRect(p.x - p.size, p.y - p.size, p.size * 2, p.size * 2); c.restore(); } else { c.globalAlpha = clamp(p.life / p.maxLife, 0, 1); c.strokeStyle = p.color; c.lineWidth = p.size; c.beginPath(); c.moveTo(p.x, p.y); c.lineTo(p.x - p.vx * .025, p.y - p.vy * .025); c.stroke(); c.globalAlpha = 1; } } c.globalAlpha = 1;
+    for (const p of g.particles) { if (p.screenSmoke) continue; if (p.smoke) { this.smoke(c, p, p.fume ? .15 : p.gunFume ? .4 : 1); } else if (p.flare) { this.flare(c, p); } else if (p.contactFlash) { this.missileImpact(c, p); } else if (p.flakFlash) { c.save(); c.globalAlpha = clamp(p.life / p.maxLife, 0, 1); const glow = c.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.size); glow.addColorStop(0, '#fff6d0ee'); glow.addColorStop(.4, '#ff9c4ca0'); glow.addColorStop(1, '#ff792600'); c.fillStyle = glow; c.fillRect(p.x - p.size, p.y - p.size, p.size * 2, p.size * 2); c.restore(); } else { c.globalAlpha = clamp(p.life / p.maxLife, 0, 1); c.strokeStyle = p.color; c.lineWidth = p.size; c.beginPath(); c.moveTo(p.x, p.y); c.lineTo(p.x - p.vx * .025, p.y - p.vy * .025); c.stroke(); c.globalAlpha = 1; } } c.globalAlpha = 1;
     for (const e of g.explosions) { if (e.style === 'fuel') { this.fuelExplosion(c, e); continue; } const progress = 1 - e.life / e.maxLife; c.globalAlpha = (1 - progress) * .75; c.strokeStyle = '#ffcf8b'; c.lineWidth = 3 * (1 - progress); c.beginPath(); c.arc(e.x, e.y, e.size * progress, 0, TAU); c.stroke(); if (progress < .4) { const flash = c.createRadialGradient(e.x, e.y, 0, e.x, e.y, e.size * .6); flash.addColorStop(0, '#fff6c9aa'); flash.addColorStop(1, '#ffc06b00'); c.fillStyle = flash; c.fillRect(e.x - e.size, e.y - e.size, e.size * 2, e.size * 2); } } c.globalAlpha = 1;
     for (const f of g.floaters) { c.globalAlpha = clamp(f.life, 0, 1); c.font = `bold ${f.big ? 19 : 12}px monospace`; c.fillStyle = f.color; c.textAlign = 'center'; c.fillText(f.text, f.x, f.y); } c.globalAlpha = 1;
     // Enemy arrival indicators give the pilot time to react.
@@ -1606,7 +1755,11 @@ export class Renderer {
     }
     c.restore();
     c.setTransform(this.scale, 0, 0, this.scale, 0, 0);
-    if (g.state === 'playing' && g.player.health > 0) this.contextualAbilities(c, g, upgrades);
+    if (g.state === 'playing' && g.player.health > 0) {
+      this.contextualAbilities(c, g, upgrades);
+      this.missileLocks(c, g);
+      this.missileWarnings(c, g);
+    }
     if (g.state === 'playing' && !g.touch) {
       const x = (g.pointer.x - camera.x) * zoom, y = (g.pointer.y - camera.y) * zoom; c.save(); c.translate(x, y); c.strokeStyle = '#f1f6c3bb'; c.lineWidth = 1; c.beginPath(); c.arc(0, 0, 12, 0, TAU); c.moveTo(-21, 0); c.lineTo(-7, 0); c.moveTo(7, 0); c.lineTo(21, 0); c.moveTo(0, -21); c.lineTo(0, -7); c.moveTo(0, 7); c.lineTo(0, 21); c.stroke(); ellipse(c, 0, 0, 1.5, 1.5, '#f6f7c5'); c.restore();
     }

@@ -198,7 +198,9 @@ export class JetVehicle extends MovingVehicle {
     const delta=Math.atan2(Math.sin(aim-e.angle),Math.cos(aim-e.angle));
     const rate=e.jetPhase==='turn'?this.stats.turnRate:e.jetPhase==='attack'?.25:0;
     const bank=clamp(delta*2,-1,1);
-    e.angle+=clamp(delta,-rate*dt,rate*dt);
+    const rotation=clamp(delta,-rate*dt,rate*dt);
+    e.jetTurnRate=dt>0?rotation/dt:0;
+    e.angle+=rotation;
     if(e.jetPhase==='turn'&&Math.abs(delta)<.12){e.jetPhase='attack';e.jetPass++;}
     e.vx=Math.cos(e.angle)*e.speed;e.vy=Math.sin(e.angle)*e.speed;
     e.x+=e.vx*dt;e.y+=e.vy*dt;e.visualHeading=e.angle;

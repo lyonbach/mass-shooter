@@ -4,22 +4,22 @@ export const SOUND_DATA = {
     "spatial": true,
     "maxVoices": 1,
     "bodyCutoff": {
-      "value": 280,
+      "value": 150,
       "spread": 0.06,
       "unit": "hertz"
     },
     "bodyGain": {
-      "value": 0.85,
+      "value": 3,
       "spread": 0.06,
       "unit": "gain"
     },
     "airHz": {
-      "value": 1350,
+      "value": 1500,
       "spread": 0.06,
       "unit": "hertz"
     },
     "airQ": {
-      "value": 0.65,
+      "value": 2,
       "spread": 0,
       "unit": "ratio"
     },
@@ -34,17 +34,17 @@ export const SOUND_DATA = {
       "unit": "hertz"
     },
     "rumbleGain": {
-      "value": 0.06,
+      "value": 0.1,
       "spread": 0.05,
       "unit": "gain"
     },
     "turbineHz": {
-      "value": 820,
+      "value": 450,
       "spread": 0.04,
       "unit": "hertz"
     },
     "turbineGain": {
-      "value": 0.025,
+      "value": 0.06,
       "spread": 0.05,
       "unit": "gain"
     }

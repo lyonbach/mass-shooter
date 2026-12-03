@@ -1,8 +1,8 @@
 import { environmentFor, environmentGeometry, generateProps, PROP_TYPES } from '../environment.js';
-import { TAU, clamp, distance, turn, segmentHitsCircle, armorDamageMultiplier, ENEMIES, WEAPONS, COMMANDER, ROCKET_IGNITION_DELAY } from '../core.js';
+import { TAU, clamp, distance, turn, segmentHitsCircle, armorDamageMultiplier, selectRocketTarget, ENEMIES, WEAPONS, COMMANDER, ROCKET_IGNITION_DELAY } from '../core.js';
 import { FLARE_RANGE, FLARE_COOLDOWN, FLARE_DEFLECTION_CHANCE, MISSILE_ALARM_INTERVAL, PLAYER_ACCELERATION, PLAYER_BANK_RESPONSE, PLAYER_DECELERATION, PLAYER_TOUCH_TURN_RATE, PLAYER_TURN_RATE, PLAYER_CANNON_TURN_RATE, ROCKET_RAIL_FORWARD, ROCKET_RAIL_OFFSET, ROCKET_NOZZLE_OFFSET, ROCKET_TRAIL_SPACING, ROCKET_TRAIL_LOW_SPACING, ROCKET_TRAIL_STEP_LIMIT, WRECK_SMOKE_TIME, WRECK_FIRE_TIME, WRECK_STOP_SPEED } from './constants.js';
 import { MUZZLE_FUME_OFFSET, HELICOPTER_FUME_INTERVAL, HELICOPTER_FUME_OFFSET, WEAPON_MUZZLE_TIME } from './constants.js';
-import { ENEMY_FIRE_MARGIN, JET_FLARES } from './constants.js';
+import { ENEMY_FIRE_MARGIN, ENEMY_ROCKET_FIRE_MARGIN, JET_FLARES } from './constants.js';
 import { POWERUPS, POWERUP_DROPS } from './powerups.js';
 export { updateDroneVisual } from './vehicles.js';
 export function createCombat(runtime) {
@@ -57,8 +57,7 @@ export function createCombat(runtime) {
       p.basicRockets--; p.basicRocketSide *= -1; p.rocketCooldown = w.launchCooldown;
       sound.play('rocket'); runtime.updateHud(); return;
     }
-    let target = null, dist = Infinity;
-    for (const e of g.enemies) { if (e.health <= 0) continue; const d = distance(e, g.touch ? p : pointer); if (d < dist) { target = e; dist = d; } }
+    const target = selectRocketTarget(g.enemies, g.touch ? p : pointer);
     const a = target ? Math.atan2(target.y - p.y, target.x - p.x) : p.cannonAngle;
     const railAngle = a + Math.PI / 2, side = p.rocketSide;
     p.rocketSide *= -1;
@@ -309,14 +308,15 @@ export function createCombat(runtime) {
   }
   function rocketTrail(b, ox, oy, oldAngle) {
     const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const enemy = !b.friendly;
     const spacing = settings.effects && !reduced ? ROCKET_TRAIL_SPACING : ROCKET_TRAIL_LOW_SPACING;
     const angle = Math.atan2(b.vy, b.vx), x0 = ox - Math.cos(oldAngle) * ROCKET_NOZZLE_OFFSET, y0 = oy - Math.sin(oldAngle) * ROCKET_NOZZLE_OFFSET;
     const x1 = b.x - Math.cos(angle) * ROCKET_NOZZLE_OFFSET, y1 = b.y - Math.sin(angle) * ROCKET_NOZZLE_OFFSET;
     const length = Math.hypot(x1 - x0, y1 - y0), previous = (b.trailDistance || 0) % spacing, limit = settings.effects ? 650 : 180;
     let emitted = 0;
     for (let at = spacing - previous; at <= length && emitted < ROCKET_TRAIL_STEP_LIMIT && g.particles.length < limit; at += spacing) {
-      const fraction = at / length, life = .8 + Math.random() * .4;
-      g.particles.push({ x: x0 + (x1 - x0) * fraction, y: y0 + (y1 - y0) * fraction, vx: (Math.random() - .5) * 8, vy: (Math.random() - .5) * 8, life, maxLife: life, smoke: true, exhaust: true, color: '#c1b89b', size: 5 + Math.random() * 3 });
+      const fraction = at / length, life = (enemy ? 1.2 : .8) + Math.random() * .4;
+      g.particles.push({ x: x0 + (x1 - x0) * fraction, y: y0 + (y1 - y0) * fraction, vx: (Math.random() - .5) * 8, vy: (Math.random() - .5) * 8, life, maxLife: life, smoke: true, exhaust: true, enemyExhaust: enemy, color: '#c1b89b', size: (enemy ? 7 : 5) + Math.random() * 3 });
       emitted++;
     }
     b.trailDistance = (previous + length) % spacing;
@@ -400,6 +400,10 @@ export function createCombat(runtime) {
       left: Math.max(0, field.left - ENEMY_FIRE_MARGIN), top: Math.max(0, field.top - ENEMY_FIRE_MARGIN),
       right: Math.min(W, field.right + ENEMY_FIRE_MARGIN), bottom: Math.min(H, field.bottom + ENEMY_FIRE_MARGIN)
     };
+    const rocketFiringField = g.testRange ? field : {
+      left: Math.max(0, field.left - ENEMY_ROCKET_FIRE_MARGIN), top: Math.max(0, field.top - ENEMY_ROCKET_FIRE_MARGIN),
+      right: Math.min(W, field.right + ENEMY_ROCKET_FIRE_MARGIN), bottom: Math.min(H, field.bottom + ENEMY_ROCKET_FIRE_MARGIN)
+    };
     const jetFiringField = { left: field.left - ENEMY_FIRE_MARGIN, top: field.top - ENEMY_FIRE_MARGIN,
       right: field.right + ENEMY_FIRE_MARGIN, bottom: field.bottom + ENEMY_FIRE_MARGIN };
     for (const e of g.enemies) {
@@ -427,7 +431,7 @@ export function createCombat(runtime) {
         e.turret = turn(e.turret, a, dt * stats.turretRate);
         e.cooldown -= dt; e.charge = clamp(1 - e.cooldown / .7, 0, 1);
       }
-      const weaponField = e.movingVehicle.jet ? jetFiringField : firingField;
+      const weaponField = e.movingVehicle.jet ? jetFiringField : e.type === 'rocketSemi' ? rocketFiringField : firingField;
       if (e.gun && e.cooldown <= 0 && e.x > weaponField.left && e.x < weaponField.right && e.y > weaponField.top && e.y < weaponField.bottom) fireEnemy(e);
       if (distance(e, p) < e.radius + 22) { if (e.movingVehicle.contactDetonation) hitEnemy(e, e.health); else damagePlayer(stats.contactDamage); }
       if (g.state !== 'playing') return;

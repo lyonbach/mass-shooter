@@ -178,9 +178,10 @@ export class JetGun extends Gun {
     const config=JETS[e.type],side=e.jetMissiles%2?1:-1,point=this.position(e,3,e.angle,side*27);
     const speed=e.speed+80;
     runtime.g.bullets.push({...point,vx:Math.cos(e.angle)*speed,vy:Math.sin(e.angle)*speed,
-      friendly:false,kind:'enemyRocket',life:3,damage:config.missileDamage,jetProjectile:true,
+      friendly:false,kind:'enemyRocket',life:config.missileLife,damage:config.missileDamage,jetProjectile:true,
       turn:this.stats.rocketTurn,acceleration:this.stats.rocketAcceleration,maxSpeed:this.stats.rocketMaxSpeed,trail:0});
     e.jetMissiles++;e.jetMissileClock=config.missileInterval;e.launchIgnition=LAUNCHER_IGNITION_TIME;
+    e.jetLaunchForward=3;e.jetLaunchSide=side*27;
     runtime.sound.play('missile',audio.pan,audio.gain);
   }
 
@@ -206,6 +207,7 @@ export class JetGun extends Gun {
         runtime.g.bullets.push({...point,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,
           friendly:false,kind:'enemyUnguidedRocket',life:this.stats.projectileLife,damage:this.stats.projectileDamage,trail:0,jetProjectile:true});
         e.jetShots++;e.launchIgnition=LAUNCHER_IGNITION_TIME;
+        e.jetLaunchForward=7;e.jetLaunchSide=side*23;
         e.jetGunClock+=e.jetShots%this.stats.shotCount?this.stats.burstInterval:this.stats.fireInterval;
         runtime.sound.play('rocket',audio.pan,audio.gain*.65);
       }
@@ -216,6 +218,10 @@ export class JetGun extends Gun {
 
   draw(renderer,c,e,char,{reduced=false}={}){
     if(!char&&e.health>0&&e.weaponMuzzle&&!reduced)renderer.muzzleEffect(c,e.weaponMuzzle,51,9,.075);
+    if(!char&&e.health>0&&e.launchIgnition>0){
+      c.save();c.translate(e.jetLaunchForward-30,e.jetLaunchSide);
+      renderer.launcherIgnition(c,e.launchIgnition,reduced);c.restore();
+    }
   }
 }
 

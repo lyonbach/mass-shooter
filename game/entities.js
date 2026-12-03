@@ -66,19 +66,20 @@ export function createEntities(runtime) {
   function missileContact(x, y) {
     const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
     const limit = settings.effects ? 650 : 180;
-    const flash = { x, y, vx: 0, vy: 0, life: .18, maxLife: .18, contactFlash: true, size: reduced ? 10 : 15 };
+    const life = reduced ? .22 : .32;
+    const flash = { x, y, vx: 0, vy: 0, life, maxLife: life, contactFlash: true, reduced, size: reduced ? 14 : 32 };
     if (g.particles.length < limit) g.particles.push(flash);
     else {
       const index = g.particles.findIndex(p => !p.screenSmoke && !p.flakFlash && !p.contactFlash && !p.flare);
       if (index >= 0) g.particles[index] = flash;
     }
     if (!settings.effects || reduced) return;
-    for (let i = 0; i < 4 && g.particles.length < limit; i++) {
-      const a = i * TAU / 4 + .4;
-      g.particles.push({ x, y, vx: Math.cos(a) * 70, vy: Math.sin(a) * 70, life: .16, maxLife: .16, color: '#ffd28b', size: 1.5 });
+    for (let i = 0; i < 8 && g.particles.length < limit; i++) {
+      const a = i * TAU / 8 + .4;
+      g.particles.push({ x, y, vx: Math.cos(a) * 130, vy: Math.sin(a) * 130, life: .25, maxLife: .25, color: i % 2 ? '#ff9c58' : '#fff1be', size: 2 });
     }
-    for (let i = 0; i < 2 && g.particles.length < limit; i++) {
-      g.particles.push({ x, y, vx: (i ? 1 : -1) * 12, vy: -15, life: .55, maxLife: .55, smoke: true, smokeVariant: i, size: 7 });
+    for (let i = 0; i < 3 && g.particles.length < limit; i++) {
+      g.particles.push({ x, y, vx: (i - 1) * 18, vy: -18, life: .8, maxLife: .8, smoke: true, smokeVariant: i, size: 10 });
     }
   }
   function float(text, x, y, color = '#e2eda9', big = false) { g.floaters.push({ text, x, y, life: 1.2, color, big }); }
@@ -131,48 +132,71 @@ export function createEntities(runtime) {
     burst(tank.x + x * Math.cos(tank.angle) - y * Math.sin(tank.angle), tank.y + x * Math.sin(tank.angle) + y * Math.cos(tank.angle), '#ffc66d', 5, .35);
   }
   function emitJetSmoke(e, dt, ox = e.previousX ?? e.x, oy = e.previousY ?? e.y) {
-    if (!e.movingVehicle?.jet || (!e.jetCrash && e.health / e.maxHealth >= JET_GRAY_SMOKE_HEALTH)) return;
+    if (!e.movingVehicle?.jet) return;
+    const healthy = !e.jetCrash && e.health / e.maxHealth >= JET_GRAY_SMOKE_HEALTH;
     const black = Boolean(e.jetCrash) || e.health / e.maxHealth < JET_BLACK_SMOKE_HEALTH;
     const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const interval = !settings.effects || reduced ? .14 : black ? .025 : .045;
+    const interval = !settings.effects || reduced ? .14 : healthy ? .05 : black ? .025 : .045;
     const limit = settings.effects ? 650 : 180, cos = Math.cos(e.angle), sin = Math.sin(e.angle);
-    const descent = e.jetCrash?.progress ?? 0, scale = e.movingVehicle.scale * (1 - descent * .35);
-    const forward = -29 * scale * (1 - descent * .3), bank = reduced ? 0 : e.visualBank || 0;
+    const descent = e.jetCrash?.progress ?? 0, scale = e.movingVehicle.scale * (1 - descent * .5);
+    const forward = (e.type === 'a10' ? -44 : -43) * scale, bank = reduced || e.jetCrash ? 0 : e.visualBank || 0;
     e.jetSmokeTimer = (e.jetSmokeTimer ?? 0) - dt;
     while (e.jetSmokeTimer <= 0) {
       const fraction = dt > 0 ? Math.max(0, Math.min(1, 1 + e.jetSmokeTimer / dt)) : 1;
       e.jetSmokeTimer += interval;
       for (const side of e.type === 'a10' ? [-13, 13] : [0]) {
         if (g.particles.length >= limit) break;
-        const n = e.jetSmokeCount = (e.jetSmokeCount || 0) + 1, life = black ? 2.4 : 1.6;
+        const n = e.jetSmokeCount = (e.jetSmokeCount || 0) + 1, life = healthy ? .65 : black ? 2.4 : 1.6;
         const lateral = side * scale * (1 - Math.abs(bank) * .5);
         g.particles.push({
           x: ox + (e.x - ox) * fraction + cos * forward - sin * lateral,
           y: oy + (e.y - oy) * fraction + sin * forward + cos * lateral,
           vx: e.vx * .02 - cos * 14 + Math.sin(n * 4.7) * 3, vy: e.vy * .02 - sin * 14 - 4,
-          life, maxLife: life, smoke: true, jetSmoke: black ? 'jetBlack' : 'jetGray', smokeVariant: n % 3,
-          size: (black ? 9 : 6) + (Math.sin(n * 2.3) + 1) * 1.5
+          life, maxLife: life, smoke: true, jetSmoke: healthy ? 'jetExhaust' : black ? 'jetBlack' : 'jetGray', smokeVariant: n % 3,
+          size: healthy ? 3 + Math.sin(n * 2.3) * .5 : (black ? 9 : 6) + (Math.sin(n * 2.3) + 1) * 1.5
         });
       }
     }
   }
   function startJetCrash(e) {
-    e.jetCrash = { age: 0, progress: 0, turn: Math.sin(e.seed) < 0 ? -1 : 1 };
-    e.vx *= .28; e.vy *= .28;
+    e.jetCrash = { age: 0, progress: 0 };
     e.jetFiring = false; e.jetSpin = 0; e.jetFlareRemaining = 0; e.charge = 0; e.hit = 0;
     sound.play('hit', { position: { x: e.x, y: e.y } });
   }
+  function emitJetVapor(e, dt) {
+    if (!e.movingVehicle?.jet) return;
+    const turn = Math.abs(e.jetTurnRate || 0);
+    if (e.escaped || turn < .08) { e.jetVaporTimer = 0; return; }
+    const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const interval = !settings.effects || reduced ? .06 : .012, limit = settings.effects ? 650 : 180;
+    const strength = Math.min(1, turn / .8), life = .65 + strength * .4;
+    const scale = e.movingVehicle.scale, bank = reduced ? 0 : e.visualBank || 0;
+    const forward = (e.type === 'a10' ? -2 : -24) * scale;
+    const span = (e.type === 'a10' ? 51 : 38) * scale * (1 - Math.abs(bank) * .5);
+    const ox = e.previousX ?? e.x, oy = e.previousY ?? e.y;
+    e.jetVaporTimer = (e.jetVaporTimer ?? 0) - dt;
+    while (e.jetVaporTimer <= 0) {
+      const fraction = dt > 0 ? Math.max(0, Math.min(1, 1 + e.jetVaporTimer / dt)) : 1;
+      const angle = e.angle - e.jetTurnRate * dt * (1 - fraction), cos = Math.cos(angle), sin = Math.sin(angle);
+      e.jetVaporTimer += interval;
+      for (const side of [-1, 1]) {
+        if (g.particles.length >= limit) break;
+        g.particles.push({
+          x: ox + (e.x - ox) * fraction + cos * forward - sin * span * side,
+          y: oy + (e.y - oy) * fraction + sin * forward + cos * span * side,
+          vx: -cos * 5, vy: -sin * 5 - 2,
+          life, maxLife: life, smoke: true, jetSmoke: 'jetVapor', smokeVariant: side < 0 ? 1 : 2,
+          size: 4 + strength * 2
+        });
+      }
+    }
+  }
   function updateJetCrash(e, dt) {
     const crash = e.jetCrash, step = Math.min(dt, JET_CRASH_TIME - crash.age);
-    const ox = e.x, oy = e.y, previous = crash.progress;
+    const ox = e.x, oy = e.y;
     crash.age += step; crash.progress = Math.min(1, crash.age / JET_CRASH_TIME);
-    const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!reduced) {
-      e.x += e.vx * step; e.y += e.vy * step + (crash.progress ** 2 - previous ** 2) * 55;
-      e.angle += crash.turn * step * (.5 + crash.progress) * .65;
-      e.visualBank = crash.turn * crash.progress * 1.6;
-    } else { e.vx = 0; e.vy = 0; e.visualBank = 0; }
-    e.vx *= Math.exp(-1.1 * step); e.vy *= Math.exp(-1.1 * step); e.visualHeading = e.angle;
+    e.x += e.vx * step; e.y += e.vy * step;
+    e.visualHeading = e.angle;
     emitJetSmoke(e, step, ox, oy);
     if (crash.progress < 1) return;
     const size = ENEMIES[e.type].deathExplosion;
@@ -238,6 +262,7 @@ export function createEntities(runtime) {
       if (enemy.jetCrash) { updateJetCrash(enemy, dt); continue; }
       if (enemy.health <= 0) continue;
       emitJetSmoke(enemy, dt);
+      emitJetVapor(enemy, dt);
       if (enemy.specialBoss) {
         enemy.spotlightFlicker = Math.max(0, (enemy.spotlightFlicker || 0) - dt);
         emitCommanderFume(enemy, dt); emitCommanderSparks(enemy, dt);
