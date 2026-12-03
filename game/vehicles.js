@@ -90,7 +90,7 @@ export class ArtilleryVehicle extends MovingVehicle {
   prepare(e,context){
     const {target,goal,dt}=context;
     e.artilleryPhase??='moving';e.supportLegs??=0;e.volleysFired??=0;
-    const reposition=distance(e,target)>this.stats.stopDistance+(e.artilleryPhase==='moving'?0:ARTILLERY.repositionMargin)||goal!==target||!insideField(e,context);
+    const reposition=distance(e,target)>this.stats.stopDistance+(e.artilleryPhase==='moving'?0:ARTILLERY.repositionMargin)||goal!==target||!insideField(e,{world:context.world,field:context.firingField??context.field});
     if(reposition&&e.artilleryPhase!=='moving'&&e.artilleryPhase!=='retracting')e.artilleryPhase='retracting';
     if(e.artilleryPhase==='moving'&&!reposition){e.artilleryPhase='deploying';e.cooldown=0;}
     if(e.artilleryPhase==='deploying'){

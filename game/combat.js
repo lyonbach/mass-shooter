@@ -2,6 +2,7 @@ import { environmentFor, environmentGeometry, generateProps, PROP_TYPES } from '
 import { TAU, clamp, distance, turn, segmentHitsCircle, armorDamageMultiplier, ENEMIES, WEAPONS, COMMANDER, ROCKET_IGNITION_DELAY } from '../core.js';
 import { FLARE_RANGE, FLARE_COOLDOWN, FLARE_DEFLECTION_CHANCE, MISSILE_ALARM_INTERVAL, PLAYER_ACCELERATION, PLAYER_BANK_RESPONSE, PLAYER_DECELERATION, PLAYER_TOUCH_TURN_RATE, PLAYER_TURN_RATE, PLAYER_CANNON_TURN_RATE, ROCKET_RAIL_FORWARD, ROCKET_RAIL_OFFSET, ROCKET_NOZZLE_OFFSET, ROCKET_TRAIL_SPACING, ROCKET_TRAIL_LOW_SPACING, ROCKET_TRAIL_STEP_LIMIT, WRECK_SMOKE_TIME, WRECK_FIRE_TIME, WRECK_STOP_SPEED } from './constants.js';
 import { MUZZLE_FUME_OFFSET, HELICOPTER_FUME_INTERVAL, HELICOPTER_FUME_OFFSET, WEAPON_MUZZLE_TIME } from './constants.js';
+import { ENEMY_FIRE_MARGIN } from './constants.js';
 import { POWERUPS, POWERUP_DROPS } from './powerups.js';
 export { updateDroneVisual } from './vehicles.js';
 export function createCombat(runtime) {
@@ -343,6 +344,10 @@ export function createCombat(runtime) {
     } else if (g.mode === 'operation') runtime.updateWaveSpawns(dt);
     else if (g.spawnRemaining > 0) { g.spawnTimer -= dt; if (g.spawnTimer <= 0) { if (runtime.spawnEnemy()) g.spawnRemaining--; g.spawnTimer = g.plan.interval; } }
     const field = g.testRange ? { left: 0, top: 60, right: W, bottom: H } : { left: g.camera.x, top: g.camera.y + 60, right: g.camera.x + g.viewport.width / g.camera.zoom, bottom: g.camera.y + g.viewport.height / g.camera.zoom };
+    const firingField = g.testRange ? field : {
+      left: Math.max(0, field.left - ENEMY_FIRE_MARGIN), top: Math.max(0, field.top - ENEMY_FIRE_MARGIN),
+      right: Math.min(W, field.right + ENEMY_FIRE_MARGIN), bottom: Math.min(H, field.bottom + ENEMY_FIRE_MARGIN)
+    };
     for (const e of g.enemies) {
       if (e.health <= 0) continue; e.hit = Math.max(0, e.hit - dt);
       if (e.incendiaryBurnTime > 0) {
@@ -359,13 +364,13 @@ export function createCombat(runtime) {
       }
       const stats = ENEMIES[e.type], a = Math.atan2(p.y - e.y, p.x - e.x), goal = groundGoal(e, p);
       const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-      e.movingVehicle.move(e, { target: p, goal, enemies: g.enemies, time: g.time, dt, resolveMove: groundMove, world: g.world, field, treadMarks: g.treadMarks, reduced });
+      e.movingVehicle.move(e, { target: p, goal, enemies: g.enemies, time: g.time, dt, resolveMove: groundMove, world: g.world, field, firingField, treadMarks: g.treadMarks, reduced });
       if (e.gun) e.gun.update(e, a, dt);
       else {
         e.turret = turn(e.turret, a, dt * stats.turretRate);
         e.cooldown -= dt; e.charge = clamp(1 - e.cooldown / .7, 0, 1);
       }
-      if (e.gun && e.cooldown <= 0 && e.x > field.left && e.x < field.right && e.y > field.top && e.y < field.bottom) fireEnemy(e);
+      if (e.gun && e.cooldown <= 0 && e.x > firingField.left && e.x < firingField.right && e.y > firingField.top && e.y < firingField.bottom) fireEnemy(e);
       if (distance(e, p) < e.radius + 22) { if (e.movingVehicle.contactDetonation) hitEnemy(e, e.health); else damagePlayer(stats.contactDamage); }
       if (g.state !== 'playing') return;
     }

@@ -163,6 +163,8 @@ Fill all four pacing fields or leave all four blank. Counts support 0-2,000, int
 
 Normal budgets rise from 12 on wave 1 to 60 on wave 14. Waves 5 and 10 add 14 and 22 escorts alongside the Goliath; wave 15 sends 60 regular enemies before the Commander. Active limits rise from 12 to 20 to 28, with groups of 3, 4 and 5 respectively. At most two AA guns and two artillery units are active together; further scheduled spawns of either type become tanks.
 
+Enemies can fire from up to 300 world units beyond the camera's combat bounds, clipped to the map edges. Artillery can deploy in that same extended area while retaining its normal 800-unit stopping distance. The Commander's entry phase still requires entering the visible combat area. Test Range bounds, weapon damage, fire rates and projectile speeds are unchanged. Tune the offscreen margin with `ENEMY_FIRE_MARGIN` in `game/constants.js`, then rebuild.
+
 Map layouts repeat after the final CSV row, but early-wave pacing does not repeat. Blank pacing rows and waves beyond the sheet use a Normal budget of `4 + wave * 4`, or `4 + wave * 2` for ordinary Goliath waves, with groups of five every two seconds and an active limit of 28. Existing enemy unlocks, health, damage and Mission/Test Range pacing are unchanged.
 
 ## Enemy tuning

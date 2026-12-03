@@ -3,8 +3,8 @@
 'use strict';
 // version-data.js
 // Generated from package.json and Git by scripts/build.mjs. Do not edit.
-const GAME_VERSION = "0.4.5";
-const GAME_REVISION = "3ec613f";
+const GAME_VERSION = "0.4.6";
+const GAME_REVISION = "bd0f68a";
 
 // enemy-data.js
 // Generated from enemies.csv by scripts/build.mjs. Do not edit.
@@ -4406,18 +4406,19 @@ class ProceduralScore {
 // audio/music/track-data.js
 // Generated from audio/music/tracks.json by scripts/build.mjs. Do not edit.
 const MUSIC_TRACKS = {
-  "menu": "audio/music/Blackout Protocol - Main Menu.mp3",
-  "waves": "audio/music/Blackout Protocol - Enemy Waves.mp3",
-  "boss": "audio/music/Blackout Protocol - Goliath On The Run.mp3",
+  "menu": "audio/music/Main Menu.mp3",
+  "waves": "audio/music/Enemy Waves.mp3",
+  "boss": "audio/music/Goliath On The Run.mp3",
   "biomes": {
     "desert": [
-      "audio/music/Desert Front.mp3"
+      "audio/music/Desert Front.mp3",
+      "audio/music/Racing Towards the Light.mp3"
     ],
     "valley": [
-      "audio/music/Blackout Protocol - Enemy Waves.mp3"
+      "audio/music/Enemy Waves.mp3"
     ],
     "canyon": [
-      "audio/music/Blackout Protocol - Enemy Waves.mp3"
+      "audio/music/Enemy Waves.mp3"
     ]
   }
 };
@@ -6281,6 +6282,7 @@ const TREAD_MARK_LIFETIME=20,TREAD_MARK_SPACING=14,TREAD_MARK_LIMIT=160;
 const PLAYER_ACCELERATION=3.5,PLAYER_DECELERATION=2.8,PLAYER_TURN_RATE=4,PLAYER_TOUCH_TURN_RATE=5,PLAYER_CANNON_TURN_RATE=16,PLAYER_BANK_RESPONSE=3;
 const FLARE_RANGE=260,FLARE_COOLDOWN=2.2,FLARE_DEFLECTION_CHANCE=.32;
 const MISSILE_ALARM_INTERVAL=1.2;
+const ENEMY_FIRE_MARGIN=300;
 const ROCKET_RAIL_FORWARD=28,ROCKET_RAIL_OFFSET=15;
 const HELICOPTER_FUME_INTERVAL=.07,HELICOPTER_FUME_OFFSET=-30,MUZZLE_FUME_OFFSET=40;
 const ROCKET_NOZZLE_OFFSET=9,ROCKET_TRAIL_SPACING=12,ROCKET_TRAIL_LOW_SPACING=24,ROCKET_TRAIL_STEP_LIMIT=24;
@@ -6382,7 +6384,7 @@ class ArtilleryVehicle extends MovingVehicle {
   prepare(e,context){
     const {target,goal,dt}=context;
     e.artilleryPhase??='moving';e.supportLegs??=0;e.volleysFired??=0;
-    const reposition=distance(e,target)>this.stats.stopDistance+(e.artilleryPhase==='moving'?0:ARTILLERY.repositionMargin)||goal!==target||!insideField(e,context);
+    const reposition=distance(e,target)>this.stats.stopDistance+(e.artilleryPhase==='moving'?0:ARTILLERY.repositionMargin)||goal!==target||!insideField(e,{world:context.world,field:context.firingField??context.field});
     if(reposition&&e.artilleryPhase!=='moving'&&e.artilleryPhase!=='retracting')e.artilleryPhase='retracting';
     if(e.artilleryPhase==='moving'&&!reposition){e.artilleryPhase='deploying';e.cooldown=0;}
     if(e.artilleryPhase==='deploying'){
@@ -7874,6 +7876,10 @@ function createCombat(runtime) {
     } else if (g.mode === 'operation') runtime.updateWaveSpawns(dt);
     else if (g.spawnRemaining > 0) { g.spawnTimer -= dt; if (g.spawnTimer <= 0) { if (runtime.spawnEnemy()) g.spawnRemaining--; g.spawnTimer = g.plan.interval; } }
     const field = g.testRange ? { left: 0, top: 60, right: W, bottom: H } : { left: g.camera.x, top: g.camera.y + 60, right: g.camera.x + g.viewport.width / g.camera.zoom, bottom: g.camera.y + g.viewport.height / g.camera.zoom };
+    const firingField = g.testRange ? field : {
+      left: Math.max(0, field.left - ENEMY_FIRE_MARGIN), top: Math.max(0, field.top - ENEMY_FIRE_MARGIN),
+      right: Math.min(W, field.right + ENEMY_FIRE_MARGIN), bottom: Math.min(H, field.bottom + ENEMY_FIRE_MARGIN)
+    };
     for (const e of g.enemies) {
       if (e.health <= 0) continue; e.hit = Math.max(0, e.hit - dt);
       if (e.incendiaryBurnTime > 0) {
@@ -7890,13 +7896,13 @@ function createCombat(runtime) {
       }
       const stats = ENEMIES[e.type], a = Math.atan2(p.y - e.y, p.x - e.x), goal = groundGoal(e, p);
       const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-      e.movingVehicle.move(e, { target: p, goal, enemies: g.enemies, time: g.time, dt, resolveMove: groundMove, world: g.world, field, treadMarks: g.treadMarks, reduced });
+      e.movingVehicle.move(e, { target: p, goal, enemies: g.enemies, time: g.time, dt, resolveMove: groundMove, world: g.world, field, firingField, treadMarks: g.treadMarks, reduced });
       if (e.gun) e.gun.update(e, a, dt);
       else {
         e.turret = turn(e.turret, a, dt * stats.turretRate);
         e.cooldown -= dt; e.charge = clamp(1 - e.cooldown / .7, 0, 1);
       }
-      if (e.gun && e.cooldown <= 0 && e.x > field.left && e.x < field.right && e.y > field.top && e.y < field.bottom) fireEnemy(e);
+      if (e.gun && e.cooldown <= 0 && e.x > firingField.left && e.x < firingField.right && e.y > firingField.top && e.y < firingField.bottom) fireEnemy(e);
       if (distance(e, p) < e.radius + 22) { if (e.movingVehicle.contactDetonation) hitEnemy(e, e.health); else damagePlayer(stats.contactDamage); }
       if (g.state !== 'playing') return;
     }
