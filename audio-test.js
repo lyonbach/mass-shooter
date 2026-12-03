@@ -1,10 +1,11 @@
-import { createAudioEngine, EFFECT_CLASSES } from './audio/index.js';
+import { createAudioEngine, EFFECT_CLASSES, LoopingSound } from './audio/index.js';
 import { SOUND_DATA } from './audio/sound-data.js';
 import { serializeSounds, validateParameter } from './audio/sound-csv.js';
 
 // Labels only: synthesis and defaults come directly from the production library.
 const catalog = {
     shot: ['Gun shot', 'Weapons', 'Short cannon report with a sharp attack.'],
+    minigun: ['Minigun', 'Weapons', 'Motor spin-up for 0.6 seconds, then continuous 75-round-per-second fire. Stop manually or press Escape.'],
     enemy: ['Enemy shot', 'Weapons', 'Enemy gunfire, isolated from the battlefield.'],
     aa: ['Anti-aircraft shot', 'Weapons', 'The anti-aircraft firing sound.'],
     rocket: ['Rocket launch', 'Weapons', 'Launch snap followed by delayed engine ignition.'],
@@ -26,7 +27,7 @@ const catalog = {
 const $ = id => document.getElementById(id);
 const { engine, rotor } = createAudioEngine();
 let selected = 'shot', epoch = 0, burstTimer = null, analyser = null, samples = null;
-let readiness = null, frame = null, peak = 0;
+let readiness = null, frame = null, peak = 0, minigunStartedAt = 0;
 const pans = new Map();
 // Invalid text is retained per effect, but never sent to the audio engine/exporter.
 const invalidDrafts = new Map();
@@ -49,9 +50,9 @@ function stopAll(announce = true) {
     if (announce) status('All sounds stopped.');
 }
 function syncTransport() {
-    $('play').textContent = selected === 'rotor' ? (rotor.running ? 'Stop rotor' : 'Start rotor') : 'Play sound';
+    $('play').textContent = current() instanceof LoopingSound ? (current().running ? 'Stop loop' : 'Start loop') : 'Play sound';
     $('play').disabled = invalidDrafts.size > 0;
-    $('burst').disabled = selected === 'rotor' || invalidDrafts.size > 0;
+    $('burst').disabled = current() instanceof LoopingSound || invalidDrafts.size > 0;
 }
 function collectData() {
     return Object.fromEntries(Object.keys(SOUND_DATA).map(key => {
@@ -155,6 +156,7 @@ async function ready() {
 function playOne(key = selected) {
     const effect = engine.effect(key);
     const voice = effect.play({ pan: pans.get(key) || 0 });
+    if (key === 'minigun' && voice) minigunStartedAt = engine.ctx.currentTime;
     syncTransport();
     return voice;
 }
@@ -164,13 +166,14 @@ async function play() {
     try {
         await ready();
         if (ticket !== epoch) return;
-        if (key === 'rotor' && rotor.running) { rotor.stop(); syncTransport(); status('Rotor stopped.'); return; }
+        const effect = engine.effect(key);
+        if (effect instanceof LoopingSound && effect.running) { effect.stop(); syncTransport(); status(`${label(key)} stopped.`); return; }
         const voice = playOne(key);
-        status(voice ? `${label(key)} playing${key === 'rotor' ? ' continuously' : ''}.` : 'Voice limit reached. Existing sounds are allowed to finish.');
+        status(voice ? `${label(key)} playing${effect instanceof LoopingSound ? ' continuously' : ''}.` : 'Voice limit reached. Existing sounds are allowed to finish.');
     } catch (error) { status(error.message, true); }
 }
 async function burst() {
-    if (selected === 'rotor' || invalidDrafts.size) return;
+    if (current() instanceof LoopingSound || invalidDrafts.size) return;
     stopAll(false);
     const ticket = epoch, key = selected;
     try {
@@ -205,7 +208,7 @@ function renderList() {
         button.className = 'effect-button'; button.dataset.effect = key;
         button.setAttribute('aria-pressed', String(key === selected));
         const name = document.createElement('span');
-        name.textContent = key === 'rotor' ? 'LOOP' : '';
+        name.textContent = engine.effect(key) instanceof LoopingSound ? 'LOOP' : '';
         button.append(document.createTextNode(label(key)), name);
         button.addEventListener('click', () => select(key));
         $('effect-list').append(button);
@@ -220,7 +223,7 @@ function select(key) {
     const effect = current();
     $('effect-name').textContent = label(key);
     $('effect-class').textContent = `${effect.constructor.name} / ${key}`;
-    $('effect-kind').textContent = key === 'rotor' ? 'LOOP' : 'ONE-SHOT';
+    $('effect-kind').textContent = effect instanceof LoopingSound ? 'LOOP' : 'ONE-SHOT';
     $('effect-description').textContent = catalog[key][2];
     $('randomize').checked = effect.randomize;
     $('spatial').checked = effect.spatial;
@@ -265,6 +268,11 @@ function draw() {
     $('voice-count').textContent = `${current().voiceCount} / ${current().maxVoices} voices`;
     $('context-state').textContent = engine.ctx ? `Audio ${engine.ctx.state}` : 'Audio idle';
     if (rotor.running) rotor.update({ speed: Number($('speed').value) });
+    const minigun = engine.effect('minigun');
+    if (minigun.running) {
+        const spin = Math.min(1, (engine.ctx.currentTime - minigunStartedAt) / .6);
+        minigun.update({ spin: Math.max(.001, spin), firing: spin >= 1 });
+    }
     frame = requestAnimationFrame(draw);
 }
 $('play').addEventListener('click', play);

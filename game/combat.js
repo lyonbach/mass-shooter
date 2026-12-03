@@ -23,15 +23,17 @@ export function createCombat(runtime) {
     }
   }
   function gun() {
-    const p = g.player, w = WEAPONS.gun, offsets = p.doubleCannonTime > 0 ? [-POWERUPS.doubleCannon.offset, POWERUPS.doubleCannon.offset] : [0];
+    const p = g.player, w = WEAPONS.gun, minigun = p.minigunTime > 0, offsets = !minigun && p.doubleCannonTime > 0 ? [-POWERUPS.doubleCannon.offset, POWERUPS.doubleCannon.offset] : [0];
     p.cannonShotIndex = ((p.cannonShotIndex || 0) + 1) % 5;
     for (const offset of offsets) {
-      const a = p.cannonAngle + (Math.random() - .5) * w.spread;
+      const a = p.cannonAngle + (Math.random() - .5) * w.spread * (minigun ? POWERUPS.minigun.spread : 1);
       runtime.recordStatistics('cannon');
-      g.bullets.push({ x: p.x + Math.cos(a) * 39 - Math.sin(p.cannonAngle) * offset, y: p.y + Math.sin(a) * 39 + Math.cos(p.cannonAngle) * offset, vx: Math.cos(a) * w.speed, vy: Math.sin(a) * w.speed, life: w.life, friendly: true, damage: w.damage + (runtime.upgrades.damage || 0) * w.damagePerUpgrade, kind: 'gun', shot: { kills: 0 }, incendiary: p.incendiaryTime > 0, tracer: g.cannonTracersEnabled !== false && p.cannonShotIndex === 0 });
+      g.bullets.push({ x: p.x + Math.cos(a) * 39 - Math.sin(p.cannonAngle) * offset, y: p.y + Math.sin(a) * 39 + Math.cos(p.cannonAngle) * offset, vx: Math.cos(a) * w.speed, vy: Math.sin(a) * w.speed, life: w.life, friendly: true, damage: (w.damage + (runtime.upgrades.damage || 0) * w.damagePerUpgrade) * (minigun ? POWERUPS.minigun.damage : 1), kind: 'gun', shot: { kills: 0 }, incendiary: p.incendiaryTime > 0, tracer: g.cannonTracersEnabled !== false && p.cannonShotIndex === 0 });
       emitMuzzleFume(offset);
     }
-    p.cooldown = w.cooldown * Math.pow(w.cooldownUpgradeFactor, runtime.upgrades.fireRate || 0) / (p.rapidFireTime > 0 ? POWERUPS.rapidFire.fireRate : 1); p.muzzle = w.muzzleTime; p.muzzleSmoke = WEAPON_MUZZLE_TIME;
+    p.muzzle = w.muzzleTime; p.muzzleSmoke = WEAPON_MUZZLE_TIME;
+    if (minigun) return;
+    p.cooldown = w.cooldown * Math.pow(w.cooldownUpgradeFactor, runtime.upgrades.fireRate || 0) / (p.rapidFireTime > 0 ? POWERUPS.rapidFire.fireRate : 1);
     p.heat = Math.min(1, p.heat + w.heatPerShot * (p.rapidFireTime > 0 ? POWERUPS.rapidFire.heat : 1));
     if (p.heat >= 1) { p.overheated = true; float(t('heat.cooling'), p.x, p.y - 55, '#ff998b', true); }
     sound.play('shot', (p.x - g.camera.x) * g.camera.zoom / g.viewport.width * 1.4 - .7);
@@ -317,6 +319,7 @@ export function createCombat(runtime) {
     p.shieldTime = Math.max(0, p.shieldTime - dt); p.rapidFireTime = Math.max(0, p.rapidFireTime - dt);
     p.doubleCannonTime = Math.max(0, p.doubleCannonTime - dt);
     p.incendiaryTime = Math.max(0, p.incendiaryTime - dt);
+    const minigunDt = Math.min(dt, p.minigunTime || 0);
     p.cooldown -= dt; p.invulnerable -= dt; p.dashTime -= dt; p.dashCooldown = Math.max(0, p.dashCooldown - dt); p.flareCooldown = Math.max(0, p.flareCooldown - dt); p.missileAlarm -= dt; p.rocketCooldown -= dt; p.muzzle -= dt; p.muzzleSmoke = Math.max(0, (p.muzzleSmoke || 0) - dt);
     const move = movement(), speed = 270 * Math.pow(1.12, runtime.upgrades.engine || 0), response = 1 - Math.exp(-(Math.hypot(move.x, move.y) > .01 ? PLAYER_ACCELERATION : PLAYER_DECELERATION) * dt);
     if (p.dashTime <= 0) { p.vx += (move.x * speed - p.vx) * response; p.vy += (move.y * speed - p.vy) * response; }
@@ -336,8 +339,31 @@ export function createCombat(runtime) {
     p.pitch += (clamp(forward / 270, -1, 1) * .2 - p.pitch) * tiltResponse;
     emitHelicopterFume(dt);
     const firing = pointer.down || keys.has('Space');
-    if (p.overheated || !firing) { p.heat = Math.max(0, p.heat - dt / WEAPONS.gun.coolTime); if (p.overheated && p.heat === 0) p.overheated = false; }
-    if (firing && !p.overheated && p.cooldown <= 0) gun();
+    if (p.overheated || !firing || p.minigunTime > 0) { p.heat = Math.max(0, p.heat - dt / WEAPONS.gun.coolTime); if (p.overheated && p.heat === 0) p.overheated = false; }
+    p.minigunFiring = false;
+    if (p.minigunTime > 0) {
+      const definition = POWERUPS.minigun, spin = p.minigunSpin;
+      p.minigunSpin = clamp(spin + (firing ? minigunDt / definition.spinUp : -minigunDt / definition.spinDown), 0, 1);
+      if (p.minigunSpin > 1 - 1e-9) p.minigunSpin = 1;
+      const firingDt = firing ? Math.max(0, minigunDt - (1 - spin) * definition.spinUp) : 0;
+      p.minigunFiring = firing && p.minigunSpin >= 1;
+      if (p.minigunFiring) {
+        p.minigunCooldown -= firingDt;
+        while (p.minigunCooldown <= 1e-9) {
+          gun();
+          p.minigunCooldown += 1 / definition.fireRate;
+        }
+      } else p.minigunCooldown = 0;
+      p.minigunTime = Math.max(0, p.minigunTime - dt);
+      if (p.minigunTime === 0) {
+        p.minigunSpin = 0; p.minigunCooldown = 0; p.minigunFiring = false;
+        p.cooldown = WEAPONS.gun.cooldown;
+      }
+    } else {
+      p.minigunSpin = 0; p.minigunCooldown = 0;
+      if (firing && !p.overheated && p.cooldown <= 0) gun();
+    }
+    sound.updateMinigun?.(p.minigunSpin, p.minigunFiring);
     if (p.rockets < p.maxRockets) { p.rocketTimer += dt; const delay = rocketRecharge(); if (p.rocketTimer >= delay) { p.rockets++; p.rocketTimer = 0; } } else p.rocketTimer = 0;
     if (g.testRange) {
       if (g.enemies.length < g.testRange.maxActive) { g.spawnTimer -= dt; if (g.spawnTimer <= 0) { runtime.spawnEnemy(g.testRange.enemy); g.spawnTimer = g.testRange.interval; } }

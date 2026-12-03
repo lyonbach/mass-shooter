@@ -94,6 +94,10 @@
                         <span data-i18n="powerup.incendiary">INCENDIARY AMMO</span><b id="incendiary-timer">0.0 s</b>
                         <i id="incendiary-duration-fill" aria-hidden="true"></i>
                     </span>
+                    <span class="powerup-indicator" id="minigun-status" hidden>
+                        <span data-i18n="powerup.minigun">MINIGUN</span><b id="minigun-timer">0.0 s</b>
+                        <i id="minigun-duration-fill" aria-hidden="true"></i>
+                    </span>
                     <span class="powerup-indicator" id="basic-rockets-status" hidden>
                         <span data-i18n="powerup.basicRockets">BASIC ROCKETS</span><b id="basic-rockets-count">0 / 10</b>
                         <i id="basic-rockets-ammo-fill" aria-hidden="true"></i>
@@ -237,6 +241,9 @@
                                         <option value="220">CLOSE</option>
                                         <option value="350" selected>STANDARD</option>
                                         <option value="550">FAR</option>
+                                    </select></label>
+                                <label>POWER-UP<select id="test-powerup">
+                                        <option value="" data-i18n="powerup.none">NONE</option>
                                     </select></label>
                             </div>
                             <span class="test-upgrades-title">STARTING UPGRADES</span>
@@ -455,6 +462,7 @@
             </div>
             <p class="settings-note" data-i18n="powerup.help">Enemies and destroyed crates may drop supplies. Fly within hook range to carry one hanging below your helicopter. Hooked supplies do not expire. Hover still for one second to use them; moving resets activation, not the tether. Green: repair. Orange: rockets. Blue: 5-second shield. Purple: 10-second rapid fire.</p>
             <p class="settings-note" data-i18n="powerup.incendiaryHelp">Orange flame: incendiary cannon ammunition for 10 seconds. Hits ignite enemies, including bosses, for 3 seconds at 1 damage per second. Repeat hits refresh the burn without stacking damage. Works with Double Cannon and Rapid Fire.</p>
+            <p class="settings-note" data-i18n="powerup.minigunHelp">Mint minigun: replaces the cannon for 10 seconds. Hold fire for a 0.6-second motor spin-up, then fire 75 rounds per second with half damage, wider spread and no heat. Brief releases preserve some spin. Overrides Double Cannon and fire-rate buffs; incendiary ammunition still works.</p>
             <button class="primary-button" id="help-done" data-i18n="settings.done">DONE <span>✓</span></button>
         </div>
     </dialog>

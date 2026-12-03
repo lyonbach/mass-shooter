@@ -130,7 +130,9 @@ After every boss wave is cleared, including regular bosses and major commanders,
 
 ## Battlefield power-ups
 
-Defeated enemies have a 15% drop chance, destroyed crates 35%, and bosses always drop one pickup. Each of the seven types is equally likely. Drops last 25 seconds; Test Range drops remain disabled.
+Defeated enemies have a 15% drop chance, destroyed crates 35%, and bosses always drop one pickup. Each of the eight types is equally likely. Drops last 25 seconds; Test Range drops remain disabled.
+
+Test Range has a **Power-up** selector listing all pickup types. The selected pickup spawns beside the helicopter on launch or restart; hover still to hook and activate it normally. Repair and rocket refills wait until needed. Choose **None** for no supplied pickup; random drops remain disabled.
 
 | Pickup | Effect |
 | --- | --- |
@@ -141,6 +143,9 @@ Defeated enemies have a 15% drop chance, destroyed crates 35%, and bosses always
 | Gold twin cannons | Replaces the center cannon with two front left/right cannons for 10 seconds: two bullets per volley at the normal cadence and heat cost. Stacks with Rapid Fire and permanent upgrades. |
 | Coral twin rockets | Adds two racks with five unguided rockets each. E, right click and the mobile rocket button use these ten rockets before returning to homing missiles. They fly straight along the cannon aim at 1,100 units/s, faster than the homing missile top speed of 820, with the same damage and explosion behavior. |
 | Orange flame | Gives incendiary cannon ammunition for 10 seconds. Each hit ignites a surviving enemy (including aircraft and bosses) for 3 seconds, dealing 1 damage each second. Repeat hits refresh the burn duration without resetting its damage cadence or stacking damage. Works with Double Cannon and Rapid Fire; rockets are unchanged. |
+| Mint rotary gun | Replaces the cannon for 10 seconds. A 0.6-second motor spin-up precedes 75 rounds/s, half the upgraded cannon damage per round, triple spread and no heat. Releasing fire stops bullets immediately; the motor coasts down over 0.4 seconds, so quick bursts resume faster. |
+
+Minigun fire uses a fractional shot clock rather than one shot per animation frame. Its continuous motor and firing loops share one audio voice instead of playing 75 separate reports each second; pausing, leaving combat, muting or expiration stops the loop. It overrides Double Cannon and fire-rate buffs while their timers keep counting down, but retains incendiary ammunition and damage upgrades. The ordinary cannon cools while the minigun is equipped and returns when it expires. Repeat minigun pickups refresh the 10-second timer without resetting spin. It uses the normal hook, timer HUD, hit/accuracy and single-shot kill statistics. Tune its gameplay values in `game/powerups.js` and audio in `sounds.csv`; the audio preview page includes its spin-up and firing loop.
 
 Incendiary rounds retain their ignition effect in flight after the pickup timer expires. Burns already applied also finish normally after that timer expires. Burning enemies use the shared flame renderer; burn kills use normal score, drop, boss-phase and destruction handling. Burns and the pickup timer pause with gameplay.
 

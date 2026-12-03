@@ -31,13 +31,20 @@ export class SoundEngine {
 
     configure() {
         this.engine.configure(this.settings);
+        if (!this.active || this.settings.muted) this.engine.effect('minigun').stop();
         if (!this.active || this.settings.muted) this.rotor.stop();
         else if (this.ctx?.state === 'running') this.rotor.start();
     }
     setActive(active) {
         this.active = Boolean(active);
+        if (!this.active) this.engine.effect('minigun').stop();
         if (this.active && !this.settings.muted) this.rotor.start();
         else this.rotor.stop();
+    }
+    updateMinigun(spin, firing) {
+        const effect = this.engine.effect('minigun');
+        if (!this.active || this.settings.muted) { effect.stop(); return; }
+        effect.update({ spin, firing });
     }
     setMusicScene(scene, biome = this.musicBiome, wave = this.musicWave) {
         if (scene === this.musicScene && biome === this.musicBiome && wave === this.musicWave) return;

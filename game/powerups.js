@@ -7,7 +7,8 @@ export const POWERUPS = {
   rapidFire: { color: '#ecb0ed', duration: 10, fireRate: 1.5, heat: .5 },
   doubleCannon: { color: '#f0d477', duration: 10, offset: 17 },
   basicRockets: { color: '#f39e79', ammo: 10, speed: 1100, forward: 24, offset: 32, tubeSpacing: 3 },
-  incendiary: { color: '#ff9254', duration: 10, burnDuration: 3, burnDamage: 1 }
+  incendiary: { color: '#ff9254', duration: 10, burnDuration: 3, burnDamage: 1 },
+  minigun: { color: '#83e1bc', duration: 10, fireRate: 75, spinUp: .6, spinDown: .4, damage: .5, spread: 3 }
 };
 export const POWERUP_DROPS = { enemy: .15, crate: .35, boss: 1 };
 export const PICKUP_HOOK_RANGE = 120, PICKUP_HOOK_TIME = .18, PICKUP_RETRIEVAL_TIME = 1;
@@ -75,6 +76,7 @@ export function createPowerups(runtime) {
       if (item.type === 'rapidFire') p.rapidFireTime = definition.duration;
       if (item.type === 'doubleCannon') p.doubleCannonTime = definition.duration;
       if (item.type === 'incendiary') p.incendiaryTime = definition.duration;
+      if (item.type === 'minigun') p.minigunTime = definition.duration;
       if (item.type === 'basicRockets') { p.basicRockets = definition.ammo; p.basicRocketSide = -1; }
       runtime.recordStatistics('powerupsCollected');
       runtime.float(t(`powerup.${item.type}`), item.x, item.y - 26, definition.color, true);

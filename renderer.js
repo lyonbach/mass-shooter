@@ -34,6 +34,11 @@ function drawPickupIcon(c, type, color) {
     path(c, [[0, -11], [3, -3], [7, -6], [9, 2], [6, 8], [0, 10], [-6, 8], [-9, 2], [-5, -5], [-4, 1]], color);
     path(c, [[0, -2], [4, 5], [0, 8], [-3, 5]], '#ffe4a0');
   }
+  if (type === 'minigun') {
+    c.fillRect(-8, 2, 16, 7);
+    for (const x of [-5, 0, 5]) c.fillRect(x - 1, -10, 2, 14);
+    c.fillRect(-8, -5, 16, 3);
+  }
 }
 const INCENDIARY_FIRE_POINTS = [{ x: -7, y: -4, strength: .5 }, { x: 6, y: 4, strength: .45 }];
 const SCREEN_SMOKE_RENDER = { radius: 1.15, behind: .65, front: .45, stops: [[0, '#f8f9f4f2'], [.45, '#e8ebe6d0'], [1, '#d7dedb00']] };
@@ -637,7 +642,7 @@ export class Renderer {
   activePowerups(c, player, camera, viewport) {
     const active = [
       ['shield', player.shieldTime], ['rapidFire', player.rapidFireTime],
-      ['doubleCannon', player.doubleCannonTime], ['basicRockets', player.basicRockets], ['incendiary', player.incendiaryTime]
+      ['doubleCannon', player.doubleCannonTime], ['basicRockets', player.basicRockets], ['incendiary', player.incendiaryTime], ['minigun', player.minigunTime]
     ].filter(([, value]) => value > 0);
     if (!active.length) return;
     const right = camera.x + viewport.width / camera.zoom;
@@ -900,11 +905,19 @@ export class Renderer {
       c.restore();
     }
     // The guns are anchored to the simulated firing axis, not the cosmetic hull pose.
-    const gunOffsets = p.doubleCannonTime > 0 ? [-POWERUPS.doubleCannon.offset, POWERUPS.doubleCannon.offset] : [0];
+    const gunOffsets = !(p.minigunTime > 0) && p.doubleCannonTime > 0 ? [-POWERUPS.doubleCannon.offset, POWERUPS.doubleCannon.offset] : [0];
     for (const offset of gunOffsets) {
       c.save(); c.rotate(p.cannonAngle ?? p.angle); c.translate(20, offset); c.scale(.5, .5);
       if (ghost) c.globalAlpha *= .3;
       c.fillStyle = '#4c5940'; c.fillRect(-4, -5, 26, 10); c.fillStyle = '#b5ac7b'; c.fillRect(17, -2, 25, 4); c.fillStyle = '#303d32'; c.fillRect(-7, -3, 8, 6); c.fillStyle = '#e0e5b9'; c.fillRect(39, -1, 3, 2);
+      if (p.minigunTime > 0) {
+        c.fillStyle = '#25382e'; c.fillRect(15, -7, 29, 14);
+        for (let barrel = 0; barrel < 4; barrel++) {
+          const y = Math.sin((reduced ? 0 : t * 45 * p.minigunSpin) + barrel * Math.PI / 2) * 5;
+          c.fillStyle = barrel % 2 ? '#a9b5a0' : '#71846d'; c.fillRect(18, y - 1, 25, 2);
+        }
+        c.fillStyle = POWERUPS.minigun.color; c.fillRect(17, -8, 4, 16); c.fillRect(38, -7, 3, 14);
+      }
       if (offset !== 0) {
         c.fillStyle = POWERUPS.doubleCannon.color; c.fillRect(-3, -4, 4, 8);
         c.strokeStyle = '#29392b'; c.lineWidth = 1;

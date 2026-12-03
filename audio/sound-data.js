@@ -1,5 +1,49 @@
 // Generated from sounds.csv by scripts/build-sounds.mjs. Do not edit.
 export const SOUND_DATA = {
+  "minigun": {
+    "spatial": false,
+    "maxVoices": 1,
+    "motorHz": {
+      "value": 360,
+      "spread": 0.05,
+      "unit": "hertz"
+    },
+    "motorGain": {
+      "value": 0.025,
+      "spread": 0.15,
+      "unit": "gain"
+    },
+    "fireCutoff": {
+      "value": 500,
+      "spread": 0.05,
+      "unit": "hertz"
+    },
+    "fireHz": {
+      "value": 75,
+      "spread": 0.05,
+      "unit": "hertz"
+    },
+    "fireGain": {
+      "value": 0.3,
+      "spread": 0.05,
+      "unit": "gain"
+    },
+    "snapHz": {
+      "value": 750,
+      "spread": 0.15,
+      "unit": "hertz"
+    },
+    "snapDuration": {
+      "value": 0.4,
+      "spread": 0,
+      "unit": "duration"
+    },
+    "snapGain": {
+      "value": 0.2,
+      "spread": 0.06,
+      "unit": "gain"
+    }
+  },
   "shot": {
     "spatial": true,
     "maxVoices": 20,

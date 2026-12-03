@@ -62,7 +62,7 @@ export function createUpgrades(runtime) {
       status: !canUsePowerup(item, p) ? t('powerup.waiting') : item.pickupProgress > 0 ? `${Math.round(item.pickupProgress * 100)}%` : t('powerup.holdStill')
     })).join(' | ');
     $('pickup-hud').hidden = hooked.length === 0;
-    const effects = [['shield', 'shield', p.shieldTime], ['rapid-fire', 'rapidFire', p.rapidFireTime], ['double-cannon', 'doubleCannon', p.doubleCannonTime], ['incendiary', 'incendiary', p.incendiaryTime]];
+    const effects = [['shield', 'shield', p.shieldTime], ['rapid-fire', 'rapidFire', p.rapidFireTime], ['double-cannon', 'doubleCannon', p.doubleCannonTime], ['incendiary', 'incendiary', p.incendiaryTime], ['minigun', 'minigun', p.minigunTime]];
     for (const [id, type, time] of effects) {
       $(`${id}-status`).hidden = time <= 0 || p.health <= 0;
       $(`${id}-timer`).textContent = `${time.toFixed(1)} s`;

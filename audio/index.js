@@ -7,15 +7,16 @@ import { Hit, Dash } from './effects/impacts.js';
 import { Rocket, Missile } from './effects/rocket.js';
 import { Arpeggio, WaveFanfare, UpgradeChime, LowHealthAlarm, MissileWarning, Alert, UiBlip } from './effects/ui.js';
 import { Rotor } from './effects/rotor.js';
+import { Minigun } from './effects/minigun.js';
 import { ProceduralScore } from './music/index.js';
 
 export { AudioEngine } from './core/engine.js';
 export { SoundEffect, LoopingSound } from './core/effect.js';
 export { Tone, Noise, AudioVoice } from './core/primitives.js';
-export { GunShot, Explosion, EnemyShot, AAShot, Flare, Hit, Damage, Dash, Rocket, Missile, Rotor, Arpeggio, WaveFanfare, UpgradeChime, LowHealthAlarm, MissileWarning, Alert, UiBlip };
+export { GunShot, Explosion, EnemyShot, AAShot, Flare, Hit, Damage, Dash, Rocket, Missile, Rotor, Minigun, Arpeggio, WaveFanfare, UpgradeChime, LowHealthAlarm, MissileWarning, Alert, UiBlip };
 
 export const EFFECT_CLASSES = [GunShot, EnemyShot, AAShot, Hit, Explosion, Rocket, Missile, Flare, Dash,
-    Damage, LowHealthAlarm, MissileWarning, Arpeggio, WaveFanfare, UpgradeChime, Alert, UiBlip, Rotor];
+    Damage, LowHealthAlarm, MissileWarning, Arpeggio, WaveFanfare, UpgradeChime, Alert, UiBlip, Rotor, Minigun];
 
 export function createAudioEngine({ data = SOUND_DATA, random = Math.random } = {}) {
     const engine = new AudioEngine({ random });

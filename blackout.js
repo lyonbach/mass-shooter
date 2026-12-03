@@ -3,8 +3,8 @@
 'use strict';
 // version-data.js
 // Generated from package.json and Git by scripts/build.mjs. Do not edit.
-const GAME_VERSION = "0.4.6";
-const GAME_REVISION = "bd0f68a";
+const GAME_VERSION = "0.4.8";
+const GAME_REVISION = "6ace18d";
 
 // enemy-data.js
 // Generated from enemies.csv by scripts/build.mjs. Do not edit.
@@ -1433,6 +1433,8 @@ const translations = {
     'powerup.repair': 'REPAIR +30', 'powerup.rockets': 'ROCKET REFILL', 'powerup.shield': 'SHIELD', 'powerup.rapidFire': 'RAPID FIRE',
     'powerup.doubleCannon': 'DOUBLE CANNON', 'powerup.basicRockets': 'BASIC ROCKETS',
     'powerup.incendiary': 'INCENDIARY AMMO',
+    'powerup.minigun': 'MINIGUN',
+    'powerup.minigunHelp': 'Mint minigun: replaces the cannon for 10 seconds. Hold fire for a 0.6-second motor spin-up, then fire 75 rounds per second with half damage, wider spread and no heat. Brief releases preserve some spin. Overrides Double Cannon and fire-rate buffs; incendiary ammunition still works.',
     'powerup.incendiaryHelp': 'Orange flame: incendiary cannon ammunition for 10 seconds. Hits ignite enemies, including bosses, for 3 seconds at 1 damage per second. Repeat hits refresh the burn without stacking damage. Works with Double Cannon and Rapid Fire.',
     'powerup.active': 'ACTIVE POWER-UPS', 'powerup.none': 'NONE',
     'powerup.hook': 'HOOK · {name} · {status}', 'powerup.holdStill': 'HOLD STILL 1 s',
@@ -1548,6 +1550,8 @@ const translations = {
     'powerup.repair': 'ONARIM +30', 'powerup.rockets': 'ROKET İKMALİ', 'powerup.shield': 'KALKAN', 'powerup.rapidFire': 'SERİ ATEŞ',
     'powerup.doubleCannon': 'ÇİFT TOP', 'powerup.basicRockets': 'GÜDÜMSÜZ ROKETLER',
     'powerup.incendiary': 'YAKICI MÜHİMMAT',
+    'powerup.minigun': 'MİNİGUN',
+    'powerup.minigunHelp': 'Nane yeşili minigun: 10 saniye boyunca topun yerini alır. Motorun 0,6 saniyede hızlanması için ateşi basılı tut; ardından saniyede 75 mermi, yarı hasar, geniş saçılma ve ısınma olmadan ateş eder. Kısa aralarda dönüş kısmen korunur. Çift Top ve atış hızı bonuslarının yerine geçer; yakıcı mühimmat çalışmaya devam eder.',
     'powerup.incendiaryHelp': 'Turuncu alev: 10 saniyelik yakıcı top mühimmatı. İsabetler bosslar dahil düşmanları 3 saniye boyunca yakar ve saniyede 1 hasar verir. Tekrar isabetler hasarı biriktirmeden yanma süresini yeniler. Çift Top ve Seri Ateş ile birlikte çalışır.',
     'powerup.active': 'AKTİF GÜÇLENDİRMELER', 'powerup.none': 'YOK',
     'powerup.hook': 'KANCA · {name} · {status}', 'powerup.holdStill': '1 sn SABİT KAL',
@@ -1663,6 +1667,8 @@ const translations = {
     'powerup.repair': 'REPARATUR +30', 'powerup.rockets': 'RAKETENNACHSCHUB', 'powerup.shield': 'SCHUTZSCHILD', 'powerup.rapidFire': 'SCHNELLFEUER',
     'powerup.doubleCannon': 'DOPPELKANONE', 'powerup.basicRockets': 'UNGELENKTE RAKETEN',
     'powerup.incendiary': 'BRANDMUNITION',
+    'powerup.minigun': 'MINIGUN',
+    'powerup.minigunHelp': 'Mintgrüne Minigun: ersetzt die Kanone für 10 Sekunden. Nach 0,6 Sekunden Motoranlauf feuert sie 75 Schuss pro Sekunde mit halbem Schaden, breiterer Streuung und ohne Hitze. Kurze Pausen erhalten einen Teil der Drehzahl. Ersetzt Doppelkanone und Feuerraten-Boni; Brandmunition bleibt wirksam.',
     'powerup.incendiaryHelp': 'Orange Flamme: Brandmunition für die Kanonen für 10 Sekunden. Treffer setzen Gegner einschließlich Bosse 3 Sekunden lang in Brand und verursachen 1 Schaden pro Sekunde. Weitere Treffer erneuern die Brenndauer, ohne den Schaden zu stapeln. Funktioniert mit Doppelkanone und Schnellfeuer.',
     'powerup.active': 'AKTIVE POWER-UPS', 'powerup.none': 'KEINE',
     'powerup.hook': 'HAKEN · {name} · {status}', 'powerup.holdStill': '1 s STILLHALTEN',
@@ -1778,6 +1784,8 @@ const translations = {
     'powerup.repair': 'REPARACIÓN +30', 'powerup.rockets': 'RECARGA DE COHETES', 'powerup.shield': 'ESCUDO', 'powerup.rapidFire': 'FUEGO RÁPIDO',
     'powerup.doubleCannon': 'DOBLE CAÑÓN', 'powerup.basicRockets': 'COHETES NO GUIADOS',
     'powerup.incendiary': 'MUNICIÓN INCENDIARIA',
+    'powerup.minigun': 'MINIGUN',
+    'powerup.minigunHelp': 'Minigun verde menta: sustituye al cañón durante 10 segundos. Mantén el disparo 0,6 segundos para acelerar el motor; después dispara 75 balas por segundo con la mitad de daño, mayor dispersión y sin calor. Las pausas breves conservan parte del giro. Sustituye al Cañón Doble y las mejoras de cadencia; la munición incendiaria sigue funcionando.',
     'powerup.incendiaryHelp': 'Llama naranja: munición incendiaria de cañón durante 10 segundos. Los impactos incendian a los enemigos, incluidos los jefes, durante 3 segundos e infligen 1 de daño por segundo. Nuevos impactos renuevan la duración sin acumular daño. Funciona con Doble Cañón y Fuego Rápido.',
     'powerup.active': 'MEJORAS ACTIVAS', 'powerup.none': 'NINGUNA',
     'powerup.hook': 'GANCHO · {name} · {status}', 'powerup.holdStill': 'QUIETO 1 s',
@@ -1893,6 +1901,8 @@ const translations = {
     'powerup.repair': 'RÉPARATION +30', 'powerup.rockets': 'RECHARGE DE ROQUETTES', 'powerup.shield': 'BOUCLIER', 'powerup.rapidFire': 'TIR RAPIDE',
     'powerup.doubleCannon': 'DOUBLE CANON', 'powerup.basicRockets': 'ROQUETTES NON GUIDÉES',
     'powerup.incendiary': 'MUNITIONS INCENDIAIRES',
+    'powerup.minigun': 'MINIGUN',
+    'powerup.minigunHelp': 'Minigun vert menthe : remplace le canon pendant 10 secondes. Maintenez le tir 0,6 seconde pour lancer le moteur, puis tirez 75 balles par seconde à demi-dégâts, avec une dispersion accrue et sans chauffe. Les pauses brèves conservent une partie de la rotation. Remplace le Double Canon et les bonus de cadence ; les munitions incendiaires restent actives.',
     'powerup.incendiaryHelp': 'Flamme orange : munitions incendiaires pour les canons pendant 10 secondes. Les impacts enflamment les ennemis, boss compris, pendant 3 secondes et infligent 1 dégât par seconde. Les impacts suivants renouvellent la durée sans cumuler les dégâts. Compatible avec Double Canon et Tir Rapide.',
     'powerup.active': 'BONUS ACTIFS', 'powerup.none': 'AUCUN',
     'powerup.hook': 'GRAPPIN · {name} · {status}', 'powerup.holdStill': 'IMMOBILE 1 s',
@@ -3251,6 +3261,50 @@ function drawMissionBridgeDetails(c, geometry) {
 // audio/sound-data.js
 // Generated from sounds.csv by scripts/build-sounds.mjs. Do not edit.
 const SOUND_DATA = {
+  "minigun": {
+    "spatial": false,
+    "maxVoices": 1,
+    "motorHz": {
+      "value": 360,
+      "spread": 0.05,
+      "unit": "hertz"
+    },
+    "motorGain": {
+      "value": 0.025,
+      "spread": 0.15,
+      "unit": "gain"
+    },
+    "fireCutoff": {
+      "value": 500,
+      "spread": 0.05,
+      "unit": "hertz"
+    },
+    "fireHz": {
+      "value": 75,
+      "spread": 0.05,
+      "unit": "hertz"
+    },
+    "fireGain": {
+      "value": 0.3,
+      "spread": 0.05,
+      "unit": "gain"
+    },
+    "snapHz": {
+      "value": 750,
+      "spread": 0.15,
+      "unit": "hertz"
+    },
+    "snapDuration": {
+      "value": 0.4,
+      "spread": 0,
+      "unit": "duration"
+    },
+    "snapGain": {
+      "value": 0.2,
+      "spread": 0.06,
+      "unit": "gain"
+    }
+  },
   "shot": {
     "spatial": true,
     "maxVoices": 20,
@@ -4371,6 +4425,59 @@ class Rotor extends LoopingSound {
     }
 }
 
+// audio/effects/minigun.js
+
+class Minigun extends LoopingSound {
+    static key = 'minigun';
+
+    render({ voice, at, gain }) {
+        const ctx = this.engine.ctx;
+        const motor = ctx.createOscillator(), motorGain = ctx.createGain();
+        const fire = ctx.createOscillator(), filter = ctx.createBiquadFilter(), fireGain = ctx.createGain();
+        const fireSaw = ctx.createOscillator();
+        const snap = ctx.createBufferSource(), snapGain = ctx.createGain();
+        motor.type = 'sawtooth'; motor.frequency.value = this.n('motorHz');
+        motorGain.gain.value = this.n('motorGain');
+        const fireHz = this.n('fireHz');
+        fire.type = 'square'; fire.frequency.value = fireHz;
+        fireSaw.type = 'sawtooth'; fireSaw.frequency.value = fireHz;
+        filter.type = 'lowpass'; filter.frequency.value = this.n('fireCutoff');
+        fireGain.gain.value = 0;
+        const snapBuffer = ctx.createBuffer(1, Math.max(1, Math.round(ctx.sampleRate / fireHz)), ctx.sampleRate);
+        const samples = snapBuffer.getChannelData(0), duration = Math.min(this.n('snapDuration'), samples.length / ctx.sampleRate);
+        const snapHz = this.n('snapHz');
+        // One pitched transient per loop avoids creating 75 separate voices each second.
+        for (let i = 0; i < samples.length && i / ctx.sampleRate < duration; i++) {
+            const time = i / ctx.sampleRate, progress = time / duration;
+            samples[i] = Math.sin(2 * Math.PI * snapHz * (time - .375 * time * progress))
+                * Math.min(1, time / .0002) * Math.exp(-7 * progress);
+        }
+        snap.buffer = snapBuffer; snap.loop = true; snapGain.gain.value = 0;
+        voice.track(motor, [motor, motorGain]);
+        voice.track(fire, [fire, filter, fireGain]);
+        voice.track(fireSaw, [fireSaw]);
+        voice.track(snap, [snap, snapGain]);
+        motor.connect(motorGain); motorGain.connect(voice.output);
+        fire.connect(filter); filter.connect(fireGain); fireGain.connect(voice.output);
+        fireSaw.connect(filter);
+        snap.connect(snapGain); snapGain.connect(voice.output);
+        this.outputGain = voice.output.gain.value * gain;
+        voice.output.gain.value = 0;
+        motor.start(at); fire.start(at); fireSaw.start(at); snap.start(at);
+        this.motor = motor; this.fireGain = fireGain; this.snapGain = snapGain; this.output = voice.output;
+    }
+
+    update({ spin = 0, firing = false } = {}) {
+        if (spin <= 0) { this.stop(); return; }
+        if (!this.start()) return;
+        const at = this.engine.ctx.currentTime;
+        this.motor.frequency.setTargetAtTime(this.n('motorHz') * (.3 + spin * .7), at, .025);
+        this.output.gain.setTargetAtTime(this.outputGain * spin, at, .02);
+        this.fireGain.gain.setTargetAtTime(firing ? this.n('fireGain') : 0, at, .008);
+        this.snapGain.gain.setTargetAtTime(firing ? this.n('snapGain') : 0, at, .008);
+    }
+}
+
 // audio/music/index.js
 // Fallback procedural score, moved out of the effects code.
 // MP3 tracks continue to be handled by the existing music-track loader.
@@ -4535,7 +4642,7 @@ class MusicPlayer {
 
 
 const EFFECT_CLASSES = [GunShot, EnemyShot, AAShot, Hit, Explosion, Rocket, Missile, Flare, Dash,
-    Damage, LowHealthAlarm, MissileWarning, Arpeggio, WaveFanfare, UpgradeChime, Alert, UiBlip, Rotor];
+    Damage, LowHealthAlarm, MissileWarning, Arpeggio, WaveFanfare, UpgradeChime, Alert, UiBlip, Rotor, Minigun];
 
 function createAudioEngine({ data = SOUND_DATA, random = Math.random } = {}) {
     const engine = new AudioEngine({ random });
@@ -4575,13 +4682,20 @@ class SoundEngine {
 
     configure() {
         this.engine.configure(this.settings);
+        if (!this.active || this.settings.muted) this.engine.effect('minigun').stop();
         if (!this.active || this.settings.muted) this.rotor.stop();
         else if (this.ctx?.state === 'running') this.rotor.start();
     }
     setActive(active) {
         this.active = Boolean(active);
+        if (!this.active) this.engine.effect('minigun').stop();
         if (this.active && !this.settings.muted) this.rotor.start();
         else this.rotor.stop();
+    }
+    updateMinigun(spin, firing) {
+        const effect = this.engine.effect('minigun');
+        if (!this.active || this.settings.muted) { effect.stop(); return; }
+        effect.update({ spin, firing });
     }
     setMusicScene(scene, biome = this.musicBiome, wave = this.musicWave) {
         if (scene === this.musicScene && biome === this.musicBiome && wave === this.musicWave) return;
@@ -4612,7 +4726,8 @@ const POWERUPS = {
   rapidFire: { color: '#ecb0ed', duration: 10, fireRate: 1.5, heat: .5 },
   doubleCannon: { color: '#f0d477', duration: 10, offset: 17 },
   basicRockets: { color: '#f39e79', ammo: 10, speed: 1100, forward: 24, offset: 32, tubeSpacing: 3 },
-  incendiary: { color: '#ff9254', duration: 10, burnDuration: 3, burnDamage: 1 }
+  incendiary: { color: '#ff9254', duration: 10, burnDuration: 3, burnDamage: 1 },
+  minigun: { color: '#83e1bc', duration: 10, fireRate: 75, spinUp: .6, spinDown: .4, damage: .5, spread: 3 }
 };
 const POWERUP_DROPS = { enemy: .15, crate: .35, boss: 1 };
 const PICKUP_HOOK_RANGE = 120, PICKUP_HOOK_TIME = .18, PICKUP_RETRIEVAL_TIME = 1;
@@ -4680,6 +4795,7 @@ function createPowerups(runtime) {
       if (item.type === 'rapidFire') p.rapidFireTime = definition.duration;
       if (item.type === 'doubleCannon') p.doubleCannonTime = definition.duration;
       if (item.type === 'incendiary') p.incendiaryTime = definition.duration;
+      if (item.type === 'minigun') p.minigunTime = definition.duration;
       if (item.type === 'basicRockets') { p.basicRockets = definition.ammo; p.basicRocketSide = -1; }
       runtime.recordStatistics('powerupsCollected');
       runtime.float(t(`powerup.${item.type}`), item.x, item.y - 26, definition.color, true);
@@ -4720,6 +4836,11 @@ function drawPickupIcon(c, type, color) {
   if (type === 'incendiary') {
     path(c, [[0, -11], [3, -3], [7, -6], [9, 2], [6, 8], [0, 10], [-6, 8], [-9, 2], [-5, -5], [-4, 1]], color);
     path(c, [[0, -2], [4, 5], [0, 8], [-3, 5]], '#ffe4a0');
+  }
+  if (type === 'minigun') {
+    c.fillRect(-8, 2, 16, 7);
+    for (const x of [-5, 0, 5]) c.fillRect(x - 1, -10, 2, 14);
+    c.fillRect(-8, -5, 16, 3);
   }
 }
 const INCENDIARY_FIRE_POINTS = [{ x: -7, y: -4, strength: .5 }, { x: 6, y: 4, strength: .45 }];
@@ -5324,7 +5445,7 @@ class Renderer {
   activePowerups(c, player, camera, viewport) {
     const active = [
       ['shield', player.shieldTime], ['rapidFire', player.rapidFireTime],
-      ['doubleCannon', player.doubleCannonTime], ['basicRockets', player.basicRockets], ['incendiary', player.incendiaryTime]
+      ['doubleCannon', player.doubleCannonTime], ['basicRockets', player.basicRockets], ['incendiary', player.incendiaryTime], ['minigun', player.minigunTime]
     ].filter(([, value]) => value > 0);
     if (!active.length) return;
     const right = camera.x + viewport.width / camera.zoom;
@@ -5587,11 +5708,19 @@ class Renderer {
       c.restore();
     }
     // The guns are anchored to the simulated firing axis, not the cosmetic hull pose.
-    const gunOffsets = p.doubleCannonTime > 0 ? [-POWERUPS.doubleCannon.offset, POWERUPS.doubleCannon.offset] : [0];
+    const gunOffsets = !(p.minigunTime > 0) && p.doubleCannonTime > 0 ? [-POWERUPS.doubleCannon.offset, POWERUPS.doubleCannon.offset] : [0];
     for (const offset of gunOffsets) {
       c.save(); c.rotate(p.cannonAngle ?? p.angle); c.translate(20, offset); c.scale(.5, .5);
       if (ghost) c.globalAlpha *= .3;
       c.fillStyle = '#4c5940'; c.fillRect(-4, -5, 26, 10); c.fillStyle = '#b5ac7b'; c.fillRect(17, -2, 25, 4); c.fillStyle = '#303d32'; c.fillRect(-7, -3, 8, 6); c.fillStyle = '#e0e5b9'; c.fillRect(39, -1, 3, 2);
+      if (p.minigunTime > 0) {
+        c.fillStyle = '#25382e'; c.fillRect(15, -7, 29, 14);
+        for (let barrel = 0; barrel < 4; barrel++) {
+          const y = Math.sin((reduced ? 0 : t * 45 * p.minigunSpin) + barrel * Math.PI / 2) * 5;
+          c.fillStyle = barrel % 2 ? '#a9b5a0' : '#71846d'; c.fillRect(18, y - 1, 25, 2);
+        }
+        c.fillStyle = POWERUPS.minigun.color; c.fillRect(17, -8, 4, 16); c.fillRect(38, -7, 3, 14);
+      }
       if (offset !== 0) {
         c.fillStyle = POWERUPS.doubleCannon.color; c.fillRect(-3, -4, 4, 8);
         c.strokeStyle = '#29392b'; c.lineWidth = 1;
@@ -7023,8 +7152,8 @@ function createState(){
   const bestValue=read('blackout.best',0);
   const g={world:{width:1600,height:900},viewport:{width:1600,height:900},state:'ready',mode:'operation',mission:null,pointer,touch:matchMedia('(pointer:coarse)').matches,enemies:[],bullets:[],particles:[],pickups:[],explosions:[],deathBursts:[],warnings:[],floaters:[],decals:[],props:[],treadMarks:[],wreckSmoke:[],cannonTracersEnabled:true,time:0,visualTime:0,shake:0,wave:1,score:0,kills:0,best:typeof bestValue==='number'&&Number.isFinite(bestValue)?Math.max(0,bestValue):0,combo:0,comboTimer:0,spawnRemaining:0,spawnTimer:0,waveWait:-1,bannerTime:0,hudTimer:0,testRange:null,camera:{x:0,y:0,zoom:1},map:mapForWave(1)};
   const runtime={$,canvas,arena,overlay,dialog,panels,settings,read,write,saveSettings:()=>write('blackout.settings',settings),sound,renderer,keys,pointer,g,selectedMode:'operation',pad:(n,length=6)=>String(Math.floor(n)).padStart(length,'0'),clock:value=>`${String(Math.floor(value/60)).padStart(2,'0')}:${String(Math.floor(value%60)).padStart(2,'0')}`,t,upgrades:{},choices:[],joystick:{x:0,y:0,id:null},firePointer:null,gamePointer:null,lastTime:0,settingsPaused:false,starting:false};
-  function newPlayer(){return{x:g.world.width*.43,y:g.world.height*.52,vx:0,vy:0,angle:-Math.PI/2,cannonAngle:-Math.PI/2,bank:0,pitch:0,health:100,maxHealth:100,cooldown:0,heat:0,overheated:false,invulnerable:0,shieldTime:0,rapidFireTime:0,doubleCannonTime:0,incendiaryTime:0,basicRockets:0,basicRocketSide:-1,pickupTargets:[],dashTime:0,dashCooldown:0,flareCooldown:0,lowHealthAlarm:false,missileAlarm:0,rockets:3,maxRockets:3,rocketTimer:0,rocketCooldown:0,rocketSide:-1,muzzle:0,cannonShotIndex:0};}
-  function readTestRange(){const enemy=$('test-enemy').value,validEnemy=Object.hasOwn(ENEMIES,enemy)||enemy==='commander'?enemy:'tank';const number=(id,fallback,min,max)=>clamp(Number($(`test-${id}`).value)||fallback,min,max);return {enemy:validEnemy,interval:number('interval',1,.2,5),maxActive:number('max-active',3,1,20),health:number('health',1,.25,5),distance:number('distance',350,120,700),upgrades:{damage:number('damage',0,0,4),fireRate:number('fire-rate',0,0,4),armor:number('armor',0,0,4),engine:number('engine',0,0,3),rockets:number('rockets',0,0,3)}};}
+  function newPlayer(){return{x:g.world.width*.43,y:g.world.height*.52,vx:0,vy:0,angle:-Math.PI/2,cannonAngle:-Math.PI/2,bank:0,pitch:0,health:100,maxHealth:100,cooldown:0,heat:0,overheated:false,invulnerable:0,shieldTime:0,rapidFireTime:0,doubleCannonTime:0,incendiaryTime:0,minigunTime:0,minigunSpin:0,minigunCooldown:0,minigunFiring:false,basicRockets:0,basicRocketSide:-1,pickupTargets:[],dashTime:0,dashCooldown:0,flareCooldown:0,lowHealthAlarm:false,missileAlarm:0,rockets:3,maxRockets:3,rocketTimer:0,rocketCooldown:0,rocketSide:-1,muzzle:0,cannonShotIndex:0};}
+  function readTestRange(){const enemy=$('test-enemy').value,validEnemy=Object.hasOwn(ENEMIES,enemy)||enemy==='commander'?enemy:'tank',powerup=$('test-powerup').value;const number=(id,fallback,min,max)=>clamp(Number($(`test-${id}`).value)||fallback,min,max);return {enemy:validEnemy,powerup:Object.hasOwn(POWERUPS,powerup)?powerup:null,interval:number('interval',1,.2,5),maxActive:number('max-active',3,1,20),health:number('health',1,.25,5),distance:number('distance',350,120,700),upgrades:{damage:number('damage',0,0,4),fireRate:number('fire-rate',0,0,4),armor:number('armor',0,0,4),engine:number('engine',0,0,3),rockets:number('rockets',0,0,3)}};}
   function applyStartingUpgrades(){const p=g.player;p.maxHealth+=25*(runtime.upgrades.armor||0);p.health=p.maxHealth;p.maxRockets+=runtime.upgrades.rockets||0;p.rockets=p.maxRockets;}
   g.player=newPlayer();
   function resize(){
@@ -7068,10 +7197,16 @@ function createState(){
       g.best=typeof best==='number'&&Number.isFinite(best)?Math.max(0,best):0;
       if(mode==='missions')g.missionSeed=Math.floor(Math.random()*4294967296);
       g.player=newPlayer();runtime.upgrades=g.testRange?{...g.testRange.upgrades}:{};applyStartingUpgrades();for(const key of ['enemies','bullets','particles','pickups','explosions','deathBursts','warnings','floaters','decals','props','treadMarks','wreckSmoke'])g[key]=[];g.time=0;g.wave=0;g.score=0;g.kills=0;g.combo=0;g.comboTimer=0;g.shake=0;g.waveWait=-1;g.specialBossPending=false;g.bossDefeated=false;pointer.x=g.player.x;pointer.y=g.player.y-150;pointer.screenX=null;pointer.screenY=null;runtime.updateCamera(0,true);runtime.startStatisticsRun();setState('playing');if(g.testRange){g.wave=1;g.plan=wavePlan(1,settings.difficulty);g.spawnRemaining=0;g.spawnTimer=0;g.map=mapForWave(1);renderer.setMap(g.map);runtime.buildProps();renderer.mapLabel=t(`map.${g.map.layout}`);$('sector-name').textContent=renderer.mapLabel;$('wave').innerHTML='TEST RANGE';sound.setMusicScene('waves',g.map.tiles?.biome??g.map.layout,g.wave);}else runtime.nextWave();runtime.updateHud();canvas.focus({preventScroll:true});
+      if(g.testRange?.powerup)g.pickups.push({type:g.testRange.powerup,x:clamp(g.player.x+60,40,g.world.width-40),y:g.player.y,life:25});
     }finally{runtime.starting=false;}
   }
   function applyLanguage(){setLocale(settings.language);document.documentElement.lang=settings.language;document.querySelectorAll('[data-i18n]').forEach(element=>{element.innerHTML=t(element.dataset.i18n);});document.querySelectorAll('[data-i18n-aria]').forEach(element=>element.setAttribute('aria-label',t(element.dataset.i18nAria)));document.querySelectorAll('[data-difficulty]').forEach(button=>{button.textContent=t(`difficulty.${button.dataset.difficulty}`);});$('language').value=settings.language;$('language').setAttribute('aria-label',t('nav.language'));$('settings-open').setAttribute('aria-label',t('settings.label'));$('settings-open').title=t('settings.label');$('fullscreen').setAttribute('aria-label',t('settings.fullscreen'));$('fullscreen').title=t('settings.fullscreen');$('fullscreen-exit').textContent=t('frame.exit');$('sound-toggle').title=`${t(settings.muted?'nav.soundOn':'nav.soundOff')} (M)`;renderer.mapLabel=g.mission?.name??t(g.mode==='missions'?'sortie.bridge':`map.${g.map.layout}`);$('sector-name').textContent=renderer.mapLabel;updateStateText();runtime.updateSettingsUI();runtime.updateHud();}
   function initialize(){
+    for(const type of Object.keys(POWERUPS)){
+      const option=document.createElement('option');
+      option.value=type;option.dataset.i18n=`powerup.${type}`;option.textContent=t(`powerup.${type}`);
+      $('test-powerup').append(option);
+    }
     const params=new URLSearchParams(location.search);
     if(params.get('mode')==='missions')runtime.selectedMode='missions';
     if(params.get('mission')==='editor'){
@@ -7555,15 +7690,17 @@ function createCombat(runtime) {
     }
   }
   function gun() {
-    const p = g.player, w = WEAPONS.gun, offsets = p.doubleCannonTime > 0 ? [-POWERUPS.doubleCannon.offset, POWERUPS.doubleCannon.offset] : [0];
+    const p = g.player, w = WEAPONS.gun, minigun = p.minigunTime > 0, offsets = !minigun && p.doubleCannonTime > 0 ? [-POWERUPS.doubleCannon.offset, POWERUPS.doubleCannon.offset] : [0];
     p.cannonShotIndex = ((p.cannonShotIndex || 0) + 1) % 5;
     for (const offset of offsets) {
-      const a = p.cannonAngle + (Math.random() - .5) * w.spread;
+      const a = p.cannonAngle + (Math.random() - .5) * w.spread * (minigun ? POWERUPS.minigun.spread : 1);
       runtime.recordStatistics('cannon');
-      g.bullets.push({ x: p.x + Math.cos(a) * 39 - Math.sin(p.cannonAngle) * offset, y: p.y + Math.sin(a) * 39 + Math.cos(p.cannonAngle) * offset, vx: Math.cos(a) * w.speed, vy: Math.sin(a) * w.speed, life: w.life, friendly: true, damage: w.damage + (runtime.upgrades.damage || 0) * w.damagePerUpgrade, kind: 'gun', shot: { kills: 0 }, incendiary: p.incendiaryTime > 0, tracer: g.cannonTracersEnabled !== false && p.cannonShotIndex === 0 });
+      g.bullets.push({ x: p.x + Math.cos(a) * 39 - Math.sin(p.cannonAngle) * offset, y: p.y + Math.sin(a) * 39 + Math.cos(p.cannonAngle) * offset, vx: Math.cos(a) * w.speed, vy: Math.sin(a) * w.speed, life: w.life, friendly: true, damage: (w.damage + (runtime.upgrades.damage || 0) * w.damagePerUpgrade) * (minigun ? POWERUPS.minigun.damage : 1), kind: 'gun', shot: { kills: 0 }, incendiary: p.incendiaryTime > 0, tracer: g.cannonTracersEnabled !== false && p.cannonShotIndex === 0 });
       emitMuzzleFume(offset);
     }
-    p.cooldown = w.cooldown * Math.pow(w.cooldownUpgradeFactor, runtime.upgrades.fireRate || 0) / (p.rapidFireTime > 0 ? POWERUPS.rapidFire.fireRate : 1); p.muzzle = w.muzzleTime; p.muzzleSmoke = WEAPON_MUZZLE_TIME;
+    p.muzzle = w.muzzleTime; p.muzzleSmoke = WEAPON_MUZZLE_TIME;
+    if (minigun) return;
+    p.cooldown = w.cooldown * Math.pow(w.cooldownUpgradeFactor, runtime.upgrades.fireRate || 0) / (p.rapidFireTime > 0 ? POWERUPS.rapidFire.fireRate : 1);
     p.heat = Math.min(1, p.heat + w.heatPerShot * (p.rapidFireTime > 0 ? POWERUPS.rapidFire.heat : 1));
     if (p.heat >= 1) { p.overheated = true; float(t('heat.cooling'), p.x, p.y - 55, '#ff998b', true); }
     sound.play('shot', (p.x - g.camera.x) * g.camera.zoom / g.viewport.width * 1.4 - .7);
@@ -7849,6 +7986,7 @@ function createCombat(runtime) {
     p.shieldTime = Math.max(0, p.shieldTime - dt); p.rapidFireTime = Math.max(0, p.rapidFireTime - dt);
     p.doubleCannonTime = Math.max(0, p.doubleCannonTime - dt);
     p.incendiaryTime = Math.max(0, p.incendiaryTime - dt);
+    const minigunDt = Math.min(dt, p.minigunTime || 0);
     p.cooldown -= dt; p.invulnerable -= dt; p.dashTime -= dt; p.dashCooldown = Math.max(0, p.dashCooldown - dt); p.flareCooldown = Math.max(0, p.flareCooldown - dt); p.missileAlarm -= dt; p.rocketCooldown -= dt; p.muzzle -= dt; p.muzzleSmoke = Math.max(0, (p.muzzleSmoke || 0) - dt);
     const move = movement(), speed = 270 * Math.pow(1.12, runtime.upgrades.engine || 0), response = 1 - Math.exp(-(Math.hypot(move.x, move.y) > .01 ? PLAYER_ACCELERATION : PLAYER_DECELERATION) * dt);
     if (p.dashTime <= 0) { p.vx += (move.x * speed - p.vx) * response; p.vy += (move.y * speed - p.vy) * response; }
@@ -7868,8 +8006,31 @@ function createCombat(runtime) {
     p.pitch += (clamp(forward / 270, -1, 1) * .2 - p.pitch) * tiltResponse;
     emitHelicopterFume(dt);
     const firing = pointer.down || keys.has('Space');
-    if (p.overheated || !firing) { p.heat = Math.max(0, p.heat - dt / WEAPONS.gun.coolTime); if (p.overheated && p.heat === 0) p.overheated = false; }
-    if (firing && !p.overheated && p.cooldown <= 0) gun();
+    if (p.overheated || !firing || p.minigunTime > 0) { p.heat = Math.max(0, p.heat - dt / WEAPONS.gun.coolTime); if (p.overheated && p.heat === 0) p.overheated = false; }
+    p.minigunFiring = false;
+    if (p.minigunTime > 0) {
+      const definition = POWERUPS.minigun, spin = p.minigunSpin;
+      p.minigunSpin = clamp(spin + (firing ? minigunDt / definition.spinUp : -minigunDt / definition.spinDown), 0, 1);
+      if (p.minigunSpin > 1 - 1e-9) p.minigunSpin = 1;
+      const firingDt = firing ? Math.max(0, minigunDt - (1 - spin) * definition.spinUp) : 0;
+      p.minigunFiring = firing && p.minigunSpin >= 1;
+      if (p.minigunFiring) {
+        p.minigunCooldown -= firingDt;
+        while (p.minigunCooldown <= 1e-9) {
+          gun();
+          p.minigunCooldown += 1 / definition.fireRate;
+        }
+      } else p.minigunCooldown = 0;
+      p.minigunTime = Math.max(0, p.minigunTime - dt);
+      if (p.minigunTime === 0) {
+        p.minigunSpin = 0; p.minigunCooldown = 0; p.minigunFiring = false;
+        p.cooldown = WEAPONS.gun.cooldown;
+      }
+    } else {
+      p.minigunSpin = 0; p.minigunCooldown = 0;
+      if (firing && !p.overheated && p.cooldown <= 0) gun();
+    }
+    sound.updateMinigun?.(p.minigunSpin, p.minigunFiring);
     if (p.rockets < p.maxRockets) { p.rocketTimer += dt; const delay = rocketRecharge(); if (p.rocketTimer >= delay) { p.rockets++; p.rocketTimer = 0; } } else p.rocketTimer = 0;
     if (g.testRange) {
       if (g.enemies.length < g.testRange.maxActive) { g.spawnTimer -= dt; if (g.spawnTimer <= 0) { runtime.spawnEnemy(g.testRange.enemy); g.spawnTimer = g.testRange.interval; } }
@@ -8059,7 +8220,7 @@ function createUpgrades(runtime) {
       status: !canUsePowerup(item, p) ? t('powerup.waiting') : item.pickupProgress > 0 ? `${Math.round(item.pickupProgress * 100)}%` : t('powerup.holdStill')
     })).join(' | ');
     $('pickup-hud').hidden = hooked.length === 0;
-    const effects = [['shield', 'shield', p.shieldTime], ['rapid-fire', 'rapidFire', p.rapidFireTime], ['double-cannon', 'doubleCannon', p.doubleCannonTime], ['incendiary', 'incendiary', p.incendiaryTime]];
+    const effects = [['shield', 'shield', p.shieldTime], ['rapid-fire', 'rapidFire', p.rapidFireTime], ['double-cannon', 'doubleCannon', p.doubleCannonTime], ['incendiary', 'incendiary', p.incendiaryTime], ['minigun', 'minigun', p.minigunTime]];
     for (const [id, type, time] of effects) {
       $(`${id}-status`).hidden = time <= 0 || p.health <= 0;
       $(`${id}-timer`).textContent = `${time.toFixed(1)} s`;

@@ -1,4 +1,12 @@
 effect,param,value,spread,spatial,maxVoices,unit
+minigun,motorHz,360,0.05,false,1,hertz
+minigun,motorGain,0.025,0.15,,,gain
+minigun,fireCutoff,500,0.05,,,hertz
+minigun,fireHz,75,0.05,,,hertz
+minigun,fireGain,0.3,0.05,,,gain
+minigun,snapHz,750,0.15,,,hertz
+minigun,snapDuration,0.4,0,,,duration
+minigun,snapGain,0.2,0.06,,,gain
 shot,noiseDuration,0.6,0.25,true,20,duration
 shot,noiseGain,0.8,0,,,gain
 shot,noiseCutoff,500,0,,,hertz
