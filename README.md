@@ -334,6 +334,8 @@ Press **Start operation** to play the selected mode. In the mission-testing menu
 
 On `localhost`, `127.0.0.1` and `[::1]`, account features default to the mock API at `http://127.0.0.1:8765`; it must be running to use those features. Adding `api=aws` selects the existing AWS backend while the game itself still runs locally. **AWS is the live backend:** ordinary Wave runs can update real account statistics, badges and rankings. Missions and Test Range do not submit run statistics or scores; mission scores stay local.
 
+Statistics include direct cannon hits, cannon accuracy (enemy hits divided by cannon rounds fired), and the most enemy kills caused by one cannon round or rocket. Each Double Cannon round counts separately. Prop hits do not increase cannon accuracy, but kills from resulting barrel chains count toward that shot's kill record. Incendiary kills belong to the most recent round that applied or refreshed the burn; burn ticks do not add cannon hits. Lifetime accuracy uses total hits divided by total shots, not an average of run percentages. Older runs retain their recorded shots with zero hits and zero single-shot kill records because these were not previously tracked.
+
 Add `&debug` to a URL that already has query parameters to enable the QA snapshot and tracer hooks. For example:
 
 ```text

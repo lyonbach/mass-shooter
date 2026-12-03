@@ -2,8 +2,8 @@ import { validBadgeAwards } from './badges.js';
 
 const STATISTICS_KEY = 'blackout.statistics';
 const STATISTICS_SESSION_KEY = 'blackout.session';
-const STATISTICS_METRICS = ['flightTime', 'barrelsDestroyed', 'cratesDestroyed', 'powerupsCollected', 'cannonShots', 'rocketsFired', 'missilesAvoided', 'damageTaken', 'completedWaves', 'damageFreeWaves', 'lowHealthWaves', 'cannonOnlyWaves', 'rocketOnlyWaves'];
-const STATISTICS_MAXIMA = ['score', 'highestWave', 'bestCannonStreak', 'bestRocketStreak'];
+const STATISTICS_METRICS = ['flightTime', 'barrelsDestroyed', 'cratesDestroyed', 'powerupsCollected', 'cannonShots', 'cannonHits', 'rocketsFired', 'missilesAvoided', 'damageTaken', 'completedWaves', 'damageFreeWaves', 'lowHealthWaves', 'cannonOnlyWaves', 'rocketOnlyWaves'];
+const STATISTICS_MAXIMA = ['score', 'highestWave', 'bestCannonStreak', 'bestRocketStreak', 'mostKillsWithOneShot'];
 const STATISTICS_ENEMIES = ['tank', 'drone', 'artillery', 'kamikaze', 'aa', 'rocketSemi', 'boss', 'commander'];
 
 class StatisticsApiError extends Error {
@@ -22,8 +22,11 @@ function validStatisticsRun(run) {
     return run && typeof run.id === 'string' && /^[a-f0-9-]{36}$/.test(run.id) && Number.isSafeInteger(run.sequence) && run.sequence >= 0
         && ['easy', 'normal', 'hard'].includes(run.difficulty) && typeof run.finished === 'boolean' && [0, 1].includes(run.deaths)
         && [...STATISTICS_METRICS, ...STATISTICS_MAXIMA].every(key => Number.isFinite(run[key]) && run[key] >= 0)
+        && Number.isSafeInteger(run.cannonHits) && run.cannonHits <= run.cannonShots
+        && Number.isSafeInteger(run.mostKillsWithOneShot)
         && Number.isFinite(run.lowestHealthPercent) && run.lowestHealthPercent >= 0 && run.lowestHealthPercent <= 100
-        && run.kills && Object.entries(run.kills).every(([key, value]) => STATISTICS_ENEMIES.includes(key) && Number.isSafeInteger(value) && value >= 0);
+        && run.kills && Object.entries(run.kills).every(([key, value]) => STATISTICS_ENEMIES.includes(key) && Number.isSafeInteger(value) && value >= 0)
+        && run.mostKillsWithOneShot <= Object.values(run.kills).reduce((sum, value) => sum + value, 0);
 }
 
 export function createStatistics(runtime) {
@@ -31,21 +34,25 @@ export function createStatistics(runtime) {
     const localMock = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
         && new URLSearchParams(location.search).get('api') !== 'aws';
     const api = localMock ? 'http://127.0.0.1:8765' : 'https://a6t64sc26dq24stqchpsw46mqy0mgvhu.lambda-url.eu-central-1.on.aws';
-    let profiles = read(STATISTICS_KEY, { version: 2, profiles: {} });
-    const migrate = profiles?.version === 1 && profiles.profiles && typeof profiles.profiles === 'object' && !Array.isArray(profiles.profiles);
+    let profiles = read(STATISTICS_KEY, { version: 3, profiles: {} });
+    const migrate = [1, 2].includes(profiles?.version) && profiles.profiles && typeof profiles.profiles === 'object' && !Array.isArray(profiles.profiles);
     if (migrate) {
         for (const profile of Object.values(profiles.profiles)) {
             if (!Array.isArray(profile?.runs)) continue;
             for (const run of profile.runs) {
                 if (run && typeof run === 'object' && !Object.hasOwn(run, 'missilesAvoided')) run.missilesAvoided = 0;
+                if (run && typeof run === 'object') {
+                    if (!Object.hasOwn(run, 'cannonHits')) run.cannonHits = 0;
+                    if (!Object.hasOwn(run, 'mostKillsWithOneShot')) run.mostKillsWithOneShot = 0;
+                }
             }
         }
-        profiles.version = 2;
+        profiles.version = 3;
     }
-    if (!profiles || profiles.version !== 2 || !profiles.profiles || typeof profiles.profiles !== 'object' || Array.isArray(profiles.profiles)
+    if (!profiles || profiles.version !== 3 || !profiles.profiles || typeof profiles.profiles !== 'object' || Array.isArray(profiles.profiles)
         || !Object.values(profiles.profiles).every(profile => profile && Array.isArray(profile.runs) && profile.runs.every(validStatisticsRun))) {
         console.warn('Invalid saved statistics');
-        profiles = { version: 2, profiles: {} };
+        profiles = { version: 3, profiles: {} };
         runtime.announce(t('statistics.title'), t('statistics.invalid'), '', 5);
     }
     let account = null, token = null, active = null, wave = null, elapsed = 0, syncing = false, authenticating = false, storageWarning = false;
@@ -75,10 +82,11 @@ export function createStatistics(runtime) {
     }
     function renderStatisticsValues(list, result, kills, scoreLabel = 'statistics.score') {
         list.replaceChildren();
-        for (const [key, value] of Object.entries(result)) {
+        const values = { ...result, cannonAccuracy: result.cannonShots ? result.cannonHits / result.cannonShots : 0 };
+        for (const [key, value] of Object.entries(values)) {
             const label = document.createElement('dt'), number = document.createElement('dd');
             label.textContent = t(key === 'score' ? scoreLabel : `statistics.${key}`);
-            number.textContent = key === 'flightTime' ? runtime.clock(value) : value.toLocaleString(settings.language, { maximumFractionDigits: 1 });
+            number.textContent = key === 'flightTime' ? runtime.clock(value) : value.toLocaleString(settings.language, { maximumFractionDigits: 1, ...(key === 'cannonAccuracy' ? { style: 'percent' } : {}) });
             list.append(label, number);
         }
         for (const type of STATISTICS_ENEMIES) {
@@ -295,6 +303,7 @@ export function createStatistics(runtime) {
     function recordStatistics(type, value = 1) {
         if (!active || g.testRange) return;
         if (type === 'kill') { active.kills[value] = (active.kills[value] ?? 0) + 1; return; }
+        if (type === 'mostKillsWithOneShot') { active.mostKillsWithOneShot = Math.max(active.mostKillsWithOneShot, value); return; }
         if (type === 'cannon' || type === 'rocket') {
             active[type === 'cannon' ? 'cannonShots' : 'rocketsFired']++;
             if (wave) wave[type]++;
