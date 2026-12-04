@@ -53,42 +53,42 @@ export const SOUND_DATA = {
     "spatial": false,
     "maxVoices": 1,
     "motorHz": {
-      "value": 360,
+      "value": 400,
       "spread": 0.05,
       "unit": "hertz"
     },
     "motorGain": {
-      "value": 0.025,
-      "spread": 0.15,
+      "value": 0.05,
+      "spread": 0.04,
       "unit": "gain"
     },
     "fireCutoff": {
-      "value": 500,
-      "spread": 0.05,
+      "value": 450,
+      "spread": 0,
       "unit": "hertz"
     },
     "fireHz": {
-      "value": 75,
-      "spread": 0.05,
+      "value": 60,
+      "spread": 0.03,
       "unit": "hertz"
     },
     "fireGain": {
-      "value": 0.3,
+      "value": 0.19,
       "spread": 0.05,
       "unit": "gain"
     },
     "snapHz": {
       "value": 750,
-      "spread": 0.15,
+      "spread": 0.04,
       "unit": "hertz"
     },
     "snapDuration": {
-      "value": 0.4,
+      "value": 7,
       "spread": 0,
       "unit": "duration"
     },
     "snapGain": {
-      "value": 0.2,
+      "value": 0.3,
       "spread": 0.06,
       "unit": "gain"
     }
@@ -585,8 +585,28 @@ export const SOUND_DATA = {
   "missileAlert": {
     "spatial": false,
     "maxVoices": 1,
-    "toneGain": {
-      "value": 0.4,
+    "startPitch": {
+      "value": 250,
+      "spread": 0,
+      "unit": "hertz"
+    },
+    "endPitch": {
+      "value": 700,
+      "spread": 0,
+      "unit": "hertz"
+    },
+    "buzzSpeed": {
+      "value": 5,
+      "spread": 0,
+      "unit": "hertz"
+    },
+    "sawGain": {
+      "value": 0.2,
+      "spread": 0,
+      "unit": "gain"
+    },
+    "squareGain": {
+      "value": 0.1,
       "spread": 0,
       "unit": "gain"
     }
@@ -627,22 +647,22 @@ export const SOUND_DATA = {
       "unit": "hertz"
     },
     "endPitch": {
-      "value": 100,
+      "value": 450,
       "spread": 0,
       "unit": "hertz"
     },
     "buzzSpeed": {
-      "value": 1,
+      "value": 0.6,
       "spread": 0,
       "unit": "hertz"
     },
     "sawGain": {
-      "value": 0.02,
+      "value": 0.1,
       "spread": 0,
       "unit": "gain"
     },
     "squareGain": {
-      "value": 0.04,
+      "value": 0.1,
       "spread": 0,
       "unit": "gain"
     }

@@ -58,13 +58,8 @@ export class Alert extends BuzzerAlarm {
     static key = 'alert';
 }
 
-export class MissileWarning extends SoundEffect {
+export class MissileWarning extends BuzzerAlarm {
     static key = 'missileAlert';
-    render({ gain, at, voice }) {
-        for (const offset of [0, 0.1, 0.2]) {
-            new Tone(this.engine, { voice, freq: 980, end: 820, duration: 0.05, gain: gain * this.n('toneGain'), type: 'sine', time: at + offset });
-        }
-    }
 }
 
 export class UiBlip extends SoundEffect {

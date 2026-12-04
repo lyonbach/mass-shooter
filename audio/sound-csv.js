@@ -15,7 +15,7 @@ export const SOUND_PARAMETERS = {
     dash: 'noiseGain subGain',
     lowHealth: buzzerParams,
     alert: buzzerParams,
-    missileAlert: 'toneGain', pickup: 'noteGain', upgrade: 'noteGain',
+    missileAlert: buzzerParams, pickup: 'noteGain', upgrade: 'noteGain',
     wave: 'noteGain', ui: 'toneGain',
     rotor: 'bladePulseHz bladeAirHz noiseCutoff bodyGain pulseGain airQ airGain airPulseGain motorHz motorGain',
     minigun: 'motorHz motorGain fireCutoff fireHz fireGain snapHz snapDuration snapGain',
