@@ -2,7 +2,7 @@ import { environmentFor, environmentGeometry, generateProps, PROP_TYPES } from '
 import { TAU, clamp, distance, turn, segmentHitsCircle, segmentCircleHitTime, armorDamageMultiplier, selectRocketTarget, ENEMIES, WEAPONS, COMMANDER, ROCKET_IGNITION_DELAY } from '../core.js';
 import { FLARE_RANGE, FLARE_COOLDOWN, FLARE_DEFLECTION_CHANCE, MISSILE_ALARM_INTERVAL, PLAYER_ACCELERATION, PLAYER_BANK_RESPONSE, PLAYER_DECELERATION, PLAYER_TOUCH_TURN_RATE, PLAYER_TURN_RATE, PLAYER_CANNON_TURN_RATE, ROCKET_RAIL_FORWARD, ROCKET_RAIL_OFFSET, ROCKET_NOZZLE_OFFSET, ROCKET_TRAIL_SPACING, ROCKET_TRAIL_LOW_SPACING, ROCKET_TRAIL_STEP_LIMIT, WRECK_SMOKE_TIME, WRECK_FIRE_TIME, WRECK_STOP_SPEED } from './constants.js';
 import { MUZZLE_FUME_OFFSET, HELICOPTER_FUME_INTERVAL, HELICOPTER_FUME_OFFSET, WEAPON_MUZZLE_TIME } from './constants.js';
-import { ENEMY_FIRE_MARGIN, ENEMY_ROCKET_FIRE_MARGIN, MISSILE_INTERCEPT_RADIUS, JET_FLARES } from './constants.js';
+import { ENEMY_FIRE_MARGIN, ENEMY_ROCKET_FIRE_MARGIN, MAX_ENEMY_SHOOTERS, MISSILE_INTERCEPT_RADIUS, JET_FLARES } from './constants.js';
 import { POWERUPS, POWERUP_DROPS } from './powerups.js';
 export { updateDroneVisual } from './vehicles.js';
 export function createCombat(runtime) {
@@ -282,7 +282,7 @@ export function createCombat(runtime) {
     return true;
   }
   function updateJetFlares(e, dt) {
-    if (e.type !== 'f16') return;
+    if (e.type !== 'f16' || e.jetScout) return;
     e.jetFlareCooldown = Math.max(0, (e.jetFlareCooldown || 0) - dt);
     e.jetFlareTimer = Math.max(0, (e.jetFlareTimer || 0) - dt);
     const incoming = g.bullets.filter(b => b.friendly && b.kind === 'rocket' && !b.unguided && !b.decoyed
@@ -451,6 +451,7 @@ export function createCombat(runtime) {
     };
     const jetFiringField = { left: field.left - ENEMY_FIRE_MARGIN, top: field.top - ENEMY_FIRE_MARGIN,
       right: field.right + ENEMY_FIRE_MARGIN, bottom: field.bottom + ENEMY_FIRE_MARGIN };
+    const shooters = [];
     for (const e of g.enemies) {
       if (e.health <= 0) continue; e.hit = Math.max(0, e.hit - dt);
       if (e.incendiaryBurnTime > 0) {
@@ -477,9 +478,13 @@ export function createCombat(runtime) {
         e.cooldown -= dt; e.charge = clamp(1 - e.cooldown / .7, 0, 1);
       }
       const weaponField = e.movingVehicle.jet ? jetFiringField : e.type === 'rocketSemi' ? rocketFiringField : firingField;
-      if (e.gun && e.cooldown <= 0 && e.x > weaponField.left && e.x < weaponField.right && e.y > weaponField.top && e.y < weaponField.bottom) fireEnemy(e);
-      if (distance(e, p) < e.radius + 22) { if (e.movingVehicle.contactDetonation) hitEnemy(e, e.health); else damagePlayer(stats.contactDamage); }
+      if (e.gun && e.movingVehicle.canFire(e) && e.x > weaponField.left && e.x < weaponField.right && e.y > weaponField.top && e.y < weaponField.bottom) shooters.push(e);
+      if (!e.jetScout && distance(e, p) < e.radius + 22) { if (e.movingVehicle.contactDetonation) hitEnemy(e, e.health); else damagePlayer(stats.contactDamage); }
       if (g.state !== 'playing') return;
+    }
+    shooters.sort((a, b) => distance(a, p) - distance(b, p));
+    for (const e of shooters.slice(0, g.testRange ? shooters.length : MAX_ENEMY_SHOOTERS)) {
+      if (e.cooldown <= 0) fireEnemy(e);
     }
     sound.updateEnemyAircraft?.(g.enemies, p, g.viewport.width);
     if (p.health <= p.maxHealth * .25) {

@@ -6,7 +6,8 @@ export const MUSIC_TRACKS = {
   "biomes": {
     "desert": [
       "audio/music/Desert Front.mp3",
-      "audio/music/Racing Towards the Light.mp3"
+      "audio/music/Racing Towards the Light.mp3",
+      "audio/music/The Desert Heat.mp3"
     ],
     "valley": [
       "audio/music/Enemy Waves.mp3"

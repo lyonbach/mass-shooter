@@ -196,7 +196,7 @@ export class JetVehicle extends MovingVehicle {
     if(e.jetPhase==='depart'&&outside&&distance(e,target)>Math.max(1800,(field.right-field.left)*1.7)){e.escaped=true;return;}
     if(e.jetPhase==='outbound'&&outside)e.jetPhase='turn';
     const delta=Math.atan2(Math.sin(aim-e.angle),Math.cos(aim-e.angle));
-    const rate=e.jetPhase==='turn'?this.stats.turnRate:e.jetPhase==='attack'?.25:0;
+    const rate=e.jetScout?0:e.jetPhase==='turn'?this.stats.turnRate:e.jetPhase==='attack'?.25:0;
     const bank=clamp(delta*2,-1,1);
     const rotation=clamp(delta,-rate*dt,rate*dt);
     e.jetTurnRate=dt>0?rotation/dt:0;
@@ -208,7 +208,7 @@ export class JetVehicle extends MovingVehicle {
     e.visualBank=(e.visualBank||0)+(desired-(e.visualBank||0))*(1-Math.exp(-5*dt));
   }
 
-  canFire(e){return e.jetPhase==='attack';}
+  canFire(e){return !e.jetScout&&e.jetPhase==='attack';}
   draw(renderer,c,e,char,t,reduced){renderer.jet(c,e,char,t,reduced);}
 }
 

@@ -81,7 +81,10 @@ function spawnEnemy(forced,entrySide){
     g.map={...g.map,environment:{...g.map.environment,time:'night'}};renderer.setMap(g.map);
   }
   const enemy={x,y,type,health,maxHealth:health,speed:(stats.speed+Math.min(g.wave*stats.speedPerWave,stats.speedWaveCap))*stats.speedMultiplier,points:stats.points,radius:stats.radius,angle:Math.atan2(p.y-y,p.x-x),turret:0,cooldown:stats.initialCooldown+Math.random()*stats.initialRandom,charge:0,hit:0,seed:Math.random()*TAU};
-  if(JETS[type])enemy.jetPassLimit=Math.max(1,Math.floor(g.wave/5));
+  if(JETS[type]){
+    enemy.jetScout=Boolean(encounter);
+    enemy.jetPassLimit=enemy.jetScout?1:Math.max(1,Math.floor(g.wave/5));
+  }
   if(specialBoss){
     enemy.specialBoss=true;enemy.health*=COMMANDER.healthMultiplier;enemy.maxHealth=enemy.health;
     enemy.speed=COMMANDER.speed;enemy.radius=COMMANDER.radius;enemy.points*=COMMANDER.healthMultiplier;
@@ -92,7 +95,7 @@ function spawnEnemy(forced,entrySide){
     enemy.smokeScreen=Math.random()<SCREEN_SMOKE_CHANCE;
     if(enemy.smokeScreen){enemy.screenSmokeTimer=0;runtime.emitScreenSmoke(enemy);}
   }
-  enemy.movingVehicle=createVehicle(type,specialBoss);enemy.gun=createGun(type,specialBoss);
+  enemy.movingVehicle=createVehicle(type,specialBoss);enemy.gun=enemy.jetScout?null:createGun(type,specialBoss);
   enemy.movingVehicle.initialize(enemy);
   if(enemy.gun)enemy.gun.initialize(enemy);
   if(g.testRange){enemy.health*=g.testRange.health;enemy.maxHealth=enemy.health;}

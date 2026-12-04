@@ -60,7 +60,7 @@ export function wavePlan(wave, difficulty = 'normal', reinforcements = null) {
   const plan = { count: boss&&!specialBoss ? 5 + Math.floor(wave / 2) : Math.round((4 + wave * 2) * factor),specialBoss,
     interval: Math.max(0.4, 1.6 - wave * 0.065), boss,
     health: 1 + Math.floor((wave - 1) / 5) * 0.18,
-    damage: ({ easy: 0.7, normal: 1, hard: 1.3 }[difficulty] || 1) * 1.21,
+    damage: ({ easy: 0.7, normal: 1, hard: 1.3 }[difficulty] || 1),
     scoreMultiplier: DIFFICULTY_SCORE_MULTIPLIERS[difficulty] || 1 };
   if(reinforcements){
     const {count=boss&&!specialBoss?4+wave*2:4+wave*4,interval=2,batchSize=5,maxActive=28}=reinforcements;
@@ -77,7 +77,7 @@ export function enemyType(wave, index) {
 }
 export function earlyJetEncounter(wave, count, random = Math.random) {
   const types = Object.keys(JETS);
-  if (wave < 1 || wave >= Math.min(...types.map(type => ENEMIES[type].spawnWave)) || count < 1 || random() >= .05) return null;
+  if (wave < 3 || wave >= Math.min(...types.map(type => ENEMIES[type].spawnWave)) || count < 1 || random() >= .05) return null;
   return { type: types[Math.floor(random() * types.length)], index: Math.floor(random() * (count + 1)) };
 }
 export function seededRandom(seed = 73) {

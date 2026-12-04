@@ -3,8 +3,8 @@
 'use strict';
 // version-data.js
 // Generated from package.json and Git by scripts/build.mjs. Do not edit.
-const GAME_VERSION = "0.5.2";
-const GAME_REVISION = "609424b";
+const GAME_VERSION = "0.5.3";
+const GAME_REVISION = "6c4dd49";
 
 // enemy-data.js
 // Generated from enemies.csv by scripts/build.mjs. Do not edit.
@@ -2088,7 +2088,7 @@ function wavePlan(wave, difficulty = 'normal', reinforcements = null) {
   const plan = { count: boss&&!specialBoss ? 5 + Math.floor(wave / 2) : Math.round((4 + wave * 2) * factor),specialBoss,
     interval: Math.max(0.4, 1.6 - wave * 0.065), boss,
     health: 1 + Math.floor((wave - 1) / 5) * 0.18,
-    damage: ({ easy: 0.7, normal: 1, hard: 1.3 }[difficulty] || 1) * 1.21,
+    damage: ({ easy: 0.7, normal: 1, hard: 1.3 }[difficulty] || 1),
     scoreMultiplier: DIFFICULTY_SCORE_MULTIPLIERS[difficulty] || 1 };
   if(reinforcements){
     const {count=boss&&!specialBoss?4+wave*2:4+wave*4,interval=2,batchSize=5,maxActive=28}=reinforcements;
@@ -2105,7 +2105,7 @@ function enemyType(wave, index) {
 }
 function earlyJetEncounter(wave, count, random = Math.random) {
   const types = Object.keys(JETS);
-  if (wave < 1 || wave >= Math.min(...types.map(type => ENEMIES[type].spawnWave)) || count < 1 || random() >= .05) return null;
+  if (wave < 3 || wave >= Math.min(...types.map(type => ENEMIES[type].spawnWave)) || count < 1 || random() >= .05) return null;
   return { type: types[Math.floor(random() * types.length)], index: Math.floor(random() * (count + 1)) };
 }
 function seededRandom(seed = 73) {
@@ -4743,7 +4743,8 @@ const MUSIC_TRACKS = {
   "biomes": {
     "desert": [
       "audio/music/Desert Front.mp3",
-      "audio/music/Racing Towards the Light.mp3"
+      "audio/music/Racing Towards the Light.mp3",
+      "audio/music/The Desert Heat.mp3"
     ],
     "valley": [
       "audio/music/Enemy Waves.mp3"
@@ -4939,7 +4940,7 @@ class SoundEngine {
         for (const enemy of audible) {
             let sounds = this.enemyAircraft.get(enemy);
             if (!sounds) {
-                sounds = { jet: new JetEngine(this.engine), minigun: enemy.type === 'a10' ? new Minigun(this.engine) : null };
+                sounds = { jet: new JetEngine(this.engine), minigun: enemy.type === 'a10' && !enemy.jetScout ? new Minigun(this.engine) : null };
                 this.enemyAircraft.set(enemy, sounds);
             }
             const dx = enemy.x - listener.x, dy = enemy.y - listener.y, distance = Math.hypot(dx, dy);
@@ -6878,6 +6879,7 @@ const JET_GRAY_SMOKE_HEALTH=.5,JET_BLACK_SMOKE_HEALTH=.15,JET_CRASH_TIME=1.5;
 const MISSILE_ALARM_INTERVAL=1.2;
 const ENEMY_FIRE_MARGIN=300;
 const ENEMY_ROCKET_FIRE_MARGIN=450;
+const MAX_ENEMY_SHOOTERS=4;
 const MISSILE_INTERCEPT_RADIUS=9;
 const ROCKET_RAIL_FORWARD=28,ROCKET_RAIL_OFFSET=15;
 const HELICOPTER_FUME_INTERVAL=.07,HELICOPTER_FUME_OFFSET=-30,MUZZLE_FUME_OFFSET=40;
@@ -7086,7 +7088,7 @@ class JetVehicle extends MovingVehicle {
     if(e.jetPhase==='depart'&&outside&&distance(e,target)>Math.max(1800,(field.right-field.left)*1.7)){e.escaped=true;return;}
     if(e.jetPhase==='outbound'&&outside)e.jetPhase='turn';
     const delta=Math.atan2(Math.sin(aim-e.angle),Math.cos(aim-e.angle));
-    const rate=e.jetPhase==='turn'?this.stats.turnRate:e.jetPhase==='attack'?.25:0;
+    const rate=e.jetScout?0:e.jetPhase==='turn'?this.stats.turnRate:e.jetPhase==='attack'?.25:0;
     const bank=clamp(delta*2,-1,1);
     const rotation=clamp(delta,-rate*dt,rate*dt);
     e.jetTurnRate=dt>0?rotation/dt:0;
@@ -7098,7 +7100,7 @@ class JetVehicle extends MovingVehicle {
     e.visualBank=(e.visualBank||0)+(desired-(e.visualBank||0))*(1-Math.exp(-5*dt));
   }
 
-  canFire(e){return e.jetPhase==='attack';}
+  canFire(e){return !e.jetScout&&e.jetPhase==='attack';}
   draw(renderer,c,e,char,t,reduced){renderer.jet(c,e,char,t,reduced);}
 }
 
@@ -8175,7 +8177,10 @@ function spawnEnemy(forced,entrySide){
     g.map={...g.map,environment:{...g.map.environment,time:'night'}};renderer.setMap(g.map);
   }
   const enemy={x,y,type,health,maxHealth:health,speed:(stats.speed+Math.min(g.wave*stats.speedPerWave,stats.speedWaveCap))*stats.speedMultiplier,points:stats.points,radius:stats.radius,angle:Math.atan2(p.y-y,p.x-x),turret:0,cooldown:stats.initialCooldown+Math.random()*stats.initialRandom,charge:0,hit:0,seed:Math.random()*TAU};
-  if(JETS[type])enemy.jetPassLimit=Math.max(1,Math.floor(g.wave/5));
+  if(JETS[type]){
+    enemy.jetScout=Boolean(encounter);
+    enemy.jetPassLimit=enemy.jetScout?1:Math.max(1,Math.floor(g.wave/5));
+  }
   if(specialBoss){
     enemy.specialBoss=true;enemy.health*=COMMANDER.healthMultiplier;enemy.maxHealth=enemy.health;
     enemy.speed=COMMANDER.speed;enemy.radius=COMMANDER.radius;enemy.points*=COMMANDER.healthMultiplier;
@@ -8186,7 +8191,7 @@ function spawnEnemy(forced,entrySide){
     enemy.smokeScreen=Math.random()<SCREEN_SMOKE_CHANCE;
     if(enemy.smokeScreen){enemy.screenSmokeTimer=0;runtime.emitScreenSmoke(enemy);}
   }
-  enemy.movingVehicle=createVehicle(type,specialBoss);enemy.gun=createGun(type,specialBoss);
+  enemy.movingVehicle=createVehicle(type,specialBoss);enemy.gun=enemy.jetScout?null:createGun(type,specialBoss);
   enemy.movingVehicle.initialize(enemy);
   if(enemy.gun)enemy.gun.initialize(enemy);
   if(g.testRange){enemy.health*=g.testRange.health;enemy.maxHealth=enemy.health;}
@@ -8617,7 +8622,7 @@ function createCombat(runtime) {
     return true;
   }
   function updateJetFlares(e, dt) {
-    if (e.type !== 'f16') return;
+    if (e.type !== 'f16' || e.jetScout) return;
     e.jetFlareCooldown = Math.max(0, (e.jetFlareCooldown || 0) - dt);
     e.jetFlareTimer = Math.max(0, (e.jetFlareTimer || 0) - dt);
     const incoming = g.bullets.filter(b => b.friendly && b.kind === 'rocket' && !b.unguided && !b.decoyed
@@ -8786,6 +8791,7 @@ function createCombat(runtime) {
     };
     const jetFiringField = { left: field.left - ENEMY_FIRE_MARGIN, top: field.top - ENEMY_FIRE_MARGIN,
       right: field.right + ENEMY_FIRE_MARGIN, bottom: field.bottom + ENEMY_FIRE_MARGIN };
+    const shooters = [];
     for (const e of g.enemies) {
       if (e.health <= 0) continue; e.hit = Math.max(0, e.hit - dt);
       if (e.incendiaryBurnTime > 0) {
@@ -8812,9 +8818,13 @@ function createCombat(runtime) {
         e.cooldown -= dt; e.charge = clamp(1 - e.cooldown / .7, 0, 1);
       }
       const weaponField = e.movingVehicle.jet ? jetFiringField : e.type === 'rocketSemi' ? rocketFiringField : firingField;
-      if (e.gun && e.cooldown <= 0 && e.x > weaponField.left && e.x < weaponField.right && e.y > weaponField.top && e.y < weaponField.bottom) fireEnemy(e);
-      if (distance(e, p) < e.radius + 22) { if (e.movingVehicle.contactDetonation) hitEnemy(e, e.health); else damagePlayer(stats.contactDamage); }
+      if (e.gun && e.movingVehicle.canFire(e) && e.x > weaponField.left && e.x < weaponField.right && e.y > weaponField.top && e.y < weaponField.bottom) shooters.push(e);
+      if (!e.jetScout && distance(e, p) < e.radius + 22) { if (e.movingVehicle.contactDetonation) hitEnemy(e, e.health); else damagePlayer(stats.contactDamage); }
       if (g.state !== 'playing') return;
+    }
+    shooters.sort((a, b) => distance(a, p) - distance(b, p));
+    for (const e of shooters.slice(0, g.testRange ? shooters.length : MAX_ENEMY_SHOOTERS)) {
+      if (e.cooldown <= 0) fireEnemy(e);
     }
     sound.updateEnemyAircraft?.(g.enemies, p, g.viewport.width);
     if (p.health <= p.maxHealth * .25) {

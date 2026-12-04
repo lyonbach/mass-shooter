@@ -64,7 +64,7 @@ export class SoundEngine {
         for (const enemy of audible) {
             let sounds = this.enemyAircraft.get(enemy);
             if (!sounds) {
-                sounds = { jet: new JetEngine(this.engine), minigun: enemy.type === 'a10' ? new Minigun(this.engine) : null };
+                sounds = { jet: new JetEngine(this.engine), minigun: enemy.type === 'a10' && !enemy.jetScout ? new Minigun(this.engine) : null };
                 this.enemyAircraft.set(enemy, sounds);
             }
             const dx = enemy.x - listener.x, dy = enemy.y - listener.y, distance = Math.hypot(dx, dy);
