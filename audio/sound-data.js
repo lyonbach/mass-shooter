@@ -4,47 +4,47 @@ export const SOUND_DATA = {
     "spatial": true,
     "maxVoices": 1,
     "bodyCutoff": {
-      "value": 150,
-      "spread": 0.06,
-      "unit": "hertz"
-    },
-    "bodyGain": {
-      "value": 3,
-      "spread": 0.06,
-      "unit": "gain"
-    },
-    "airHz": {
       "value": 1500,
       "spread": 0.06,
       "unit": "hertz"
     },
+    "bodyGain": {
+      "value": 0.4,
+      "spread": 0.06,
+      "unit": "gain"
+    },
+    "airHz": {
+      "value": 350,
+      "spread": 0.06,
+      "unit": "hertz"
+    },
     "airQ": {
-      "value": 2,
+      "value": 0.05,
       "spread": 0,
       "unit": "ratio"
     },
     "airGain": {
-      "value": 0.38,
-      "spread": 0.05,
-      "unit": "gain"
-    },
-    "rumbleHz": {
-      "value": 85,
-      "spread": 0.04,
-      "unit": "hertz"
-    },
-    "rumbleGain": {
       "value": 0.1,
       "spread": 0.05,
       "unit": "gain"
     },
+    "rumbleHz": {
+      "value": 500,
+      "spread": 0.04,
+      "unit": "hertz"
+    },
+    "rumbleGain": {
+      "value": 0.04,
+      "spread": 0.05,
+      "unit": "gain"
+    },
     "turbineHz": {
-      "value": 450,
+      "value": 2500,
       "spread": 0.04,
       "unit": "hertz"
     },
     "turbineGain": {
-      "value": 0.06,
+      "value": 0.01,
       "spread": 0.05,
       "unit": "gain"
     }
@@ -53,47 +53,47 @@ export const SOUND_DATA = {
     "spatial": true,
     "maxVoices": 1,
     "bodyCutoff": {
-      "value": 220,
+      "value": 1000,
       "spread": 0.06,
       "unit": "hertz"
     },
     "bodyGain": {
-      "value": 1.8,
+      "value": 0.8,
       "spread": 0.06,
       "unit": "gain"
     },
     "airHz": {
-      "value": 2100,
+      "value": 150,
       "spread": 0.06,
       "unit": "hertz"
     },
     "airQ": {
-      "value": 2.4,
+      "value": 0.02,
       "spread": 0,
       "unit": "ratio"
     },
     "airGain": {
-      "value": 0.5,
+      "value": 0.1,
       "spread": 0.05,
       "unit": "gain"
     },
     "rumbleHz": {
-      "value": 105,
+      "value": 3000,
       "spread": 0.04,
       "unit": "hertz"
     },
     "rumbleGain": {
-      "value": 0.08,
+      "value": 0.01,
       "spread": 0.05,
       "unit": "gain"
     },
     "turbineHz": {
-      "value": 700,
+      "value": 200,
       "spread": 0.04,
       "unit": "hertz"
     },
     "turbineGain": {
-      "value": 0.08,
+      "value": 0.01,
       "spread": 0.05,
       "unit": "gain"
     }
