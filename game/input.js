@@ -1,5 +1,6 @@
 export function createInput(runtime) {
   const { g, settings, sound, $, canvas, arena, dialog, keys, pointer, t } = runtime;
+  const waveSkipEnabled = new URLSearchParams(location.search).get('user') === 'lyonbach';
   for (const type of ['selectstart', 'dragstart']) arena.addEventListener(type, event => { if (g.state === 'playing') event.preventDefault(); });
   $('settings-open').addEventListener('click', runtime.openSettings); $('settings-close').addEventListener('click', runtime.closeSettings); $('settings-done').addEventListener('click', runtime.closeSettings);
   $('help-open').addEventListener('click', () => runtime.openSettings('help')); $('help-done').addEventListener('click', runtime.closeSettings);
@@ -40,6 +41,13 @@ export function createInput(runtime) {
     if (code === 'KeyM') { runtime.toggleMute(); return; }
     if (g.state === 'upgrade' && /^Digit[123]$/.test(code)) { const choice = runtime.choices[Number(code.slice(-1)) - 1]; if (choice) runtime.selectUpgrade(choice.id); return; }
     if (g.state !== 'playing') return;
+    if (code === 'KeyN' && waveSkipEnabled && !g.testRange) {
+      event.preventDefault(); runtime.clearInput(); sound.stopEnemyAircraft();
+      for (const key of ['enemies', 'bullets', 'warnings', 'particles', 'explosions', 'deathBursts', 'pickups']) g[key] = [];
+      g.bossDefeated = false; g.combo = 0; g.comboTimer = 0; g.shake = 0;
+      runtime.nextWave(); runtime.updateHud();
+      return;
+    }
     keys.add(code); if (code === 'ShiftLeft' || code === 'ShiftRight') runtime.dash(); if (code === 'KeyE') runtime.launchRocket(); if (code === 'KeyF' && settings.difficulty === 'hard') runtime.deployFlares();
   });
   window.addEventListener('keyup', event => keys.delete(event.code));

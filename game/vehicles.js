@@ -1,5 +1,5 @@
-import { clamp, distance, turn, ENEMIES, ARTILLERY, COMMANDER } from '../core.js';
-import { TANK_TRACK_HALF_WIDTH, GOLIATH_TRACK_HALF_WIDTH, TREAD_MARK_SPACING, TREAD_MARK_LIFETIME, TREAD_MARK_LIMIT } from './constants.js';
+import { clamp, distance, turn, jetPassStage, ENEMIES, ARTILLERY, COMMANDER, JETS } from '../core.js';
+import { TANK_TRACK_HALF_WIDTH, GOLIATH_TRACK_HALF_WIDTH, TREAD_MARK_SPACING, TREAD_MARK_LIFETIME, TREAD_MARK_LIMIT, JET_ATTACK_REST, JET_FLYBY_OFFSET } from './constants.js';
 
 function insideField(e,{world,field={left:0,top:60,right:world.width,bottom:world.height}}){
   return e.x>field.left&&e.x<field.right&&e.y>field.top&&e.y<field.bottom;
@@ -182,23 +182,49 @@ export class JetVehicle extends MovingVehicle {
   }
 
   initialize(e){
-    e.jetPhase='attack';e.jetPass=1;e.jetPassLimit??=1;e.visualHeading=e.angle;
+    e.jetPhase='attack';e.jetPass=1;e.jetPassLimit??=e.jetScout?1:JETS[e.type].stages.length;e.visualHeading=e.angle;
     e.vx=Math.cos(e.angle)*e.speed;e.vy=Math.sin(e.angle)*e.speed;
   }
 
-  move(e,{target,field,dt,reduced}){
-    const dx=target.x-e.x,dy=target.y-e.y;
-    const aim=Math.atan2(dy+(target.vy||0)*.25,dx+(target.vx||0)*.25);
-    if(e.jetPhase==='attack'&&dx*Math.cos(e.angle)+dy*Math.sin(e.angle)<0)e.jetPhase=e.jetPass>=e.jetPassLimit?'depart':'outbound';
+  passTarget(e,target,pass){
+    if(['cannon','missiles'].includes(jetPassStage(e,pass)))return {x:target.x+(target.vx||0)*.25,y:target.y+(target.vy||0)*.25};
+    if(e.jetAimPass!==pass){
+      const dx=target.x-e.x,dy=target.y-e.y,length=Math.max(1,Math.hypot(dx,dy));
+      const offset=JET_FLYBY_OFFSET*(Math.sin(e.seed)<0?-1:1);
+      e.jetAimX=target.x-dy/length*offset;e.jetAimY=target.y+dx/length*offset;e.jetAimPass=pass;
+    }
+    return {x:e.jetAimX,y:e.jetAimY};
+  }
+
+  move(e,{target,field,dt,reduced,time,jetTraffic}){
+    const initial=e.jetAimPass===undefined&&e.jetPass===1&&e.jetPhase==='attack';
+    const approaching=['outbound','hold','turn'].includes(e.jetPhase);
+    const point=this.passTarget(e,target,e.jetPass+(approaching?1:0));
+    if(initial)e.angle=Math.atan2(point.y-e.y,point.x-e.x);
+    const dx=point.x-e.x,dy=point.y-e.y;
+    if(e.jetPhase==='attack'&&dx*Math.cos(e.angle)+dy*Math.sin(e.angle)<0){
+      if(jetTraffic.attacker===e){jetTraffic.attacker=null;jetTraffic.readyAt=time+JET_ATTACK_REST;}
+      e.jetPhase=e.jetPass>=e.jetPassLimit?'depart':'outbound';
+    }
     // Leave room for the whole turning circle before beginning the return pass.
     const padding=220+2*e.speed/this.stats.turnRate;
     const outside=e.x<field.left-padding||e.x>field.right+padding||e.y<field.top-padding||e.y>field.bottom+padding;
     if(e.jetPhase==='depart'&&outside&&distance(e,target)>Math.max(1800,(field.right-field.left)*1.7)){e.escaped=true;return;}
-    if(e.jetPhase==='outbound'&&outside)e.jetPhase='turn';
+    if((e.jetPhase==='outbound'&&outside)||e.jetPhase==='hold'){
+      const armed=['cannon','missiles'].includes(jetPassStage(e,e.jetPass+1));
+      if(armed&&(jetTraffic.attacker||time<jetTraffic.readyAt))e.jetPhase='hold';
+      else{
+        if(armed)jetTraffic.attacker=e;
+        e.jetPhase='turn';
+      }
+    }
+    const approach=['outbound','hold','turn'].includes(e.jetPhase)?this.passTarget(e,target,e.jetPass+1):point;
+    const aim=Math.atan2(approach.y-e.y,approach.x-e.x);
     const delta=Math.atan2(Math.sin(aim-e.angle),Math.cos(aim-e.angle));
-    const rate=e.jetScout?0:e.jetPhase==='turn'?this.stats.turnRate:e.jetPhase==='attack'?.25:0;
-    const bank=clamp(delta*2,-1,1);
-    const rotation=clamp(delta,-rate*dt,rate*dt);
+    const holding=e.jetPhase==='hold',holdDirection=Math.sin(e.seed)<0?-1:1;
+    const rate=e.jetScout?0:e.jetPhase==='turn'||holding?this.stats.turnRate:e.jetPhase==='attack'?.25:0;
+    const bank=holding?holdDirection:clamp(delta*2,-1,1);
+    const rotation=holding?holdDirection*rate*dt:clamp(delta,-rate*dt,rate*dt);
     e.jetTurnRate=dt>0?rotation/dt:0;
     e.angle+=rotation;
     if(e.jetPhase==='turn'&&Math.abs(delta)<.12){e.jetPhase='attack';e.jetPass++;}
@@ -208,7 +234,7 @@ export class JetVehicle extends MovingVehicle {
     e.visualBank=(e.visualBank||0)+(desired-(e.visualBank||0))*(1-Math.exp(-5*dt));
   }
 
-  canFire(e){return !e.jetScout&&e.jetPhase==='attack';}
+  canFire(e){return !e.jetScout&&e.jetPhase==='attack'&&['cannon','missiles'].includes(jetPassStage(e));}
   draw(renderer,c,e,char,t,reduced){renderer.jet(c,e,char,t,reduced);}
 }
 

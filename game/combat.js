@@ -2,7 +2,7 @@ import { environmentFor, environmentGeometry, generateProps, PROP_TYPES } from '
 import { TAU, clamp, distance, turn, segmentHitsCircle, segmentCircleHitTime, armorDamageMultiplier, selectRocketTarget, ENEMIES, WEAPONS, COMMANDER, ROCKET_IGNITION_DELAY } from '../core.js';
 import { FLARE_RANGE, FLARE_COOLDOWN, FLARE_DEFLECTION_CHANCE, MISSILE_ALARM_INTERVAL, PLAYER_ACCELERATION, PLAYER_BANK_RESPONSE, PLAYER_DECELERATION, PLAYER_TOUCH_TURN_RATE, PLAYER_TURN_RATE, PLAYER_CANNON_TURN_RATE, ROCKET_RAIL_FORWARD, ROCKET_RAIL_OFFSET, ROCKET_NOZZLE_OFFSET, ROCKET_TRAIL_SPACING, ROCKET_TRAIL_LOW_SPACING, ROCKET_TRAIL_STEP_LIMIT, WRECK_SMOKE_TIME, WRECK_FIRE_TIME, WRECK_STOP_SPEED } from './constants.js';
 import { MUZZLE_FUME_OFFSET, HELICOPTER_FUME_INTERVAL, HELICOPTER_FUME_OFFSET, WEAPON_MUZZLE_TIME } from './constants.js';
-import { ENEMY_FIRE_MARGIN, ENEMY_ROCKET_FIRE_MARGIN, MAX_ENEMY_SHOOTERS, MISSILE_INTERCEPT_RADIUS, JET_FLARES } from './constants.js';
+import { ENEMY_FIRE_MARGIN, ENEMY_ROCKET_FIRE_MARGIN, MAX_ENEMY_SHOOTERS, MISSILE_INTERCEPT_RADIUS, JET_FLARES, JET_ATTACK_REST } from './constants.js';
 import { POWERUPS, POWERUP_DROPS } from './powerups.js';
 export { updateDroneVisual } from './vehicles.js';
 export function createCombat(runtime) {
@@ -451,6 +451,10 @@ export function createCombat(runtime) {
     };
     const jetFiringField = { left: field.left - ENEMY_FIRE_MARGIN, top: field.top - ENEMY_FIRE_MARGIN,
       right: field.right + ENEMY_FIRE_MARGIN, bottom: field.bottom + ENEMY_FIRE_MARGIN };
+    const jetTraffic = g.jetTraffic;
+    if (jetTraffic.attacker && (jetTraffic.attacker.health <= 0 || jetTraffic.attacker.escaped || !g.enemies.includes(jetTraffic.attacker))) {
+      jetTraffic.attacker = null; jetTraffic.readyAt = g.time + JET_ATTACK_REST;
+    }
     const shooters = [];
     for (const e of g.enemies) {
       if (e.health <= 0) continue; e.hit = Math.max(0, e.hit - dt);
@@ -469,7 +473,7 @@ export function createCombat(runtime) {
       const stats = ENEMIES[e.type], a = Math.atan2(p.y - e.y, p.x - e.x), goal = groundGoal(e, p);
       const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
       e.previousX = e.x; e.previousY = e.y;
-      e.movingVehicle.move(e, { target: p, goal, enemies: g.enemies, time: g.time, dt, resolveMove: groundMove, world: g.world, field, firingField, treadMarks: g.treadMarks, reduced });
+      e.movingVehicle.move(e, { target: p, goal, enemies: g.enemies, time: g.time, dt, resolveMove: groundMove, world: g.world, field, firingField, treadMarks: g.treadMarks, reduced, jetTraffic });
       if (e.escaped) continue;
       updateJetFlares(e, dt);
       if (e.gun) e.gun.update(e, a, dt);

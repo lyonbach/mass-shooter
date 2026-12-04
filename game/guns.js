@@ -1,4 +1,4 @@
-import { TAU, clamp, turn, ENEMIES, WEAPONS, ARTILLERY, COMMANDER, JETS, distance } from '../core.js';
+import { TAU, clamp, turn, ENEMIES, WEAPONS, ARTILLERY, COMMANDER, JETS, distance, jetPassStage } from '../core.js';
 import { AA_MUZZLE_TIME, WEAPON_MUZZLE_TIME, LAUNCHER_IGNITION_TIME, PLAYER_CANNON_TURN_RATE } from './constants.js';
 
 export class Gun {
@@ -171,7 +171,7 @@ export class JetGun extends Gun {
     e.turret=e.angle;e.cooldown=0;e.charge=0;e.jetFiring=false;
     e.jetGunClock=Math.max(-dt,e.jetGunClock-dt);
     e.jetMissileClock=Math.max(0,e.jetMissileClock-dt);
-    if(e.type==='a10')e.jetSpin=clamp(e.jetSpin+(e.jetPhase==='attack'?dt/JETS.a10.spinUp:-dt/.4),0,1);
+    if(e.type==='a10')e.jetSpin=clamp(e.jetSpin+(e.jetPhase==='attack'&&jetPassStage(e)==='cannon'?dt/JETS.a10.spinUp:-dt/.4),0,1);
   }
 
   launchMissile(e,runtime,audio){
@@ -186,11 +186,13 @@ export class JetGun extends Gun {
   }
 
   fire(e,runtime,audio){
-    if(e.health<=0||e.jetPhase!=='attack')return;
+    if(e.health<=0||e.jetScout||e.jetPhase!=='attack')return;
+    const stage=jetPassStage(e);
+    if(stage!=='cannon'&&stage!=='missiles')return;
     const config=JETS[e.type],target=runtime.g.player,range=distance(e,target);
     const aim=Math.atan2(target.y-e.y,target.x-e.x),delta=Math.atan2(Math.sin(aim-e.angle),Math.cos(aim-e.angle));
     if(range>config.attackRange||Math.abs(delta)>.3)return;
-    if(e.type==='a10'){
+    if(stage==='cannon'){
       if(e.jetSpin===1){
         e.jetFiring=true;
         while(e.jetGunClock<=0){
@@ -199,7 +201,9 @@ export class JetGun extends Gun {
           this.startMuzzle(e);e.jetGunClock+=this.stats.fireInterval;
         }
       }
-    }else{
+      return;
+    }
+    if(e.type==='f16'){
       const count=this.stats.shotCount*config.rocketBursts;
       while(e.jetShots<count&&e.jetGunClock<=0){
         const side=e.jetShots%2?1:-1,point=this.position(e,7,e.angle,side*23);

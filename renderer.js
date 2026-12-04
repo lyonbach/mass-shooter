@@ -1,4 +1,4 @@
-import { TAU, seededRandom, clamp, selectRocketTarget, ENEMIES, COMMANDER, ARTILLERY, WEAPONS } from './core.js';
+import { TAU, seededRandom, clamp, selectRocketTarget, jetPassStage, ENEMIES, COMMANDER, ARTILLERY, WEAPONS } from './core.js';
 import { environmentFor, environmentGeometry, TIME_OF_DAY, PROP_TYPES } from './environment.js';
 import { drawMissionTerrain, drawMissionRoads, drawMissionBridgeGround, drawMissionBridgeDetails } from './terrain.js';
 import { WRECK_TRANSITION_TIME, WRECK_COAST_TIME, WRECK_FIRE_TIME, ROCKET_NOZZLE_OFFSET, AA_MUZZLE_TIME, AA_FLASH_TIME, LAUNCHER_IGNITION_TIME, WEAPON_MUZZLE_TIME, FLARE_COOLDOWN } from './game/constants.js';
@@ -120,7 +120,7 @@ export function wreckFireState(d) {
 }
 
 export class Renderer {
-  constructor(canvas, settings) { this.canvas = canvas; this.ctx = canvas.getContext('2d', { alpha: false }); this.settings = settings; this.smokePuffs = new Map(); this.tankShades = new WeakMap(); this.abilityHudStates = new WeakMap(); }
+  constructor(canvas, settings) { this.canvas = canvas; this.ctx = canvas.getContext('2d', { alpha: false }); this.settings = settings; this.smokePuffs = new Map(); this.tankShades = new WeakMap(); this.abilityHudStates = new WeakMap(); this.jetApproachStates = new WeakMap(); }
   tankShade(c) {
     let shade = this.tankShades.get(c);
     if (!shade) { shade = c.createLinearGradient(0, -16, 0, 16); shade.addColorStop(0, '#ffffff25'); shade.addColorStop(.5, '#ffffff00'); shade.addColorStop(1, '#10181055'); this.tankShades.set(c, shade); }
@@ -684,6 +684,60 @@ export class Renderer {
       c.strokeStyle = definition.color; c.beginPath(); c.arc(0, 0, 18, -Math.PI / 2, -Math.PI / 2 + TAU * clamp(value / (ammo ? definition.ammo : definition.duration), 0, 1)); c.stroke();
       drawPickupIcon(c, type, definition.color);
       c.fillStyle = '#f1f6c3'; c.font = 'bold 10px monospace'; c.textAlign = 'center'; c.fillText(ammo ? `${value}/${definition.ammo}` : `${value.toFixed(1)}s`, 0, 30);
+      c.restore();
+    }
+  }
+  jetApproaches(c, g) {
+    const { camera, viewport } = g, zoom = camera.zoom;
+    const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const left = 24, right = viewport.width - 24, top = 108, bottom = viewport.height - 76;
+    if (right <= left || bottom <= top) return;
+    for (const e of g.enemies) {
+      if (!e.movingVehicle?.jet || e.health <= 0 || e.escaped || e.jetPhase !== 'attack') continue;
+      const x = (e.x - camera.x) * zoom, y = (e.y - camera.y) * zoom;
+      const dx = Math.cos(e.angle), dy = Math.sin(e.angle), speed = e.speed * zoom;
+      if (!(speed > 0)) continue;
+      // Intersect the forward flight ray with the viewport, not a line behind the jet.
+      let entry = -Infinity, exit = Infinity;
+      for (const [position, direction, size] of [[x, dx, viewport.width], [y, dy, viewport.height]]) {
+        if (Math.abs(direction) < .000001) {
+          if (position < 0 || position > size) { exit = -Infinity; break; }
+        } else {
+          const a = -position / direction, b = (size - position) / direction;
+          entry = Math.max(entry, Math.min(a, b)); exit = Math.min(exit, Math.max(a, b));
+        }
+      }
+      if (exit <= Math.max(0, entry) || entry / speed > 2) continue;
+      let state = this.jetApproachStates.get(e);
+      if (!state || state.pass !== e.jetPass) {
+        state = { pass: e.jetPass, warned: false, enteredAt: null };
+        this.jetApproachStates.set(e, state);
+      }
+      if (entry > 0) { state.warned = true; state.enteredAt = null; }
+      else if (state.warned && state.enteredAt === null) state.enteredAt = g.time;
+      if (!state.warned) continue;
+      const fade = state.enteredAt === null ? 1 : clamp(1 - (g.time - state.enteredAt) / .45, 0, 1);
+      if (!fade) continue;
+      const armed = ['cannon', 'missiles'].includes(jetPassStage(e));
+      const color = armed ? '#ffc17a' : '#9ebac8', width = Math.max(18, e.radius * zoom);
+      const start = Math.max(0, entry), sx = x + dx * start, sy = y + dy * start;
+      const ex = x + dx * exit, ey = y + dy * exit;
+      const flash = reduced ? 0 : Math.max(0, 1 - Math.abs(Math.max(0, entry / speed) - .3) / .16);
+      c.save(); c.beginPath(); c.rect(left, top, right - left, bottom - top); c.clip();
+      c.strokeStyle = color; c.lineWidth = 1; c.globalAlpha = (.32 + flash * .24) * fade;
+      c.setLineDash([9, 12]);
+      for (const side of [-1, 1]) {
+        const ox = -dy * width * side, oy = dx * width * side;
+        c.beginPath(); c.moveTo(sx + ox, sy + oy); c.lineTo(ex + ox, ey + oy); c.stroke();
+      }
+      c.setLineDash([]); c.restore();
+      if (entry <= 0) continue;
+      const mx = clamp(sx, left + 16, right - 16), my = clamp(sy, top + 16, bottom - 16);
+      c.save(); c.translate(mx, my); c.rotate(e.angle);
+      c.globalAlpha = (.8 + flash * .2) * fade; c.strokeStyle = color; c.lineWidth = 1.5;
+      c.shadowColor = '#101810'; c.shadowBlur = 4;
+      path(c, [[11, 0], [1, -3], [-5, -12], [-7, -12], [-5, -3], [-11, -2], [-14, -6], [-16, -6], [-14, 0], [-16, 6], [-14, 6], [-11, 2], [-5, 3], [-7, 12], [-5, 12], [1, 3]], '#10181099', color);
+      c.beginPath(); c.moveTo(16, -5); c.lineTo(22, 0); c.lineTo(16, 5); c.stroke();
       c.restore();
     }
   }
@@ -1737,7 +1791,7 @@ export class Renderer {
     for (const f of g.floaters) { c.globalAlpha = clamp(f.life, 0, 1); c.font = `bold ${f.big ? 19 : 12}px monospace`; c.fillStyle = f.color; c.textAlign = 'center'; c.fillText(f.text, f.x, f.y); } c.globalAlpha = 1;
     // Enemy arrival indicators give the pilot time to react.
     if (g.state === 'playing') for (const e of g.enemies) {
-      if (e.health <= 0 || e.escaped) continue;
+      if (e.health <= 0 || e.escaped || e.movingVehicle?.jet) continue;
       const left = camera.x, right = left + vw / zoom, top = camera.y, bottom = top + vh / zoom;
       if (e.x < left + 15 || e.x > right - 15 || e.y < top + 15 || e.y > bottom - 15) {
         const x = clamp(e.x, left + 18, right - 18), y = clamp(e.y, top + 100 / zoom, bottom - 70 / zoom);
@@ -1756,6 +1810,7 @@ export class Renderer {
     c.restore();
     c.setTransform(this.scale, 0, 0, this.scale, 0, 0);
     if (g.state === 'playing' && g.player.health > 0) {
+      this.jetApproaches(c, g);
       this.contextualAbilities(c, g, upgrades);
       this.missileLocks(c, g);
       this.missileWarnings(c, g);

@@ -3,8 +3,8 @@
 'use strict';
 // version-data.js
 // Generated from package.json and Git by scripts/build.mjs. Do not edit.
-const GAME_VERSION = "0.5.3";
-const GAME_REVISION = "6c4dd49";
+const GAME_VERSION = "0.5.4";
+const GAME_REVISION = "67f30e6";
 
 // enemy-data.js
 // Generated from enemies.csv by scripts/build.mjs. Do not edit.
@@ -2037,9 +2037,12 @@ const ARTILLERY = {deploymentTime:2,volleyCount:9,repositionMargin:90,turretOffs
 const COMMANDER = {wave:15,healthMultiplier:5,speed:18,radius:112,scale:1.8,shellCount:12,shellInterval:.3,shellBarrelTip:15+49*1.3,shellSpeedMultiplier:1.8,shellDamageMultiplier:2,reloadTime:1,cannonCount:30,cannonOffset:5,advanceTime:3,turnMultiplier:.125,spotlightFlickerTime:1.2,exhaustForward:-66,exhaustOffset:24,trackOffset:72,trackLength:96,trackWidth:24};
 const ROCKET_IGNITION_DELAY = .3;
 const JETS = {
-  a10: { name: 'HM-AJ Warpig', attackRange: 1200, missileRange: 750, missileLife: 4.5, missileCount: 1, missileDamage: 18, missileInterval: .18, spinUp: .6, maxActive: 2 },
-  f16: { name: 'FRM Fighter', attackRange: 1600, missileRange: 825, missileLife: 4.5, missileCount: 2, missileDamage: 20, missileInterval: .16, rocketBursts: 2, maxActive: 1 }
+  a10: { name: 'HM-AJ Warpig', stages: ['acquire', 'cannon', 'missiles'], attackRange: 1200, missileRange: 750, missileLife: 4.5, missileCount: 1, missileDamage: 18, missileInterval: .18, spinUp: .6, maxActive: 2 },
+  f16: { name: 'FRM Fighter', stages: ['acquire', 'missiles', 'distract'], attackRange: 1600, missileRange: 825, missileLife: 4.5, missileCount: 2, missileDamage: 20, missileInterval: .16, rocketBursts: 2, maxActive: 1 }
 };
+function jetPassStage(enemy, pass = enemy.jetPass ?? 1) {
+  return enemy.jetScout ? 'acquire' : JETS[enemy.type].stages[(pass - 1) % JETS[enemy.type].stages.length];
+}
 const TAU = Math.PI * 2;
 const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
 const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -5180,7 +5183,7 @@ function wreckFireState(d) {
 }
 
 class Renderer {
-  constructor(canvas, settings) { this.canvas = canvas; this.ctx = canvas.getContext('2d', { alpha: false }); this.settings = settings; this.smokePuffs = new Map(); this.tankShades = new WeakMap(); this.abilityHudStates = new WeakMap(); }
+  constructor(canvas, settings) { this.canvas = canvas; this.ctx = canvas.getContext('2d', { alpha: false }); this.settings = settings; this.smokePuffs = new Map(); this.tankShades = new WeakMap(); this.abilityHudStates = new WeakMap(); this.jetApproachStates = new WeakMap(); }
   tankShade(c) {
     let shade = this.tankShades.get(c);
     if (!shade) { shade = c.createLinearGradient(0, -16, 0, 16); shade.addColorStop(0, '#ffffff25'); shade.addColorStop(.5, '#ffffff00'); shade.addColorStop(1, '#10181055'); this.tankShades.set(c, shade); }
@@ -5744,6 +5747,60 @@ class Renderer {
       c.strokeStyle = definition.color; c.beginPath(); c.arc(0, 0, 18, -Math.PI / 2, -Math.PI / 2 + TAU * clamp(value / (ammo ? definition.ammo : definition.duration), 0, 1)); c.stroke();
       drawPickupIcon(c, type, definition.color);
       c.fillStyle = '#f1f6c3'; c.font = 'bold 10px monospace'; c.textAlign = 'center'; c.fillText(ammo ? `${value}/${definition.ammo}` : `${value.toFixed(1)}s`, 0, 30);
+      c.restore();
+    }
+  }
+  jetApproaches(c, g) {
+    const { camera, viewport } = g, zoom = camera.zoom;
+    const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const left = 24, right = viewport.width - 24, top = 108, bottom = viewport.height - 76;
+    if (right <= left || bottom <= top) return;
+    for (const e of g.enemies) {
+      if (!e.movingVehicle?.jet || e.health <= 0 || e.escaped || e.jetPhase !== 'attack') continue;
+      const x = (e.x - camera.x) * zoom, y = (e.y - camera.y) * zoom;
+      const dx = Math.cos(e.angle), dy = Math.sin(e.angle), speed = e.speed * zoom;
+      if (!(speed > 0)) continue;
+      // Intersect the forward flight ray with the viewport, not a line behind the jet.
+      let entry = -Infinity, exit = Infinity;
+      for (const [position, direction, size] of [[x, dx, viewport.width], [y, dy, viewport.height]]) {
+        if (Math.abs(direction) < .000001) {
+          if (position < 0 || position > size) { exit = -Infinity; break; }
+        } else {
+          const a = -position / direction, b = (size - position) / direction;
+          entry = Math.max(entry, Math.min(a, b)); exit = Math.min(exit, Math.max(a, b));
+        }
+      }
+      if (exit <= Math.max(0, entry) || entry / speed > 2) continue;
+      let state = this.jetApproachStates.get(e);
+      if (!state || state.pass !== e.jetPass) {
+        state = { pass: e.jetPass, warned: false, enteredAt: null };
+        this.jetApproachStates.set(e, state);
+      }
+      if (entry > 0) { state.warned = true; state.enteredAt = null; }
+      else if (state.warned && state.enteredAt === null) state.enteredAt = g.time;
+      if (!state.warned) continue;
+      const fade = state.enteredAt === null ? 1 : clamp(1 - (g.time - state.enteredAt) / .45, 0, 1);
+      if (!fade) continue;
+      const armed = ['cannon', 'missiles'].includes(jetPassStage(e));
+      const color = armed ? '#ffc17a' : '#9ebac8', width = Math.max(18, e.radius * zoom);
+      const start = Math.max(0, entry), sx = x + dx * start, sy = y + dy * start;
+      const ex = x + dx * exit, ey = y + dy * exit;
+      const flash = reduced ? 0 : Math.max(0, 1 - Math.abs(Math.max(0, entry / speed) - .3) / .16);
+      c.save(); c.beginPath(); c.rect(left, top, right - left, bottom - top); c.clip();
+      c.strokeStyle = color; c.lineWidth = 1; c.globalAlpha = (.32 + flash * .24) * fade;
+      c.setLineDash([9, 12]);
+      for (const side of [-1, 1]) {
+        const ox = -dy * width * side, oy = dx * width * side;
+        c.beginPath(); c.moveTo(sx + ox, sy + oy); c.lineTo(ex + ox, ey + oy); c.stroke();
+      }
+      c.setLineDash([]); c.restore();
+      if (entry <= 0) continue;
+      const mx = clamp(sx, left + 16, right - 16), my = clamp(sy, top + 16, bottom - 16);
+      c.save(); c.translate(mx, my); c.rotate(e.angle);
+      c.globalAlpha = (.8 + flash * .2) * fade; c.strokeStyle = color; c.lineWidth = 1.5;
+      c.shadowColor = '#101810'; c.shadowBlur = 4;
+      path(c, [[11, 0], [1, -3], [-5, -12], [-7, -12], [-5, -3], [-11, -2], [-14, -6], [-16, -6], [-14, 0], [-16, 6], [-14, 6], [-11, 2], [-5, 3], [-7, 12], [-5, 12], [1, 3]], '#10181099', color);
+      c.beginPath(); c.moveTo(16, -5); c.lineTo(22, 0); c.lineTo(16, 5); c.stroke();
       c.restore();
     }
   }
@@ -6797,7 +6854,7 @@ class Renderer {
     for (const f of g.floaters) { c.globalAlpha = clamp(f.life, 0, 1); c.font = `bold ${f.big ? 19 : 12}px monospace`; c.fillStyle = f.color; c.textAlign = 'center'; c.fillText(f.text, f.x, f.y); } c.globalAlpha = 1;
     // Enemy arrival indicators give the pilot time to react.
     if (g.state === 'playing') for (const e of g.enemies) {
-      if (e.health <= 0 || e.escaped) continue;
+      if (e.health <= 0 || e.escaped || e.movingVehicle?.jet) continue;
       const left = camera.x, right = left + vw / zoom, top = camera.y, bottom = top + vh / zoom;
       if (e.x < left + 15 || e.x > right - 15 || e.y < top + 15 || e.y > bottom - 15) {
         const x = clamp(e.x, left + 18, right - 18), y = clamp(e.y, top + 100 / zoom, bottom - 70 / zoom);
@@ -6816,6 +6873,7 @@ class Renderer {
     c.restore();
     c.setTransform(this.scale, 0, 0, this.scale, 0, 0);
     if (g.state === 'playing' && g.player.health > 0) {
+      this.jetApproaches(c, g);
       this.contextualAbilities(c, g, upgrades);
       this.missileLocks(c, g);
       this.missileWarnings(c, g);
@@ -6873,9 +6931,10 @@ class Renderer {
 const WAVE_WORLD={width:12*400,height:12*400};
 const TREAD_MARK_LIFETIME=20,TREAD_MARK_SPACING=14,TREAD_MARK_LIMIT=160;
 const PLAYER_ACCELERATION=3.5,PLAYER_DECELERATION=2.8,PLAYER_TURN_RATE=4,PLAYER_TOUCH_TURN_RATE=5,PLAYER_CANNON_TURN_RATE=16,PLAYER_BANK_RESPONSE=3;
-const FLARE_RANGE=260,FLARE_COOLDOWN=2.2,FLARE_DEFLECTION_CHANCE=.32;
+const FLARE_RANGE=260,FLARE_COOLDOWN=2.2,FLARE_DEFLECTION_CHANCE=.85;
 const JET_FLARES={range:420,count:2,interval:.2,cooldown:8,life:.85,chance:.7};
 const JET_GRAY_SMOKE_HEALTH=.5,JET_BLACK_SMOKE_HEALTH=.15,JET_CRASH_TIME=1.5;
+const JET_ATTACK_REST=12,JET_FLYBY_OFFSET=450;
 const MISSILE_ALARM_INTERVAL=1.2;
 const ENEMY_FIRE_MARGIN=300;
 const ENEMY_ROCKET_FIRE_MARGIN=450;
@@ -7074,23 +7133,49 @@ class JetVehicle extends MovingVehicle {
   }
 
   initialize(e){
-    e.jetPhase='attack';e.jetPass=1;e.jetPassLimit??=1;e.visualHeading=e.angle;
+    e.jetPhase='attack';e.jetPass=1;e.jetPassLimit??=e.jetScout?1:JETS[e.type].stages.length;e.visualHeading=e.angle;
     e.vx=Math.cos(e.angle)*e.speed;e.vy=Math.sin(e.angle)*e.speed;
   }
 
-  move(e,{target,field,dt,reduced}){
-    const dx=target.x-e.x,dy=target.y-e.y;
-    const aim=Math.atan2(dy+(target.vy||0)*.25,dx+(target.vx||0)*.25);
-    if(e.jetPhase==='attack'&&dx*Math.cos(e.angle)+dy*Math.sin(e.angle)<0)e.jetPhase=e.jetPass>=e.jetPassLimit?'depart':'outbound';
+  passTarget(e,target,pass){
+    if(['cannon','missiles'].includes(jetPassStage(e,pass)))return {x:target.x+(target.vx||0)*.25,y:target.y+(target.vy||0)*.25};
+    if(e.jetAimPass!==pass){
+      const dx=target.x-e.x,dy=target.y-e.y,length=Math.max(1,Math.hypot(dx,dy));
+      const offset=JET_FLYBY_OFFSET*(Math.sin(e.seed)<0?-1:1);
+      e.jetAimX=target.x-dy/length*offset;e.jetAimY=target.y+dx/length*offset;e.jetAimPass=pass;
+    }
+    return {x:e.jetAimX,y:e.jetAimY};
+  }
+
+  move(e,{target,field,dt,reduced,time,jetTraffic}){
+    const initial=e.jetAimPass===undefined&&e.jetPass===1&&e.jetPhase==='attack';
+    const approaching=['outbound','hold','turn'].includes(e.jetPhase);
+    const point=this.passTarget(e,target,e.jetPass+(approaching?1:0));
+    if(initial)e.angle=Math.atan2(point.y-e.y,point.x-e.x);
+    const dx=point.x-e.x,dy=point.y-e.y;
+    if(e.jetPhase==='attack'&&dx*Math.cos(e.angle)+dy*Math.sin(e.angle)<0){
+      if(jetTraffic.attacker===e){jetTraffic.attacker=null;jetTraffic.readyAt=time+JET_ATTACK_REST;}
+      e.jetPhase=e.jetPass>=e.jetPassLimit?'depart':'outbound';
+    }
     // Leave room for the whole turning circle before beginning the return pass.
     const padding=220+2*e.speed/this.stats.turnRate;
     const outside=e.x<field.left-padding||e.x>field.right+padding||e.y<field.top-padding||e.y>field.bottom+padding;
     if(e.jetPhase==='depart'&&outside&&distance(e,target)>Math.max(1800,(field.right-field.left)*1.7)){e.escaped=true;return;}
-    if(e.jetPhase==='outbound'&&outside)e.jetPhase='turn';
+    if((e.jetPhase==='outbound'&&outside)||e.jetPhase==='hold'){
+      const armed=['cannon','missiles'].includes(jetPassStage(e,e.jetPass+1));
+      if(armed&&(jetTraffic.attacker||time<jetTraffic.readyAt))e.jetPhase='hold';
+      else{
+        if(armed)jetTraffic.attacker=e;
+        e.jetPhase='turn';
+      }
+    }
+    const approach=['outbound','hold','turn'].includes(e.jetPhase)?this.passTarget(e,target,e.jetPass+1):point;
+    const aim=Math.atan2(approach.y-e.y,approach.x-e.x);
     const delta=Math.atan2(Math.sin(aim-e.angle),Math.cos(aim-e.angle));
-    const rate=e.jetScout?0:e.jetPhase==='turn'?this.stats.turnRate:e.jetPhase==='attack'?.25:0;
-    const bank=clamp(delta*2,-1,1);
-    const rotation=clamp(delta,-rate*dt,rate*dt);
+    const holding=e.jetPhase==='hold',holdDirection=Math.sin(e.seed)<0?-1:1;
+    const rate=e.jetScout?0:e.jetPhase==='turn'||holding?this.stats.turnRate:e.jetPhase==='attack'?.25:0;
+    const bank=holding?holdDirection:clamp(delta*2,-1,1);
+    const rotation=holding?holdDirection*rate*dt:clamp(delta,-rate*dt,rate*dt);
     e.jetTurnRate=dt>0?rotation/dt:0;
     e.angle+=rotation;
     if(e.jetPhase==='turn'&&Math.abs(delta)<.12){e.jetPhase='attack';e.jetPass++;}
@@ -7100,7 +7185,7 @@ class JetVehicle extends MovingVehicle {
     e.visualBank=(e.visualBank||0)+(desired-(e.visualBank||0))*(1-Math.exp(-5*dt));
   }
 
-  canFire(e){return !e.jetScout&&e.jetPhase==='attack';}
+  canFire(e){return !e.jetScout&&e.jetPhase==='attack'&&['cannon','missiles'].includes(jetPassStage(e));}
   draw(renderer,c,e,char,t,reduced){renderer.jet(c,e,char,t,reduced);}
 }
 
@@ -7292,7 +7377,7 @@ class JetGun extends Gun {
     e.turret=e.angle;e.cooldown=0;e.charge=0;e.jetFiring=false;
     e.jetGunClock=Math.max(-dt,e.jetGunClock-dt);
     e.jetMissileClock=Math.max(0,e.jetMissileClock-dt);
-    if(e.type==='a10')e.jetSpin=clamp(e.jetSpin+(e.jetPhase==='attack'?dt/JETS.a10.spinUp:-dt/.4),0,1);
+    if(e.type==='a10')e.jetSpin=clamp(e.jetSpin+(e.jetPhase==='attack'&&jetPassStage(e)==='cannon'?dt/JETS.a10.spinUp:-dt/.4),0,1);
   }
 
   launchMissile(e,runtime,audio){
@@ -7307,11 +7392,13 @@ class JetGun extends Gun {
   }
 
   fire(e,runtime,audio){
-    if(e.health<=0||e.jetPhase!=='attack')return;
+    if(e.health<=0||e.jetScout||e.jetPhase!=='attack')return;
+    const stage=jetPassStage(e);
+    if(stage!=='cannon'&&stage!=='missiles')return;
     const config=JETS[e.type],target=runtime.g.player,range=distance(e,target);
     const aim=Math.atan2(target.y-e.y,target.x-e.x),delta=Math.atan2(Math.sin(aim-e.angle),Math.cos(aim-e.angle));
     if(range>config.attackRange||Math.abs(delta)>.3)return;
-    if(e.type==='a10'){
+    if(stage==='cannon'){
       if(e.jetSpin===1){
         e.jetFiring=true;
         while(e.jetGunClock<=0){
@@ -7320,7 +7407,9 @@ class JetGun extends Gun {
           this.startMuzzle(e);e.jetGunClock+=this.stats.fireInterval;
         }
       }
-    }else{
+      return;
+    }
+    if(e.type==='f16'){
       const count=this.stats.shotCount*config.rocketBursts;
       while(e.jetShots<count&&e.jetGunClock<=0){
         const side=e.jetShots%2?1:-1,point=this.position(e,7,e.angle,side*23);
@@ -7772,6 +7861,8 @@ function createState(){
       const best=read(mode==='missions'?'blackout.missions.best':'blackout.best',0);
       g.best=typeof best==='number'&&Number.isFinite(best)?Math.max(0,best):0;
       if(mode==='missions')g.missionSeed=Math.floor(Math.random()*4294967296);
+      g.jetTraffic={attacker:null,readyAt:0};
+      g.jetWave=null;
       g.player=newPlayer();runtime.upgrades=g.testRange?{...g.testRange.upgrades}:{};applyStartingUpgrades();for(const key of ['enemies','bullets','particles','pickups','explosions','deathBursts','warnings','floaters','decals','props','treadMarks','wreckSmoke'])g[key]=[];g.time=0;g.wave=0;g.score=0;g.kills=0;g.combo=0;g.comboTimer=0;g.shake=0;g.waveWait=-1;g.specialBossPending=false;g.bossDefeated=false;pointer.x=g.player.x;pointer.y=g.player.y-150;pointer.screenX=null;pointer.screenY=null;runtime.updateCamera(0,true);runtime.startStatisticsRun();setState('playing');if(g.testRange){g.wave=1;g.plan=wavePlan(1,settings.difficulty);g.spawnRemaining=0;g.spawnTimer=0;g.map=mapForWave(1);renderer.setMap(g.map);runtime.buildProps();renderer.mapLabel=t(`map.${g.map.layout}`);$('sector-name').textContent=renderer.mapLabel;$('wave').innerHTML='TEST RANGE';sound.setMusicScene('waves',g.map.tiles?.biome??g.map.layout,g.wave);}else runtime.nextWave();runtime.updateHud();canvas.focus({preventScroll:true});
       if(g.testRange?.powerup)g.pickups.push({type:g.testRange.powerup,x:clamp(g.player.x+60,40,g.world.width-40),y:g.player.y,life:25});
     }finally{runtime.starting=false;}
@@ -8106,11 +8197,17 @@ function enemySpawnBounds(radius){
   const width=g.testRange?g.world.width:g.viewport.width/g.camera.zoom,height=g.testRange?g.world.height:g.viewport.height/g.camera.zoom;
   return {left:left-margin,top:top-margin,right:left+width+margin,bottom:top+height+margin};
 }
+function prepareJetWave(random=Math.random){
+  let chance=g.jetWave?.appeared?g.jetWave.chance/2:1;
+  if(chance<.25)chance=1;
+  g.jetWave={chance,allowed:chance===1||random()<chance,appeared:false};
+}
 function nextWave(){
   if(g.mode==='missions'){runtime.beginMission();return;}
   g.wave++;g.map=mapForWave(g.wave);
   const reinforcements=g.wave<=MAPS.length?g.map.reinforcements:null;
   g.plan=wavePlan(g.wave,settings.difficulty,reinforcements??{});
+  prepareJetWave();
   g.plan.surpriseJet=earlyJetEncounter(g.wave,g.plan.count);
   if(g.plan.surpriseJet)g.plan.count++;
   g.spawnRemaining=g.plan.count;g.spawnIndex=0;g.spawnTimer=2.4;g.waveWait=-1;
@@ -8146,6 +8243,8 @@ function spawnEnemy(forced,entrySide){
   const encounter=!forced&&surpriseJet?.index===g.spawnIndex?surpriseJet:null;
   const regularIndex=g.spawnIndex-(surpriseJet&&g.spawnIndex>surpriseJet.index?1:0);
   let type=specialBoss?'boss':forced||encounter?.type||(g.mission?.spawnTypes?g.mission.spawnTypes[regularIndex]:enemyType(g.wave,regularIndex));
+  const regularJet=!forced&&!encounter&&!g.testRange&&!g.mission?.spawnTypes;
+  if(regularJet&&JETS[type]&&g.jetWave?.allowed===false)type='tank';
   if(reinforcement&&['aa','artillery'].includes(type)&&g.enemies.filter(enemy=>enemy.health>0&&enemy.type===type).length>=2)type='tank';
   if(reinforcement&&JETS[type]&&g.enemies.filter(enemy=>enemy.health>0&&enemy.type===type).length>=JETS[type].maxActive)type='tank';
   const stats=ENEMIES[type],health=(stats.health+stats.healthPerWave*g.wave)*g.plan.health;
@@ -8179,7 +8278,7 @@ function spawnEnemy(forced,entrySide){
   const enemy={x,y,type,health,maxHealth:health,speed:(stats.speed+Math.min(g.wave*stats.speedPerWave,stats.speedWaveCap))*stats.speedMultiplier,points:stats.points,radius:stats.radius,angle:Math.atan2(p.y-y,p.x-x),turret:0,cooldown:stats.initialCooldown+Math.random()*stats.initialRandom,charge:0,hit:0,seed:Math.random()*TAU};
   if(JETS[type]){
     enemy.jetScout=Boolean(encounter);
-    enemy.jetPassLimit=enemy.jetScout?1:Math.max(1,Math.floor(g.wave/5));
+    enemy.jetPassLimit=enemy.jetScout?1:Math.max(1,Math.floor(g.wave/5))*JETS[type].stages.length;
   }
   if(specialBoss){
     enemy.specialBoss=true;enemy.health*=COMMANDER.healthMultiplier;enemy.maxHealth=enemy.health;
@@ -8195,9 +8294,11 @@ function spawnEnemy(forced,entrySide){
   enemy.movingVehicle.initialize(enemy);
   if(enemy.gun)enemy.gun.initialize(enemy);
   if(g.testRange){enemy.health*=g.testRange.health;enemy.maxHealth=enemy.health;}
-  g.enemies.push(enemy);if(!forced)g.spawnIndex++;return enemy;
+  g.enemies.push(enemy);
+  if(regularJet&&JETS[type])g.jetWave.appeared=true;
+  if(!forced)g.spawnIndex++;return enemy;
 }
-  return {nextWave,spawnEnemy,enemySpawnBounds,updateWaveSpawns};
+  return {nextWave,spawnEnemy,enemySpawnBounds,updateWaveSpawns,prepareJetWave};
 }
 
 // game/missions.js
@@ -8233,6 +8334,8 @@ function createMissions(runtime) {
     g.wave = number;
     g.plan = { ...wavePlan(number, settings.difficulty), boss: false, specialBoss: false };
     g.plan.count = spawnTypes?.length ?? blueprint.defenders ?? g.plan.count;
+    if (spawnTypes) g.jetWave = null;
+    else runtime.prepareJetWave(seededRandom(seed ^ 0xbb67ae85));
     if (!spawnTypes) {
       g.plan.surpriseJet = earlyJetEncounter(number, g.plan.count, seededRandom(seed ^ 0x3c6ef372));
       if (g.plan.surpriseJet) g.plan.count++;
@@ -8791,6 +8894,10 @@ function createCombat(runtime) {
     };
     const jetFiringField = { left: field.left - ENEMY_FIRE_MARGIN, top: field.top - ENEMY_FIRE_MARGIN,
       right: field.right + ENEMY_FIRE_MARGIN, bottom: field.bottom + ENEMY_FIRE_MARGIN };
+    const jetTraffic = g.jetTraffic;
+    if (jetTraffic.attacker && (jetTraffic.attacker.health <= 0 || jetTraffic.attacker.escaped || !g.enemies.includes(jetTraffic.attacker))) {
+      jetTraffic.attacker = null; jetTraffic.readyAt = g.time + JET_ATTACK_REST;
+    }
     const shooters = [];
     for (const e of g.enemies) {
       if (e.health <= 0) continue; e.hit = Math.max(0, e.hit - dt);
@@ -8809,7 +8916,7 @@ function createCombat(runtime) {
       const stats = ENEMIES[e.type], a = Math.atan2(p.y - e.y, p.x - e.x), goal = groundGoal(e, p);
       const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
       e.previousX = e.x; e.previousY = e.y;
-      e.movingVehicle.move(e, { target: p, goal, enemies: g.enemies, time: g.time, dt, resolveMove: groundMove, world: g.world, field, firingField, treadMarks: g.treadMarks, reduced });
+      e.movingVehicle.move(e, { target: p, goal, enemies: g.enemies, time: g.time, dt, resolveMove: groundMove, world: g.world, field, firingField, treadMarks: g.treadMarks, reduced, jetTraffic });
       if (e.escaped) continue;
       updateJetFlares(e, dt);
       if (e.gun) e.gun.update(e, a, dt);
@@ -9119,6 +9226,7 @@ function createUpgrades(runtime) {
 // game/input.js
 function createInput(runtime) {
   const { g, settings, sound, $, canvas, arena, dialog, keys, pointer, t } = runtime;
+  const waveSkipEnabled = new URLSearchParams(location.search).get('user') === 'lyonbach';
   for (const type of ['selectstart', 'dragstart']) arena.addEventListener(type, event => { if (g.state === 'playing') event.preventDefault(); });
   $('settings-open').addEventListener('click', runtime.openSettings); $('settings-close').addEventListener('click', runtime.closeSettings); $('settings-done').addEventListener('click', runtime.closeSettings);
   $('help-open').addEventListener('click', () => runtime.openSettings('help')); $('help-done').addEventListener('click', runtime.closeSettings);
@@ -9159,6 +9267,13 @@ function createInput(runtime) {
     if (code === 'KeyM') { runtime.toggleMute(); return; }
     if (g.state === 'upgrade' && /^Digit[123]$/.test(code)) { const choice = runtime.choices[Number(code.slice(-1)) - 1]; if (choice) runtime.selectUpgrade(choice.id); return; }
     if (g.state !== 'playing') return;
+    if (code === 'KeyN' && waveSkipEnabled && !g.testRange) {
+      event.preventDefault(); runtime.clearInput(); sound.stopEnemyAircraft();
+      for (const key of ['enemies', 'bullets', 'warnings', 'particles', 'explosions', 'deathBursts', 'pickups']) g[key] = [];
+      g.bossDefeated = false; g.combo = 0; g.comboTimer = 0; g.shake = 0;
+      runtime.nextWave(); runtime.updateHud();
+      return;
+    }
     keys.add(code); if (code === 'ShiftLeft' || code === 'ShiftRight') runtime.dash(); if (code === 'KeyE') runtime.launchRocket(); if (code === 'KeyF' && settings.difficulty === 'hard') runtime.deployFlares();
   });
   window.addEventListener('keyup', event => keys.delete(event.code));

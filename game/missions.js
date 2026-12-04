@@ -33,6 +33,8 @@ export function createMissions(runtime) {
     g.wave = number;
     g.plan = { ...wavePlan(number, settings.difficulty), boss: false, specialBoss: false };
     g.plan.count = spawnTypes?.length ?? blueprint.defenders ?? g.plan.count;
+    if (spawnTypes) g.jetWave = null;
+    else runtime.prepareJetWave(seededRandom(seed ^ 0xbb67ae85));
     if (!spawnTypes) {
       g.plan.surpriseJet = earlyJetEncounter(number, g.plan.count, seededRandom(seed ^ 0x3c6ef372));
       if (g.plan.surpriseJet) g.plan.count++;

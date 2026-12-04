@@ -10,11 +10,17 @@ function enemySpawnBounds(radius){
   const width=g.testRange?g.world.width:g.viewport.width/g.camera.zoom,height=g.testRange?g.world.height:g.viewport.height/g.camera.zoom;
   return {left:left-margin,top:top-margin,right:left+width+margin,bottom:top+height+margin};
 }
+function prepareJetWave(random=Math.random){
+  let chance=g.jetWave?.appeared?g.jetWave.chance/2:1;
+  if(chance<.25)chance=1;
+  g.jetWave={chance,allowed:chance===1||random()<chance,appeared:false};
+}
 function nextWave(){
   if(g.mode==='missions'){runtime.beginMission();return;}
   g.wave++;g.map=mapForWave(g.wave);
   const reinforcements=g.wave<=MAPS.length?g.map.reinforcements:null;
   g.plan=wavePlan(g.wave,settings.difficulty,reinforcements??{});
+  prepareJetWave();
   g.plan.surpriseJet=earlyJetEncounter(g.wave,g.plan.count);
   if(g.plan.surpriseJet)g.plan.count++;
   g.spawnRemaining=g.plan.count;g.spawnIndex=0;g.spawnTimer=2.4;g.waveWait=-1;
@@ -50,6 +56,8 @@ function spawnEnemy(forced,entrySide){
   const encounter=!forced&&surpriseJet?.index===g.spawnIndex?surpriseJet:null;
   const regularIndex=g.spawnIndex-(surpriseJet&&g.spawnIndex>surpriseJet.index?1:0);
   let type=specialBoss?'boss':forced||encounter?.type||(g.mission?.spawnTypes?g.mission.spawnTypes[regularIndex]:enemyType(g.wave,regularIndex));
+  const regularJet=!forced&&!encounter&&!g.testRange&&!g.mission?.spawnTypes;
+  if(regularJet&&JETS[type]&&g.jetWave?.allowed===false)type='tank';
   if(reinforcement&&['aa','artillery'].includes(type)&&g.enemies.filter(enemy=>enemy.health>0&&enemy.type===type).length>=2)type='tank';
   if(reinforcement&&JETS[type]&&g.enemies.filter(enemy=>enemy.health>0&&enemy.type===type).length>=JETS[type].maxActive)type='tank';
   const stats=ENEMIES[type],health=(stats.health+stats.healthPerWave*g.wave)*g.plan.health;
@@ -83,7 +91,7 @@ function spawnEnemy(forced,entrySide){
   const enemy={x,y,type,health,maxHealth:health,speed:(stats.speed+Math.min(g.wave*stats.speedPerWave,stats.speedWaveCap))*stats.speedMultiplier,points:stats.points,radius:stats.radius,angle:Math.atan2(p.y-y,p.x-x),turret:0,cooldown:stats.initialCooldown+Math.random()*stats.initialRandom,charge:0,hit:0,seed:Math.random()*TAU};
   if(JETS[type]){
     enemy.jetScout=Boolean(encounter);
-    enemy.jetPassLimit=enemy.jetScout?1:Math.max(1,Math.floor(g.wave/5));
+    enemy.jetPassLimit=enemy.jetScout?1:Math.max(1,Math.floor(g.wave/5))*JETS[type].stages.length;
   }
   if(specialBoss){
     enemy.specialBoss=true;enemy.health*=COMMANDER.healthMultiplier;enemy.maxHealth=enemy.health;
@@ -99,7 +107,9 @@ function spawnEnemy(forced,entrySide){
   enemy.movingVehicle.initialize(enemy);
   if(enemy.gun)enemy.gun.initialize(enemy);
   if(g.testRange){enemy.health*=g.testRange.health;enemy.maxHealth=enemy.health;}
-  g.enemies.push(enemy);if(!forced)g.spawnIndex++;return enemy;
+  g.enemies.push(enemy);
+  if(regularJet&&JETS[type])g.jetWave.appeared=true;
+  if(!forced)g.spawnIndex++;return enemy;
 }
-  return {nextWave,spawnEnemy,enemySpawnBounds,updateWaveSpawns};
+  return {nextWave,spawnEnemy,enemySpawnBounds,updateWaveSpawns,prepareJetWave};
 }
