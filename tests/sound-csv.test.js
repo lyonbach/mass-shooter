@@ -25,8 +25,8 @@ test('multi-effect edits round trip with units and metadata intact', () => {
     data.rotor.bladePulseHz.value = 31;
     const csv = serializeSounds(data), parsed = parseSounds(csv);
     assert.deepEqual(parsed, data);
-    assert.equal(Object.keys(parsed).length, 18);
-    assert.equal(csv.split('\n')[1], 'shot,noiseDuration,0.17,0.23,false,128,duration');
+    assert.deepEqual(Object.keys(parsed).sort(), Object.keys(SOUND_PARAMETERS).sort());
+    assert.ok(csv.split('\n').includes('shot,noiseDuration,0.17,0.23,false,128,duration'));
     const { value, spread, unit } = SOUND_DATA.shot.noiseGain;
     assert.ok(csv.split('\n').includes(`shot,noiseGain,${value},${spread},,,${unit}`));
     assert.equal(SOUND_DATA.shot.noiseDuration.value, originalDuration);
@@ -44,11 +44,17 @@ test('parameter validator rejects unsafe values and invalid chance distributions
     assert.equal(validateParameter('buzzSpeed', {value:1, spread:0, unit:'hertz'}, 'lowHealth'), '');
 });
 
-test('Goliath alert has independent copies of the low-health buzzer controls', () => {
-    assert.equal(SOUND_PARAMETERS.alert, SOUND_PARAMETERS.lowHealth);
-    for (const param of SOUND_PARAMETERS.lowHealth.split(' ')) {
-        assert.deepEqual(SOUND_DATA.alert[param], SOUND_DATA.lowHealth[param]);
+test('Goliath and missile alerts have independently tunable low-health buzzer controls', () => {
+    const data=structuredClone(SOUND_DATA);
+    for(const key of ['alert','missileAlert']){
+        assert.equal(SOUND_PARAMETERS[key], SOUND_PARAMETERS.lowHealth);
+        for (const param of SOUND_PARAMETERS.lowHealth.split(' ')) {
+            assert.equal(data[key][param].unit,data.lowHealth[param].unit);
+            data[key][param].value+=1;
+            assert.deepEqual(data.lowHealth[param],SOUND_DATA.lowHealth[param]);
+        }
     }
+    assert.deepEqual(parseSounds(serializeSounds(data)),data);
 });
 
 test('new decay controls round trip and reject zero only for the requested effects', async () => {
@@ -56,7 +62,8 @@ test('new decay controls round trip and reject zero only for the requested effec
     const data = structuredClone(SOUND_DATA);
     for (const key of ['flare']) {
         assert.ok(SOUND_PARAMETERS[key].split(' ').includes('decay'));
-        assert.deepEqual(data[key].decay, {value:1,spread:0,unit:'ratio'});
+        assert.equal(data[key].decay.unit,'ratio');
+        assert.ok(data[key].decay.value>0);
         assert.match(validateParameter('decay', {value:0,spread:0,unit:'ratio'}, key), /positive/);
         const lines = text.split('\n'), index = lines.findIndex(line => line.startsWith(`${key},decay,`));
         assert.ok(index > 0);

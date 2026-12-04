@@ -53,6 +53,7 @@ test('real renderer draws an enabled fixture scene without random state', () => 
   const renderer = new Renderer({ getContext: context, ownerDocument: doc }, { effects: true, shake: false });
   renderer.scale = 1;
   renderer.terrain = {};
+  renderer.env = { weather: { type: 'none' } };
   const scene = makeScene({ ...DEFAULTS, muzzle: true, flare: true, dash: true, explosion: true });
   const before = structuredClone(scene);
   const random = Math.random;

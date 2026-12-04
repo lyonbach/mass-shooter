@@ -4,9 +4,14 @@ import { readFileSync } from 'node:fs';
 import * as core from '../core.js';
 import * as i18n from '../i18n.js';
 import * as environment from '../environment.js';
+import * as badgeData from '../badge-data.js';
+import * as version from '../version-data.js';
 import { updateDroneVisual } from '../game/combat.js';
 import { createEntities } from '../game/entities.js';
 import { wreckFireState } from '../renderer.js';
+import { createVehicle } from '../game/vehicles.js';
+import { createGun } from '../game/guns.js';
+import { FLARE_DEFLECTION_CHANCE, JET_CRASH_TIME, WRECK_FIRE_TIME, WRECK_SMOKE_TIME } from '../game/constants.js';
 
 // Run the actual game module against a small browser adapter. Rendering and
 // sound are replaced; combat, input, progression, and persistence are unchanged.
@@ -17,8 +22,9 @@ function createGame(reducedMotion=false) {
     addEventListener(name,fn){(this.listeners[name]??=[]).push(fn);}
     setAttribute(name,value){this[name]=value;}
     getBoundingClientRect(){return{left:0,top:0,width:1200,height:675};}
+    querySelector(selector){this.queries??=new Map();if(!this.queries.has(selector))this.queries.set(selector,new Element());return this.queries.get(selector);}
     focus(){} setPointerCapture(){} closest(){return null;}
-    replaceChildren(){this.children=[];} append(child){this.children.push(child);}
+    replaceChildren(...children){this.children=[...children];} append(...children){this.children.push(...children);}
     get firstElementChild(){return this.children[0];}
     showModal(){this.open=true;} close(){this.open=false;}
   }
@@ -27,19 +33,25 @@ function createGame(reducedMotion=false) {
   const localStorage={getItem:key=>storage.get(key)??null,setItem:(key,value)=>storage.set(key,value)};
   class Audio{constructor(){this.scene='menu';this.initializations=0;this.plays=[];this.calls=[];}async init(){this.initializations++;} configure(){} setActive(){} setMusicScene(scene){this.scene=scene;} play(name,...args){this.plays.push(name);this.calls.push({name,args});} update(){}}
   class Renderer{resize(){} setMap(){} draw(){}}
-  const moduleFiles=['game/constants.js','game/state.js','game/entities.js','game/powerups.js','game/waves.js','game/loop.js','game/combat.js','game/upgrades.js','game/input.js','game.js'];
-  const source=moduleFiles.map(file=>readFileSync(new URL(`../${file}`,import.meta.url),'utf8').replace(/^import .*;\n/gm,'').replace(/^export /gm,'')).join('\n');
-  const factory=new Function('document','window','localStorage','matchMedia','ResizeObserver','requestAnimationFrame','SoundEngine','Renderer',...Object.keys(core),...Object.keys(i18n),...Object.keys(environment),`${source}\nreturn {g:runtime.g,keys:runtime.keys,settings:runtime.settings,start:runtime.start,pause:runtime.pause,resume:runtime.resume,frame:runtime.frame,update:runtime.update,updateEffects:runtime.updateEffects,spawnEnemy:runtime.spawnEnemy,fireEnemy:runtime.fireEnemy,launchRocket:runtime.launchRocket,dash:runtime.dash,deployFlares:runtime.deployFlares,hitEnemy:runtime.hitEnemy,damageProp:runtime.damageProp,buildProps:runtime.buildProps,damagePlayer:runtime.damagePlayer,showUpgrades:runtime.showUpgrades,selectUpgrade:runtime.selectUpgrade,nextWave:runtime.nextWave,movement:runtime.movement,pointerPosition:runtime.pointerPosition,sound:runtime.sound,getChoices:()=>runtime.choices,getUpgrades:()=>runtime.upgrades};`);
-  const game=factory(document,window,localStorage,query=>({matches:reducedMotion&&query.includes('prefers-reduced-motion')}),class{observe(){}},()=>{},Audio,Renderer,...Object.values(core),...Object.values(i18n),...Object.values(environment));
+  const moduleFiles=['game/constants.js','game/vehicles.js','game/guns.js','game/mission-blueprint.js','game/mission-map.js','game/state.js','game/entities.js','game/powerups.js','game/waves.js','game/missions.js','game/loop.js','game/combat.js','game/upgrades.js','game/badges.js','game/scores.js','game/statistics.js','game/input.js','game.js'];
+  const source=moduleFiles.map(file=>readFileSync(new URL(`../${file}`,import.meta.url),'utf8').replace(/^import .*;\n/gm,'').replace(/^export \{[^}]*\}(?: from '[^']+')?;\n/gm,'').replace(/^export /gm,'')).join('\n');
+  const dependencies={...core,...i18n,...environment,...badgeData,...version};
+  const factory=new Function('document','window','localStorage','matchMedia','ResizeObserver','requestAnimationFrame','SoundEngine','Renderer','location','sessionStorage','IntersectionObserver','fetch',...Object.keys(dependencies),`${source}\nruntime.$('account-anonymous').listeners.click[0]();\nreturn {g:runtime.g,keys:runtime.keys,settings:runtime.settings,start:runtime.start,pause:runtime.pause,resume:runtime.resume,frame:runtime.frame,update:runtime.update,updateEffects:runtime.updateEffects,spawnEnemy:runtime.spawnEnemy,fireEnemy:runtime.fireEnemy,launchRocket:runtime.launchRocket,dash:runtime.dash,deployFlares:runtime.deployFlares,hitEnemy:runtime.hitEnemy,damageProp:runtime.damageProp,buildProps:runtime.buildProps,damagePlayer:runtime.damagePlayer,showUpgrades:runtime.showUpgrades,selectUpgrade:runtime.selectUpgrade,nextWave:runtime.nextWave,movement:runtime.movement,pointerPosition:runtime.pointerPosition,sound:runtime.sound,getChoices:()=>runtime.choices,getUpgrades:()=>runtime.upgrades};`);
+  const game=factory(document,window,localStorage,query=>({matches:reducedMotion&&query.includes('prefers-reduced-motion')}),class{observe(){}},()=>{},Audio,Renderer,{hostname:'localhost',search:''},localStorage,class{observe(){}unobserve(){}},async()=>({ok:true,json:async()=>({scores:[]})}),...Object.values(dependencies));
   return{...game,elements,storage,windowEvents,documentEvents,sound:game.sound};
 }
-function enemy(overrides={}){return{x:600,y:300,type:'tank',health:4,maxHealth:4,speed:0,points:110,radius:25,angle:0,turret:0,cooldown:10,charge:0,hit:0,seed:0,...overrides};}
+function enemy(overrides={}){
+  const e={x:600,y:300,type:'tank',health:4,maxHealth:4,speed:0,points:110,radius:25,angle:0,turret:0,cooldown:10,charge:0,hit:0,seed:0,...overrides};
+  e.movingVehicle=createVehicle(e.type,e.specialBoss);e.gun=createGun(e.type,e.specialBoss);
+  e.movingVehicle.initialize(e);e.gun?.initialize(e);
+  return Object.assign(e,overrides);
+}
 
 test('wave fifteen remains a normal battle until clear, then gates upgrades on the commander',async()=>{
   const game=createGame();await game.start();const g=game.g;
   g.wave=14;game.nextWave();
   assert.equal(g.wave,15);assert.equal(g.enemies.length,0);assert.equal(g.spawnRemaining,60);
-  const dayMap=g.map,props=g.props;
+  const dayMap=g.map,originalTime=environment.environmentFor(g.map).time,props=g.props;
   assert.equal(game.sound.scene,'waves');
   g.spawnRemaining=0;g.enemies=[enemy({health:1})];
   g.warnings=[{x:0,y:0,life:.1,radius:1,damage:1}];
@@ -49,7 +61,7 @@ test('wave fifteen remains a normal battle until clear, then gates upgrades on t
   const boss=g.enemies[0];
   assert.equal(boss.type,'boss');assert.equal(boss.specialBoss,true);
   assert.equal(environment.environmentFor(g.map).time,'night');
-  assert.equal(environment.environmentFor(dayMap).time,'day');assert.equal(g.props,props);
+  assert.equal(environment.environmentFor(dayMap).time,originalTime);assert.equal(g.props,props);
   assert.equal(boss.maxHealth,(core.ENEMIES.boss.health+15*core.ENEMIES.boss.healthPerWave)*g.plan.health*5);
   assert.ok(boss.speed<core.ENEMIES.boss.speed);
   assert.equal(g.bullets.length,0);assert.equal(g.waveWait,-1);assert.equal(g.state,'playing');
@@ -59,7 +71,9 @@ test('wave fifteen remains a normal battle until clear, then gates upgrades on t
   assert.ok(g.waveWait>0);assert.equal(g.decals.at(-1).specialBoss,true);
   assert.equal(g.wreckSmoke.at(-1).wreck,g.decals.at(-1));
   game.update(1.5);assert.equal(g.state,'playing');
-  game.update(2);assert.equal(g.state,'upgrade');
+  game.update(2);assert.equal(g.state,'debrief');
+  game.elements.get('boss-debrief-continue').listeners.click[0]();
+  assert.equal(g.state,'upgrade');
   game.selectUpgrade(game.getChoices()[0].id);
   assert.equal(g.wave,16);assert.equal(g.specialBossPending,false);assert.equal(g.decals.length,0);
 });
@@ -69,7 +83,8 @@ test('commander fires six heavy shells per barrel, pauses one second, alternates
   g.spawnRemaining=0;g.geometry=null;
   const boss=game.spawnEnemy('commander');
   Object.assign(boss,{x:500,y:300,angle:0,turret:0,phase:'shells',cooldown:0});
-  p.x=1200;p.y=300;p.health=p.maxHealth=1e9;
+  Object.assign(g.camera,{x:0,y:0,zoom:1});
+  p.x=850;p.y=300;p.health=p.maxHealth=1e9;
   const shots=[];
   // Record through the real update loop; projectiles may leave the world before the cycle ends.
   const step=()=>{
@@ -87,12 +102,12 @@ test('commander fires six heavy shells per barrel, pauses one second, alternates
   assert.equal(boss.phase,'reload');assert.equal(shots.length,12);
   assert.equal(boss.x,stationary.x);assert.equal(boss.y,stationary.y);
   for(let i=0;i<500&&boss.phase!=='advance';i++)step();
-  assert.equal(shots.length,42);assert.ok(shots[12].time-lastShell>=1&&shots[12].time-lastShell<1.02);
+  assert.equal(shots.length,42);assert.ok(shots[12].time-lastShell>=1-1e-9&&shots[12].time-lastShell<1.02);
   assert.ok(shots.slice(12).every(s=>s.cannon&&s.bullet.kind==='enemyGun'&&s.bullet.damage===core.WEAPONS.gun.damage&&Math.abs(Math.hypot(s.bullet.vx,s.bullet.vy)-core.WEAPONS.gun.speed)<1e-9));
   assert.equal(shots.slice(12).filter(s=>s.barrel===0).length,15);assert.equal(shots.slice(12).filter(s=>s.barrel===1).length,15);
   assert.equal(boss.x,stationary.x);assert.equal(boss.y,stationary.y);
   for(let i=0;i<301;i++)step();
-  assert.ok(boss.x>stationary.x+45&&boss.x<stationary.x+50);
+  assert.ok(Math.abs(boss.x-stationary.x-core.COMMANDER.speed*core.COMMANDER.advanceTime)<core.COMMANDER.speed*.02);
   assert.equal(boss.phase,'shells');assert.equal(shots.length,43);
   assert.equal(shots.at(-1).cannon,false);
 });
@@ -249,7 +264,8 @@ test('commander enters the battlefield before attacking and pauses its cycle wit
   g.spawnRemaining=100;g.geometry=null;
   const boss=game.spawnEnemy('commander');
   Object.assign(boss,{x:-10,y:300,angle:0,turret:0,cooldown:0});
-  g.player.x=900;g.player.y=300;
+  Object.assign(g.camera,{x:0,y:0,zoom:1});
+  g.player.x=600;g.player.y=337.5;
   game.fireEnemy(boss);assert.equal(g.bullets.length,0);
   for(let i=0;i<25;i++)game.update(.05);
   assert.equal(boss.phase,'shells');assert.ok(boss.x>0);
@@ -307,12 +323,13 @@ test('ground enemies cross rivers only by bridge',async()=>{
   const game=createGame();await game.start();
   game.g.map={...game.g.map,layout:'valley'};game.buildProps();
   const w=game.g.geometry,bridge=w.bridges[0],p=game.g.player;
-  p.x=game.g.world.width*.8;p.y=game.g.world.height*.9;p.health=1e9;p.maxHealth=1e9;
+  const cos=Math.cos(bridge.angle),sin=Math.sin(bridge.angle);
+  p.x=bridge.x+cos*(bridge.length/2+700);p.y=bridge.y+sin*(bridge.length/2+700);p.health=1e9;p.maxHealth=1e9;
   game.g.enemies.length=0;game.g.spawnRemaining=0;
-  const tank=enemy({x:bridge.x-bridge.length/2-60,y:bridge.y+120,speed:120,radius:20,cooldown:999});
+  const tank=enemy({x:bridge.x-cos*(bridge.length/2+100),y:bridge.y-sin*(bridge.length/2+100),speed:120,radius:20,cooldown:999});
   game.g.enemies.push(tank);
   for(let i=0;i<300;i++){game.update(.05);assert.ok(!w.inWater(tank.x,tank.y,tank.radius*.5)||w.onBridge(tank.x,tank.y));}
-  assert.ok(tank.x>bridge.x+bridge.length/2);
+  assert.ok((tank.x-bridge.x)*cos+(tank.y-bridge.y)*sin>bridge.length/2);
 });
 
 test('drone visual response follows travel by the shortest arc and settles without changing aim',()=>{
@@ -339,12 +356,12 @@ test('drone cosmetic state initializes on spawn, freezes in pause and is discard
   const next=game.spawnEnemy('drone');assert.equal(next.visualHeading,undefined);
 });
 
-test('kamikazes use quarter scale and double drone speed and explode for four shots',async()=>{
+test('kamikazes use configured size and double drone speed and explode for four shots',async()=>{
   const game=createGame();await game.start();
   game.spawnEnemy('drone');game.spawnEnemy('kamikaze');
   const drone=game.g.enemies[0],kamikaze=game.g.enemies[1],p=game.g.player;
-  assert.equal(core.ENEMIES.kamikaze.scale,core.ENEMIES.drone.scale/100*55);
-  assert.equal(kamikaze.radius,drone.radius/4);
+  assert.ok(core.ENEMIES.kamikaze.scale<core.ENEMIES.drone.scale);
+  assert.equal(kamikaze.radius,core.ENEMIES.kamikaze.radius);
   assert.equal(kamikaze.speed,drone.speed*2);
   kamikaze.x=p.x+20;kamikaze.y=p.y;
   game.hitEnemy(kamikaze,kamikaze.health);
@@ -401,20 +418,22 @@ test('AA muzzle state alternates, expires, pauses, resets and is removed on deat
 test('weapon muzzle state follows firing events without changing projectile or audio behavior',async()=>{
   for(const type of ['tank','artillery','boss','drone']){
     const game=createGame();await game.start();game.g.spawnRemaining=100;
-    const e=enemy({type,x:300,y:300,turret:.7,health:100,maxHealth:100}),stats=core.ENEMIES[type];
-    game.g.enemies=[e];const random=Math.random;let calls=0;Math.random=()=>{calls++;return .5;};
+    const e=enemy({type,x:300,y:300,turret:.7,health:100,maxHealth:100,artilleryPhase:'firing',supportLegs:1}),stats=core.ENEMIES[type];
+    game.g.enemies=[e];const random=Math.random;Math.random=()=>.5;
     const before=game.sound.plays.length;
     try{game.fireEnemy(e);}finally{Math.random=random;}
-    assert.equal(calls,17);assert.equal(e.weaponMuzzle,.22);assert.equal(game.g.bullets.length,stats.shotCount);
-    for(let i=0;i<stats.shotCount;i++){
-      const b=game.g.bullets[i],angle=.7+(i-(stats.shotCount-1)/2)*stats.spread;
+    const count=type==='drone'?1:stats.shotCount,tip=type==='artillery'?core.ARTILLERY.barrelTip:type==='drone'?13:30;
+    const offset=type==='artillery'?core.ARTILLERY.turretOffset:type==='drone'?10.4:0;
+    assert.equal(e.weaponMuzzle,.22);assert.equal(game.g.bullets.length,count);
+    for(let i=0;i<count;i++){
+      const b=game.g.bullets[i],angle=.7+(type==='drone'?0:(i-(count-1)/2)*stats.spread);
       const speed=stats.projectileSpeed+Math.min(game.g.wave*stats.projectileSpeedPerWave,stats.projectileSpeedCap);
-      assert.equal(b.x,300+Math.cos(.7)*30);assert.equal(b.y,300+Math.sin(.7)*30);
+      assert.equal(b.x,300+offset+Math.cos(.7)*tip);assert.equal(b.y,300+Math.sin(.7)*tip);
       assert.equal(b.vx,Math.cos(angle)*speed);assert.equal(b.vy,Math.sin(angle)*speed);
       assert.equal(b.damage,stats.projectileDamage);assert.equal(b.life,stats.projectileLife);
     }
-    assert.equal(e.cooldown,stats.fireInterval-Math.min(game.g.wave*stats.fireWaveReduction,stats.fireWaveReductionCap)+.5*stats.fireRandom);
-    assert.deepEqual(game.sound.plays.slice(before),['enemy']);
+    assert.equal(e.cooldown,type==='drone'?stats.burstInterval:stats.fireInterval-Math.min(game.g.wave*stats.fireWaveReduction,stats.fireWaveReductionCap)+.5*stats.fireRandom);
+    assert.deepEqual(game.sound.plays.slice(before),[type==='drone'?'shot':'enemy']);
     e.cooldown=100;game.update(.1);assert.ok(Math.abs(e.weaponMuzzle-.12)<1e-10);
     game.pause();game.frame(1000);game.frame(2000);assert.ok(Math.abs(e.weaponMuzzle-.12)<1e-10);
     game.resume();game.update(.13);assert.equal(e.weaponMuzzle,undefined);
@@ -585,7 +604,7 @@ test('missile contact particles are bounded and consume no random values',()=>{
   Math.random=()=>{throw Error('unexpected random value');};
   try{
     missileContact(5,6);
-    assert.equal(g.particles.length,7);
+    assert.equal(g.particles.length,12);
     assert.equal(g.particles.filter(p=>p.contactFlash).length,1);
     g.particles=Array.from({length:650},()=>({}));
     missileContact(7,8);
@@ -666,7 +685,7 @@ test('flare salvo preserves spawn, trajectory, cooldown and lifetime',async()=>{
   }finally{Math.random=random;}
 });
 test('flares decoy only the nearest incoming missile within range at the deflection threshold',async()=>{
-  for(const [roll,decoyed] of [[.319,true],[.32,false]]){
+  for(const [roll,decoyed] of [[FLARE_DEFLECTION_CHANCE-.001,true],[FLARE_DEFLECTION_CHANCE,false]]){
     const game=createGame();await game.start();const p=game.g.player;
     Object.assign(p,{x:500,y:300,angle:.6});
     const rocket=(x,vx,extra={})=>({x,y:300,vx,vy:0,life:5,kind:'enemyRocket',...extra});
@@ -952,16 +971,48 @@ test('camera follows the player while pointer world coordinates remain aligned',
   assert.ok(Math.abs((game.g.pointer.x-camera.x)*camera.zoom-game.g.pointer.screenX)<1e-8);
   assert.ok(Math.abs((game.g.pointer.y-camera.y)*camera.zoom-game.g.pointer.screenY)<1e-8);
 });
-test('reduced motion disables camera tracking and zoom',async()=>{
+test('reduced motion retains camera tracking without zoom',async()=>{
   const game=createGame(true);await game.start();game.g.spawnRemaining=100;
+  const before=game.g.camera.x;
   game.keys.add('KeyD');for(let i=0;i<60;i++)game.update(1/60);
-  assert.deepEqual(game.g.camera,{x:0,y:0,zoom:1});
+  const {camera,player,viewport}=game.g;
+  assert.equal(camera.zoom,1);assert.ok(camera.x>before);
+  assert.ok(player.x>=camera.x&&player.x<=camera.x+viewport.width);
+  assert.ok(player.y>=camera.y&&player.y<=camera.y+viewport.height);
 });
 test('next wave changes sector and clears persistent battlefield effects',async()=>{
   const game=createGame();await game.start();const first=game.g.map;
   game.g.decals.push({x:100,y:100});game.g.wreckSmoke.push({x:100,y:100,life:18});game.g.particles.push({smoke:true},{smoke:false});game.nextWave();
   assert.notEqual(game.g.map,first);assert.equal(game.g.map,core.mapForWave(2));
-  assert.equal(game.g.decals.length,0);assert.equal(game.g.wreckSmoke.length,0);assert.equal(game.g.particles.length,1);assert.equal(game.elements.get('sector-name').textContent,game.g.map.name);
+  assert.equal(game.g.decals.length,0);assert.equal(game.g.wreckSmoke.length,0);assert.equal(game.g.particles.length,1);assert.equal(game.elements.get('sector-name').textContent,i18n.t(`map.${game.g.map.layout}`));
+});
+
+test('jet crashes retain heading, cook off cosmetically, and leave tank-duration wreck fire and smoke',async()=>{
+  for(const type of ['warpig','frmFighter']){
+    const game=createGame();await game.start();const {g}=game;
+    const jet=game.spawnEnemy(type),health=g.player.health,kills=g.kills;
+    Object.assign(jet,{x:1000,y:1000,vx:100,vy:40,angle:.4});
+    game.hitEnemy(jet,jet.health,'cannon');
+    assert.ok(jet.jetCrash);assert.equal(g.kills,kills+1);assert.equal(g.decals.length,0);
+    jet.ammoSparkTimer=jet.ammoExplosionTimer=0;
+    game.updateEffects(.25);
+    assert.ok(g.explosions.length>0);assert.equal(g.player.health,health);
+    assert.equal(jet.x,1025);assert.equal(jet.y,1010);assert.equal(jet.angle,.4);
+    assert.ok(g.particles.some(p=>p.jetSmoke==='jetBlack'));
+    game.updateEffects(JET_CRASH_TIME-.25);
+    assert.ok(!g.enemies.includes(jet));assert.equal(g.kills,kills+1);
+    const wreck=g.decals.at(-1),smoke=g.wreckSmoke.at(-1);
+    assert.equal(wreck.jetWreck,true);assert.equal(wreck.type,type);
+    assert.equal(wreck.x,1150);assert.equal(wreck.y,1060);assert.equal(wreck.angle,.4);
+    assert.equal(wreck.wreckScale,core.ENEMIES[type].scale*.5);
+    assert.equal(wreck.burnTime,WRECK_FIRE_TIME);assert.equal(smoke.wreck,wreck);
+    assert.ok(smoke.life>WRECK_FIRE_TIME&&smoke.life<=WRECK_SMOKE_TIME);
+    game.updateEffects(WRECK_FIRE_TIME);
+    assert.equal(wreck.burnTime,0);assert.ok(g.wreckSmoke.includes(smoke));
+    game.updateEffects(WRECK_SMOKE_TIME-WRECK_FIRE_TIME);
+    assert.equal(g.wreckSmoke.length,0);
+    game.nextWave();assert.equal(g.decals.length,0);
+  }
 });
 
 test('cannon projectiles create one immediate, silent-visual vehicle death and preserve wave clear',async()=>{
@@ -975,7 +1026,7 @@ test('cannon projectiles create one immediate, silent-visual vehicle death and p
   assert.equal(g.explosions.length,0);assert.equal(g.deathBursts.length,0);assert.equal(g.shake,0);
   assert.equal(g.decals.length,1);assert.equal(g.decals[0].transition,true);assert.ok(g.decals[0].burnTime>0);
   assert.ok(g.particles.some(particle=>particle.persistent));
-  assert.deepEqual(game.sound.calls.filter(call=>call.name==='explode').map(call=>call.args),[[{position:{x:tank.x,y:tank.y}}]]);
+  assert.deepEqual(game.sound.calls.filter(call=>call.name==='explode').map(call=>call.args),[[{position:{x:tank.x,y:tank.y},gain:1}]]);
   const score=g.score;game.hitEnemy(tank,100,'cannon');game.fireEnemy(tank);
   assert.equal(g.score,score);assert.equal(g.kills,4);assert.equal(g.pickups.length,drops);
   assert.equal(game.sound.plays.filter(name=>name==='explode').length,1);

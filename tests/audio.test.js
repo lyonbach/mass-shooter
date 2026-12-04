@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { createAudioEngine, EFFECT_CLASSES, GunShot, SoundEffect, AudioEngine } from '../audio/index.js';
+import { createAudioEngine, EFFECT_CLASSES, GunShot, SoundEffect, LoopingSound, AudioEngine } from '../audio/index.js';
 import { SOUND_DATA } from '../audio/sound-data.js';
 import { SoundEngine } from '../audio.js';
 import { MusicPlayer } from '../audio/music/player.js';
@@ -32,8 +32,8 @@ for (const Ctor of EFFECT_CLASSES) test(`${Ctor.key}: valid schedules, sources e
     const effect = engine.effect(Ctor.key), voice = effect.play();
     assert.ok(voice && voice.sources.size);
     assert.equal(effect.voiceCount, 1);
-    if (Ctor.key === 'rotor') effect.stop();
-    else ctx.advanceTo(Ctor.key === 'lowHealth' ? 6 : 5);
+    if (effect instanceof LoopingSound) effect.stop();
+    else ctx.advanceTo(Math.max(...[...voice.sources.keys()].map(source=>source.end)));
     assert.equal(effect.voiceCount, 0);
     assert.equal(engine.voices.size, 0);
     assert.ok(ctx.nodes.slice(first).every(node => node.disconnected));
@@ -130,7 +130,7 @@ test('enemy spark parameters control the additional noise layer', () => {
     assert.ok(sources.some(source => source.type === 'sine'));
 });
 
-for (const [key,speedOverride] of [['lowHealth',null],['alert',1]]) test(`${key} plays three steady buzzes at its configured speed`, () => {
+for (const [key,speedOverride] of [['lowHealth',null],['alert',1],['missileAlert',null]]) test(`${key} plays three steady buzzes at its configured speed`, () => {
     const options=speedOverride===null?{}:{data:{[key]:{maxVoices:1,buzzSpeed:{value:speedOverride,spread:0,unit:'hertz'}}}};
     const {engine,ctx}=setup(options),settings=SOUND_DATA[key],speed=speedOverride??settings.buzzSpeed.value;
     const effect=engine.effect(key),voice=effect.play({at:2,randomize:false}),sources=[...voice.sources.keys()];
@@ -144,8 +144,8 @@ for (const [key,speedOverride] of [['lowHealth',null],['alert',1]]) test(`${key}
         for(const source of sources.slice(i*2,i*2+2)){
             const ratio=source.type==='sawtooth'?1:136/130, endRatio=source.type==='sawtooth'?1:126/120;
             const level=settings[source.type==='sawtooth'?'sawGain':'squareGain'].value;
-            assert.ok(ctx.events.some(event=>event.label==='frequency'&&event.method==='set'&&event.value===settings.startPitch.value*ratio&&event.at===at));
-            assert.ok(ctx.events.some(event=>event.label==='frequency'&&event.method==='linear'&&event.value===settings.endPitch.value*endRatio&&event.at===at+duration));
+            assert.ok(ctx.events.some(event=>event.label==='frequency'&&event.method==='set'&&Math.abs(event.value-settings.startPitch.value*ratio)<1e-10&&event.at===at));
+            assert.ok(ctx.events.some(event=>event.label==='frequency'&&event.method==='linear'&&Math.abs(event.value-settings.endPitch.value*endRatio)<1e-10&&event.at===at+duration));
             assert.ok(ctx.events.some(event=>event.label==='gain'&&event.method==='linear'&&event.value===level&&event.at===at+.005));
             assert.ok(ctx.events.some(event=>event.label==='gain'&&event.method==='set'&&event.value===level&&event.at===at+duration-.005));
             assert.ok(ctx.events.some(event=>event.label==='gain'&&event.method==='linear'&&event.value===0&&event.at===at+duration));
@@ -173,8 +173,7 @@ for (const key of ['alert','flare']) test(`${key} stop cancels every future sour
 });
 
 for (const decay of [1,2]) test(`flare scales all layer durations with decay ${decay}`, () => {
-    const config = {maxVoices:1};
-    if (decay !== 1) config.decay = {value:decay,spread:0,unit:'ratio'};
+    const config = {maxVoices:1,decay:{value:decay,spread:0,unit:'ratio'}};
     const { engine, ctx } = setup({data:{flare:config}});
     const effect = engine.effect('flare'), voice = effect.play({at:2,gain:0.5,randomize:false});
     const sources = [...voice.sources.keys()];
@@ -183,11 +182,12 @@ for (const decay of [1,2]) test(`flare scales all layer durations with decay ${d
         const source = sources[i], nodes = voice.sources.get(source);
         assert.equal(source.startAt, 2);
         assert.ok(Math.abs(source.end - (2 + duration * decay + (i === 1 ? 0.03 : 0))) < 1e-12);
-        if (i !== 1) assert.equal(nodes[1].frequency.value, [4000,0,1600,650][i]);
+        if (i !== 1) assert.equal(nodes[1].frequency.value, [4000,0,1600,650][i]*SOUND_DATA.flare.pitch.value);
     }
-    assert.ok(ctx.events.some(event => event.label === 'frequency' && event.method === 'set' && event.value === 110 && event.at === 2));
-    assert.ok(ctx.events.some(event => event.label === 'frequency' && event.method === 'exponential' && event.value === 42 && Math.abs(event.at - (2 + 0.045 * decay)) < 1e-12));
-    for (const level of [0.13,0.06,0.25,0.1]) {
+    assert.ok(ctx.events.some(event => event.label === 'frequency' && event.method === 'set' && event.value === 110*SOUND_DATA.flare.pitch.value && event.at === 2));
+    assert.ok(ctx.events.some(event => event.label === 'frequency' && event.method === 'exponential' && event.value === 42*SOUND_DATA.flare.pitch.value && Math.abs(event.at - (2 + 0.045 * decay)) < 1e-12));
+    for (const key of ['snapGain','snapSubGain','whooshGain','tailGain']) {
+        const level=SOUND_DATA.flare[key].value;
         assert.ok(ctx.events.some(event => event.label === 'gain' && Math.abs(event.value - level * 0.5) < 1e-12));
     }
     assert.equal(effect.play({randomize:false}), null);

@@ -14,7 +14,9 @@ export function makeScene(options) {
   const player = {
     x: 200, y: 140, angle: radians(options.heading), cannonAngle: radians(options.cannon),
     bank: options.bank, pitch: options.pitch, vx: options.vx, vy: options.vy,
-    heat: options.heat, overheated: options.heat >= 1, health: 100,
+    heat: options.heat, overheated: options.heat >= 1, health: 100, maxHealth: 100,
+    rockets: 3, maxRockets: 3, basicRockets: 0, rocketCooldown: 0, rocketTimer: 0,
+    dashCooldown: 0, flareCooldown: 0, pickupTargets: [],
     dashTime: options.dash ? 1 : 0, invulnerable: options.hit ? .5 : 0,
     muzzle: options.muzzle ? WEAPONS.gun.muzzleTime : 0,
     muzzleSmoke: options.muzzle ? WEAPON_MUZZLE_TIME * .7 : 0
@@ -34,8 +36,8 @@ export function makeScene(options) {
     x: 245, y: 140, vx: 0, vy: 0, life: .1, maxLife: .18, size: 15, contactFlash: true
   });
   return {
-    world: { width: 400, height: 280 }, camera: { x: 0, y: 0, zoom: 1 },
-    state: 'playing', touch: true, visualTime: options.time, shake: 0, player,
+    world: { width: 400, height: 280 }, viewport: { width: 400, height: 280 }, camera: { x: 0, y: 0, zoom: 1 },
+    state: 'playing', touch: true, time: options.time, visualTime: options.time, shake: 0, player,
     particles, enemies: [],
     bullets: options.round ? [{ x: 275, y: 140, vx: 980, vy: 0, friendly: true, kind: 'gun', tracer: options.tracer }] : [],
     pickups: [], decals: [], treadMarks: [],

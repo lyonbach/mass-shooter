@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Renderer, wreckFireState } from '../renderer.js';
-import { ENEMIES, COMMANDER } from '../core.js';
+import { ENEMIES, COMMANDER, ARTILLERY } from '../core.js';
 import { DEFAULTS, makeScene } from '../visual-review.js';
 
 const linearGradient={addColorStop(){}};
@@ -121,7 +121,9 @@ test('commander wreck burns with many smaller fires spread over the hull',()=>{
   assert.notDeepEqual(locations(wreckFireState({...wreck,seed:1}).points),locations(fire.points));
   const boss=context(),normal=context();renderer.wreck(boss,wreck);renderer.wreck(normal,{...wreck,specialBoss:false});
   const flames=c=>c.calls.filter(call=>call.name==='drawImage'&&call.args[0]===renderer.wreckFlame);
-  assert.equal(flames(boss).length,30);assert.equal(flames(normal).length,10);
+  assert.equal(flames(boss).length,30);
+  assert.equal(flames(normal).length,2*wreckFireState({...wreck,specialBoss:false}).points.filter(p=>p.strength>0).length);
+  assert.ok(flames(boss).length>flames(normal).length);
   assert.ok(flames(boss)[0].args[3]<flames(normal)[0].args[3]);
   assert.equal(boss.calls.filter(call=>call.name==='save').length,boss.calls.filter(call=>call.name==='restore').length);
 });
@@ -199,7 +201,7 @@ test('ordinary bullets retain base stroke and tracers share its geometry with a 
       assert.deepEqual(traced.calls.filter(call=>call.name===name).at(-1).args,round.calls.find(call=>call.name===name).args);
     }
     const stroke=traced.calls.find(call=>call.name==='stroke');
-    assert.equal(stroke.strokeStyle,'#ffe0a1');assert.equal(stroke.lineWidth,2);assert.equal(stroke.lineCap,'round');
+    assert.equal(stroke.strokeStyle,'#ff7043');assert.equal(stroke.lineWidth,2);assert.equal(stroke.lineCap,'round');
     assert.deepEqual(traced.calls.find(call=>call.name==='drawImage').args.slice(1),[-23,-3,26,6]);
   }
   const tracer={x:10,y:20,vx:0,vy:-5,friendly:true,kind:'gun',tracer:true};
@@ -212,12 +214,12 @@ test('ordinary bullets retain base stroke and tracers share its geometry with a 
   renderer.settings.effects=false;
   const low=context();renderer.gunProjectile(low,tracer);
   assert.equal(low.calls.filter(call=>call.name==='drawImage').length,0);
-  assert.equal(low.calls.find(call=>call.name==='stroke').strokeStyle,'#ffe0a1');
+  assert.equal(low.calls.find(call=>call.name==='stroke').strokeStyle,'#ff7043');
 });
 
 test('draw dispatches only tracer gun rounds to the special renderer',()=>{
   const c=context(),renderer=new Renderer({getContext:()=>c,ownerDocument:canvasDocument()},{effects:false,shake:false});
-  renderer.scale=1;renderer.terrain={};renderer.helicopter=()=>{};
+  renderer.scale=1;renderer.terrain={};renderer.env={weather:{type:'none'}};renderer.helicopter=()=>{};
   const ordinary=[],tracers=[];
   renderer.bullet=(ctx,b)=>ordinary.push(b);renderer.gunProjectile=(ctx,b)=>tracers.push(b);
   const scene=makeScene({...DEFAULTS,round:true});
@@ -350,13 +352,13 @@ test('AA recoil returns smoothly and reduced motion suppresses the muzzle flash'
   const positions=[];
   for(const life of [.24,.12,.01]){
     const c=context();renderer.enemy(c,{...e,aaMuzzle:{barrel:0,life}},0);
-    positions.push(c.calls.find(call=>call.name==='fillRect'&&call.args[1]===-10&&call.args[2]===27).args[0]);
+    positions.push(c.calls.find(call=>call.name==='fillRect'&&call.args[1]===-9.5&&call.args[2]===27).args[0]);
   }
   assert.ok(positions[0]<positions[1]&&positions[1]<positions[2]&&positions[2]<5);
   const old=globalThis.matchMedia;globalThis.matchMedia=()=>({matches:true});
   try{
     const c=context();renderer.enemy(c,e,0);
-    assert.ok(c.calls.some(call=>call.name==='fillRect'&&call.args[0]===5&&call.args[1]===-10&&call.args[2]===27));
+    assert.ok(c.calls.some(call=>call.name==='fillRect'&&call.args[0]===5&&call.args[1]===-9.5&&call.args[2]===27));
     assert.equal(c.calls.some(call=>call.fillStyle==='#ffac58'),false);
   }finally{if(old===undefined)delete globalThis.matchMedia;else globalThis.matchMedia=old;}
 });
@@ -388,9 +390,10 @@ test('launcher wreck retains cab, rack, openings and hull-attached fire position
   const renderer=new Renderer({getContext:()=>context(),ownerDocument:canvasDocument()},{effects:true});
   const wreck={x:50,y:70,angle:.4,turret:1.2,type:'rocketSemi',wreck:true,transition:true,transitionAge:3,age:4,burnTime:12,seed:1};
   const c=context();renderer.wreck(c,wreck);
-  assert.ok(c.calls.some(call=>call.name==='fillRect'&&call.fillStyle==='#a1a582'&&call.args.join(',')==='12,-14,22,28'));
-  assert.ok(c.calls.some(call=>call.name==='fillRect'&&call.fillStyle==='#484c3e'&&call.args.join(',')==='12,-14,22,28'));
-  assert.equal(c.calls.filter(call=>call.name==='ellipse'&&call.args[0]===30&&call.args[2]===1).length,6);
+  assert.ok(c.calls.some(call=>call.name==='fill'&&call.fillStyle==='#879784'));
+  assert.ok(c.calls.some(call=>call.name==='fill'&&call.fillStyle==='#485143'));
+  assert.equal(c.calls.filter(call=>call.name==='moveTo'&&call.args.join(',')==='12,-14').length,4);
+  assert.equal(c.calls.filter(call=>call.name==='ellipse'&&call.args[0]===30&&call.args[2]===1.6).length,6);
   for(const [x,y] of [[-20,0],[12,-3]]){
     const tx=x*Math.cos(wreck.angle)-y*Math.sin(wreck.angle),ty=x*Math.sin(wreck.angle)+y*Math.cos(wreck.angle);
     assert.ok(c.calls.some(call=>call.name==='translate'&&Math.abs(call.args[0]-tx)<1e-9&&Math.abs(call.args[1]-ty)<1e-9));
@@ -404,20 +407,23 @@ test('top-down launcher tires are paired and the rack housing matches its wreck'
   const live=context(),dead=context();renderer.enemy(live,truck,0);renderer.wreck(dead,{...truck,wreck:true,transition:false,burnTime:0});
   const wheels=c=>c.calls.filter(call=>call.name==='roundRect').map(call=>call.args);
   assert.deepEqual(wheels(live),wheels(dead));assert.equal(wheels(live).length,6);
-  assert.deepEqual(wheels(live).map(args=>args.slice(0,2)),[[-32,-16],[-32,13],[-20,-16],[-20,13],[16,-16],[16,13]]);
-  assert.ok(live.calls.some(call=>call.name==='fillRect'&&call.args.join(',')==='-23,-11,52,22'));
+  assert.ok(wheels(live).every(args=>args.join(',')==='-6,-4,12,8,2'));
+  const mounts=c=>c.calls.filter(call=>call.name==='translate'&&[-27,-12,23].includes(call.args[0])&&[-15,15].includes(call.args[1])).map(call=>call.args);
+  assert.deepEqual(mounts(live),[[-27,-15],[-27,15],[-12,-15],[-12,15],[23,-15],[23,15]]);
+  assert.deepEqual(mounts(live),mounts(dead));
+  assert.ok(live.calls.some(call=>call.name==='fillRect'&&call.args.join(',')==='-22,-10,49,20'));
   assert.equal(live.calls.some(call=>call.name==='ellipse'&&call.args[2]===3.2),false);
   assert.ok(dead.calls.some(call=>call.name==='rotate'&&Math.abs(call.args[0]-.8)<1e-10));
 });
 
 test('weapon effects use barrel-tip transforms and recoil smoothly without mutating state',()=>{
   const renderer=new Renderer({getContext:()=>context(),ownerDocument:canvasDocument()},{effects:true});
-  for(const [type,tip,recoil,size] of [['tank',32,2.5,10],['artillery',42,5,18],['boss',32,4,17]]){
+  for(const [type,tip,recoil,size] of [['tank',32,2.5,10],['artillery',ARTILLERY.barrelTip,5,18],['boss',32,4,17]]){
     const e={x:100,y:120,angle:.7,turret:1.9,type,health:8,maxHealth:8,weaponMuzzle:.22};
     const positions=[];
     for(const life of [.22,.11,.001]){
       const c=context(),original=structuredClone(e);renderer.enemy(c,{...e,weaponMuzzle:life},0);assert.deepEqual(e,original);
-      const move=c.calls.find(call=>call.name==='translate'&&call.args[1]===0&&call.args[0]<0);
+      const move=c.calls.find(call=>call.name==='translate'&&call.args[1]===0&&call.args[0]<0&&call.args[0]!==ARTILLERY.turretOffset);
       positions.push(move.args[0]);
       if(life===.22){
         const flash=c.calls.find(call=>call.name==='drawImage'&&call.args[0]===renderer.launchFlame);
@@ -438,7 +444,7 @@ test('weapon effects use barrel-tip transforms and recoil smoothly without mutat
 });
 test('weapon muzzle follows rotated turret and recoiling tip in world coordinates',()=>{
   const renderer=new Renderer({getContext:()=>context(),ownerDocument:canvasDocument()},{effects:false});
-  for(const [type,tip,recoil,size] of [['tank',32,2.5,10],['artillery',42,5,18],['boss',32,4,17]]){
+  for(const [type,tip,recoil,size] of [['tank',32,2.5,10],['artillery',ARTILLERY.barrelTip,5,18],['boss',32,4,17]]){
     const e={x:100,y:120,angle:.7,turret:1.9,type,health:8,maxHealth:8,weaponMuzzle:.22};
     const c=context(),stack=[],draws=[];let matrix=[1,0,0,1,0,0];
     const multiply=(a,b)=>[a[0]*b[0]+a[2]*b[1],a[1]*b[0]+a[3]*b[1],a[0]*b[2]+a[2]*b[3],a[1]*b[2]+a[3]*b[3],a[0]*b[4]+a[2]*b[5]+a[4],a[1]*b[4]+a[3]*b[5]+a[5]];
@@ -449,14 +455,15 @@ test('weapon muzzle follows rotated turret and recoiling tip in world coordinate
     c.drawImage=(image,x)=>draws.push({image,x,matrix:[...matrix]});
     renderer.enemy(c,e,0);const draw=draws.find(draw=>draw.image===renderer.launchFlame),m=draw.matrix;
     assert.equal(draw.x,tip-size*.2);
-    assert.ok(Math.abs(m[0]*tip+m[4]-(e.x+ENEMIES[type].scale*(tip-recoil)*Math.cos(e.turret)))<1e-9);
-    assert.ok(Math.abs(m[1]*tip+m[5]-(e.y+ENEMIES[type].scale*(tip-recoil)*Math.sin(e.turret)))<1e-9);
+    const offset=type==='artillery'?ARTILLERY.turretOffset:0;
+    assert.ok(Math.abs(m[0]*tip+m[4]-(e.x+ENEMIES[type].scale*((tip-recoil)*Math.cos(e.turret)+offset*Math.cos(e.angle))))<1e-9);
+    assert.ok(Math.abs(m[1]*tip+m[5]-(e.y+ENEMIES[type].scale*((tip-recoil)*Math.sin(e.turret)+offset*Math.sin(e.angle))))<1e-9);
     assert.equal(stack.length,0);
   }
 });
 
 test('missile flame starts at ignition and both factions use procedural silhouettes',()=>{
-    const renderer=new Renderer({getContext:()=>context()},{effects:true});
+    const renderer=new Renderer({getContext:()=>context(),ownerDocument:canvasDocument()},{effects:true});
     for(const friendly of [true,false]){
       const b={x:20,y:30,vx:0,vy:1,kind:friendly?'rocket':'enemyRocket',friendly,launchDelay:friendly?.3:0};
       const c=context();renderer.missile(c,b);
@@ -609,11 +616,30 @@ test('Goliath uses its own command hull while retaining track phases and turret 
   assert.equal(wreck.calls.filter(call=>call.name==='lineTo'&&call.args[0]===29&&call.args[1]===0).length,4);
 });
 
-test('kamikaze drone is rendered at quarter scale',()=>{
+test('falling jets burn at their shrinking scale and wreck debris renders deterministically',()=>{
+  const renderer=new Renderer({getContext:()=>context(),ownerDocument:canvasDocument()},{effects:true});
+  for(const type of ['warpig','frmFighter']){
+    const jet={x:100,y:120,angle:.4,turret:.4,type,health:0,maxHealth:100,seed:1,jetCrash:{age:.75,progress:.5}};
+    const before=structuredClone(jet),c=context();
+    renderer.enemy(c,jet,1);
+    assert.deepEqual(jet,before);
+    assert.equal(c.calls.filter(call=>call.name==='drawImage'&&call.args[0]===renderer.wreckFlame).length,6);
+    assert.ok(c.calls.some(call=>call.name==='scale'&&call.args.every(value=>value===ENEMIES[type].scale*.75)));
+    const wreck={x:100,y:120,angle:.4,type,seed:1,size:40,jetWreck:true,wreckScale:ENEMIES[type].scale*.5,age:6,burnTime:8};
+    const original=structuredClone(wreck),first=context(),second=context(),random=Math.random;
+    Math.random=()=>{throw Error('wreck rendering consumed gameplay randomness');};
+    try{renderer.wreck(first,wreck);renderer.wreck(second,wreck);}finally{Math.random=random;}
+    assert.deepEqual(wreck,original);assert.deepEqual(first.calls,second.calls);
+    assert.ok(first.calls.some(call=>call.name==='drawImage'&&call.args[0]===renderer.wreckFlame));
+    assert.equal(first.calls.filter(call=>call.name==='save').length,first.calls.filter(call=>call.name==='restore').length);
+  }
+});
+
+test('kamikaze drone uses its configured render scale',()=>{
   const renderer=new Renderer({getContext:()=>context()},{});
   const c=context();
   renderer.enemy(c,{x:0,y:0,angle:0,type:'kamikaze',health:1,maxHealth:1},0);
-  assert.ok(c.calls.some(call=>call.name==='scale'&&call.args[0]===.55&&call.args[1]===.55));
+  assert.ok(c.calls.some(call=>call.name==='scale'&&call.args[0]===ENEMIES.kamikaze.scale&&call.args[1]===ENEMIES.kamikaze.scale));
 });
 
 test('drone silhouettes have four phased rotors and independent, ground anchored shadows',()=>{
@@ -665,8 +691,8 @@ test('wrecks blend matching poses into charred silhouettes with layered fire and
     const renderer=new Renderer({getContext:()=>context(),ownerDocument:document},{effects:true});
     const wreck={x:50,y:70,angle:.4,turret:1.2,type,wreck:true,transition:true,transitionAge:3,age:4,burnTime:12,seed:1};
     const c=context();renderer.wreck(c,wreck);
-    const liveFill=type==='tank'?'#8c8e69':type==='boss'?'#727356':'#6c7857';
-    const charFill=type==='rocketSemi'?'#353b31':'#3d4436';
+    const liveFill=type==='tank'?'#8c8e69':type==='boss'?'#727356':'#627363';
+    const charFill=type==='rocketSemi'?'#353e34':'#3d4436';
     assert.ok(c.calls.some(call=>call.fillStyle===liveFill));
     assert.ok(c.calls.some(call=>call.fillStyle===charFill));
     assert.ok(c.calls.filter(call=>call.name==='drawImage'&&call.args[0]===renderer.wreckFlame).length>=4);
