@@ -301,7 +301,7 @@ export const ENEMY_DATA = {
     "turretRate": 1.2,
     "deathExplosion": 155
   },
-  "a10": {
+  "warpig": {
     "health": 14,
     "healthPerWave": 0,
     "speed": 760,
@@ -344,7 +344,7 @@ export const ENEMY_DATA = {
     "turretRate": 0,
     "deathExplosion": 85
   },
-  "f16": {
+  "frmFighter": {
     "health": 9,
     "healthPerWave": 0,
     "speed": 920,

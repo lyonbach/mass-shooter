@@ -1,8 +1,6 @@
 import { LoopingSound } from '../core/effect.js';
 
 export class JetEngine extends LoopingSound {
-    static key = 'jet';
-
     render({ voice, at, gain }) {
         const ctx = this.engine.ctx;
         const noise = ctx.createBufferSource(), body = ctx.createBiquadFilter(), bodyGain = ctx.createGain();
@@ -44,4 +42,12 @@ export class JetEngine extends LoopingSound {
         this.rumble.frequency.setTargetAtTime(this.baseRumble * pitch, at, .08);
         this.turbine.frequency.setTargetAtTime(this.baseTurbine * pitch, at, .08);
     }
+}
+
+export class WarpigEngine extends JetEngine {
+    static key = 'warpigEngine';
+}
+
+export class FrmFighterEngine extends JetEngine {
+    static key = 'frmFighterEngine';
 }

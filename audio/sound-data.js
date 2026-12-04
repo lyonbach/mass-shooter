@@ -1,6 +1,6 @@
 // Generated from sounds.csv by scripts/build-sounds.mjs. Do not edit.
 export const SOUND_DATA = {
-  "jet": {
+  "warpigEngine": {
     "spatial": true,
     "maxVoices": 1,
     "bodyCutoff": {
@@ -45,6 +45,55 @@ export const SOUND_DATA = {
     },
     "turbineGain": {
       "value": 0.06,
+      "spread": 0.05,
+      "unit": "gain"
+    }
+  },
+  "frmFighterEngine": {
+    "spatial": true,
+    "maxVoices": 1,
+    "bodyCutoff": {
+      "value": 220,
+      "spread": 0.06,
+      "unit": "hertz"
+    },
+    "bodyGain": {
+      "value": 1.8,
+      "spread": 0.06,
+      "unit": "gain"
+    },
+    "airHz": {
+      "value": 2100,
+      "spread": 0.06,
+      "unit": "hertz"
+    },
+    "airQ": {
+      "value": 2.4,
+      "spread": 0,
+      "unit": "ratio"
+    },
+    "airGain": {
+      "value": 0.5,
+      "spread": 0.05,
+      "unit": "gain"
+    },
+    "rumbleHz": {
+      "value": 105,
+      "spread": 0.04,
+      "unit": "hertz"
+    },
+    "rumbleGain": {
+      "value": 0.08,
+      "spread": 0.05,
+      "unit": "gain"
+    },
+    "turbineHz": {
+      "value": 700,
+      "spread": 0.04,
+      "unit": "hertz"
+    },
+    "turbineGain": {
+      "value": 0.08,
       "spread": 0.05,
       "unit": "gain"
     }

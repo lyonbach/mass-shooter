@@ -73,7 +73,8 @@ class Credentials(BaseModel):
 
 Count = Annotated[int, Field(strict=True, ge=0, le=1_000_000_000)]
 Amount = Annotated[float, Field(ge=0, le=1_000_000_000, allow_inf_nan=False)]
-Enemy = Literal["tank", "drone", "artillery", "kamikaze", "aa", "rocketSemi", "a10", "f16", "boss", "commander"]
+Enemy = Literal["tank", "drone", "artillery", "kamikaze", "aa", "rocketSemi", "warpig", "frmFighter", "boss", "commander", "a10", "f16"]
+LEGACY_JET_TYPES = {"a10": "warpig", "f16": "frmFighter"}
 
 
 class Run(BaseModel):
@@ -107,6 +108,13 @@ class Run(BaseModel):
 
     @model_validator(mode="after")
     def consistent(self):
+        kills = {}
+        for enemy, count in self.kills.items():
+            enemy = LEGACY_JET_TYPES.get(enemy, enemy)
+            kills[enemy] = kills.get(enemy, 0) + count
+        if any(count > 1_000_000_000 for count in kills.values()):
+            raise ValueError("Kills by enemy type cannot exceed 1000000000")
+        self.kills = kills
         if self.deaths and not self.finished:
             raise ValueError("A death must end the run")
         if self.cannonHits > self.cannonShots:

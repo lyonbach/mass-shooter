@@ -1,11 +1,11 @@
 import { validBadgeAwards } from './badges.js';
-import { JETS } from '../core.js';
+import { JETS, LEGACY_JET_TYPES } from '../core.js';
 
 const STATISTICS_KEY = 'blackout.statistics';
 const STATISTICS_SESSION_KEY = 'blackout.session';
 const STATISTICS_METRICS = ['flightTime', 'barrelsDestroyed', 'cratesDestroyed', 'powerupsCollected', 'cannonShots', 'cannonHits', 'rocketsFired', 'missilesAvoided', 'damageTaken', 'completedWaves', 'damageFreeWaves', 'lowHealthWaves', 'cannonOnlyWaves', 'rocketOnlyWaves'];
 const STATISTICS_MAXIMA = ['score', 'highestWave', 'bestCannonStreak', 'bestRocketStreak', 'mostKillsWithOneShot'];
-const STATISTICS_ENEMIES = ['tank', 'drone', 'artillery', 'kamikaze', 'aa', 'rocketSemi', 'a10', 'f16', 'boss', 'commander'];
+const STATISTICS_ENEMIES = ['tank', 'drone', 'artillery', 'kamikaze', 'aa', 'rocketSemi', 'warpig', 'frmFighter', 'boss', 'commander'];
 
 class StatisticsApiError extends Error {
     constructor(status) {
@@ -30,6 +30,21 @@ function validStatisticsRun(run) {
         && run.mostKillsWithOneShot <= Object.values(run.kills).reduce((sum, value) => sum + value, 0);
 }
 
+function normalizeStatisticsRun(run) {
+    if (!run?.kills || typeof run.kills !== 'object' || Array.isArray(run.kills)) return run;
+    if (!Object.keys(LEGACY_JET_TYPES).some(type => Object.hasOwn(run.kills, type))) return run;
+    if (!Object.values(run.kills).every(value => Number.isSafeInteger(value) && value >= 0)) return run;
+    const kills = { ...run.kills };
+    for (const [legacyType, type] of Object.entries(LEGACY_JET_TYPES)) {
+        if (!Object.hasOwn(kills, legacyType)) continue;
+        const total = (kills[type] ?? 0) + kills[legacyType];
+        if (!Number.isSafeInteger(total)) return run;
+        kills[type] = total;
+        delete kills[legacyType];
+    }
+    return { ...run, kills };
+}
+
 export function createStatistics(runtime) {
     const { $, g, read, write, t, settings } = runtime;
     const localMock = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
@@ -50,6 +65,17 @@ export function createStatistics(runtime) {
         }
         profiles.version = 3;
     }
+    let renamedJets = false;
+    if (profiles?.profiles && typeof profiles.profiles === 'object') {
+        for (const savedProfile of Object.values(profiles.profiles)) {
+            if (!Array.isArray(savedProfile?.runs)) continue;
+            savedProfile.runs = savedProfile.runs.map(run => {
+                const normalized = normalizeStatisticsRun(run);
+                if (normalized !== run) renamedJets = true;
+                return normalized;
+            });
+        }
+    }
     if (!profiles || profiles.version !== 3 || !profiles.profiles || typeof profiles.profiles !== 'object' || Array.isArray(profiles.profiles)
         || !Object.values(profiles.profiles).every(profile => profile && Array.isArray(profile.runs) && profile.runs.every(validStatisticsRun))) {
         console.warn('Invalid saved statistics');
@@ -69,6 +95,7 @@ export function createStatistics(runtime) {
             runtime.announce(t('statistics.title'), t('statistics.storage'), '', 5);
         }
     }
+    if (migrate || renamedJets) persist();
     function totals() {
         const result = { runs: 0, deaths: 0, kills: 0, lowestHealthPercent: 100 };
         for (const key of [...STATISTICS_METRICS, ...STATISTICS_MAXIMA]) result[key] = 0;
@@ -161,6 +188,7 @@ export function createStatistics(runtime) {
                 run.syncedSequence = snapshot.sequence; persist();
             }
             const data = await request('/statistics');
+            if (Array.isArray(data.runs)) data.runs = data.runs.map(normalizeStatisticsRun);
             if (!Array.isArray(data.runs) || !data.runs.every(validStatisticsRun) || !validBadgeAwards(data.badges)) throw new Error('Invalid statistics response');
             if (account !== syncAccount) throw new Error('Account changed during synchronization');
             const runs = currentProfile.runs;

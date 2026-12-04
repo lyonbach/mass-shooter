@@ -249,7 +249,7 @@ export function createVehicle(type,specialBoss=false){
     case 'rocketSemi':return new RocketVehicle(stats);
     case 'drone':return new DroneVehicle(stats);
     case 'kamikaze':return new DroneVehicle(stats,{dart:true});
-    case 'a10':case 'f16':return new JetVehicle(stats);
+    case 'warpig':case 'frmFighter':return new JetVehicle(stats);
     default:throw new RangeError(`Unknown vehicle type: ${type}`);
   }
 }

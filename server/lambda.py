@@ -34,8 +34,9 @@ STATISTICS_COUNTS = {
 }
 STATISTICS_AMOUNTS = {"flightTime", "damageTaken", "lowestHealthPercent"}
 STATISTICS_ENEMIES = {
-    "tank", "drone", "artillery", "kamikaze", "aa", "rocketSemi", "a10", "f16", "boss", "commander",
+    "tank", "drone", "artillery", "kamikaze", "aa", "rocketSemi", "warpig", "frmFighter", "boss", "commander",
 }
+LEGACY_JET_TYPES = {"a10": "warpig", "f16": "frmFighter"}
 
 BADGE_RULES = [
     {"id": "barrel_buster", "metric": "barrelsDestroyed", "threshold": 10},
@@ -317,10 +318,19 @@ def get_current_account(event):
     })
 
 
+def _canonical_kills(kills):
+    result = {}
+    for enemy, count in kills.items():
+        enemy = LEGACY_JET_TYPES.get(enemy, enemy)
+        result[enemy] = result.get(enemy, 0) + count
+    return result
+
+
 def _read_run_snapshot(snapshot):
     data = json.loads(snapshot)
     data.setdefault("cannonHits", 0)
     data.setdefault("mostKillsWithOneShot", 0)
+    data["kills"] = _canonical_kills(data["kills"])
     return data
 
 
@@ -436,9 +446,12 @@ def put_statistics(event, run_id):
         return _response(422, {"error": "Invalid death count or unfinished fatal run"})
     kills = data["kills"]
     if not isinstance(kills, dict) or any(
-        key not in STATISTICS_ENEMIES or type(value) is not int or not 0 <= value <= 1_000_000_000
+        key not in STATISTICS_ENEMIES | LEGACY_JET_TYPES.keys() or type(value) is not int or not 0 <= value <= 1_000_000_000
         for key, value in kills.items()
     ):
+        return _response(422, {"error": "Invalid kills by enemy type"})
+    kills = data["kills"] = _canonical_kills(kills)
+    if any(value > 1_000_000_000 for value in kills.values()):
         return _response(422, {"error": "Invalid kills by enemy type"})
     if data["cannonHits"] > data["cannonShots"]:
         return _response(422, {"error": "cannonHits exceeds cannonShots"})

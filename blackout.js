@@ -3,8 +3,8 @@
 'use strict';
 // version-data.js
 // Generated from package.json and Git by scripts/build.mjs. Do not edit.
-const GAME_VERSION = "0.5.5";
-const GAME_REVISION = "24c5b66";
+const GAME_VERSION = "0.5.6";
+const GAME_REVISION = "e0791eb";
 
 // enemy-data.js
 // Generated from enemies.csv by scripts/build.mjs. Do not edit.
@@ -310,7 +310,7 @@ const ENEMY_DATA = {
     "turretRate": 1.2,
     "deathExplosion": 155
   },
-  "a10": {
+  "warpig": {
     "health": 14,
     "healthPerWave": 0,
     "speed": 760,
@@ -353,7 +353,7 @@ const ENEMY_DATA = {
     "turretRate": 0,
     "deathExplosion": 85
   },
-  "f16": {
+  "frmFighter": {
     "health": 9,
     "healthPerWave": 0,
     "speed": 920,
@@ -2036,9 +2036,10 @@ const DIFFICULTY_SCORE_MULTIPLIERS = { easy: .75, normal: 1, hard: 1.5 };
 const ARTILLERY = {deploymentTime:2,volleyCount:9,repositionMargin:90,turretOffset:-8,barrelTip:56};
 const COMMANDER = {wave:15,healthMultiplier:5,speed:18,radius:112,scale:1.8,shellCount:12,shellInterval:.3,shellBarrelTip:15+49*1.3,shellSpeedMultiplier:1.8,shellDamageMultiplier:2,reloadTime:1,cannonCount:30,cannonOffset:5,advanceTime:3,turnMultiplier:.125,spotlightFlickerTime:1.2,exhaustForward:-66,exhaustOffset:24,trackOffset:72,trackLength:96,trackWidth:24};
 const ROCKET_IGNITION_DELAY = .3;
+const LEGACY_JET_TYPES = { a10: 'warpig', f16: 'frmFighter' };
 const JETS = {
-  a10: { name: 'HM-AJ Warpig', stages: ['acquire', 'cannon', 'missiles'], attackRange: 1200, missileRange: 750, missileLife: 4.5, missileCount: 1, missileDamage: 18, missileInterval: .18, spinUp: .6, maxActive: 2 },
-  f16: { name: 'FRM Fighter', stages: ['acquire', 'missiles', 'distract'], attackRange: 1600, missileRange: 825, missileLife: 4.5, missileCount: 2, missileDamage: 20, missileInterval: .16, rocketBursts: 2, maxActive: 1 }
+  warpig: { name: 'HM-AJ Warpig', stages: ['acquire', 'cannon', 'missiles'], attackRange: 1200, missileRange: 750, missileLife: 4.5, missileCount: 1, missileDamage: 18, missileInterval: .18, spinUp: .6, maxActive: 2 },
+  frmFighter: { name: 'FRM Fighter', stages: ['acquire', 'missiles', 'distract'], attackRange: 1600, missileRange: 825, missileLife: 4.5, missileCount: 2, missileDamage: 20, missileInterval: .16, rocketBursts: 2, maxActive: 1 }
 };
 function jetPassStage(enemy, pass = enemy.jetPass ?? 1) {
   return enemy.jetScout ? 'acquire' : JETS[enemy.type].stages[(pass - 1) % JETS[enemy.type].stages.length];
@@ -2100,7 +2101,7 @@ function wavePlan(wave, difficulty = 'normal', reinforcements = null) {
   return plan;
 }
 function enemyType(wave, index) {
-  for (const type of ['f16','a10','rocketSemi','aa','kamikaze','artillery','drone']) {
+  for (const type of ['frmFighter','warpig','rocketSemi','aa','kamikaze','artillery','drone']) {
     const stats=ENEMIES[type];
     if (stats.spawnModulo && wave >= stats.spawnWave && index % stats.spawnModulo === stats.spawnRemainder) return type;
   }
@@ -3389,7 +3390,7 @@ function drawMissionBridgeDetails(c, geometry) {
 // audio/sound-data.js
 // Generated from sounds.csv by scripts/build-sounds.mjs. Do not edit.
 const SOUND_DATA = {
-  "jet": {
+  "warpigEngine": {
     "spatial": true,
     "maxVoices": 1,
     "bodyCutoff": {
@@ -3434,6 +3435,55 @@ const SOUND_DATA = {
     },
     "turbineGain": {
       "value": 0.06,
+      "spread": 0.05,
+      "unit": "gain"
+    }
+  },
+  "frmFighterEngine": {
+    "spatial": true,
+    "maxVoices": 1,
+    "bodyCutoff": {
+      "value": 220,
+      "spread": 0.06,
+      "unit": "hertz"
+    },
+    "bodyGain": {
+      "value": 1.8,
+      "spread": 0.06,
+      "unit": "gain"
+    },
+    "airHz": {
+      "value": 2100,
+      "spread": 0.06,
+      "unit": "hertz"
+    },
+    "airQ": {
+      "value": 2.4,
+      "spread": 0,
+      "unit": "ratio"
+    },
+    "airGain": {
+      "value": 0.5,
+      "spread": 0.05,
+      "unit": "gain"
+    },
+    "rumbleHz": {
+      "value": 105,
+      "spread": 0.04,
+      "unit": "hertz"
+    },
+    "rumbleGain": {
+      "value": 0.08,
+      "spread": 0.05,
+      "unit": "gain"
+    },
+    "turbineHz": {
+      "value": 700,
+      "spread": 0.04,
+      "unit": "hertz"
+    },
+    "turbineGain": {
+      "value": 0.08,
       "spread": 0.05,
       "unit": "gain"
     }
@@ -4675,8 +4725,6 @@ class Minigun extends LoopingSound {
 // audio/effects/jet-engine.js
 
 class JetEngine extends LoopingSound {
-    static key = 'jet';
-
     render({ voice, at, gain }) {
         const ctx = this.engine.ctx;
         const noise = ctx.createBufferSource(), body = ctx.createBiquadFilter(), bodyGain = ctx.createGain();
@@ -4718,6 +4766,14 @@ class JetEngine extends LoopingSound {
         this.rumble.frequency.setTargetAtTime(this.baseRumble * pitch, at, .08);
         this.turbine.frequency.setTargetAtTime(this.baseTurbine * pitch, at, .08);
     }
+}
+
+class WarpigEngine extends JetEngine {
+    static key = 'warpigEngine';
+}
+
+class FrmFighterEngine extends JetEngine {
+    static key = 'frmFighterEngine';
 }
 
 // audio/music/index.js
@@ -4885,7 +4941,7 @@ class MusicPlayer {
 
 
 const EFFECT_CLASSES = [GunShot, EnemyShot, AAShot, Hit, Explosion, Rocket, Missile, Flare, Dash,
-    Damage, LowHealthAlarm, MissileWarning, Arpeggio, WaveFanfare, UpgradeChime, Alert, UiBlip, Rotor, Minigun, JetEngine];
+    Damage, LowHealthAlarm, MissileWarning, Arpeggio, WaveFanfare, UpgradeChime, Alert, UiBlip, Rotor, Minigun, WarpigEngine, FrmFighterEngine];
 
 function createAudioEngine({ data = SOUND_DATA, random = Math.random } = {}) {
     const engine = new AudioEngine({ random });
@@ -4958,7 +5014,9 @@ class SoundEngine {
         for (const enemy of audible) {
             let sounds = this.enemyAircraft.get(enemy);
             if (!sounds) {
-                sounds = { jet: new JetEngine(this.engine), minigun: enemy.type === 'a10' && !enemy.jetScout ? new Minigun(this.engine) : null };
+                const Engine = enemy.type === 'warpig' ? WarpigEngine : FrmFighterEngine;
+                const recipe = this.engine.effect(Engine.key);
+                sounds = { jet: new Engine(this.engine, { spatial: recipe.spatial, maxVoices: recipe.maxVoices, ...recipe.params }), minigun: enemy.type === 'warpig' && !enemy.jetScout ? new Minigun(this.engine) : null };
                 this.enemyAircraft.set(enemy, sounds);
             }
             const dx = enemy.x - listener.x, dy = enemy.y - listener.y, distance = Math.hypot(dx, dy);
@@ -4966,7 +5024,7 @@ class SoundEngine {
             // Radial speed changes sign at the pass, dropping the turbine pitch as it recedes.
             const radial = ((enemy.vx - listener.vx) * dx + (enemy.vy - listener.vy) * dy) / Math.max(1, distance);
             const doppler = Math.max(.7, Math.min(1.35, 5000 / (5000 + radial)));
-            const attacker = enemy.type === 'a10', gain = Math.pow(1 - distance / range, 1.3);
+            const attacker = enemy.type === 'warpig', gain = Math.pow(1 - distance / range, 1.3);
             sounds.jet.update({ pan, gain: gain * (attacker ? .85 : 1.15), pitch: doppler * (attacker ? .82 : 1.12) });
             const gunGain = Math.max(0, 1 - distance / width) * .65;
             sounds.minigun?.update({ spin: gunGain > 0 ? enemy.jetSpin : 0, firing: enemy.jetFiring, pan, gain: gunGain });
@@ -6652,7 +6710,7 @@ class Renderer {
     c.restore();
   }
   jet(c, e, char, time, reduced) {
-    const attacker = e.type === 'a10', armor = char ? '#38403d' : attacker ? '#7d8b72' : '#899da7';
+    const attacker = e.type === 'warpig', armor = char ? '#38403d' : attacker ? '#7d8b72' : '#899da7';
     const light = char ? '#535b50' : attacker ? '#b1b59a' : '#c1d0d0', dark = char ? '#252e2b' : attacker ? '#4a5b48' : '#455b66';
     for (const side of [-1, 1]) {
       const points = attacker ? [[9, 8], [5, 51], [-8, 53], [-14, 9]]
@@ -7215,7 +7273,7 @@ function createVehicle(type,specialBoss=false){
     case 'rocketSemi':return new RocketVehicle(stats);
     case 'drone':return new DroneVehicle(stats);
     case 'kamikaze':return new DroneVehicle(stats,{dart:true});
-    case 'a10':case 'f16':return new JetVehicle(stats);
+    case 'warpig':case 'frmFighter':return new JetVehicle(stats);
     default:throw new RangeError(`Unknown vehicle type: ${type}`);
   }
 }
@@ -7392,7 +7450,7 @@ class JetGun extends Gun {
     e.turret=e.angle;e.cooldown=0;e.charge=0;e.jetFiring=false;
     e.jetGunClock=Math.max(-dt,e.jetGunClock-dt);
     e.jetMissileClock=Math.max(0,e.jetMissileClock-dt);
-    if(e.type==='a10')e.jetSpin=clamp(e.jetSpin+(e.jetPhase==='attack'&&jetPassStage(e)==='cannon'?dt/JETS.a10.spinUp:-dt/.4),0,1);
+    if(e.type==='warpig')e.jetSpin=clamp(e.jetSpin+(e.jetPhase==='attack'&&jetPassStage(e)==='cannon'?dt/JETS.warpig.spinUp:-dt/.4),0,1);
   }
 
   launchMissile(e,runtime,audio){
@@ -7424,7 +7482,7 @@ class JetGun extends Gun {
       }
       return;
     }
-    if(e.type==='f16'){
+    if(e.type==='frmFighter'){
       const count=this.stats.shotCount*config.rocketBursts;
       while(e.jetShots<count&&e.jetGunClock<=0){
         const side=e.jetShots%2?1:-1,point=this.position(e,7,e.angle,side*23);
@@ -7461,7 +7519,7 @@ function createGun(type,specialBoss=false){
     case 'rocketSemi':return new RocketGun(stats);
     case 'drone':return new DroneGun(stats);
     case 'kamikaze':return null;
-    case 'a10':case 'f16':return new JetGun(stats);
+    case 'warpig':case 'frmFighter':return new JetGun(stats);
     default:throw new RangeError(`Unknown gun type: ${type}`);
   }
 }
@@ -7470,7 +7528,7 @@ function createGun(type,specialBoss=false){
 
 const MISSION_BLUEPRINT_VERSION = 3;
 const MISSION_GRID = { columns: 64, rows: 64, tileSize: 400 };
-const MISSION_ENEMY_TYPES = ['tank', 'drone', 'artillery', 'kamikaze', 'aa', 'rocketSemi', 'a10', 'f16'];
+const MISSION_ENEMY_TYPES = ['tank', 'drone', 'artillery', 'kamikaze', 'aa', 'rocketSemi', 'warpig', 'frmFighter'];
 const MISSION_MAX_DEFENDERS = 2000;
 const MISSION_EDITOR_DRAFT_KEY = 'blackout.editor.draft';
 const MISSION_EDITOR_PLAY_KEY = 'blackout.editor.play';
@@ -7518,11 +7576,18 @@ function validateMissionBlueprint(value) {
   if (value.enemyCounts !== undefined && value.enemyCounts !== null) {
     if (value.version !== MISSION_BLUEPRINT_VERSION) throw new MissionBlueprintError('Per-type enemy counts require a version 3 blueprint.');
     if (typeof value.enemyCounts !== 'object' || Array.isArray(value.enemyCounts) ||
-      Object.keys(value.enemyCounts).some(type => !MISSION_ENEMY_TYPES.includes(type)))
+      Object.keys(value.enemyCounts).some(type => !MISSION_ENEMY_TYPES.includes(type) && !Object.hasOwn(LEGACY_JET_TYPES, type)))
       throw new MissionBlueprintError(`Enemy counts may include only: ${MISSION_ENEMY_TYPES.join(', ')}.`);
     if (value.defenders !== null) throw new MissionBlueprintError('Use either per-type enemy counts or an automatic defender total, not both.');
+    const counts = { ...value.enemyCounts };
+    for (const [legacyType, type] of Object.entries(LEGACY_JET_TYPES)) {
+      if (!Object.hasOwn(counts, legacyType)) continue;
+      if (Object.hasOwn(counts, type)) throw new MissionBlueprintError(`Use only ${type}, not both ${type} and ${legacyType}.`);
+      counts[type] = counts[legacyType];
+      delete counts[legacyType];
+    }
     enemyCounts = Object.fromEntries(MISSION_ENEMY_TYPES.map(type => {
-      const count = Object.hasOwn(value.enemyCounts, type) ? value.enemyCounts[type] : ['a10', 'f16'].includes(type) ? 0 : undefined;
+      const count = Object.hasOwn(counts, type) ? counts[type] : ['warpig', 'frmFighter'].includes(type) ? 0 : undefined;
       return [type, missionInteger(count, 0, MISSION_MAX_DEFENDERS, `${type} count`)];
     }));
     missionInteger(Object.values(enemyCounts).reduce((total, count) => total + count, 0), 0, MISSION_MAX_DEFENDERS, 'Total defender count');
@@ -8042,12 +8107,12 @@ function createEntities(runtime) {
     const interval = !settings.effects || reduced ? .14 : healthy ? .05 : black ? .025 : .045;
     const limit = settings.effects ? 650 : 180, cos = Math.cos(e.angle), sin = Math.sin(e.angle);
     const descent = e.jetCrash?.progress ?? 0, scale = e.movingVehicle.scale * (1 - descent * .5);
-    const forward = (e.type === 'a10' ? -44 : -43) * scale, bank = reduced || e.jetCrash ? 0 : e.visualBank || 0;
+    const forward = (e.type === 'warpig' ? -44 : -43) * scale, bank = reduced || e.jetCrash ? 0 : e.visualBank || 0;
     e.jetSmokeTimer = (e.jetSmokeTimer ?? 0) - dt;
     while (e.jetSmokeTimer <= 0) {
       const fraction = dt > 0 ? Math.max(0, Math.min(1, 1 + e.jetSmokeTimer / dt)) : 1;
       e.jetSmokeTimer += interval;
-      for (const side of e.type === 'a10' ? [-13, 13] : [0]) {
+      for (const side of e.type === 'warpig' ? [-13, 13] : [0]) {
         if (g.particles.length >= limit) break;
         const n = e.jetSmokeCount = (e.jetSmokeCount || 0) + 1, life = healthy ? .65 : black ? 2.4 : 1.6;
         const lateral = side * scale * (1 - Math.abs(bank) * .5);
@@ -8074,8 +8139,8 @@ function createEntities(runtime) {
     const interval = !settings.effects || reduced ? .06 : .012, limit = settings.effects ? 650 : 180;
     const strength = Math.min(1, turn / .8), life = .65 + strength * .4;
     const scale = e.movingVehicle.scale, bank = reduced ? 0 : e.visualBank || 0;
-    const forward = (e.type === 'a10' ? -2 : -24) * scale;
-    const span = (e.type === 'a10' ? 51 : 38) * scale * (1 - Math.abs(bank) * .5);
+    const forward = (e.type === 'warpig' ? -2 : -24) * scale;
+    const span = (e.type === 'warpig' ? 51 : 38) * scale * (1 - Math.abs(bank) * .5);
     const ox = e.previousX ?? e.x, oy = e.previousY ?? e.y;
     e.jetVaporTimer = (e.jetVaporTimer ?? 0) - dt;
     while (e.jetVaporTimer <= 0) {
@@ -8740,7 +8805,7 @@ function createCombat(runtime) {
     return true;
   }
   function updateJetFlares(e, dt) {
-    if (e.type !== 'f16' || e.jetScout) return;
+    if (e.type !== 'frmFighter' || e.jetScout) return;
     e.jetFlareCooldown = Math.max(0, (e.jetFlareCooldown || 0) - dt);
     e.jetFlareTimer = Math.max(0, (e.jetFlareTimer || 0) - dt);
     const incoming = g.bullets.filter(b => b.friendly && b.kind === 'rocket' && !b.unguided && !b.decoyed
@@ -9618,7 +9683,7 @@ const STATISTICS_KEY = 'blackout.statistics';
 const STATISTICS_SESSION_KEY = 'blackout.session';
 const STATISTICS_METRICS = ['flightTime', 'barrelsDestroyed', 'cratesDestroyed', 'powerupsCollected', 'cannonShots', 'cannonHits', 'rocketsFired', 'missilesAvoided', 'damageTaken', 'completedWaves', 'damageFreeWaves', 'lowHealthWaves', 'cannonOnlyWaves', 'rocketOnlyWaves'];
 const STATISTICS_MAXIMA = ['score', 'highestWave', 'bestCannonStreak', 'bestRocketStreak', 'mostKillsWithOneShot'];
-const STATISTICS_ENEMIES = ['tank', 'drone', 'artillery', 'kamikaze', 'aa', 'rocketSemi', 'a10', 'f16', 'boss', 'commander'];
+const STATISTICS_ENEMIES = ['tank', 'drone', 'artillery', 'kamikaze', 'aa', 'rocketSemi', 'warpig', 'frmFighter', 'boss', 'commander'];
 
 class StatisticsApiError extends Error {
     constructor(status) {
@@ -9643,6 +9708,21 @@ function validStatisticsRun(run) {
         && run.mostKillsWithOneShot <= Object.values(run.kills).reduce((sum, value) => sum + value, 0);
 }
 
+function normalizeStatisticsRun(run) {
+    if (!run?.kills || typeof run.kills !== 'object' || Array.isArray(run.kills)) return run;
+    if (!Object.keys(LEGACY_JET_TYPES).some(type => Object.hasOwn(run.kills, type))) return run;
+    if (!Object.values(run.kills).every(value => Number.isSafeInteger(value) && value >= 0)) return run;
+    const kills = { ...run.kills };
+    for (const [legacyType, type] of Object.entries(LEGACY_JET_TYPES)) {
+        if (!Object.hasOwn(kills, legacyType)) continue;
+        const total = (kills[type] ?? 0) + kills[legacyType];
+        if (!Number.isSafeInteger(total)) return run;
+        kills[type] = total;
+        delete kills[legacyType];
+    }
+    return { ...run, kills };
+}
+
 function createStatistics(runtime) {
     const { $, g, read, write, t, settings } = runtime;
     const localMock = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
@@ -9663,6 +9743,17 @@ function createStatistics(runtime) {
         }
         profiles.version = 3;
     }
+    let renamedJets = false;
+    if (profiles?.profiles && typeof profiles.profiles === 'object') {
+        for (const savedProfile of Object.values(profiles.profiles)) {
+            if (!Array.isArray(savedProfile?.runs)) continue;
+            savedProfile.runs = savedProfile.runs.map(run => {
+                const normalized = normalizeStatisticsRun(run);
+                if (normalized !== run) renamedJets = true;
+                return normalized;
+            });
+        }
+    }
     if (!profiles || profiles.version !== 3 || !profiles.profiles || typeof profiles.profiles !== 'object' || Array.isArray(profiles.profiles)
         || !Object.values(profiles.profiles).every(profile => profile && Array.isArray(profile.runs) && profile.runs.every(validStatisticsRun))) {
         console.warn('Invalid saved statistics');
@@ -9682,6 +9773,7 @@ function createStatistics(runtime) {
             runtime.announce(t('statistics.title'), t('statistics.storage'), '', 5);
         }
     }
+    if (migrate || renamedJets) persist();
     function totals() {
         const result = { runs: 0, deaths: 0, kills: 0, lowestHealthPercent: 100 };
         for (const key of [...STATISTICS_METRICS, ...STATISTICS_MAXIMA]) result[key] = 0;
@@ -9774,6 +9866,7 @@ function createStatistics(runtime) {
                 run.syncedSequence = snapshot.sequence; persist();
             }
             const data = await request('/statistics');
+            if (Array.isArray(data.runs)) data.runs = data.runs.map(normalizeStatisticsRun);
             if (!Array.isArray(data.runs) || !data.runs.every(validStatisticsRun) || !validBadgeAwards(data.badges)) throw new Error('Invalid statistics response');
             if (account !== syncAccount) throw new Error('Account changed during synchronization');
             const runs = currentProfile.runs;

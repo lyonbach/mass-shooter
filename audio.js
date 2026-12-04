@@ -1,4 +1,4 @@
-import { createAudioEngine, Minigun, JetEngine } from './audio/index.js';
+import { createAudioEngine, Minigun, WarpigEngine, FrmFighterEngine } from './audio/index.js';
 import { MusicPlayer } from './audio/music/player.js';
 
 // Compatibility facade: the game can keep sound.play(name, pan, gain).
@@ -64,7 +64,9 @@ export class SoundEngine {
         for (const enemy of audible) {
             let sounds = this.enemyAircraft.get(enemy);
             if (!sounds) {
-                sounds = { jet: new JetEngine(this.engine), minigun: enemy.type === 'a10' && !enemy.jetScout ? new Minigun(this.engine) : null };
+                const Engine = enemy.type === 'warpig' ? WarpigEngine : FrmFighterEngine;
+                const recipe = this.engine.effect(Engine.key);
+                sounds = { jet: new Engine(this.engine, { spatial: recipe.spatial, maxVoices: recipe.maxVoices, ...recipe.params }), minigun: enemy.type === 'warpig' && !enemy.jetScout ? new Minigun(this.engine) : null };
                 this.enemyAircraft.set(enemy, sounds);
             }
             const dx = enemy.x - listener.x, dy = enemy.y - listener.y, distance = Math.hypot(dx, dy);
@@ -72,7 +74,7 @@ export class SoundEngine {
             // Radial speed changes sign at the pass, dropping the turbine pitch as it recedes.
             const radial = ((enemy.vx - listener.vx) * dx + (enemy.vy - listener.vy) * dy) / Math.max(1, distance);
             const doppler = Math.max(.7, Math.min(1.35, 5000 / (5000 + radial)));
-            const attacker = enemy.type === 'a10', gain = Math.pow(1 - distance / range, 1.3);
+            const attacker = enemy.type === 'warpig', gain = Math.pow(1 - distance / range, 1.3);
             sounds.jet.update({ pan, gain: gain * (attacker ? .85 : 1.15), pitch: doppler * (attacker ? .82 : 1.12) });
             const gunGain = Math.max(0, 1 - distance / width) * .65;
             sounds.minigun?.update({ spin: gunGain > 0 ? enemy.jetSpin : 0, firing: enemy.jetFiring, pan, gain: gunGain });

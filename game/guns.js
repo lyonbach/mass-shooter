@@ -171,7 +171,7 @@ export class JetGun extends Gun {
     e.turret=e.angle;e.cooldown=0;e.charge=0;e.jetFiring=false;
     e.jetGunClock=Math.max(-dt,e.jetGunClock-dt);
     e.jetMissileClock=Math.max(0,e.jetMissileClock-dt);
-    if(e.type==='a10')e.jetSpin=clamp(e.jetSpin+(e.jetPhase==='attack'&&jetPassStage(e)==='cannon'?dt/JETS.a10.spinUp:-dt/.4),0,1);
+    if(e.type==='warpig')e.jetSpin=clamp(e.jetSpin+(e.jetPhase==='attack'&&jetPassStage(e)==='cannon'?dt/JETS.warpig.spinUp:-dt/.4),0,1);
   }
 
   launchMissile(e,runtime,audio){
@@ -203,7 +203,7 @@ export class JetGun extends Gun {
       }
       return;
     }
-    if(e.type==='f16'){
+    if(e.type==='frmFighter'){
       const count=this.stats.shotCount*config.rocketBursts;
       while(e.jetShots<count&&e.jetGunClock<=0){
         const side=e.jetShots%2?1:-1,point=this.position(e,7,e.angle,side*23);
@@ -240,7 +240,7 @@ export function createGun(type,specialBoss=false){
     case 'rocketSemi':return new RocketGun(stats);
     case 'drone':return new DroneGun(stats);
     case 'kamikaze':return null;
-    case 'a10':case 'f16':return new JetGun(stats);
+    case 'warpig':case 'frmFighter':return new JetGun(stats);
     default:throw new RangeError(`Unknown gun type: ${type}`);
   }
 }

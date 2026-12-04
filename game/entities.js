@@ -139,12 +139,12 @@ export function createEntities(runtime) {
     const interval = !settings.effects || reduced ? .14 : healthy ? .05 : black ? .025 : .045;
     const limit = settings.effects ? 650 : 180, cos = Math.cos(e.angle), sin = Math.sin(e.angle);
     const descent = e.jetCrash?.progress ?? 0, scale = e.movingVehicle.scale * (1 - descent * .5);
-    const forward = (e.type === 'a10' ? -44 : -43) * scale, bank = reduced || e.jetCrash ? 0 : e.visualBank || 0;
+    const forward = (e.type === 'warpig' ? -44 : -43) * scale, bank = reduced || e.jetCrash ? 0 : e.visualBank || 0;
     e.jetSmokeTimer = (e.jetSmokeTimer ?? 0) - dt;
     while (e.jetSmokeTimer <= 0) {
       const fraction = dt > 0 ? Math.max(0, Math.min(1, 1 + e.jetSmokeTimer / dt)) : 1;
       e.jetSmokeTimer += interval;
-      for (const side of e.type === 'a10' ? [-13, 13] : [0]) {
+      for (const side of e.type === 'warpig' ? [-13, 13] : [0]) {
         if (g.particles.length >= limit) break;
         const n = e.jetSmokeCount = (e.jetSmokeCount || 0) + 1, life = healthy ? .65 : black ? 2.4 : 1.6;
         const lateral = side * scale * (1 - Math.abs(bank) * .5);
@@ -171,8 +171,8 @@ export function createEntities(runtime) {
     const interval = !settings.effects || reduced ? .06 : .012, limit = settings.effects ? 650 : 180;
     const strength = Math.min(1, turn / .8), life = .65 + strength * .4;
     const scale = e.movingVehicle.scale, bank = reduced ? 0 : e.visualBank || 0;
-    const forward = (e.type === 'a10' ? -2 : -24) * scale;
-    const span = (e.type === 'a10' ? 51 : 38) * scale * (1 - Math.abs(bank) * .5);
+    const forward = (e.type === 'warpig' ? -2 : -24) * scale;
+    const span = (e.type === 'warpig' ? 51 : 38) * scale * (1 - Math.abs(bank) * .5);
     const ox = e.previousX ?? e.x, oy = e.previousY ?? e.y;
     e.jetVaporTimer = (e.jetVaporTimer ?? 0) - dt;
     while (e.jetVaporTimer <= 0) {

@@ -23,7 +23,8 @@ const catalog = {
     alert: ['Goliath alarm', 'Signals', 'Three sustained buzzer pulses; speed controls the timing.'],
     ui: ['UI blip', 'Signals', 'A short interface confirmation.'],
     rotor: ['Helicopter rotor', 'Engine', 'Continuous rotor loop. Stop manually or press Escape.'],
-    jet: ['Jet engine', 'Engine', 'Continuous turbine roar, air rush, low rumble and whine. In-game jets add distance, panning and flyby pitch changes.']
+    warpigEngine: ['HM-AJ Warpig engine', 'Engine', 'Heavy twin-engine roar, low rumble and turbine whine. In-game aircraft add distance, panning and Doppler.'],
+    frmFighterEngine: ['FRM Fighter engine', 'Engine', 'Brighter single-engine turbine with sharper air rush. Independently adjustable from the Warpig engine.']
 };
 const $ = id => document.getElementById(id);
 const { engine, rotor } = createAudioEngine();
@@ -269,8 +270,10 @@ function draw() {
     $('voice-count').textContent = `${current().voiceCount} / ${current().maxVoices} voices`;
     $('context-state').textContent = engine.ctx ? `Audio ${engine.ctx.state}` : 'Audio idle';
     if (rotor.running) rotor.update({ speed: Number($('speed').value) });
-    const jet = engine.effect('jet');
-    if (jet.running) jet.update({ pan: jet.spatial ? pans.get('jet') || 0 : 0 });
+    for (const key of ['warpigEngine', 'frmFighterEngine']) {
+        const jet = engine.effect(key);
+        if (jet.running) jet.update({ pan: jet.spatial ? pans.get(key) || 0 : 0 });
+    }
     const minigun = engine.effect('minigun');
     if (minigun.running) {
         const spin = Math.min(1, (engine.ctx.currentTime - minigunStartedAt) / .6);

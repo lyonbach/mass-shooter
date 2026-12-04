@@ -282,7 +282,7 @@ export function createCombat(runtime) {
     return true;
   }
   function updateJetFlares(e, dt) {
-    if (e.type !== 'f16' || e.jetScout) return;
+    if (e.type !== 'frmFighter' || e.jetScout) return;
     e.jetFlareCooldown = Math.max(0, (e.jetFlareCooldown || 0) - dt);
     e.jetFlareTimer = Math.max(0, (e.jetFlareTimer || 0) - dt);
     const incoming = g.bullets.filter(b => b.friendly && b.kind === 'rocket' && !b.unguided && !b.decoyed

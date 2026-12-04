@@ -1574,7 +1574,7 @@ export class Renderer {
     c.restore();
   }
   jet(c, e, char, time, reduced) {
-    const attacker = e.type === 'a10', armor = char ? '#38403d' : attacker ? '#7d8b72' : '#899da7';
+    const attacker = e.type === 'warpig', armor = char ? '#38403d' : attacker ? '#7d8b72' : '#899da7';
     const light = char ? '#535b50' : attacker ? '#b1b59a' : '#c1d0d0', dark = char ? '#252e2b' : attacker ? '#4a5b48' : '#455b66';
     for (const side of [-1, 1]) {
       const points = attacker ? [[9, 8], [5, 51], [-8, 53], [-14, 9]]

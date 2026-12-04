@@ -64,7 +64,7 @@ const csv = (await readFile(new URL('enemies.csv', root), 'utf8')).trim().split(
 const columns = csv.shift().split(',');
 const expected = 'type,health,healthPerWave,speed,speedMultiplier,points,radius,scale,stopDistance,contactDamage,spawnWave,spawnModulo,spawnRemainder,projectileDamage,projectileSpeed,projectileSpeedPerWave,projectileSpeedCap,projectileLife,fireInterval,fireWaveReduction,fireWaveReductionCap,fireRandom,initialCooldown,initialRandom,spread,shotCount,explosionRadius,warningDelay,warningSpread,burstInterval,rocketTurn,rocketAcceleration,rocketMaxSpeed,easyInterval,normalInterval,hardInterval,speedPerWave,speedWaveCap,strafeSpeed,turnRate,turretRate,deathExplosion';
 if (columns.join(',') !== expected) throw new Error('Invalid enemies.csv header');
-const required = ['tank', 'drone', 'artillery', 'kamikaze', 'aa', 'rocketSemi', 'boss', 'a10', 'f16'];
+const required = ['tank', 'drone', 'artillery', 'kamikaze', 'aa', 'rocketSemi', 'boss', 'warpig', 'frmFighter'];
 const enemies = {};
 for (const line of csv) {
   const cells = line.split(',');
@@ -87,11 +87,11 @@ if (!enemies.aa.warningDelay || !enemies.aa.explosionRadius || !enemies.aa.burst
   !enemies.kamikaze.explosionRadius || !enemies.rocketSemi.projectileLife || !enemies.rocketSemi.rocketMaxSpeed ||
   !enemies.rocketSemi.easyInterval || !enemies.rocketSemi.normalInterval || !enemies.rocketSemi.hardInterval)
   throw new Error('Invalid special enemy configuration');
-for (const type of ['a10', 'f16']) {
+for (const type of ['warpig', 'frmFighter']) {
   const stats = enemies[type];
   if (!stats.speed || !stats.turnRate || !stats.fireInterval || !stats.projectileSpeed ||
     !stats.projectileLife || !stats.rocketTurn || !stats.rocketAcceleration || !stats.rocketMaxSpeed ||
-    (type === 'f16' && !stats.burstInterval)) throw new Error(`Invalid jet configuration for ${type}`);
+    (type === 'frmFighter' && !stats.burstInterval)) throw new Error(`Invalid jet configuration for ${type}`);
 }
 const levelCsv = (await readFile(new URL('levels.csv', root), 'utf8')).trim().split(/\r?\n/);
 const levelColumns = levelCsv.shift().split(',');

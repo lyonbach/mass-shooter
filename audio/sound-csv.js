@@ -2,6 +2,7 @@
 const shotParams = 'noiseDuration noiseGain noiseCutoff subStart subEnd subDuration subGain';
 const explodeParams = 'debrisChance pitch decay crack bodyGain midGain highGain rumbleGain tailGain sparkGain dustGain debrisGain crackGain';
 const buzzerParams = 'startPitch endPitch buzzSpeed sawGain squareGain';
+const jetEngineParams = 'bodyCutoff bodyGain airHz airQ airGain rumbleHz rumbleGain turbineHz turbineGain';
 export const SOUND_PARAMETERS = {
     shot: `${shotParams} sparkDuration sparkGain sparkCutoff`,
     enemy: `${shotParams} sparkDuration sparkGain sparkCutoff`,
@@ -19,7 +20,8 @@ export const SOUND_PARAMETERS = {
     wave: 'noteGain', ui: 'toneGain',
     rotor: 'bladePulseHz bladeAirHz noiseCutoff bodyGain pulseGain airQ airGain airPulseGain motorHz motorGain',
     minigun: 'motorHz motorGain fireCutoff fireHz fireGain snapHz snapDuration snapGain',
-    jet: 'bodyCutoff bodyGain airHz airQ airGain rumbleHz rumbleGain turbineHz turbineGain'
+    warpigEngine: jetEngineParams,
+    frmFighterEngine: jetEngineParams
 };
 
 export function validateParameter(name, { value, spread, unit }, effect) {

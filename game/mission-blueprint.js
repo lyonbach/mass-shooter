@@ -1,8 +1,8 @@
-import { seededRandom } from '../core.js';
+import { seededRandom, LEGACY_JET_TYPES } from '../core.js';
 
 export const MISSION_BLUEPRINT_VERSION = 3;
 export const MISSION_GRID = { columns: 64, rows: 64, tileSize: 400 };
-export const MISSION_ENEMY_TYPES = ['tank', 'drone', 'artillery', 'kamikaze', 'aa', 'rocketSemi', 'a10', 'f16'];
+export const MISSION_ENEMY_TYPES = ['tank', 'drone', 'artillery', 'kamikaze', 'aa', 'rocketSemi', 'warpig', 'frmFighter'];
 export const MISSION_MAX_DEFENDERS = 2000;
 export const MISSION_EDITOR_DRAFT_KEY = 'blackout.editor.draft';
 export const MISSION_EDITOR_PLAY_KEY = 'blackout.editor.play';
@@ -50,11 +50,18 @@ export function validateMissionBlueprint(value) {
   if (value.enemyCounts !== undefined && value.enemyCounts !== null) {
     if (value.version !== MISSION_BLUEPRINT_VERSION) throw new MissionBlueprintError('Per-type enemy counts require a version 3 blueprint.');
     if (typeof value.enemyCounts !== 'object' || Array.isArray(value.enemyCounts) ||
-      Object.keys(value.enemyCounts).some(type => !MISSION_ENEMY_TYPES.includes(type)))
+      Object.keys(value.enemyCounts).some(type => !MISSION_ENEMY_TYPES.includes(type) && !Object.hasOwn(LEGACY_JET_TYPES, type)))
       throw new MissionBlueprintError(`Enemy counts may include only: ${MISSION_ENEMY_TYPES.join(', ')}.`);
     if (value.defenders !== null) throw new MissionBlueprintError('Use either per-type enemy counts or an automatic defender total, not both.');
+    const counts = { ...value.enemyCounts };
+    for (const [legacyType, type] of Object.entries(LEGACY_JET_TYPES)) {
+      if (!Object.hasOwn(counts, legacyType)) continue;
+      if (Object.hasOwn(counts, type)) throw new MissionBlueprintError(`Use only ${type}, not both ${type} and ${legacyType}.`);
+      counts[type] = counts[legacyType];
+      delete counts[legacyType];
+    }
     enemyCounts = Object.fromEntries(MISSION_ENEMY_TYPES.map(type => {
-      const count = Object.hasOwn(value.enemyCounts, type) ? value.enemyCounts[type] : ['a10', 'f16'].includes(type) ? 0 : undefined;
+      const count = Object.hasOwn(counts, type) ? counts[type] : ['warpig', 'frmFighter'].includes(type) ? 0 : undefined;
       return [type, missionInteger(count, 0, MISSION_MAX_DEFENDERS, `${type} count`)];
     }));
     missionInteger(Object.values(enemyCounts).reduce((total, count) => total + count, 0), 0, MISSION_MAX_DEFENDERS, 'Total defender count');
