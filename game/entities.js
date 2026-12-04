@@ -131,6 +131,25 @@ export function createEntities(runtime) {
     const point = tank.damageFires[Math.floor(Math.random() * tank.damageFires.length)], x = point.x * COMMANDER.scale, y = point.y * COMMANDER.scale;
     burst(tank.x + x * Math.cos(tank.angle) - y * Math.sin(tank.angle), tank.y + x * Math.sin(tank.angle) + y * Math.cos(tank.angle), '#ffc66d', 5, .35);
   }
+  function updateAmmoCookoff(e, dt, scale = 1) {
+    const falling = Boolean(e.jetCrash), jet = falling || e.jetWreck;
+    e.ammoSparkTimer = (e.ammoSparkTimer ?? (falling ? .15 : .5)) - dt;
+    e.ammoExplosionTimer = (e.ammoExplosionTimer ?? (falling ? .3 + Math.random() * .25 : 1.5 + Math.random())) - dt;
+    if (e.ammoSparkTimer > 0 && e.ammoExplosionTimer > 0) return;
+    const forward = (jet ? -36 + Math.random() * 20 : -26 + Math.random() * 12) * scale;
+    const side = (Math.random() < .5 ? -1 : 1) * (jet ? e.type === 'warpig' ? 13 : 3 : 9 + Math.random() * 5) * scale;
+    const x = e.x + Math.cos(e.angle) * forward - Math.sin(e.angle) * side;
+    const y = e.y + Math.sin(e.angle) * forward + Math.cos(e.angle) * side;
+    const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (e.ammoSparkTimer <= 0) {
+      if (settings.effects && !reduced) burst(x, y, '#ffc66d', 7, .55 * scale);
+      e.ammoSparkTimer = falling ? .2 + Math.random() * .35 : .6 + Math.random() * 1.1;
+    }
+    if (e.ammoExplosionTimer <= 0) {
+      if (!falling || settings.effects && !reduced) explosion(x, y, (16 + Math.random() * 12) * scale, .35, falling ? .3 : .5);
+      e.ammoExplosionTimer = falling ? .45 + Math.random() * .5 : 1.8 + Math.random() * 2.2;
+    }
+  }
   function emitJetSmoke(e, dt, ox = e.previousX ?? e.x, oy = e.previousY ?? e.y) {
     if (!e.movingVehicle?.jet) return;
     const healthy = !e.jetCrash && e.health / e.maxHealth >= JET_GRAY_SMOKE_HEALTH;
@@ -198,11 +217,16 @@ export function createEntities(runtime) {
     e.x += e.vx * step; e.y += e.vy * step;
     e.visualHeading = e.angle;
     emitJetSmoke(e, step, ox, oy);
+    if (crash.progress < 1) updateAmmoCookoff(e, step, e.movingVehicle.scale * (1 - crash.progress * .5));
     if (crash.progress < 1) return;
     const size = ENEMIES[e.type].deathExplosion;
     explosion(e.x, e.y, size);
-    g.decals.push({ x: e.x, y: e.y, angle: e.angle, size: size * .5 });
+    const wreck = { x: e.x, y: e.y, angle: e.angle, size: size * .5, type: e.type, seed: e.seed,
+      wreck: true, jetWreck: true, age: 0, burnTime: WRECK_FIRE_TIME, wreckScale: e.movingVehicle.scale * .5 };
+    g.decals.push(wreck);
     if (g.decals.length > 55) { const removed = g.decals.shift(); g.wreckSmoke = g.wreckSmoke.filter(source => source.wreck !== removed); }
+    const smoke = { x: wreck.x, y: wreck.y, life: WRECK_SMOKE_TIME, timer: 0, wreck };
+    g.wreckSmoke.push(smoke); emitWreckSmoke(smoke);
     runtime.dropPowerup(e, POWERUP_DROPS.enemy);
     e.jetCrash = null;
   }
@@ -241,22 +265,7 @@ export function createEntities(runtime) {
         decal.transitionAge += dt;
       }
       decal.age = newAge; decal.burnTime = Math.max(0, WRECK_FIRE_TIME - newAge);
-      if (decal.type === 'artillery' && decal.burnTime > 0) {
-        decal.ammoSparkTimer = (decal.ammoSparkTimer ?? .5) - dt;
-        decal.ammoExplosionTimer = (decal.ammoExplosionTimer ?? (1.5 + Math.random())) - dt;
-        if (decal.ammoSparkTimer <= 0 || decal.ammoExplosionTimer <= 0) {
-          const forward = -26 + Math.random() * 12, side = (Math.random() < .5 ? -1 : 1) * (9 + Math.random() * 5);
-          const x = decal.x + Math.cos(decal.angle) * forward - Math.sin(decal.angle) * side, y = decal.y + Math.sin(decal.angle) * forward + Math.cos(decal.angle) * side;
-          if (decal.ammoSparkTimer <= 0) {
-            if (settings.effects && !(typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches)) burst(x, y, '#ffc66d', 7, .55);
-            decal.ammoSparkTimer = .6 + Math.random() * 1.1;
-          }
-          if (decal.ammoExplosionTimer <= 0) {
-            explosion(x, y, 16 + Math.random() * 12, .35, .5);
-            decal.ammoExplosionTimer = 1.8 + Math.random() * 2.2;
-          }
-        }
-      }
+      if ((decal.type === 'artillery' || decal.jetWreck) && decal.burnTime > 0) updateAmmoCookoff(decal, dt, decal.wreckScale ?? 1);
     }
     for (const enemy of g.enemies) {
       if (enemy.jetCrash) { updateJetCrash(enemy, dt); continue; }
@@ -282,7 +291,7 @@ export function createEntities(runtime) {
       if (remains) { source.x = remains.x; source.y = remains.y; }
       source.life -= dt; source.timer -= dt;
       if (source.life > 0 && source.timer <= 0) { emitWreckSmoke(source); source.timer *= 1 + (1 - source.life / WRECK_SMOKE_TIME) * 2; }
-      if (remains && remains.type !== 'artillery' && remains.burnTime > 0 && settings.effects && !(typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+      if (remains && remains.type !== 'artillery' && !remains.jetWreck && remains.burnTime > 0 && settings.effects && !(typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches)) {
         remains.sparkTimer = (remains.sparkTimer ?? (1 + (remains.seed || 0) * .3)) - dt;
         if (remains.sparkTimer <= 0) { burst(remains.x, remains.y, '#ffb65f', 3, .35); remains.sparkTimer = 1.5 + (remains.seed || 0) * .25; }
       }

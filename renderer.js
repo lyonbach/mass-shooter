@@ -100,6 +100,8 @@ function terrainSpatialIndex(items, type, W, H) {
   };
 }
 const WRECK_FIRE_POINTS = {
+  warpig: [[-42, -13], [-42, 13], [-15, 0], [4, -23], [9, 24]],
+  frmFighter: [[-40, 0], [-17, -3], [8, 2], [-19, -22], [-12, 24]],
   rocketSemi: [[-20, 0], [12, -3], [-8, -5], [2, 5], [20, 3]],
   boss: [[-23, 0], [-5, -4], [17, 3], [-15, 8], [9, -8]],
   commander: [[0, 0], [-54, -38], [54, 38], [-54, 38], [54, -38], [-26, 0], [26, 0], [0, -31], [0, 31], [-26, -31], [26, 31], [-26, 31], [26, -31], [-52, 0], [52, 0]],
@@ -1686,6 +1688,10 @@ export class Renderer {
     if (e.hit > 0) { c.globalAlpha = clamp(e.hit * 5, 0, .65); ellipse(c, 0, 0, 22, 17, '#fff6c4'); c.globalAlpha = 1; }
     if (e.charge > .4) { c.strokeStyle = `rgba(243,151,94,${e.charge * .6})`; c.lineWidth = 1; c.beginPath(); c.arc(0, 0, 31, 0, TAU * e.charge); c.stroke(); }
     c.restore();
+    if (e.jetCrash) {
+      const points = WRECK_FIRE_POINTS[e.type].slice(0, 3).map(([x, y]) => ({ x, y, strength: .85 }));
+      this.objectFire(c, e, { level: .85, points }, e.jetCrash.age, scale);
+    }
     if (e.specialBoss && !e.wreck && !char && e.health > 0 && e.damageFires?.length) this.objectFire(c, e, { level: .6, points: e.damageFires }, t, vehicle.scale);
     if (!e.wreck && !char && e.health > 0 && e.incendiaryBurnTime > 0) {
       this.objectFire(c, { ...e, angle: drone ? (e.visualHeading ?? e.angle) : e.angle }, { level: .6, points: INCENDIARY_FIRE_POINTS }, t, vehicle.scale);
@@ -1693,6 +1699,11 @@ export class Renderer {
     if (!e.wreck && e.health > 0 && e.health < e.maxHealth && e.type !== 'boss') { c.fillStyle = '#0f1b0eaa'; c.fillRect(e.x - 17, e.y - 35, 34, 3); c.fillStyle = '#e7b181'; c.fillRect(e.x - 17, e.y - 35, 34 * e.health / e.maxHealth, 3); }
   }
   wreck(c, d) {
+    if (d.jetWreck) {
+      this.jetDebris(c, d);
+      this.objectFire(c, d, wreckFireState(d), d.age, d.wreckScale);
+      return;
+    }
     const progress = d.transition ? clamp((d.transitionAge || 0) / WRECK_TRANSITION_TIME, 0, 1) : 1;
     const vehicle = { ...d, hit: 0, charge: 0 };
     c.save();
@@ -1702,6 +1713,37 @@ export class Renderer {
     const fire = wreckFireState(d);
     const scale = d.movingVehicle?.scale ?? (d.specialBoss ? COMMANDER.scale : ENEMIES[d.type].scale);
     this.objectFire(c, d, fire, d.age || 0, scale);
+  }
+  jetDebris(c, d) {
+    const attacker = d.type === 'warpig', random = seededRandom(Math.floor(d.seed * 1000000));
+    c.save(); c.translate(d.x, d.y); c.rotate(d.angle);
+    ellipse(c, 0, 0, d.size, d.size * .66, '#15181299');
+    ellipse(c, -3, 0, d.size * .7, d.size * .4, '#080d0ba0');
+    c.scale(d.wreckScale, d.wreckScale);
+    const dark = '#202824', metal = '#48504a', edge = '#6b7064';
+    path(c, [[-40, -7], [-16, -9], [-8, -4], [-13, 1], [-7, 7], [-35, 7], [-44, 2]], dark, metal);
+    path(c, [[-5, -6], [19, -5], [39, 0], [21, 5], [3, 6], [7, 1]], '#303a33', metal);
+    path(c, [[14, -4], [23, -3], [29, 0], [16, 1], [10, -1]], '#111a19', '#54605b');
+    for (const side of [-1, 1]) {
+      c.save(); c.translate((side < 0 ? -3 : 7), side * 10); c.rotate(side * (attacker ? .2 : .35));
+      path(c, attacker ? [[-18, side * 5], [5, side * 6], [1, side * 47], [-13, side * 48], [-14, side * 18]]
+        : [[-22, side * 6], [4, side * 7], [-23, side * 38], [-35, side * 35], [-23, side * 19]], '#323b33', metal);
+      c.strokeStyle = edge; c.lineWidth = .7; c.beginPath(); c.moveTo(-11, side * 18); c.lineTo(-7, side * 30); c.stroke();
+      c.restore();
+      const ex = -43, ey = attacker ? side * 13 : 0;
+      if (attacker || side === -1) {
+        c.fillStyle = '#303630'; c.fillRect(ex - 6, ey - 4, 17, 8);
+        ellipse(c, ex - 6, ey, 2.5, 4.5, '#0b100e'); ellipse(c, ex - 6, ey, 1, 2.5, '#687064');
+      }
+      path(c, [[-43, side * 21], [-32, side * 24], [-40, side * 37], [-48, side * 32]], dark, metal);
+    }
+    for (let i = 0; i < 10; i++) {
+      const x = (random() - .5) * 112, y = (random() - .5) * 106, size = 2 + random() * 5;
+      c.save(); c.translate(x, y); c.rotate(random() * TAU);
+      path(c, [[-size, -2], [size, -1], [size * .4, 3], [-size * .6, 1]], i % 2 ? dark : metal, '#171e19');
+      c.restore();
+    }
+    c.restore();
   }
   objectFire(c, d, fire, age = d.age || 0, scale = 1) {
     if (!fire.level) return;

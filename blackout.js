@@ -3,8 +3,8 @@
 'use strict';
 // version-data.js
 // Generated from package.json and Git by scripts/build.mjs. Do not edit.
-const GAME_VERSION = "0.5.6";
-const GAME_REVISION = "c124d18";
+const GAME_VERSION = "0.5.7";
+const GAME_REVISION = "31f944c";
 
 // enemy-data.js
 // Generated from enemies.csv by scripts/build.mjs. Do not edit.
@@ -323,7 +323,7 @@ const ENEMY_DATA = {
     "spawnWave": 6,
     "spawnModulo": 17,
     "spawnRemainder": 10,
-    "projectileDamage": 0.6,
+    "projectileDamage": 3,
     "projectileSpeed": 1500,
     "projectileSpeedPerWave": 0,
     "projectileSpeedCap": 0,
@@ -5236,6 +5236,8 @@ function terrainSpatialIndex(items, type, W, H) {
   };
 }
 const WRECK_FIRE_POINTS = {
+  warpig: [[-42, -13], [-42, 13], [-15, 0], [4, -23], [9, 24]],
+  frmFighter: [[-40, 0], [-17, -3], [8, 2], [-19, -22], [-12, 24]],
   rocketSemi: [[-20, 0], [12, -3], [-8, -5], [2, 5], [20, 3]],
   boss: [[-23, 0], [-5, -4], [17, 3], [-15, 8], [9, -8]],
   commander: [[0, 0], [-54, -38], [54, 38], [-54, 38], [54, -38], [-26, 0], [26, 0], [0, -31], [0, 31], [-26, -31], [26, 31], [-26, 31], [26, -31], [-52, 0], [52, 0]],
@@ -6822,6 +6824,10 @@ class Renderer {
     if (e.hit > 0) { c.globalAlpha = clamp(e.hit * 5, 0, .65); ellipse(c, 0, 0, 22, 17, '#fff6c4'); c.globalAlpha = 1; }
     if (e.charge > .4) { c.strokeStyle = `rgba(243,151,94,${e.charge * .6})`; c.lineWidth = 1; c.beginPath(); c.arc(0, 0, 31, 0, TAU * e.charge); c.stroke(); }
     c.restore();
+    if (e.jetCrash) {
+      const points = WRECK_FIRE_POINTS[e.type].slice(0, 3).map(([x, y]) => ({ x, y, strength: .85 }));
+      this.objectFire(c, e, { level: .85, points }, e.jetCrash.age, scale);
+    }
     if (e.specialBoss && !e.wreck && !char && e.health > 0 && e.damageFires?.length) this.objectFire(c, e, { level: .6, points: e.damageFires }, t, vehicle.scale);
     if (!e.wreck && !char && e.health > 0 && e.incendiaryBurnTime > 0) {
       this.objectFire(c, { ...e, angle: drone ? (e.visualHeading ?? e.angle) : e.angle }, { level: .6, points: INCENDIARY_FIRE_POINTS }, t, vehicle.scale);
@@ -6829,6 +6835,11 @@ class Renderer {
     if (!e.wreck && e.health > 0 && e.health < e.maxHealth && e.type !== 'boss') { c.fillStyle = '#0f1b0eaa'; c.fillRect(e.x - 17, e.y - 35, 34, 3); c.fillStyle = '#e7b181'; c.fillRect(e.x - 17, e.y - 35, 34 * e.health / e.maxHealth, 3); }
   }
   wreck(c, d) {
+    if (d.jetWreck) {
+      this.jetDebris(c, d);
+      this.objectFire(c, d, wreckFireState(d), d.age, d.wreckScale);
+      return;
+    }
     const progress = d.transition ? clamp((d.transitionAge || 0) / WRECK_TRANSITION_TIME, 0, 1) : 1;
     const vehicle = { ...d, hit: 0, charge: 0 };
     c.save();
@@ -6838,6 +6849,37 @@ class Renderer {
     const fire = wreckFireState(d);
     const scale = d.movingVehicle?.scale ?? (d.specialBoss ? COMMANDER.scale : ENEMIES[d.type].scale);
     this.objectFire(c, d, fire, d.age || 0, scale);
+  }
+  jetDebris(c, d) {
+    const attacker = d.type === 'warpig', random = seededRandom(Math.floor(d.seed * 1000000));
+    c.save(); c.translate(d.x, d.y); c.rotate(d.angle);
+    ellipse(c, 0, 0, d.size, d.size * .66, '#15181299');
+    ellipse(c, -3, 0, d.size * .7, d.size * .4, '#080d0ba0');
+    c.scale(d.wreckScale, d.wreckScale);
+    const dark = '#202824', metal = '#48504a', edge = '#6b7064';
+    path(c, [[-40, -7], [-16, -9], [-8, -4], [-13, 1], [-7, 7], [-35, 7], [-44, 2]], dark, metal);
+    path(c, [[-5, -6], [19, -5], [39, 0], [21, 5], [3, 6], [7, 1]], '#303a33', metal);
+    path(c, [[14, -4], [23, -3], [29, 0], [16, 1], [10, -1]], '#111a19', '#54605b');
+    for (const side of [-1, 1]) {
+      c.save(); c.translate((side < 0 ? -3 : 7), side * 10); c.rotate(side * (attacker ? .2 : .35));
+      path(c, attacker ? [[-18, side * 5], [5, side * 6], [1, side * 47], [-13, side * 48], [-14, side * 18]]
+        : [[-22, side * 6], [4, side * 7], [-23, side * 38], [-35, side * 35], [-23, side * 19]], '#323b33', metal);
+      c.strokeStyle = edge; c.lineWidth = .7; c.beginPath(); c.moveTo(-11, side * 18); c.lineTo(-7, side * 30); c.stroke();
+      c.restore();
+      const ex = -43, ey = attacker ? side * 13 : 0;
+      if (attacker || side === -1) {
+        c.fillStyle = '#303630'; c.fillRect(ex - 6, ey - 4, 17, 8);
+        ellipse(c, ex - 6, ey, 2.5, 4.5, '#0b100e'); ellipse(c, ex - 6, ey, 1, 2.5, '#687064');
+      }
+      path(c, [[-43, side * 21], [-32, side * 24], [-40, side * 37], [-48, side * 32]], dark, metal);
+    }
+    for (let i = 0; i < 10; i++) {
+      const x = (random() - .5) * 112, y = (random() - .5) * 106, size = 2 + random() * 5;
+      c.save(); c.translate(x, y); c.rotate(random() * TAU);
+      path(c, [[-size, -2], [size, -1], [size * .4, 3], [-size * .6, 1]], i % 2 ? dark : metal, '#171e19');
+      c.restore();
+    }
+    c.restore();
   }
   objectFire(c, d, fire, age = d.age || 0, scale = 1) {
     if (!fire.level) return;
@@ -8099,6 +8141,25 @@ function createEntities(runtime) {
     const point = tank.damageFires[Math.floor(Math.random() * tank.damageFires.length)], x = point.x * COMMANDER.scale, y = point.y * COMMANDER.scale;
     burst(tank.x + x * Math.cos(tank.angle) - y * Math.sin(tank.angle), tank.y + x * Math.sin(tank.angle) + y * Math.cos(tank.angle), '#ffc66d', 5, .35);
   }
+  function updateAmmoCookoff(e, dt, scale = 1) {
+    const falling = Boolean(e.jetCrash), jet = falling || e.jetWreck;
+    e.ammoSparkTimer = (e.ammoSparkTimer ?? (falling ? .15 : .5)) - dt;
+    e.ammoExplosionTimer = (e.ammoExplosionTimer ?? (falling ? .3 + Math.random() * .25 : 1.5 + Math.random())) - dt;
+    if (e.ammoSparkTimer > 0 && e.ammoExplosionTimer > 0) return;
+    const forward = (jet ? -36 + Math.random() * 20 : -26 + Math.random() * 12) * scale;
+    const side = (Math.random() < .5 ? -1 : 1) * (jet ? e.type === 'warpig' ? 13 : 3 : 9 + Math.random() * 5) * scale;
+    const x = e.x + Math.cos(e.angle) * forward - Math.sin(e.angle) * side;
+    const y = e.y + Math.sin(e.angle) * forward + Math.cos(e.angle) * side;
+    const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (e.ammoSparkTimer <= 0) {
+      if (settings.effects && !reduced) burst(x, y, '#ffc66d', 7, .55 * scale);
+      e.ammoSparkTimer = falling ? .2 + Math.random() * .35 : .6 + Math.random() * 1.1;
+    }
+    if (e.ammoExplosionTimer <= 0) {
+      if (!falling || settings.effects && !reduced) explosion(x, y, (16 + Math.random() * 12) * scale, .35, falling ? .3 : .5);
+      e.ammoExplosionTimer = falling ? .45 + Math.random() * .5 : 1.8 + Math.random() * 2.2;
+    }
+  }
   function emitJetSmoke(e, dt, ox = e.previousX ?? e.x, oy = e.previousY ?? e.y) {
     if (!e.movingVehicle?.jet) return;
     const healthy = !e.jetCrash && e.health / e.maxHealth >= JET_GRAY_SMOKE_HEALTH;
@@ -8166,11 +8227,16 @@ function createEntities(runtime) {
     e.x += e.vx * step; e.y += e.vy * step;
     e.visualHeading = e.angle;
     emitJetSmoke(e, step, ox, oy);
+    if (crash.progress < 1) updateAmmoCookoff(e, step, e.movingVehicle.scale * (1 - crash.progress * .5));
     if (crash.progress < 1) return;
     const size = ENEMIES[e.type].deathExplosion;
     explosion(e.x, e.y, size);
-    g.decals.push({ x: e.x, y: e.y, angle: e.angle, size: size * .5 });
+    const wreck = { x: e.x, y: e.y, angle: e.angle, size: size * .5, type: e.type, seed: e.seed,
+      wreck: true, jetWreck: true, age: 0, burnTime: WRECK_FIRE_TIME, wreckScale: e.movingVehicle.scale * .5 };
+    g.decals.push(wreck);
     if (g.decals.length > 55) { const removed = g.decals.shift(); g.wreckSmoke = g.wreckSmoke.filter(source => source.wreck !== removed); }
+    const smoke = { x: wreck.x, y: wreck.y, life: WRECK_SMOKE_TIME, timer: 0, wreck };
+    g.wreckSmoke.push(smoke); emitWreckSmoke(smoke);
     runtime.dropPowerup(e, POWERUP_DROPS.enemy);
     e.jetCrash = null;
   }
@@ -8209,22 +8275,7 @@ function createEntities(runtime) {
         decal.transitionAge += dt;
       }
       decal.age = newAge; decal.burnTime = Math.max(0, WRECK_FIRE_TIME - newAge);
-      if (decal.type === 'artillery' && decal.burnTime > 0) {
-        decal.ammoSparkTimer = (decal.ammoSparkTimer ?? .5) - dt;
-        decal.ammoExplosionTimer = (decal.ammoExplosionTimer ?? (1.5 + Math.random())) - dt;
-        if (decal.ammoSparkTimer <= 0 || decal.ammoExplosionTimer <= 0) {
-          const forward = -26 + Math.random() * 12, side = (Math.random() < .5 ? -1 : 1) * (9 + Math.random() * 5);
-          const x = decal.x + Math.cos(decal.angle) * forward - Math.sin(decal.angle) * side, y = decal.y + Math.sin(decal.angle) * forward + Math.cos(decal.angle) * side;
-          if (decal.ammoSparkTimer <= 0) {
-            if (settings.effects && !(typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches)) burst(x, y, '#ffc66d', 7, .55);
-            decal.ammoSparkTimer = .6 + Math.random() * 1.1;
-          }
-          if (decal.ammoExplosionTimer <= 0) {
-            explosion(x, y, 16 + Math.random() * 12, .35, .5);
-            decal.ammoExplosionTimer = 1.8 + Math.random() * 2.2;
-          }
-        }
-      }
+      if ((decal.type === 'artillery' || decal.jetWreck) && decal.burnTime > 0) updateAmmoCookoff(decal, dt, decal.wreckScale ?? 1);
     }
     for (const enemy of g.enemies) {
       if (enemy.jetCrash) { updateJetCrash(enemy, dt); continue; }
@@ -8250,7 +8301,7 @@ function createEntities(runtime) {
       if (remains) { source.x = remains.x; source.y = remains.y; }
       source.life -= dt; source.timer -= dt;
       if (source.life > 0 && source.timer <= 0) { emitWreckSmoke(source); source.timer *= 1 + (1 - source.life / WRECK_SMOKE_TIME) * 2; }
-      if (remains && remains.type !== 'artillery' && remains.burnTime > 0 && settings.effects && !(typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+      if (remains && remains.type !== 'artillery' && !remains.jetWreck && remains.burnTime > 0 && settings.effects && !(typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches)) {
         remains.sparkTimer = (remains.sparkTimer ?? (1 + (remains.seed || 0) * .3)) - dt;
         if (remains.sparkTimer <= 0) { burst(remains.x, remains.y, '#ffb65f', 3, .35); remains.sparkTimer = 1.5 + (remains.seed || 0) * .25; }
       }

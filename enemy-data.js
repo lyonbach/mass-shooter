@@ -314,7 +314,7 @@ export const ENEMY_DATA = {
     "spawnWave": 6,
     "spawnModulo": 17,
     "spawnRemainder": 10,
-    "projectileDamage": 0.6,
+    "projectileDamage": 3,
     "projectileSpeed": 1500,
     "projectileSpeedPerWave": 0,
     "projectileSpeedCap": 0,
