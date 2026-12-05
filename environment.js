@@ -35,7 +35,7 @@ export function environmentFor(map) {
   const biome = BIOMES[map.tiles?.biome ?? map.layout] || BIOMES.desert, layout = biome.environment;
   const own = map.environment || {};
   const env = {
-    ...BASE, ...layout, drawGround: biome.drawGround, drawAtmosphere: biome.drawAtmosphere, ...own,
+    ...BASE, ...layout, drawGround: biome.drawGround, drawMissionGround: biome.drawMissionGround, drawAtmosphere: biome.drawAtmosphere, ...own,
     weather: { ...BASE.weather, ...layout.weather, ...own.weather },
     density: { ...BASE.density, ...layout.density, ...own.density },
     propPlacement: { ...biome.props.placement, ...own.propPlacement }
@@ -186,19 +186,40 @@ export function environmentGeometry(env, W, H, seed = 1) {
   if (woods.length) {
     const r = seededRandom((seed ^ 0x51ed270b) >>> 0), amount = env.density.vegetation;
     const add = (x, y, size) => {
-      if (!blocked(x, y, { margin: size })) trees.push({ x, y, size, kind: woods[Math.floor(r() * woods.length)], seed: r(), radius: size * .6 });
+      if (blocked(x, y, { margin: size })) return;
+      const roll = r(), chance = env.forest?.broadleafChance;
+      const kind = chance !== undefined && woods.includes('tree') && woods.includes('pine')
+        ? (roll < chance ? 'tree' : 'pine') : woods[Math.floor(roll * woods.length)];
+      const treeSeed = r();
+      if (kind === 'tree') size *= env.forest?.broadleafScale ?? 1;
+      if (!blocked(x, y, { margin: size })) trees.push({ x, y, size, kind, seed: treeSeed, radius: size * (env.forest ? .8 : .6) });
     };
-    for (let g = 0, groves = Math.round(4 * amount); g < groves; g++) {
-      const cx = r() * W, cy = r() * H, spread = 70 + r() * 80, count = 6 + Math.floor(r() * 7);
-      for (let i = 0; i < count; i++) {
-        const a = r() * Math.PI * 2, d = Math.sqrt(r()) * spread;
-        add(cx + Math.cos(a) * d, cy + Math.sin(a) * d * .8, 19 + r() * 18);
+    if (env.forest) {
+      const spacing = env.forest.spacing;
+      for (let row = 0; row * spacing < H; row++) {
+        for (let column = 0; column * spacing < W; column++) {
+          const x = (column + .5 + (r() - .5) * .3) * spacing;
+          const y = (row + .5 + (r() - .5) * .3) * spacing;
+          add(x, y, spacing * (.72 + r() * .2));
+        }
       }
+    } else {
+      for (let g = 0, groves = Math.round(4 * amount); g < groves; g++) {
+        const cx = r() * W, cy = r() * H, spread = 70 + r() * 80, count = 6 + Math.floor(r() * 7);
+        for (let i = 0; i < count; i++) {
+          const a = r() * Math.PI * 2, d = Math.sqrt(r()) * spread;
+          add(cx + Math.cos(a) * d, cy + Math.sin(a) * d * .8, 19 + r() * 18);
+        }
+      }
+      for (let i = 0, loners = Math.round(10 * amount); i < loners; i++) add(r() * W, r() * H, 15 + r() * 14);
     }
-    for (let i = 0, loners = Math.round(10 * amount); i < loners; i++) add(r() * W, r() * H, 15 + r() * 14);
     trees.sort((p, q) => p.y - q.y);
   }
-  return { roads, rivers, lakes, compounds, landing, bridges, trees, buildings, blocked, inWater, inBuilding, onBridge };
+  const treeIndex = geometryBuckets(trees, tree => ({
+    left: tree.x - tree.radius, top: tree.y - tree.radius, right: tree.x + tree.radius, bottom: tree.y + tree.radius
+  }), 128);
+  const treeAt = (x, y, margin = 0) => treeIndex.near(x, y, margin).find(tree => Math.hypot(tree.x - x, tree.y - y) < tree.radius + margin);
+  return { roads, rivers, lakes, compounds, landing, bridges, trees, buildings, blocked, inWater, inBuilding, onBridge, treeAt };
 }
 
 function pickEnvironmentProp(pool, roll) {

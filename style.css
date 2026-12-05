@@ -668,7 +668,8 @@ dialog h2 em {
 }
 
 .intro p,
-.panel>p {
+.panel>p,
+.debrief-content>p {
     font: 11px/1.8 var(--mono);
     color: #aeb99d;
     margin-top: 17px
@@ -1918,7 +1919,8 @@ dialog .primary-button {
         font-size: 34px
     }
 
-    .panel>p {
+    .panel>p,
+    .debrief-content>p {
         font-size: 9px
     }
 

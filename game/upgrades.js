@@ -78,7 +78,7 @@ export function createUpgrades(runtime) {
   }
   function completeWave() {
     runtime.completeStatisticsWave();
-    const debrief = g.bossDefeated && !g.mission && !g.testRange;
+    const debrief = g.bossDefeated && !g.mission && !g.testRange && !g.practice;
     g.bossDefeated = false;
     if (debrief) {
       runtime.renderRunStatistics();
@@ -114,9 +114,10 @@ export function createUpgrades(runtime) {
   async function resume() { if (g.state !== 'paused' || dialog.open) return; await sound.init(); runtime.setState('playing'); canvas.focus({ preventScroll: true }); }
   function endGame() {
     runtime.endStatisticsRun(true);
-    const previous = g.best; g.best = Math.max(g.best, g.score); write(g.mode === 'missions' ? 'blackout.missions.best' : 'blackout.best', g.best);
+    const previous = g.best;
+    if (!g.practice) { g.best = Math.max(g.best, g.score); write(g.mode === 'missions' ? 'blackout.missions.best' : 'blackout.best', g.best); }
     runtime.explosion(g.player.x, g.player.y, 140); g.bannerTime = 0; $('announcement').classList.remove('visible'); $('boss-hud').hidden = true;
-    $('record-label').textContent = t(g.score > previous ? 'record.new' : 'record.again');
+    $('record-label').textContent = t(!g.practice && g.score > previous ? 'record.new' : 'record.again');
     $('result-score').textContent = g.score.toLocaleString(settings.language); $('result-wave').textContent = pad(g.wave, 2); $('result-kills').textContent = g.kills; $('result-time').textContent = clock(g.time);
     $('result-wave-label').dataset.i18n = g.mission ? 'sortie.label' : 'panel.wave';
     $('result-wave-label').textContent = t($('result-wave-label').dataset.i18n);

@@ -441,7 +441,7 @@ export class Renderer {
   initializeMissionTerrain() {
     const { width: W, height: H } = this.world, geo = this.geometry;
     this.terrainIndex = {};
-    for (const type of ['roads', 'rivers', 'lakes', 'bridges', 'compounds']) {
+    for (const type of ['roads', 'rivers', 'lakes', 'bridges', 'compounds', 'trees']) {
       this.terrainIndex[type] = terrainSpatialIndex(geo[type], type, W, H);
     }
     const decorations = [], density = this.env.density, random = seededRandom(this.map.seed);
@@ -475,13 +475,14 @@ export class Renderer {
   }
   missionRegionGeometry(bounds) {
     const geo = this.geometry, region = { ...geo, primaryRoad: geo.roads[0] };
-    for (const type of ['roads', 'rivers', 'lakes', 'bridges', 'compounds']) region[type] = this.terrainIndex[type](bounds);
+    for (const type of ['roads', 'rivers', 'lakes', 'bridges', 'compounds', 'trees']) region[type] = this.terrainIndex[type](bounds);
     return region;
   }
   paintMissionRegion(c, bounds, overview = false) {
     const { width: W, height: H } = this.world, geo = this.missionRegionGeometry(bounds);
     c.save(); c.beginPath(); c.rect(bounds.left, bounds.top, bounds.right - bounds.left, bounds.bottom - bounds.top); c.clip();
     drawMissionTerrain(c, this.map, W, H, geo, bounds, overview);
+    this.env.drawMissionGround?.(c, { width: W, height: H, seed: this.map.seed, geometry: geo, environment: this.env, bounds, overview });
     drawMissionBridgeGround(c, geo, this.map.seed, overview);
     this.drawWater(c, geo);
     drawMissionRoads(c, geo, this.map, W, H, bounds, overview);
@@ -489,6 +490,11 @@ export class Renderer {
     if (!overview) {
       drawMissionBridgeDetails(c, geo);
       this.drawMissionDecorations(c, this.terrainIndex.decorations(bounds));
+      const shadow = TIME_OF_DAY[this.env.time].shadow;
+      for (const tree of geo.trees) this.treeShadow(c, tree, shadow);
+      for (const tree of geo.trees) this.treeCanopy(c, tree);
+    } else {
+      for (const tree of geo.trees) ellipse(c, tree.x, tree.y, tree.size, tree.size * .9, '#294a32');
     }
     if (terrainIntersects(bounds, { left: geo.landing.x - 160, top: geo.landing.y - 160, right: geo.landing.x + 160, bottom: geo.landing.y + 160 })) this.drawLanding(c, geo.landing);
     for (const k of geo.compounds) {
@@ -976,6 +982,7 @@ export class Renderer {
   }
   compound(c, x, y, s) {
     const sh = this.env ? TIME_OF_DAY[this.env.time].shadow : [6, 8], k = 1.7, sx = sh[0] * k, sy = sh[1] * k, rnd = seededRandom(Math.floor(x * 31 + y * 17));
+    const paint = this.env?.compoundPaint;
     c.save(); c.translate(x, y); c.scale(s, s); c.rotate(.08);
     // Concrete apron and perimeter fence.
     c.fillStyle = '#8a8b7430'; c.fillRect(-112, -97, 244, 204); c.fillStyle = '#28352233'; c.fillRect(-110, -95, 240, 200);
@@ -1001,10 +1008,14 @@ export class Renderer {
       c.fillStyle = '#00000030'; c.fillRect(bx, by + h - 1.5, w, 1.5);
     };
     const flat = (bx, by, w, h, roof, height) => {
-      walls(bx, by, w, h, height, ['#7c826c', '#5d6452']); c.save(); c.translate(-height * .32, -height);
+      walls(bx, by, w, h, height, [paint?.wallLight ?? '#7c826c', paint?.wallDark ?? '#5d6452']); c.save(); c.translate(-height * .32, -height);
       c.fillStyle = '#2f3a2e'; c.fillRect(bx - 2, by - 2, w + 4, h + 4);                         // wall edge
       c.fillStyle = '#9a9c86'; c.fillRect(bx, by, w, h);                                    // parapet
-      c.fillStyle = roof; c.fillRect(bx + 3, by + 3, w - 6, h - 6);                                 // membrane
+      c.fillStyle = paint?.roof ?? roof; c.fillRect(bx + 3, by + 3, w - 6, h - 6);                                 // membrane
+      if (paint) {
+        c.fillStyle = paint.moss;
+        for (let i = 0; i < 7; i++) c.fillRect(bx + 5 + i * (w - 20) / 7, by + h - 12 - i % 3 * 2, 7 + i % 3, 5);
+      }
       c.fillStyle = '#ffffff14'; c.fillRect(bx + 3, by + 3, w - 6, 3); c.fillStyle = '#00000026'; c.fillRect(bx + 3, by + h - 6, w - 6, 3);
       c.strokeStyle = '#00000020'; c.lineWidth = 1; for (let xx = bx + 14; xx < bx + w - 6; xx += 14) { c.beginPath(); c.moveTo(xx, by + 4); c.lineTo(xx, by + h - 4); c.stroke(); }
       c.strokeStyle = '#ffffff10'; c.beginPath(); c.moveTo(bx + 5, by + h * .5); c.lineTo(bx + w - 5, by + h * .5); c.stroke();
@@ -1020,9 +1031,13 @@ export class Renderer {
     };
     // Gabled warehouse: two roof planes lit differently around a ridge line.
     const gabled = (bx, by, w, h) => {
-      const H = 24; walls(bx, by, w, h, H, ['#8d927c', '#686f5c']); c.save(); c.translate(-H * .32, -H);
+      const H = 24; walls(bx, by, w, h, H, [paint?.wallLight ?? '#8d927c', paint?.wallDark ?? '#686f5c']); c.save(); c.translate(-H * .32, -H);
       c.fillStyle = '#2f3a2e'; c.fillRect(bx - 2, by - 2, w + 4, h + 4);
-      c.fillStyle = '#8c8f78'; c.fillRect(bx, by, w / 2, h); c.fillStyle = '#6e7560'; c.fillRect(bx + w / 2, by, w / 2, h);
+      c.fillStyle = paint?.roofLight ?? '#8c8f78'; c.fillRect(bx, by, w / 2, h); c.fillStyle = paint?.roofDark ?? '#6e7560'; c.fillRect(bx + w / 2, by, w / 2, h);
+      if (paint) {
+        c.fillStyle = paint.moss;
+        for (let i = 0; i < 8; i++) c.fillRect(bx + w - 10 - i % 3 * 3, by + 7 + i * (h - 20) / 8, 8, 7);
+      }
       c.strokeStyle = '#00000024'; c.lineWidth = 1; for (let yy = by + 6; yy < by + h; yy += 6) { c.beginPath(); c.moveTo(bx, yy); c.lineTo(bx + w, yy); c.stroke(); }
       c.fillStyle = '#b4b79e'; c.fillRect(bx + w / 2 - 1, by, 2, h); c.fillStyle = '#ffffff18'; c.fillRect(bx, by, w / 2, 2);
       c.fillStyle = '#4a5547'; for (let i = 0; i < 3; i++)c.fillRect(bx + w * .2 + i * w * .25, by + h * .25, 9, 6);

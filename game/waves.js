@@ -51,20 +51,22 @@ function updateWaveSpawns(dt){
 }
 function spawnEnemy(forced,entrySide){
   const specialBoss=forced==='commander';
+  const valley=!g.testRange&&(g.map.tiles?.biome??g.map.layout)==='valley',fallback=valley?'drone':'tank';
   const reinforcement=g.mode==='operation'&&!g.testRange&&!forced;
   const surpriseJet=!g.testRange?g.plan.surpriseJet:null;
   const encounter=!forced&&surpriseJet?.index===g.spawnIndex?surpriseJet:null;
   const regularIndex=g.spawnIndex-(surpriseJet&&g.spawnIndex>surpriseJet.index?1:0);
-  let type=specialBoss?'boss':forced||encounter?.type||(g.mission?.spawnTypes?g.mission.spawnTypes[regularIndex]:enemyType(g.wave,regularIndex));
+  let type=specialBoss?'boss':forced||encounter?.type||(g.mission?.spawnTypes?g.mission.spawnTypes[regularIndex]:enemyType(g.wave,regularIndex,valley?'valley':undefined));
+  if(valley&&type==='tank')type='drone';
   const regularJet=!forced&&!encounter&&!g.testRange&&!g.mission?.spawnTypes;
-  if(regularJet&&JETS[type]&&g.jetWave?.allowed===false)type='tank';
-  if(reinforcement&&['aa','artillery'].includes(type)&&g.enemies.filter(enemy=>enemy.health>0&&enemy.type===type).length>=2)type='tank';
-  if(reinforcement&&JETS[type]&&g.enemies.filter(enemy=>enemy.health>0&&enemy.type===type).length>=JETS[type].maxActive)type='tank';
-  const stats=ENEMIES[type],health=(stats.health+stats.healthPerWave*g.wave)*g.plan.health;
+  if(regularJet&&JETS[type]&&g.jetWave?.allowed===false)type=fallback;
+  if(reinforcement&&['aa','artillery'].includes(type)&&g.enemies.filter(enemy=>enemy.health>0&&enemy.type===type).length>=2)type=fallback;
+  if((reinforcement||(valley&&!forced&&!encounter))&&JETS[type]&&g.enemies.filter(enemy=>enemy.health>0&&enemy.type===type).length>=JETS[type].maxActive)type=fallback;
+  const stats=ENEMIES[type],health=(stats.health+stats.healthPerWave*g.wave)*g.plan.health,movingVehicle=createVehicle(type,specialBoss);
   const p=g.player,left=g.testRange?0:g.camera.x,top=g.testRange?0:g.camera.y;
   const width=g.testRange?g.world.width:g.viewport.width/g.camera.zoom,height=g.testRange?g.world.height:g.viewport.height/g.camera.zoom;let x,y;
   if(g.mission&&!JETS[type]){
-    const point=runtime.missionSpawnPoint(specialBoss?COMMANDER.radius:stats.radius);
+    const point=runtime.missionSpawnPoint(specialBoss?COMMANDER.radius:stats.radius,movingVehicle.airborne);
     if(!point)return null;
     ({x,y}=point);
   }else{
@@ -78,12 +80,13 @@ function spawnEnemy(forced,entrySide){
     x=side===0?bounds.left:side===1?bounds.right:left+60+random()*Math.max(0,width-120);
     y=side===2?bounds.top:side===3?bounds.bottom:top+110+random()*Math.max(0,height-170);
     if(Math.hypot(x-p.x,y-p.y)>(g.testRange?.distance??300)&&(JETS[type]||(!g.geometry?.inWater(x,y,30)&&!g.geometry?.inBuilding(x,y,(specialBoss?COMMANDER.radius:stats.radius)+22)))&&
+      (movingVehicle.airborne||!g.geometry?.treeAt(x,y,(specialBoss?COMMANDER.radius:stats.radius)*.5))&&
       (!reinforcement||((JETS[type]||(x>stats.radius+24&&x<g.world.width-stats.radius-24&&y>stats.radius+24&&y<g.world.height-stats.radius-24))&&
         !g.enemies.some(enemy=>enemy.health>0&&Math.hypot(x-enemy.x,y-enemy.y)<stats.radius+enemy.radius+24)))){
       valid=true;break;
     }
   }
-  if(reinforcement&&!valid)return null;
+  if((reinforcement||(renderer.env.forest&&!movingVehicle.airborne))&&!valid)return null;
   }
   if(specialBoss&&g.map.environment?.time!=='night'){
     g.map={...g.map,environment:{...g.map.environment,time:'night'}};renderer.setMap(g.map);
@@ -103,7 +106,7 @@ function spawnEnemy(forced,entrySide){
     enemy.smokeScreen=Math.random()<SCREEN_SMOKE_CHANCE;
     if(enemy.smokeScreen){enemy.screenSmokeTimer=0;runtime.emitScreenSmoke(enemy);}
   }
-  enemy.movingVehicle=createVehicle(type,specialBoss);enemy.gun=enemy.jetScout?null:createGun(type,specialBoss);
+  enemy.movingVehicle=movingVehicle;enemy.gun=enemy.jetScout?null:createGun(type,specialBoss);
   enemy.movingVehicle.initialize(enemy);
   if(enemy.gun)enemy.gun.initialize(enemy);
   if(g.testRange){enemy.health*=g.testRange.health;enemy.maxHealth=enemy.health;}

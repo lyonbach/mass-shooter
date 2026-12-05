@@ -245,7 +245,7 @@ export function generateMissionMap(seed, number, blueprint = null) {
       time: design.time,
       weather: { type: 'none', intensity: 0 },
       density: { rocks: 1.5, vegetation: 1.5, craters: 1, props: 1 },
-      vegetation: ['scrub'], landing: point(insertionColumn, routeRow), compounds, roads, lakes: [],
+      vegetation: ['tree', 'pine', 'scrub'], landing: point(insertionColumn, routeRow), compounds, roads, lakes: [],
       rivers: [{ pts: [[riverX, -.05], [riverX, .32], [riverX, .68], [riverX, 1.05]], width: 130, bridgeExtension: 160 }]
     }
   };

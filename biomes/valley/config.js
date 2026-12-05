@@ -1,14 +1,23 @@
 import { VALLEY_PROPS } from './props.js';
+import { VALLEY_VEHICLE_PAINT } from './vehicles.js';
+import { drawValleyGround } from './terrain.js';
+import { drawValleyAtmosphere } from './effects.js';
 
 export const VALLEY_BIOME = {
   mainRoad: [[-.05, .25], [.3, .15], [.45, .65], [.72, .5], [.9, .4], [.85, .75], [1.06, .8]],
   environment: {
-    time: 'dawn', weather: { type: 'fog', intensity: .5, wind: [10, 3] },
-    density: { rocks: .6, vegetation: 1.5, craters: .4, props: 1 }, vegetation: ['tree', 'pine', 'scrub'],
+    vehiclePaint: VALLEY_VEHICLE_PAINT,
+    compoundPaint: { roof: '#65765c', roofLight: '#89977a', roofDark: '#4b634e', wallLight: '#8c9072', wallDark: '#5e6e55', moss: '#354f3560' },
+    time: 'dawn', weather: { type: 'fog', intensity: .4, wind: [10, 3] },
+    density: { rocks: .6, vegetation: 1.8, craters: .4, props: 1 }, vegetation: ['tree', 'pine', 'scrub'],
+    forest: { spacing: 64, broadleafChance: .8, broadleafScale: 1.3 },
     landing: [.68, .22],
     compounds: [[.78, .76, .84], [.38, .24, .72], [.17, .7, .5], [.57, .52, .48]],
     rivers: [{ pts: [[.1, -.07], [.3, .2], [.06, .54], [.32, 1.07]], width: 105 }],
     lakes: [[.5, .86, .06, .04, .2]]
   },
-  props: VALLEY_PROPS
+  props: VALLEY_PROPS,
+  drawGround: drawValleyGround,
+  drawMissionGround: drawValleyGround,
+  drawAtmosphere: drawValleyAtmosphere
 };

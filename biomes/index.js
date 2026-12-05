@@ -7,7 +7,7 @@ export const BIOMES = { desert: DESERT_BIOME, valley: VALLEY_BIOME, canyon: CANY
 export const PROP_TYPES = { ...SHARED_PROP_TYPES };
 
 for (const [biome, config] of Object.entries(BIOMES)) {
-  for (const hook of ['drawGround', 'drawAtmosphere']) {
+  for (const hook of ['drawGround', 'drawMissionGround', 'drawAtmosphere']) {
     if (config[hook] !== undefined && typeof config[hook] !== 'function')
       throw new Error(`Invalid biome ${hook} renderer: ${biome}`);
   }

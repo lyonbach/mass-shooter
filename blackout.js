@@ -3,8 +3,8 @@
 'use strict';
 // version-data.js
 // Generated from package.json and Git by scripts/build.mjs. Do not edit.
-const GAME_VERSION = "0.5.9";
-const GAME_REVISION = "2a0b0a6";
+const GAME_VERSION = "0.6.0";
+const GAME_REVISION = "b27f436";
 
 // enemy-data.js
 // Generated from enemies.csv by scripts/build.mjs. Do not edit.
@@ -772,24 +772,31 @@ const LEVEL_DATA = [
     ],
     "accent": "#83d2aa",
     "reinforcements": {
-      "count": 64,
+      "count": 48,
       "interval": 2,
       "batchSize": 5,
       "maxActive": 28
     }
   },
   {
-    "name": "RED ZONE",
-    "layout": "canyon",
-    "seed": 26843,
+    "name": "RIVER PATROL",
+    "layout": "valley",
+    "seed": 27767,
     "colors": [
-      "#b87559",
-      "#885552",
-      "#51485a"
+      "#557c66",
+      "#426e63",
+      "#294c50"
     ],
-    "accent": "#f1a984",
+    "accent": "#83d2aa",
+    "environment": {
+      "time": "day",
+      "weather": {
+        "type": "none",
+        "intensity": 0
+      }
+    },
     "reinforcements": {
-      "count": 68,
+      "count": 48,
       "interval": 2,
       "batchSize": 5,
       "maxActive": 28
@@ -813,7 +820,312 @@ const LEVEL_DATA = [
       }
     },
     "reinforcements": {
-      "count": 72,
+      "count": 54,
+      "interval": 2,
+      "batchSize": 5,
+      "maxActive": 28
+    }
+  },
+  {
+    "name": "MISTY CROSSING",
+    "layout": "valley",
+    "seed": 29009,
+    "colors": [
+      "#557c66",
+      "#426e63",
+      "#294c50"
+    ],
+    "accent": "#83d2aa",
+    "environment": {
+      "time": "dawn",
+      "weather": {
+        "type": "fog",
+        "intensity": 0.7
+      }
+    },
+    "reinforcements": {
+      "count": 48,
+      "interval": 2,
+      "batchSize": 5,
+      "maxActive": 28
+    }
+  },
+  {
+    "name": "FOREST SHADOWS",
+    "layout": "valley",
+    "seed": 30313,
+    "colors": [
+      "#557c66",
+      "#426e63",
+      "#294c50"
+    ],
+    "accent": "#83d2aa",
+    "environment": {
+      "time": "dusk",
+      "weather": {
+        "type": "none",
+        "intensity": 0
+      }
+    },
+    "reinforcements": {
+      "count": 48,
+      "interval": 2,
+      "batchSize": 5,
+      "maxActive": 28
+    }
+  },
+  {
+    "name": "CANOPY RUN",
+    "layout": "valley",
+    "seed": 31627,
+    "colors": [
+      "#557c66",
+      "#426e63",
+      "#294c50"
+    ],
+    "accent": "#83d2aa",
+    "environment": {
+      "time": "day",
+      "weather": {
+        "type": "none",
+        "intensity": 0
+      }
+    },
+    "reinforcements": {
+      "count": 48,
+      "interval": 2,
+      "batchSize": 5,
+      "maxActive": 28
+    }
+  },
+  {
+    "name": "RAINY RIDGE",
+    "layout": "valley",
+    "seed": 32939,
+    "colors": [
+      "#557c66",
+      "#426e63",
+      "#294c50"
+    ],
+    "accent": "#83d2aa",
+    "environment": {
+      "time": "day",
+      "weather": {
+        "type": "rain",
+        "intensity": 0.7
+      }
+    },
+    "reinforcements": {
+      "count": 48,
+      "interval": 2,
+      "batchSize": 5,
+      "maxActive": 28
+    }
+  },
+  {
+    "name": "DAWN CANOPY",
+    "layout": "valley",
+    "seed": 34253,
+    "colors": [
+      "#557c66",
+      "#426e63",
+      "#294c50"
+    ],
+    "accent": "#83d2aa",
+    "environment": {
+      "time": "dawn",
+      "weather": {
+        "type": "none",
+        "intensity": 0
+      }
+    },
+    "reinforcements": {
+      "count": 48,
+      "interval": 2,
+      "batchSize": 5,
+      "maxActive": 28
+    }
+  },
+  {
+    "name": "RIVER HAZE",
+    "layout": "valley",
+    "seed": 35569,
+    "colors": [
+      "#557c66",
+      "#426e63",
+      "#294c50"
+    ],
+    "accent": "#83d2aa",
+    "environment": {
+      "time": "dusk",
+      "weather": {
+        "type": "fog",
+        "intensity": 0.7
+      }
+    },
+    "reinforcements": {
+      "count": 48,
+      "interval": 2,
+      "batchSize": 5,
+      "maxActive": 28
+    }
+  },
+  {
+    "name": "SILENT GROVE",
+    "layout": "valley",
+    "seed": 36877,
+    "colors": [
+      "#3f5c52",
+      "#31504c",
+      "#1d3640"
+    ],
+    "accent": "#6fc4e8",
+    "environment": {
+      "time": "night",
+      "weather": {
+        "type": "none",
+        "intensity": 0
+      }
+    },
+    "reinforcements": {
+      "count": 48,
+      "interval": 2,
+      "batchSize": 5,
+      "maxActive": 28
+    }
+  },
+  {
+    "name": "WOODLAND PATROL",
+    "layout": "valley",
+    "seed": 38197,
+    "colors": [
+      "#557c66",
+      "#426e63",
+      "#294c50"
+    ],
+    "accent": "#83d2aa",
+    "environment": {
+      "time": "day",
+      "weather": {
+        "type": "none",
+        "intensity": 0
+      }
+    },
+    "reinforcements": {
+      "count": 48,
+      "interval": 2,
+      "batchSize": 5,
+      "maxActive": 28
+    }
+  },
+  {
+    "name": "STORM VALLEY",
+    "layout": "valley",
+    "seed": 39503,
+    "colors": [
+      "#557c66",
+      "#426e63",
+      "#294c50"
+    ],
+    "accent": "#83d2aa",
+    "environment": {
+      "time": "dusk",
+      "weather": {
+        "type": "rain",
+        "intensity": 0.7
+      }
+    },
+    "reinforcements": {
+      "count": 48,
+      "interval": 2,
+      "batchSize": 5,
+      "maxActive": 28
+    }
+  },
+  {
+    "name": "LOW CLOUDS",
+    "layout": "valley",
+    "seed": 41813,
+    "colors": [
+      "#557c66",
+      "#426e63",
+      "#294c50"
+    ],
+    "accent": "#83d2aa",
+    "environment": {
+      "time": "dawn",
+      "weather": {
+        "type": "fog",
+        "intensity": 0.7
+      }
+    },
+    "reinforcements": {
+      "count": 48,
+      "interval": 2,
+      "batchSize": 5,
+      "maxActive": 28
+    }
+  },
+  {
+    "name": "TWILIGHT WINGS",
+    "layout": "valley",
+    "seed": 43133,
+    "colors": [
+      "#557c66",
+      "#426e63",
+      "#294c50"
+    ],
+    "accent": "#83d2aa",
+    "environment": {
+      "time": "dusk",
+      "weather": {
+        "type": "none",
+        "intensity": 0
+      }
+    },
+    "reinforcements": {
+      "count": 48,
+      "interval": 2,
+      "batchSize": 5,
+      "maxActive": 28
+    }
+  },
+  {
+    "name": "LAST CROSSING",
+    "layout": "valley",
+    "seed": 44449,
+    "colors": [
+      "#3f5c52",
+      "#31504c",
+      "#1d3640"
+    ],
+    "accent": "#6fc4e8",
+    "environment": {
+      "time": "night",
+      "weather": {
+        "type": "rain",
+        "intensity": 0.7
+      }
+    },
+    "reinforcements": {
+      "count": 48,
+      "interval": 2,
+      "batchSize": 5,
+      "maxActive": 28
+    }
+  },
+  {
+    "name": "RED ZONE",
+    "layout": "canyon",
+    "seed": 26843,
+    "colors": [
+      "#b87559",
+      "#885552",
+      "#51485a"
+    ],
+    "accent": "#f1a984",
+    "reinforcements": {
+      "count": 68,
       "interval": 2,
       "batchSize": 5,
       "maxActive": 28
@@ -2100,7 +2412,12 @@ function wavePlan(wave, difficulty = 'normal', reinforcements = null) {
   }
   return plan;
 }
-function enemyType(wave, index) {
+function enemyType(wave, index, biome) {
+  if (biome === 'valley') {
+    const types = ['drone','kamikaze','warpig','aa','drone','frmFighter','drone','warpig','artillery','drone','warpig','kamikaze','frmFighter','rocketSemi'];
+    const type = types[index % types.length];
+    return wave >= ENEMIES[type].spawnWave ? type : 'drone';
+  }
   for (const type of ['frmFighter','warpig','rocketSemi','aa','kamikaze','artillery','drone']) {
     const stats=ENEMIES[type];
     if (stats.spawnModulo && wave >= stats.spawnWave && index % stats.spawnModulo === stats.spawnRemainder) return type;
@@ -2740,24 +3057,320 @@ const DESERT_BIOME = {
 
 // biomes/valley/props.js
 
+function drawValleyTimber(c, ellipse, broken = false) {
+  for (let row = 0; row < 3; row++) {
+    const y = -12 + row * 11, left = broken && row === 1 ? -12 : -30, right = broken && row === 2 ? 18 : 30;
+    c.fillStyle = '#30362a'; c.fillRect(left + 3, y + 3, right - left, 10);
+    c.fillStyle = row % 2 ? '#645338' : '#776044'; c.fillRect(left, y, right - left, 10);
+    c.strokeStyle = '#a08a5b66'; c.lineWidth = 1;
+    c.beginPath(); c.moveTo(left + 4, y + 2); c.lineTo(right - 3, y + 2); c.moveTo(left + 9, y + 7); c.lineTo(right - 9, y + 7); c.stroke();
+    for (const x of [left, right]) {
+      ellipse(c, x, y + 5, 3.5, 5, '#b39b6c');
+      c.strokeStyle = '#796343'; c.beginPath(); c.ellipse(x, y + 5, 1.8, 3.3, 0, 0, Math.PI * 2); c.stroke();
+      ellipse(c, x, y + 5, .7, 1, '#655236');
+    }
+    if (broken && row === 1) {
+      c.strokeStyle = '#b7a077'; c.lineWidth = 1.5;
+      c.beginPath(); c.moveTo(left, y); c.lineTo(left - 8, y + 3); c.moveTo(left, y + 5); c.lineTo(left - 5, y + 8); c.stroke();
+    }
+  }
+}
+
+function drawValleyPropRubble(c, p, ellipse, color) {
+  ellipse(c, 0, 0, p.radius * 1.1, p.radius * .7, '#13201666');
+  for (let i = 0; i < 10; i++) {
+    const x = Math.sin(p.id * 3.1 + i * 4.7) * p.radius * .8, y = Math.cos(p.id * 2.3 + i * 5.1) * p.radius * .6;
+    c.save(); c.translate(x, y); c.rotate(i * .7);
+    c.fillStyle = i % 2 ? color : '#333d30'; c.fillRect(-6, -2, 9 + i % 4, 3);
+    c.restore();
+  }
+}
+
 const VALLEY_PROPS = {
-  types: {},
-  placement: { ...SHARED_PROP_PLACEMENT }
+  types: {
+    valleyLogPile: {
+      health: 5, radius: 32, placementRadius: 42, points: 25, flammable: true,
+      debrisColor: '#776044', hitColor: '#c5ad7f',
+      draw(c, p, { flash, damaged, ellipse }) {
+        drawValleyTimber(c, ellipse, damaged);
+        c.strokeStyle = flash ? '#efe2b8' : '#384735'; c.lineWidth = 3;
+        for (const x of [-18, 18]) { c.beginPath(); c.moveTo(x, -13); c.lineTo(x, 20); c.stroke(); }
+        c.strokeStyle = '#9b9e7b'; c.lineWidth = 1;
+        c.beginPath(); c.moveTo(-19, -13); c.lineTo(-19, 20); c.moveTo(17, -13); c.lineTo(17, 20); c.stroke();
+        c.fillStyle = '#5c71423f'; c.fillRect(-26, -11, 43, 3);
+      },
+      drawDestroyed(c, p, { ellipse }) {
+        drawValleyPropRubble(c, p, ellipse, '#8e7650');
+        c.save(); c.rotate(.18); drawValleyTimber(c, ellipse, true); c.restore();
+        ellipse(c, -3, 3, 19, 10, '#1b231c88');
+      }
+    },
+    valleyFieldTent: {
+      health: 9, radius: 42, placementRadius: 70, points: 50, flammable: true, customShadow: true,
+      debrisColor: '#62734e', hitColor: '#b7c391', rotateCluster: true,
+      cluster: [{ type: 'crate', offset: [-57, 27] }, { type: 'sandbags', offset: [55, 24] }],
+      draw(c, p, { flash, damaged, ellipse, path, shadow }) {
+        c.fillStyle = '#636d4b44'; c.fillRect(-46, -35, 92, 75);
+        c.fillStyle = '#13201640'; c.fillRect(-39 + shadow[0] * 1.6, -29 + shadow[1] * 1.6, 82, 61);
+        c.strokeStyle = '#b2ac7a'; c.lineWidth = 1;
+        for (const x of [-1, 1]) for (const y of [-1, 1]) {
+          c.beginPath(); c.moveTo(x * 36, y * 24); c.lineTo(x * 48, y * 36); c.stroke();
+          c.fillStyle = '#594f37'; c.fillRect(x * 48 - 1, y * 36 - 1, 3, 3);
+        }
+        path(c, [[-39, -28], [0, -39], [40, -28], [40, 28], [0, 17], [-39, 28]], '#354732', '#263a2c');
+        path(c, [[-39, -28], [0, -39], [0, 17], [-39, 28]], flash ? '#c8d3a5' : '#82906a', '#46583d');
+        path(c, [[0, -39], [40, -28], [40, 28], [0, 17]], flash ? '#a4b489' : '#5a704e', '#354c36');
+        path(c, [[-26, -29], [-9, -34], [-4, -23], [-12, -9], [-7, 5], [-28, 16], [-35, 7], [-22, -9]], '#536b4b66');
+        path(c, [[9, -31], [29, -26], [24, -9], [34, 3], [26, 19], [13, 14], [18, -1], [6, -12]], '#334c3c66');
+        c.strokeStyle = '#bbc19988'; c.lineWidth = 1;
+        for (const y of [-25, -9, 7]) { c.beginPath(); c.moveTo(-38, y); c.lineTo(0, y - 10); c.lineTo(39, y); c.stroke(); }
+        c.strokeStyle = '#c4c59b'; c.lineWidth = 2; c.beginPath(); c.moveTo(0, -39); c.lineTo(0, 17); c.stroke();
+        path(c, [[-39, 28], [0, 17], [40, 28], [36, 36], [-34, 36]], '#485c3e');
+        path(c, [[-12, 31], [0, 21], [13, 31], [13, 36], [-12, 36]], '#172e23');
+        c.fillStyle = '#9ba77a'; c.fillRect(-29, -5, 12, 9); c.fillRect(19, -5, 12, 9);
+        c.fillStyle = '#2c4435'; c.fillRect(-28, -4, 10, 7); c.fillRect(20, -4, 10, 7);
+        if (damaged) {
+          path(c, [[-28, -20], [-13, -16], [-22, -7], [-11, -1], [-26, 5]], '#233627');
+          ellipse(c, 22, 12, 10, 7, '#24352777');
+        }
+      },
+      drawDestroyed(c, p, { ellipse, path }) {
+        drawValleyPropRubble(c, p, ellipse, '#74815a');
+        path(c, [[-41, -21], [-13, -30], [5, -12], [-9, 6], [-35, 24]], '#58694a', '#354531');
+        path(c, [[6, -27], [35, -18], [42, 17], [19, 27], [13, 7], [-2, 0]], '#3d533c', '#293d2d');
+        c.strokeStyle = '#a49f72'; c.lineWidth = 2;
+        c.beginPath(); c.moveTo(-39, -28); c.lineTo(30, 26); c.moveTo(0, -35); c.lineTo(13, 30); c.stroke();
+        ellipse(c, 3, 0, 23, 16, '#17251d88');
+      }
+    },
+    valleyRelayHut: {
+      health: 12, radius: 46, placementRadius: 82, points: 65, flammable: true, customShadow: true,
+      debrisColor: '#616c50', hitColor: '#c0c6a2', rotateCluster: true,
+      cluster: [{ type: 'barrel', offset: [-61, 19] }, { type: 'crate', offset: [63, 26] }],
+      draw(c, p, { flash, damaged, ellipse, path, shadow }) {
+        c.fillStyle = '#6e77584d'; c.fillRect(-49, -38, 98, 79);
+        c.fillStyle = '#111e1744'; c.fillRect(-40 + shadow[0] * 2, -30 + shadow[1] * 2, 84, 66);
+        c.fillStyle = '#494e3b'; c.fillRect(-40, -24, 80, 57);
+        c.fillStyle = '#7e8160'; c.fillRect(-40, 22, 80, 11);
+        c.fillStyle = '#b0aa7c'; c.fillRect(-39, 22, 78, 2);
+        path(c, [[-44, -30], [0, -38], [44, -30], [44, 21], [0, 13], [-44, 21]], '#374a39', '#273c2c');
+        path(c, [[-44, -30], [0, -38], [0, 13], [-44, 21]], flash ? '#c6cfaa' : '#879575');
+        path(c, [[0, -38], [44, -30], [44, 21], [0, 13]], flash ? '#9eb38f' : '#576e56');
+        c.strokeStyle = '#243a303e'; c.lineWidth = 1;
+        for (let y = -28; y < 16; y += 5) { c.beginPath(); c.moveTo(-43, y); c.lineTo(0, y - 8); c.lineTo(43, y); c.stroke(); }
+        c.fillStyle = '#3e5b3e66';
+        for (let i = 0; i < 7; i++) c.fillRect(-40 + i * 11, i % 2 ? 10 : -25, 8, 4);
+        c.strokeStyle = '#bbc49c'; c.lineWidth = 2; c.beginPath(); c.moveTo(0, -38); c.lineTo(0, 13); c.stroke();
+        c.fillStyle = '#23372c'; c.fillRect(-26, 24, 15, 7); c.fillRect(13, 24, 15, 7);
+        c.fillStyle = '#8ea99a'; c.fillRect(-25, 24, 13, 2); c.fillRect(14, 24, 13, 2);
+        c.fillStyle = '#394937'; c.fillRect(-8, 23, 13, 11);
+        c.fillStyle = '#c7bf8e'; c.fillRect(2, 28, 1.5, 2);
+        c.strokeStyle = '#314335'; c.lineWidth = 3;
+        c.beginPath(); c.moveTo(28, -5); c.lineTo(31, -48); c.stroke();
+        c.strokeStyle = '#b4bda0'; c.lineWidth = 1;
+        c.beginPath(); c.moveTo(22, -42); c.lineTo(41, -42); c.moveTo(23, -35); c.lineTo(39, -35); c.stroke();
+        ellipse(c, 29, -5, 7, 4, '#a7b49b'); ellipse(c, 29, -6, 4, 2.5, '#526b58');
+        c.fillStyle = '#294032'; c.fillRect(-27, -18, 17, 10);
+        c.strokeStyle = '#9ca987'; c.lineWidth = 1;
+        for (let x = -24; x < -11; x += 3) { c.beginPath(); c.moveTo(x, -17); c.lineTo(x, -9); c.stroke(); }
+        if (damaged) {
+          path(c, [[8, -20], [26, -24], [35, -11], [18, -5]], '#263c2d');
+          c.strokeStyle = '#b5ab81'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(13, -17); c.lineTo(29, -9); c.stroke();
+        }
+      },
+      drawDestroyed(c, p, { ellipse, path }) {
+        drawValleyPropRubble(c, p, ellipse, '#7f8968');
+        c.fillStyle = '#575a42'; c.fillRect(-39, 21, 78, 10);
+        path(c, [[-42, -24], [-8, -29], [3, -9], [-13, 3], [-38, 18]], '#64775b', '#354d39');
+        path(c, [[7, -28], [39, -20], [44, 18], [21, 24], [12, 6]], '#3f5844', '#283e2e');
+        c.strokeStyle = '#a6ac8a'; c.lineWidth = 2;
+        c.beginPath(); c.moveTo(21, 3); c.lineTo(43, -30); c.moveTo(28, -15); c.lineTo(44, -8); c.stroke();
+        ellipse(c, -2, 0, 28, 18, '#18261d99');
+      }
+    }
+  },
+  placement: {
+    ...SHARED_PROP_PLACEMENT,
+    compoundPool: [...SHARED_PROP_PLACEMENT.compoundPool, { type: 'valleyLogPile', weight: 2 }],
+    roadPool: [...SHARED_PROP_PLACEMENT.roadPool, { type: 'valleyLogPile', weight: 4 }],
+    landmarks: [
+      { anchor: 'road', type: 'valleyLogPile', count: 4 },
+      { anchor: 'compound', type: 'valleyFieldTent', count: 1 },
+      { anchor: 'road', type: 'valleyRelayHut', count: 2 }
+    ]
+  }
 };
+
+// biomes/valley/vehicles.js
+const VALLEY_VEHICLE_PAINT = {
+  armor: '#7d8964', dark: '#354a38', light: '#b8bc94',
+  patches: [
+    { color: '#465c40', points: [[-14, 4], [4, -5], [19, 3], [24, 16], [39, 19], [34, 33], [17, 35], [7, 23], [-10, 25]] },
+    { color: '#465c40', points: [[48, -12], [66, -4], [72, 10], [63, 23], [72, 37], [55, 45], [42, 33], [47, 19], [37, 6]] },
+    { color: '#465c40', points: [[92, 12], [110, 8], [121, 21], [139, 25], [134, 41], [117, 41], [109, 55], [94, 47], [98, 31]] },
+    { color: '#465c40', points: [[6, 53], [22, 43], [39, 50], [43, 65], [55, 75], [45, 91], [29, 86], [20, 71], [4, 70]] },
+    { color: '#465c40', points: [[67, 60], [82, 51], [98, 58], [96, 74], [109, 87], [98, 101], [81, 93], [78, 79], [62, 74]] },
+    { color: '#465c40', points: [[-13, 99], [5, 90], [23, 99], [21, 114], [34, 125], [22, 139], [5, 128], [-10, 121]] },
+    { color: '#465c40', points: [[47, 104], [63, 96], [79, 109], [73, 125], [58, 137], [41, 126], [34, 114]] },
+    { color: '#465c40', points: [[104, 106], [121, 95], [138, 106], [140, 123], [122, 136], [108, 126], [97, 119]] },
+    { color: '#6d5840', points: [[15, 17], [28, 12], [36, 22], [49, 26], [44, 37], [30, 33], [24, 27], [13, 29]] },
+    { color: '#6d5840', points: [[71, 31], [84, 26], [95, 37], [90, 47], [99, 55], [88, 63], [76, 53], [79, 43]] },
+    { color: '#6d5840', points: [[43, 69], [56, 63], [66, 73], [61, 84], [70, 95], [57, 101], [45, 89], [49, 80]] },
+    { color: '#6d5840', points: [[112, 64], [126, 62], [138, 73], [131, 85], [116, 88], [105, 78]] },
+    { color: '#6d5840', points: [[82, 108], [95, 102], [107, 114], [101, 124], [110, 135], [95, 139], [84, 126], [88, 118]] }
+  ]
+};
+
+// biomes/valley/terrain.js
+
+function drawValleyGround(c, { width: W, height: H, seed, geometry, bounds = { left: 0, top: 0, right: W, bottom: H }, overview = false }) {
+  const visible = (x, y, radius) => x + radius >= bounds.left && x - radius <= bounds.right && y + radius >= bounds.top && y - radius <= bounds.bottom;
+  c.save(); c.lineCap = 'round'; c.lineJoin = 'round';
+  for (const river of geometry.rivers) {
+    for (const [extra, color] of [[100, '#49633b24'], [58, '#78816538'], [25, '#494c3970']]) {
+      c.beginPath();
+      river.points.forEach(([x, y], i) => {
+        const before = river.points[Math.max(0, i - 1)], after = river.points[Math.min(river.points.length - 1, i + 1)];
+        const angle = Math.atan2(after[1] - before[1], after[0] - before[0]), offset = Math.sin(x * .017 + y * .011 + seed) * 7;
+        const px = x - Math.sin(angle) * offset, py = y + Math.cos(angle) * offset;
+        if (i) c.lineTo(px, py); else c.moveTo(px, py);
+      });
+      c.strokeStyle = color; c.lineWidth = river.width + extra; c.stroke();
+    }
+    if (overview) continue;
+    for (let segment = 1; segment < river.points.length; segment++) {
+      const [ax, ay] = river.points[segment - 1], [bx, by] = river.points[segment];
+      const dx = bx - ax, dy = by - ay, length = Math.hypot(dx, dy);
+      if (!length || !visible((ax + bx) / 2, (ay + by) / 2, length / 2 + river.width)) continue;
+      const segmentSeed = seed ^ Math.imul(segment, 0x45d9f3b) ^ Math.floor(ax * 13 + ay * 7);
+      for (let step = 0, count = Math.ceil(length / 24); step < count; step++) {
+        for (const side of [-1, 1]) {
+          const random = seededRandom((segmentSeed ^ Math.imul(step + 1, 0x9e3779b9) ^ (side < 0 ? 0x183a62 : 0)) >>> 0);
+          const fraction = (step + .15 + random() * .7) / count;
+          if (random() < .25) continue;
+          const offset = side * (river.width / 2 + 11 + random() * 18);
+          const x = ax + dx * fraction - dy / length * offset, y = ay + dy * fraction + dx / length * offset;
+          if (!visible(x, y, 18) || geometry.blocked(x, y, { margin: 4 }) || geometry.inWater(x, y, 3)) continue;
+          c.fillStyle = '#303d2d28'; c.beginPath(); c.ellipse(x + 2, y + 3, 10, 4, 0, 0, Math.PI * 2); c.fill();
+          for (let reed = 0; reed < 4; reed++) {
+            const height = 6 + random() * 9, lean = (random() - .5) * 7;
+            c.strokeStyle = reed % 2 ? '#82916a' : '#4d6245'; c.lineWidth = 1;
+            c.beginPath(); c.moveTo(x + reed * 2, y); c.quadraticCurveTo(x + reed * 2 + lean, y - height * .6, x + reed * 2 + lean, y - height); c.stroke();
+            if (reed % 2) { c.strokeStyle = '#685a3b'; c.lineWidth = 2; c.beginPath(); c.moveTo(x + reed * 2 + lean, y - height); c.lineTo(x + reed * 2 + lean, y - height + 3); c.stroke(); }
+          }
+        }
+      }
+    }
+  }
+  for (const lake of geometry.lakes) {
+    if (!visible(lake.x, lake.y, Math.max(lake.rx, lake.ry) + 60)) continue;
+    c.save(); c.translate(lake.x, lake.y); c.rotate(lake.rotation);
+    for (const [extra, color] of [[50, '#49633b24'], [25, '#78816538'], [10, '#494c3970']]) {
+      c.fillStyle = color; c.beginPath(); c.ellipse(0, 0, lake.rx + extra, lake.ry + extra * .7, 0, 0, Math.PI * 2); c.fill();
+    }
+    c.restore();
+  }
+  for (const tree of geometry.trees) {
+    if (overview) continue;
+    if (!visible(tree.x, tree.y, tree.size * 2)) continue;
+    const random = seededRandom(Math.floor(tree.seed * 1000000) ^ 0x183a62);
+    const radius = tree.size * 1.8;
+    const moss = c.createRadialGradient(tree.x, tree.y, tree.size * .3, tree.x, tree.y, radius);
+    moss.addColorStop(0, '#243c2b65'); moss.addColorStop(.55, '#3c533b38'); moss.addColorStop(1, '#3c533b00');
+    c.fillStyle = moss; c.fillRect(tree.x - radius, tree.y - radius, radius * 2, radius * 2);
+    for (let i = 0; i < 16; i++) {
+      const angle = random() * Math.PI * 2, distance = tree.size * (.6 + random());
+      const x = tree.x + Math.cos(angle) * distance, y = tree.y + Math.sin(angle) * distance;
+      if (geometry.blocked(x, y, { margin: 5 })) continue;
+      c.save(); c.translate(x, y); c.rotate(angle);
+      c.fillStyle = i % 3 ? '#9a906044' : '#384a2e66'; c.fillRect(-2, -1, 3 + random() * 3, 1.5);
+      if (i % 4 === 0) {
+        c.strokeStyle = '#71845b66'; c.lineWidth = 1;
+        c.beginPath(); c.moveTo(0, 3); c.lineTo(0, -6);
+        for (let leaf = 0; leaf < 3; leaf++) { c.moveTo(-4 + leaf, leaf * 2 - 5); c.lineTo(0, leaf * 2 - 2); c.lineTo(4 - leaf, leaf * 2 - 5); }
+        c.stroke();
+      }
+      c.restore();
+    }
+  }
+  if (!overview) {
+    const cell = 180, columns = Math.ceil(W / cell);
+    for (let row = Math.max(0, Math.floor((bounds.top - 40) / cell)); row < Math.min(Math.ceil(H / cell), Math.ceil((bounds.bottom + 40) / cell)); row++) {
+      for (let column = Math.max(0, Math.floor((bounds.left - 40) / cell)); column < Math.min(columns, Math.ceil((bounds.right + 40) / cell)); column++) {
+        const random = seededRandom((seed ^ Math.imul(row * columns + column + 1, 0x27d4eb2d)) >>> 0);
+        const x = (column + random()) * cell, y = (row + random()) * cell;
+        if (geometry.blocked(x, y, { margin: 35 })) continue;
+        c.save(); c.translate(x, y); c.rotate(random() * Math.PI);
+        c.fillStyle = '#53643e26'; c.beginPath(); c.ellipse(0, 0, 25 + random() * 12, 12, 0, 0, Math.PI * 2); c.fill();
+        c.lineWidth = 1;
+        for (let blade = 0; blade < 7; blade++) {
+          const bx = (random() - .5) * 40, by = (random() - .5) * 16;
+          c.strokeStyle = blade % 2 ? '#9ba77a40' : '#30473355';
+          c.beginPath(); c.moveTo(bx, by); c.quadraticCurveTo(bx + 2, by - 4, bx - 1, by - 7 - random() * 4); c.stroke();
+        }
+        c.restore();
+      }
+    }
+  }
+  c.restore();
+}
+
+// biomes/valley/effects.js
+
+function drawValleyAtmosphere(c, { game: g, environment, geometry, state, enabled }) {
+  if (!enabled || !['playing', 'paused'].includes(g.state)) return;
+  const { type, intensity, wind } = environment.weather;
+  if (type !== 'fog' || !intensity) return;
+  let mist = state.valleyMist;
+  if (!mist || mist.seed !== g.map.seed || mist.geometry !== geometry) {
+    const random = seededRandom((g.map.seed ^ 0x731ab295) >>> 0), banks = [];
+    for (const river of geometry.rivers) for (let i = 1; i < river.points.length; i += 3) {
+      const [x, y] = river.points[i];
+      banks.push({ x, y, width: 110 + random() * 90, height: 20 + random() * 18, phase: random() * Math.PI * 2 });
+    }
+    for (const lake of geometry.lakes) for (let i = 0; i < 3; i++)
+      banks.push({ x: lake.x + (random() - .5) * lake.rx, y: lake.y + (random() - .5) * lake.ry, width: 100 + random() * 80, height: 22 + random() * 16, phase: random() * Math.PI * 2 });
+    const canvas = (c.canvas.ownerDocument || document).createElement('canvas');
+    canvas.width = 256; canvas.height = 64;
+    const pc = canvas.getContext('2d');
+    pc.scale(4, 1);
+    const gradient = pc.createRadialGradient(32, 32, 0, 32, 32, 32);
+    gradient.addColorStop(0, '#c7dad066'); gradient.addColorStop(.4, '#b6cec333'); gradient.addColorStop(1, '#b6cec300');
+    pc.fillStyle = gradient; pc.fillRect(0, 0, 64, 64);
+    mist = state.valleyMist = { seed: g.map.seed, geometry, banks, canvas };
+  }
+  const { camera, viewport } = g, width = viewport.width / camera.zoom, height = viewport.height / camera.zoom;
+  const time = g.time;
+  c.save();
+  c.globalAlpha *= intensity * (environment.time === 'night' ? .22 : .38);
+  for (const bank of mist.banks) {
+    const x = bank.x + Math.sin(time * .055 + bank.phase) * (18 + Math.abs(wind[0]) * .3);
+    const y = bank.y + Math.cos(time * .04 + bank.phase) * 9;
+    if (x + bank.width < camera.x || x - bank.width > camera.x + width || y + bank.height < camera.y || y - bank.height > camera.y + height) continue;
+    c.drawImage(mist.canvas, x - bank.width, y - bank.height, bank.width * 2, bank.height * 2);
+  }
+  c.restore();
+}
 
 // biomes/valley/config.js
 
 const VALLEY_BIOME = {
   mainRoad: [[-.05, .25], [.3, .15], [.45, .65], [.72, .5], [.9, .4], [.85, .75], [1.06, .8]],
   environment: {
-    time: 'dawn', weather: { type: 'fog', intensity: .5, wind: [10, 3] },
-    density: { rocks: .6, vegetation: 1.5, craters: .4, props: 1 }, vegetation: ['tree', 'pine', 'scrub'],
+    vehiclePaint: VALLEY_VEHICLE_PAINT,
+    compoundPaint: { roof: '#65765c', roofLight: '#89977a', roofDark: '#4b634e', wallLight: '#8c9072', wallDark: '#5e6e55', moss: '#354f3560' },
+    time: 'dawn', weather: { type: 'fog', intensity: .4, wind: [10, 3] },
+    density: { rocks: .6, vegetation: 1.8, craters: .4, props: 1 }, vegetation: ['tree', 'pine', 'scrub'],
+    forest: { spacing: 64, broadleafChance: .8, broadleafScale: 1.3 },
     landing: [.68, .22],
     compounds: [[.78, .76, .84], [.38, .24, .72], [.17, .7, .5], [.57, .52, .48]],
     rivers: [{ pts: [[.1, -.07], [.3, .2], [.06, .54], [.32, 1.07]], width: 105 }],
     lakes: [[.5, .86, .06, .04, .2]]
   },
-  props: VALLEY_PROPS
+  props: VALLEY_PROPS,
+  drawGround: drawValleyGround,
+  drawMissionGround: drawValleyGround,
+  drawAtmosphere: drawValleyAtmosphere
 };
 
 // biomes/canyon/props.js
@@ -2786,7 +3399,7 @@ const BIOMES = { desert: DESERT_BIOME, valley: VALLEY_BIOME, canyon: CANYON_BIOM
 const PROP_TYPES = { ...SHARED_PROP_TYPES };
 
 for (const [biome, config] of Object.entries(BIOMES)) {
-  for (const hook of ['drawGround', 'drawAtmosphere']) {
+  for (const hook of ['drawGround', 'drawMissionGround', 'drawAtmosphere']) {
     if (config[hook] !== undefined && typeof config[hook] !== 'function')
       throw new Error(`Invalid biome ${hook} renderer: ${biome}`);
   }
@@ -2870,7 +3483,7 @@ function environmentFor(map) {
   const biome = BIOMES[map.tiles?.biome ?? map.layout] || BIOMES.desert, layout = biome.environment;
   const own = map.environment || {};
   const env = {
-    ...BASE, ...layout, drawGround: biome.drawGround, drawAtmosphere: biome.drawAtmosphere, ...own,
+    ...BASE, ...layout, drawGround: biome.drawGround, drawMissionGround: biome.drawMissionGround, drawAtmosphere: biome.drawAtmosphere, ...own,
     weather: { ...BASE.weather, ...layout.weather, ...own.weather },
     density: { ...BASE.density, ...layout.density, ...own.density },
     propPlacement: { ...biome.props.placement, ...own.propPlacement }
@@ -3021,19 +3634,40 @@ function environmentGeometry(env, W, H, seed = 1) {
   if (woods.length) {
     const r = seededRandom((seed ^ 0x51ed270b) >>> 0), amount = env.density.vegetation;
     const add = (x, y, size) => {
-      if (!blocked(x, y, { margin: size })) trees.push({ x, y, size, kind: woods[Math.floor(r() * woods.length)], seed: r(), radius: size * .6 });
+      if (blocked(x, y, { margin: size })) return;
+      const roll = r(), chance = env.forest?.broadleafChance;
+      const kind = chance !== undefined && woods.includes('tree') && woods.includes('pine')
+        ? (roll < chance ? 'tree' : 'pine') : woods[Math.floor(roll * woods.length)];
+      const treeSeed = r();
+      if (kind === 'tree') size *= env.forest?.broadleafScale ?? 1;
+      if (!blocked(x, y, { margin: size })) trees.push({ x, y, size, kind, seed: treeSeed, radius: size * (env.forest ? .8 : .6) });
     };
-    for (let g = 0, groves = Math.round(4 * amount); g < groves; g++) {
-      const cx = r() * W, cy = r() * H, spread = 70 + r() * 80, count = 6 + Math.floor(r() * 7);
-      for (let i = 0; i < count; i++) {
-        const a = r() * Math.PI * 2, d = Math.sqrt(r()) * spread;
-        add(cx + Math.cos(a) * d, cy + Math.sin(a) * d * .8, 19 + r() * 18);
+    if (env.forest) {
+      const spacing = env.forest.spacing;
+      for (let row = 0; row * spacing < H; row++) {
+        for (let column = 0; column * spacing < W; column++) {
+          const x = (column + .5 + (r() - .5) * .3) * spacing;
+          const y = (row + .5 + (r() - .5) * .3) * spacing;
+          add(x, y, spacing * (.72 + r() * .2));
+        }
       }
+    } else {
+      for (let g = 0, groves = Math.round(4 * amount); g < groves; g++) {
+        const cx = r() * W, cy = r() * H, spread = 70 + r() * 80, count = 6 + Math.floor(r() * 7);
+        for (let i = 0; i < count; i++) {
+          const a = r() * Math.PI * 2, d = Math.sqrt(r()) * spread;
+          add(cx + Math.cos(a) * d, cy + Math.sin(a) * d * .8, 19 + r() * 18);
+        }
+      }
+      for (let i = 0, loners = Math.round(10 * amount); i < loners; i++) add(r() * W, r() * H, 15 + r() * 14);
     }
-    for (let i = 0, loners = Math.round(10 * amount); i < loners; i++) add(r() * W, r() * H, 15 + r() * 14);
     trees.sort((p, q) => p.y - q.y);
   }
-  return { roads, rivers, lakes, compounds, landing, bridges, trees, buildings, blocked, inWater, inBuilding, onBridge };
+  const treeIndex = geometryBuckets(trees, tree => ({
+    left: tree.x - tree.radius, top: tree.y - tree.radius, right: tree.x + tree.radius, bottom: tree.y + tree.radius
+  }), 128);
+  const treeAt = (x, y, margin = 0) => treeIndex.near(x, y, margin).find(tree => Math.hypot(tree.x - x, tree.y - y) < tree.radius + margin);
+  return { roads, rivers, lakes, compounds, landing, bridges, trees, buildings, blocked, inWater, inBuilding, onBridge, treeAt };
 }
 
 function pickEnvironmentProp(pool, roll) {
@@ -5598,7 +6232,7 @@ class Renderer {
   initializeMissionTerrain() {
     const { width: W, height: H } = this.world, geo = this.geometry;
     this.terrainIndex = {};
-    for (const type of ['roads', 'rivers', 'lakes', 'bridges', 'compounds']) {
+    for (const type of ['roads', 'rivers', 'lakes', 'bridges', 'compounds', 'trees']) {
       this.terrainIndex[type] = terrainSpatialIndex(geo[type], type, W, H);
     }
     const decorations = [], density = this.env.density, random = seededRandom(this.map.seed);
@@ -5632,13 +6266,14 @@ class Renderer {
   }
   missionRegionGeometry(bounds) {
     const geo = this.geometry, region = { ...geo, primaryRoad: geo.roads[0] };
-    for (const type of ['roads', 'rivers', 'lakes', 'bridges', 'compounds']) region[type] = this.terrainIndex[type](bounds);
+    for (const type of ['roads', 'rivers', 'lakes', 'bridges', 'compounds', 'trees']) region[type] = this.terrainIndex[type](bounds);
     return region;
   }
   paintMissionRegion(c, bounds, overview = false) {
     const { width: W, height: H } = this.world, geo = this.missionRegionGeometry(bounds);
     c.save(); c.beginPath(); c.rect(bounds.left, bounds.top, bounds.right - bounds.left, bounds.bottom - bounds.top); c.clip();
     drawMissionTerrain(c, this.map, W, H, geo, bounds, overview);
+    this.env.drawMissionGround?.(c, { width: W, height: H, seed: this.map.seed, geometry: geo, environment: this.env, bounds, overview });
     drawMissionBridgeGround(c, geo, this.map.seed, overview);
     this.drawWater(c, geo);
     drawMissionRoads(c, geo, this.map, W, H, bounds, overview);
@@ -5646,6 +6281,11 @@ class Renderer {
     if (!overview) {
       drawMissionBridgeDetails(c, geo);
       this.drawMissionDecorations(c, this.terrainIndex.decorations(bounds));
+      const shadow = TIME_OF_DAY[this.env.time].shadow;
+      for (const tree of geo.trees) this.treeShadow(c, tree, shadow);
+      for (const tree of geo.trees) this.treeCanopy(c, tree);
+    } else {
+      for (const tree of geo.trees) ellipse(c, tree.x, tree.y, tree.size, tree.size * .9, '#294a32');
     }
     if (terrainIntersects(bounds, { left: geo.landing.x - 160, top: geo.landing.y - 160, right: geo.landing.x + 160, bottom: geo.landing.y + 160 })) this.drawLanding(c, geo.landing);
     for (const k of geo.compounds) {
@@ -6133,6 +6773,7 @@ class Renderer {
   }
   compound(c, x, y, s) {
     const sh = this.env ? TIME_OF_DAY[this.env.time].shadow : [6, 8], k = 1.7, sx = sh[0] * k, sy = sh[1] * k, rnd = seededRandom(Math.floor(x * 31 + y * 17));
+    const paint = this.env?.compoundPaint;
     c.save(); c.translate(x, y); c.scale(s, s); c.rotate(.08);
     // Concrete apron and perimeter fence.
     c.fillStyle = '#8a8b7430'; c.fillRect(-112, -97, 244, 204); c.fillStyle = '#28352233'; c.fillRect(-110, -95, 240, 200);
@@ -6158,10 +6799,14 @@ class Renderer {
       c.fillStyle = '#00000030'; c.fillRect(bx, by + h - 1.5, w, 1.5);
     };
     const flat = (bx, by, w, h, roof, height) => {
-      walls(bx, by, w, h, height, ['#7c826c', '#5d6452']); c.save(); c.translate(-height * .32, -height);
+      walls(bx, by, w, h, height, [paint?.wallLight ?? '#7c826c', paint?.wallDark ?? '#5d6452']); c.save(); c.translate(-height * .32, -height);
       c.fillStyle = '#2f3a2e'; c.fillRect(bx - 2, by - 2, w + 4, h + 4);                         // wall edge
       c.fillStyle = '#9a9c86'; c.fillRect(bx, by, w, h);                                    // parapet
-      c.fillStyle = roof; c.fillRect(bx + 3, by + 3, w - 6, h - 6);                                 // membrane
+      c.fillStyle = paint?.roof ?? roof; c.fillRect(bx + 3, by + 3, w - 6, h - 6);                                 // membrane
+      if (paint) {
+        c.fillStyle = paint.moss;
+        for (let i = 0; i < 7; i++) c.fillRect(bx + 5 + i * (w - 20) / 7, by + h - 12 - i % 3 * 2, 7 + i % 3, 5);
+      }
       c.fillStyle = '#ffffff14'; c.fillRect(bx + 3, by + 3, w - 6, 3); c.fillStyle = '#00000026'; c.fillRect(bx + 3, by + h - 6, w - 6, 3);
       c.strokeStyle = '#00000020'; c.lineWidth = 1; for (let xx = bx + 14; xx < bx + w - 6; xx += 14) { c.beginPath(); c.moveTo(xx, by + 4); c.lineTo(xx, by + h - 4); c.stroke(); }
       c.strokeStyle = '#ffffff10'; c.beginPath(); c.moveTo(bx + 5, by + h * .5); c.lineTo(bx + w - 5, by + h * .5); c.stroke();
@@ -6177,9 +6822,13 @@ class Renderer {
     };
     // Gabled warehouse: two roof planes lit differently around a ridge line.
     const gabled = (bx, by, w, h) => {
-      const H = 24; walls(bx, by, w, h, H, ['#8d927c', '#686f5c']); c.save(); c.translate(-H * .32, -H);
+      const H = 24; walls(bx, by, w, h, H, [paint?.wallLight ?? '#8d927c', paint?.wallDark ?? '#686f5c']); c.save(); c.translate(-H * .32, -H);
       c.fillStyle = '#2f3a2e'; c.fillRect(bx - 2, by - 2, w + 4, h + 4);
-      c.fillStyle = '#8c8f78'; c.fillRect(bx, by, w / 2, h); c.fillStyle = '#6e7560'; c.fillRect(bx + w / 2, by, w / 2, h);
+      c.fillStyle = paint?.roofLight ?? '#8c8f78'; c.fillRect(bx, by, w / 2, h); c.fillStyle = paint?.roofDark ?? '#6e7560'; c.fillRect(bx + w / 2, by, w / 2, h);
+      if (paint) {
+        c.fillStyle = paint.moss;
+        for (let i = 0; i < 8; i++) c.fillRect(bx + w - 10 - i % 3 * 3, by + 7 + i * (h - 20) / 8, 8, 7);
+      }
       c.strokeStyle = '#00000024'; c.lineWidth = 1; for (let yy = by + 6; yy < by + h; yy += 6) { c.beginPath(); c.moveTo(bx, yy); c.lineTo(bx + w, yy); c.stroke(); }
       c.fillStyle = '#b4b79e'; c.fillRect(bx + w / 2 - 1, by, 2, h); c.fillStyle = '#ffffff18'; c.fillRect(bx, by, w / 2, 2);
       c.fillStyle = '#4a5547'; for (let i = 0; i < 3; i++)c.fillRect(bx + w * .2 + i * w * .25, by + h * .25, 9, 6);
@@ -7096,10 +7745,11 @@ const FLARE_RANGE=260,FLARE_COOLDOWN=2.2,FLARE_DEFLECTION_CHANCE=.85;
 const JET_FLARES={range:420,count:2,interval:.2,cooldown:8,life:.85,chance:.7};
 const JET_GRAY_SMOKE_HEALTH=.5,JET_BLACK_SMOKE_HEALTH=.15,JET_CRASH_TIME=1.5;
 const JET_ATTACK_REST=12,JET_FLYBY_OFFSET=450;
+const WINGMAN_ATTACK_DELAY=2;
 const MISSILE_ALARM_INTERVAL=1.2;
 const ENEMY_FIRE_MARGIN=300;
 const ENEMY_ROCKET_FIRE_MARGIN=450;
-const MAX_ENEMY_SHOOTERS=4;
+const MAX_ENEMY_SHOOTERS=2;
 const MISSILE_INTERCEPT_RADIUS=9;
 const ROCKET_RAIL_FORWARD=28,ROCKET_RAIL_OFFSET=15;
 const HELICOPTER_FUME_INTERVAL=.07,HELICOPTER_FUME_OFFSET=-30,MUZZLE_FUME_OFFSET=40;
@@ -7129,6 +7779,76 @@ function updateDroneVisual(e,dt,reduced=false){
   e.visualPitch=(Number.isFinite(e.visualPitch)?e.visualPitch:0)+(pitch-(Number.isFinite(e.visualPitch)?e.visualPitch:0))*response;
 }
 
+function updateAirWingmen(enemies,target,time){
+  const aircraft=enemies.filter(e=>e.health>0&&!e.escaped&&e.movingVehicle.airborne&&!e.jetScout);
+  const active=new Set(aircraft),pairs=new Set();
+  const finish=(pair,stagger=false)=>{
+    for(const member of [pair.leader,pair.wingman]){
+      delete member.wingmanPair;delete member.wingmanGoal;delete member.wingmanSpeed;
+      member.wingmanFinished=true;
+    }
+    if(stagger)pair.wingman.wingmanHold={leader:pair.leader,until:time+WINGMAN_ATTACK_DELAY,forwardX:pair.forwardX,forwardY:pair.forwardY};
+  };
+  for(const e of aircraft){
+    delete e.wingmanGoal;delete e.wingmanSpeed;
+    if(e.wingmanPair)pairs.add(e.wingmanPair);
+  }
+  for(const pair of pairs){
+    if([pair.leader,pair.wingman].some(e=>!active.has(e)||(e.movingVehicle.jet&&e.jetPhase!=='attack'))||
+      distance(pair.leader,pair.wingman)>1600){
+      finish(pair);pairs.delete(pair);
+    }
+  }
+  for(const e of aircraft){
+    const jet=Boolean(e.movingVehicle.jet),range=jet?1050:360;
+    if(e.wingmanPair||e.wingmanFinished||(jet&&(e.jetPass!==1||e.jetPhase!=='attack'))||distance(e,target)<range)continue;
+    let partner=null,nearest=jet?1000:450;
+    for(const other of aircraft){
+      if(other===e||other.wingmanPair||other.wingmanFinished||Boolean(other.movingVehicle.jet)!==jet||
+        (jet&&(other.jetPass!==1||other.jetPhase!=='attack'))||distance(other,target)<range||
+        Math.max(e.speed,other.speed)>Math.min(e.speed,other.speed)*1.3)continue;
+      const separation=distance(e,other);
+      const alignment=((e.x-target.x)*(other.x-target.x)+(e.y-target.y)*(other.y-target.y))/(distance(e,target)*distance(other,target));
+      if(separation<nearest&&alignment>.5){partner=other;nearest=separation;}
+    }
+    if(!partner)continue;
+    const pair={leader:e,wingman:partner,startedAt:time,splitAt:null,speed:Math.min(e.speed,partner.speed),jet};
+    e.wingmanPair=pair;partner.wingmanPair=pair;pairs.add(pair);
+  }
+  for(const pair of pairs){
+    const {leader,wingman,jet,speed}=pair,dx=target.x-leader.x,dy=target.y-leader.y,length=Math.max(1,Math.hypot(dx,dy));
+    const fx=dx/length,fy=dy/length;
+    if(pair.splitAt===null&&(Math.min(distance(leader,target),distance(wingman,target))<(jet?1000:330)||time-pair.startedAt>=5)){
+      pair.splitAt=time;pair.forwardX=fx;pair.forwardY=fy;
+    }
+    if(pair.splitAt===null){
+      const behind=jet?170:85,aside=jet?150:85;
+      leader.wingmanGoal=target;leader.wingmanSpeed=speed*.75;
+      wingman.wingmanGoal={x:leader.x-fx*behind-fy*aside,y:leader.y-fy*behind+fx*aside};
+      wingman.wingmanSpeed=clamp(distance(wingman,wingman.wingmanGoal)*2,jet?speed*.7:0,speed);
+    }else{
+      if(time-pair.splitAt>(jet?2.4:3.6)){finish(pair,true);continue;}
+      const sideDistance=jet?420:230,forwardDistance=jet?280:90;
+      for(const [member,side] of [[leader,-1],[wingman,1]]){
+        member.wingmanGoal={
+          x:target.x-pair.forwardX*forwardDistance-pair.forwardY*sideDistance*side,
+          y:target.y-pair.forwardY*forwardDistance+pair.forwardX*sideDistance*side
+        };
+        member.wingmanSpeed=jet?member.speed*.85:Math.min(member.speed*.75,distance(member,member.wingmanGoal)*2);
+      }
+      if(jet&&time-pair.splitAt>1.2&&[leader,wingman].some(member=>distance(member,member.wingmanGoal)<150))finish(pair,true);
+    }
+  }
+  for(const e of aircraft){
+    const hold=e.wingmanHold;
+    if(!hold)continue;
+    if(time>=hold.until||!active.has(hold.leader)){delete e.wingmanHold;continue;}
+    const jet=Boolean(e.movingVehicle.jet),aside=jet?500:260,behind=jet?350:180;
+    e.wingmanGoal={x:target.x-hold.forwardX*behind-hold.forwardY*aside,y:target.y-hold.forwardY*behind+hold.forwardX*aside};
+    e.wingmanSpeed=jet?e.speed*.85:Math.min(e.speed*.6,distance(e,e.wingmanGoal)*1.5);
+  }
+}
+
 class MovingVehicle {
   constructor(stats){
     this.stats=stats;this.scale=stats.scale;this.airborne=false;this.directionalArmor=true;this.antenna=true;this.contactDetonation=false;
@@ -7148,8 +7868,9 @@ class MovingVehicle {
     this.prepare(e,context);
     const stats=this.stats,a=Math.atan2(target.y-e.y,target.x-e.x),ga=goal===target?a:Math.atan2(goal.y-e.y,goal.x-e.x);
     const moving=this.wantsMove(e,target,goal),previousAngle=e.angle;
-    let vx=moving?Math.cos(ga)*e.speed:0,vy=moving?Math.sin(ga)*e.speed:0;
-    if(stats.strafeSpeed){
+    const speed=e.wingmanSpeed??e.speed;
+    let vx=moving?Math.cos(ga)*speed:0,vy=moving?Math.sin(ga)*speed:0;
+    if(stats.strafeSpeed&&!e.wingmanGoal){
       vx+=Math.cos(a+Math.PI/2)*Math.sin(time*1.3+e.seed)*stats.strafeSpeed;
       vy+=Math.sin(a+Math.PI/2)*Math.sin(time*1.3+e.seed)*stats.strafeSpeed;
     }
@@ -7285,6 +8006,8 @@ class DroneVehicle extends MovingVehicle {
   constructor(stats,{dart=false}={}){
     super(stats);this.airborne=true;this.antenna=false;this.directionalArmor=false;this.contactDetonation=dart;
   }
+  move(e,context){super.move(e,e.wingmanGoal?{...context,goal:e.wingmanGoal}:context);}
+  canFire(e){return !e.wingmanGoal;}
   draw(renderer,c,e,char,t,reduced){renderer.drone(c,e,t,reduced,this.contactDetonation);}
 }
 
@@ -7311,10 +8034,10 @@ class JetVehicle extends MovingVehicle {
   move(e,{target,field,dt,reduced,time,jetTraffic}){
     const initial=e.jetAimPass===undefined&&e.jetPass===1&&e.jetPhase==='attack';
     const approaching=['outbound','hold','turn'].includes(e.jetPhase);
-    const point=this.passTarget(e,target,e.jetPass+(approaching?1:0));
+    const passPoint=this.passTarget(e,target,e.jetPass+(approaching?1:0)),point=e.wingmanGoal??passPoint;
     if(initial)e.angle=Math.atan2(point.y-e.y,point.x-e.x);
     const dx=point.x-e.x,dy=point.y-e.y;
-    if(e.jetPhase==='attack'&&dx*Math.cos(e.angle)+dy*Math.sin(e.angle)<0){
+    if(!e.wingmanGoal&&e.jetPhase==='attack'&&dx*Math.cos(e.angle)+dy*Math.sin(e.angle)<0){
       if(jetTraffic.attacker===e){jetTraffic.attacker=null;jetTraffic.readyAt=time+JET_ATTACK_REST;}
       e.jetPhase=e.jetPass>=e.jetPassLimit?'depart':'outbound';
     }
@@ -7334,19 +8057,20 @@ class JetVehicle extends MovingVehicle {
     const aim=Math.atan2(approach.y-e.y,approach.x-e.x);
     const delta=Math.atan2(Math.sin(aim-e.angle),Math.cos(aim-e.angle));
     const holding=e.jetPhase==='hold',holdDirection=Math.sin(e.seed)<0?-1:1;
-    const rate=e.jetScout?0:e.jetPhase==='turn'||holding?this.stats.turnRate:e.jetPhase==='attack'?.25:0;
+    const rate=e.jetScout?0:e.wingmanGoal||e.jetPhase==='turn'||holding?this.stats.turnRate:e.jetPhase==='attack'?.25:0;
     const bank=holding?holdDirection:clamp(delta*2,-1,1);
     const rotation=holding?holdDirection*rate*dt:clamp(delta,-rate*dt,rate*dt);
     e.jetTurnRate=dt>0?rotation/dt:0;
     e.angle+=rotation;
     if(e.jetPhase==='turn'&&Math.abs(delta)<.12){e.jetPhase='attack';e.jetPass++;}
-    e.vx=Math.cos(e.angle)*e.speed;e.vy=Math.sin(e.angle)*e.speed;
+    const speed=e.wingmanSpeed??e.speed;
+    e.vx=Math.cos(e.angle)*speed;e.vy=Math.sin(e.angle)*speed;
     e.x+=e.vx*dt;e.y+=e.vy*dt;e.visualHeading=e.angle;
     const desired=reduced||!rate?0:bank*.5;
     e.visualBank=(e.visualBank||0)+(desired-(e.visualBank||0))*(1-Math.exp(-5*dt));
   }
 
-  canFire(e){return !e.jetScout&&e.jetPhase==='attack'&&['cannon','missiles'].includes(jetPassStage(e));}
+  canFire(e){return !e.wingmanGoal&&!e.jetScout&&e.jetPhase==='attack'&&['cannon','missiles'].includes(jetPassStage(e));}
   draw(renderer,c,e,char,t,reduced){renderer.jet(c,e,char,t,reduced);}
 }
 
@@ -7949,7 +8673,7 @@ function generateMissionMap(seed, number, blueprint = null) {
       time: design.time,
       weather: { type: 'none', intensity: 0 },
       density: { rocks: 1.5, vegetation: 1.5, craters: 1, props: 1 },
-      vegetation: ['scrub'], landing: point(insertionColumn, routeRow), compounds, roads, lakes: [],
+      vegetation: ['tree', 'pine', 'scrub'], landing: point(insertionColumn, routeRow), compounds, roads, lakes: [],
       rivers: [{ pts: [[riverX, -.05], [riverX, .32], [riverX, .68], [riverX, 1.05]], width: 130, bridgeExtension: 160 }]
     }
   };
@@ -7984,7 +8708,8 @@ function createState(){
   const pointer={x:600,y:230,screenX:null,screenY:null,down:false};
   const bestValue=read('blackout.best',0);
   const g={world:{width:1600,height:900},viewport:{width:1600,height:900},state:'ready',mode:'operation',mission:null,pointer,touch:matchMedia('(pointer:coarse)').matches,enemies:[],bullets:[],particles:[],pickups:[],explosions:[],deathBursts:[],warnings:[],floaters:[],decals:[],props:[],treadMarks:[],wreckSmoke:[],cannonTracersEnabled:true,time:0,visualTime:0,shake:0,wave:1,score:0,kills:0,best:typeof bestValue==='number'&&Number.isFinite(bestValue)?Math.max(0,bestValue):0,combo:0,comboTimer:0,spawnRemaining:0,spawnTimer:0,waveWait:-1,bannerTime:0,hudTimer:0,testRange:null,camera:{x:0,y:0,zoom:1},map:mapForWave(1)};
-  const runtime={$,canvas,arena,overlay,dialog,panels,settings,read,write,saveSettings:()=>write('blackout.settings',settings),sound,renderer,keys,pointer,g,selectedMode:'operation',pad:(n,length=6)=>String(Math.floor(n)).padStart(length,'0'),clock:value=>`${String(Math.floor(value/60)).padStart(2,'0')}:${String(Math.floor(value%60)).padStart(2,'0')}`,t,upgrades:{},choices:[],joystick:{x:0,y:0,id:null},firePointer:null,gamePointer:null,lastTime:0,settingsPaused:false,starting:false};
+  g.practice=false;
+  const runtime={$,canvas,arena,overlay,dialog,panels,settings,read,write,saveSettings:()=>write('blackout.settings',settings),sound,renderer,keys,pointer,g,selectedMode:'operation',startWave:null,pad:(n,length=6)=>String(Math.floor(n)).padStart(length,'0'),clock:value=>`${String(Math.floor(value/60)).padStart(2,'0')}:${String(Math.floor(value%60)).padStart(2,'0')}`,t,upgrades:{},choices:[],joystick:{x:0,y:0,id:null},firePointer:null,gamePointer:null,lastTime:0,settingsPaused:false,starting:false};
   function newPlayer(){return{x:g.world.width*.43,y:g.world.height*.52,vx:0,vy:0,angle:-Math.PI/2,cannonAngle:-Math.PI/2,bank:0,pitch:0,health:100,maxHealth:100,cooldown:0,heat:0,overheated:false,invulnerable:0,shieldTime:0,rapidFireTime:0,doubleCannonTime:0,incendiaryTime:0,minigunTime:0,minigunSpin:0,minigunCooldown:0,minigunFiring:false,basicRockets:0,basicRocketSide:-1,pickupTargets:[],dashTime:0,dashCooldown:0,flareCooldown:0,lowHealthAlarm:false,missileAlarm:0,rockets:3,maxRockets:3,rocketTimer:0,rocketCooldown:0,rocketSide:-1,muzzle:0,cannonShotIndex:0};}
   function readTestRange(){const enemy=$('test-enemy').value,validEnemy=Object.hasOwn(ENEMIES,enemy)||enemy==='commander'?enemy:'tank',powerup=$('test-powerup').value;const number=(id,fallback,min,max)=>clamp(Number($(`test-${id}`).value)||fallback,min,max);return {enemy:validEnemy,powerup:Object.hasOwn(POWERUPS,powerup)?powerup:null,interval:number('interval',1,.2,5),maxActive:number('max-active',3,1,20),health:number('health',1,.25,5),distance:number('distance',350,120,700),upgrades:{damage:number('damage',0,0,4),fireRate:number('fire-rate',0,0,4),armor:number('armor',0,0,4),engine:number('engine',0,0,3),rockets:number('rockets',0,0,3)}};}
   function applyStartingUpgrades(){const p=g.player;p.maxHealth+=25*(runtime.upgrades.armor||0);p.health=p.maxHealth;p.maxRockets+=runtime.upgrades.rockets||0;p.rockets=p.maxRockets;}
@@ -8019,19 +8744,20 @@ function createState(){
   async function start(mode='operation'){
     if(dialog.open||runtime.starting)return;
     if(mode==='missions'&&runtime.editorLoadError)return;
+    const practice=mode==='operation'&&runtime.startWave!==null;
     runtime.starting=true;
     try{
-      if(mode!=='test'&&!(mode==='missions'&&runtime.editorBlueprint)&&!await runtime.ensurePlayerIdentity())return;
+      if(mode!=='test'&&!practice&&!(mode==='missions'&&runtime.editorBlueprint)&&!await runtime.ensurePlayerIdentity())return;
       $('mission-generation-error').hidden=true;
       await sound.init();runtime.endStatisticsRun();
-      const previousMode=g.mode;g.mode=mode;g.testRange=mode==='test'?readTestRange():null;g.mission=null;
+      const previousMode=g.mode;g.mode=mode;g.practice=practice;g.testRange=mode==='test'?readTestRange():null;g.mission=null;
       if(previousMode!==mode&&mode!=='missions')resize();
       const best=read(mode==='missions'?'blackout.missions.best':'blackout.best',0);
       g.best=typeof best==='number'&&Number.isFinite(best)?Math.max(0,best):0;
       if(mode==='missions')g.missionSeed=Math.floor(Math.random()*4294967296);
       g.jetTraffic={attacker:null,readyAt:0};
       g.jetWave=null;
-      g.player=newPlayer();runtime.upgrades=g.testRange?{...g.testRange.upgrades}:{};applyStartingUpgrades();for(const key of ['enemies','bullets','particles','pickups','explosions','deathBursts','warnings','floaters','decals','props','treadMarks','wreckSmoke'])g[key]=[];g.time=0;g.wave=0;g.score=0;g.kills=0;g.combo=0;g.comboTimer=0;g.shake=0;g.waveWait=-1;g.specialBossPending=false;g.bossDefeated=false;pointer.x=g.player.x;pointer.y=g.player.y-150;pointer.screenX=null;pointer.screenY=null;runtime.updateCamera(0,true);runtime.startStatisticsRun();setState('playing');if(g.testRange){g.wave=1;g.plan=wavePlan(1,settings.difficulty);g.spawnRemaining=0;g.spawnTimer=0;g.map=mapForWave(1);renderer.setMap(g.map);runtime.buildProps();renderer.mapLabel=t(`map.${g.map.layout}`);$('sector-name').textContent=renderer.mapLabel;$('wave').innerHTML='TEST RANGE';sound.setMusicScene('waves',g.map.tiles?.biome??g.map.layout,g.wave);}else runtime.nextWave();runtime.updateHud();canvas.focus({preventScroll:true});
+      g.player=newPlayer();runtime.upgrades=g.testRange?{...g.testRange.upgrades}:{};applyStartingUpgrades();for(const key of ['enemies','bullets','particles','pickups','explosions','deathBursts','warnings','floaters','decals','props','treadMarks','wreckSmoke'])g[key]=[];g.time=0;g.wave=practice?runtime.startWave-1:0;g.score=0;g.kills=0;g.combo=0;g.comboTimer=0;g.shake=0;g.waveWait=-1;g.specialBossPending=false;g.bossDefeated=false;pointer.x=g.player.x;pointer.y=g.player.y-150;pointer.screenX=null;pointer.screenY=null;runtime.updateCamera(0,true);runtime.startStatisticsRun();setState('playing');if(g.testRange){g.wave=1;g.plan=wavePlan(1,settings.difficulty);g.spawnRemaining=0;g.spawnTimer=0;g.map=mapForWave(1);renderer.setMap(g.map);runtime.buildProps();renderer.mapLabel=t(`map.${g.map.layout}`);$('sector-name').textContent=renderer.mapLabel;$('wave').innerHTML='TEST RANGE';sound.setMusicScene('waves',g.map.tiles?.biome??g.map.layout,g.wave);}else runtime.nextWave();runtime.updateHud();canvas.focus({preventScroll:true});
       if(g.testRange?.powerup)g.pickups.push({type:g.testRange.powerup,x:clamp(g.player.x+60,40,g.world.width-40),y:g.player.y,life:25});
     }finally{runtime.starting=false;}
   }
@@ -8043,6 +8769,11 @@ function createState(){
       $('test-powerup').append(option);
     }
     const params=new URLSearchParams(location.search);
+    if(params.has('wave')){
+      const value=params.get('wave'),wave=Number(value);
+      if(/^[1-9]\d*$/.test(value)&&Number.isSafeInteger(wave))runtime.startWave=wave;
+      else console.warn('Invalid wave URL parameter: use a positive safe integer.',value);
+    }
     if(params.get('mode')==='missions')runtime.selectedMode='missions';
     if(params.get('mission')==='editor'){
       runtime.selectedMode='missions';
@@ -8415,20 +9146,22 @@ function updateWaveSpawns(dt){
 }
 function spawnEnemy(forced,entrySide){
   const specialBoss=forced==='commander';
+  const valley=!g.testRange&&(g.map.tiles?.biome??g.map.layout)==='valley',fallback=valley?'drone':'tank';
   const reinforcement=g.mode==='operation'&&!g.testRange&&!forced;
   const surpriseJet=!g.testRange?g.plan.surpriseJet:null;
   const encounter=!forced&&surpriseJet?.index===g.spawnIndex?surpriseJet:null;
   const regularIndex=g.spawnIndex-(surpriseJet&&g.spawnIndex>surpriseJet.index?1:0);
-  let type=specialBoss?'boss':forced||encounter?.type||(g.mission?.spawnTypes?g.mission.spawnTypes[regularIndex]:enemyType(g.wave,regularIndex));
+  let type=specialBoss?'boss':forced||encounter?.type||(g.mission?.spawnTypes?g.mission.spawnTypes[regularIndex]:enemyType(g.wave,regularIndex,valley?'valley':undefined));
+  if(valley&&type==='tank')type='drone';
   const regularJet=!forced&&!encounter&&!g.testRange&&!g.mission?.spawnTypes;
-  if(regularJet&&JETS[type]&&g.jetWave?.allowed===false)type='tank';
-  if(reinforcement&&['aa','artillery'].includes(type)&&g.enemies.filter(enemy=>enemy.health>0&&enemy.type===type).length>=2)type='tank';
-  if(reinforcement&&JETS[type]&&g.enemies.filter(enemy=>enemy.health>0&&enemy.type===type).length>=JETS[type].maxActive)type='tank';
-  const stats=ENEMIES[type],health=(stats.health+stats.healthPerWave*g.wave)*g.plan.health;
+  if(regularJet&&JETS[type]&&g.jetWave?.allowed===false)type=fallback;
+  if(reinforcement&&['aa','artillery'].includes(type)&&g.enemies.filter(enemy=>enemy.health>0&&enemy.type===type).length>=2)type=fallback;
+  if((reinforcement||(valley&&!forced&&!encounter))&&JETS[type]&&g.enemies.filter(enemy=>enemy.health>0&&enemy.type===type).length>=JETS[type].maxActive)type=fallback;
+  const stats=ENEMIES[type],health=(stats.health+stats.healthPerWave*g.wave)*g.plan.health,movingVehicle=createVehicle(type,specialBoss);
   const p=g.player,left=g.testRange?0:g.camera.x,top=g.testRange?0:g.camera.y;
   const width=g.testRange?g.world.width:g.viewport.width/g.camera.zoom,height=g.testRange?g.world.height:g.viewport.height/g.camera.zoom;let x,y;
   if(g.mission&&!JETS[type]){
-    const point=runtime.missionSpawnPoint(specialBoss?COMMANDER.radius:stats.radius);
+    const point=runtime.missionSpawnPoint(specialBoss?COMMANDER.radius:stats.radius,movingVehicle.airborne);
     if(!point)return null;
     ({x,y}=point);
   }else{
@@ -8442,12 +9175,13 @@ function spawnEnemy(forced,entrySide){
     x=side===0?bounds.left:side===1?bounds.right:left+60+random()*Math.max(0,width-120);
     y=side===2?bounds.top:side===3?bounds.bottom:top+110+random()*Math.max(0,height-170);
     if(Math.hypot(x-p.x,y-p.y)>(g.testRange?.distance??300)&&(JETS[type]||(!g.geometry?.inWater(x,y,30)&&!g.geometry?.inBuilding(x,y,(specialBoss?COMMANDER.radius:stats.radius)+22)))&&
+      (movingVehicle.airborne||!g.geometry?.treeAt(x,y,(specialBoss?COMMANDER.radius:stats.radius)*.5))&&
       (!reinforcement||((JETS[type]||(x>stats.radius+24&&x<g.world.width-stats.radius-24&&y>stats.radius+24&&y<g.world.height-stats.radius-24))&&
         !g.enemies.some(enemy=>enemy.health>0&&Math.hypot(x-enemy.x,y-enemy.y)<stats.radius+enemy.radius+24)))){
       valid=true;break;
     }
   }
-  if(reinforcement&&!valid)return null;
+  if((reinforcement||(renderer.env.forest&&!movingVehicle.airborne))&&!valid)return null;
   }
   if(specialBoss&&g.map.environment?.time!=='night'){
     g.map={...g.map,environment:{...g.map.environment,time:'night'}};renderer.setMap(g.map);
@@ -8467,7 +9201,7 @@ function spawnEnemy(forced,entrySide){
     enemy.smokeScreen=Math.random()<SCREEN_SMOKE_CHANCE;
     if(enemy.smokeScreen){enemy.screenSmokeTimer=0;runtime.emitScreenSmoke(enemy);}
   }
-  enemy.movingVehicle=createVehicle(type,specialBoss);enemy.gun=enemy.jetScout?null:createGun(type,specialBoss);
+  enemy.movingVehicle=movingVehicle;enemy.gun=enemy.jetScout?null:createGun(type,specialBoss);
   enemy.movingVehicle.initialize(enemy);
   if(enemy.gun)enemy.gun.initialize(enemy);
   if(g.testRange){enemy.health*=g.testRange.health;enemy.maxHealth=enemy.health;}
@@ -8510,6 +9244,7 @@ function createMissions(runtime) {
     }
     g.wave = number;
     g.plan = { ...wavePlan(number, settings.difficulty), boss: false, specialBoss: false };
+    if ((map.tiles?.biome ?? map.layout) === 'valley') g.plan.count = Math.round(g.plan.count * .75);
     g.plan.count = spawnTypes?.length ?? blueprint.defenders ?? g.plan.count;
     if (spawnTypes) g.jetWave = null;
     else runtime.prepareJetWave(seededRandom(seed ^ 0xbb67ae85));
@@ -8536,7 +9271,7 @@ function createMissions(runtime) {
     sound.play('wave'); sound.setMusicScene('waves',map.tiles?.biome??map.layout,g.wave);
   }
 
-  function missionSpawnPoint(radius) {
+  function missionSpawnPoint(radius, airborne = false) {
     const p = g.player, { width: W, height: H } = g.world;
     const riverX = g.map.landmarks.bridge[0] * W, bounds = runtime.enemySpawnBounds(radius);
     const candidates = g.map.spawnPoints.map(position);
@@ -8550,6 +9285,7 @@ function createMissions(runtime) {
       (point.x <= bounds.left || point.x >= bounds.right || point.y <= bounds.top || point.y >= bounds.bottom) &&
       Math.hypot(point.x - p.x, point.y - p.y) >= 360 &&
       !g.geometry.inWater(point.x, point.y, radius) && !g.geometry.inBuilding(point.x, point.y, radius + 22) &&
+      (airborne || !g.geometry.treeAt(point.x, point.y, radius * .5)) &&
       !g.enemies.some(enemy => enemy.health > 0 && Math.hypot(point.x - enemy.x, point.y - enemy.y) < radius + enemy.radius + 24));
     if (!points.length) return null;
     // Prefer the player's bank; this avoids sending an entire force through one crossing.
@@ -8835,14 +9571,14 @@ function createCombat(runtime) {
   function groundMove(e, vx, vy, dt) {
     const w = g.geometry, r = e.radius * .5, bm = e.radius + 22, { width: W, height: H } = g.world;
     if (!w || flying(e)) return [vx, vy];
-    const treeAt = (x, y) => w.trees.find(t => Math.hypot(t.x - x, t.y - y) < t.radius + r);
+    const treeAt = (x, y) => w.treeAt(x, y, r);
     // Clearance zones around obstacles: full margin, 60% and the bare footprint. A unit already inside a
     // zone may only move without entering the next, deeper one, so it can slide along walls and back out.
-    const at = (x, y, k) => w.inWater(x, y, r * k) || w.trees.some(t => Math.hypot(t.x - x, t.y - y) < t.radius + r * k) || w.inBuilding(x, y, bm * k);
+    const at = (x, y, k) => w.inWater(x, y, r * k) || w.treeAt(x, y, r * k) || w.inBuilding(x, y, bm * k);
     const zone = at(e.x, e.y, 1) ? (at(e.x, e.y, .6) ? (at(e.x, e.y, 0) ? 3 : 2) : 1) : 0;
     // Distance outside the nearest building footprint; used so a unit pressed into a wall may only back away or slide.
     const gap = (x, y) => w.buildings.reduce((best, b) => { const cos = Math.cos(-b.angle), sin = Math.sin(-b.angle), dx = x - b.x, dy = y - b.y; return Math.min(best, Math.max(Math.abs(dx * cos - dy * sin) - b.hw, Math.abs(dx * sin + dy * cos) - b.hh)); }, Infinity);
-    const wallOnly = zone === 2 && !w.inWater(e.x, e.y, r * .6) && !w.trees.some(t => Math.hypot(t.x - e.x, t.y - e.y) < t.radius + r * .6), here = wallOnly ? gap(e.x, e.y) : 0;
+    const wallOnly = zone === 2 && !w.inWater(e.x, e.y, r * .6) && !w.treeAt(e.x, e.y, r * .6), here = wallOnly ? gap(e.x, e.y) : 0;
     const solid = (x, y) => x > 0 && x < W && y > 0 && y < H && (zone === 3 ? false : wallOnly ? at(x, y, 0) || (at(x, y, .6) && gap(x, y) < here - .01) : at(x, y, [1, .6, 0][zone]));
     if (!solid(e.x + vx * dt, e.y + vy * dt)) { e.detour = 0; return [vx, vy]; }
     if (Math.abs(vx) > .01 && !solid(e.x + vx * dt, e.y)) return [vx, 0];
@@ -9076,6 +9812,7 @@ function createCombat(runtime) {
       jetTraffic.attacker = null; jetTraffic.readyAt = g.time + JET_ATTACK_REST;
     }
     const shooters = [];
+    updateAirWingmen(g.enemies,p,g.time);
     for (const e of g.enemies) {
       if (e.health <= 0) continue; e.hit = Math.max(0, e.hit - dt);
       if (e.incendiaryBurnTime > 0) {
@@ -9303,7 +10040,7 @@ function createUpgrades(runtime) {
   }
   function completeWave() {
     runtime.completeStatisticsWave();
-    const debrief = g.bossDefeated && !g.mission && !g.testRange;
+    const debrief = g.bossDefeated && !g.mission && !g.testRange && !g.practice;
     g.bossDefeated = false;
     if (debrief) {
       runtime.renderRunStatistics();
@@ -9339,9 +10076,10 @@ function createUpgrades(runtime) {
   async function resume() { if (g.state !== 'paused' || dialog.open) return; await sound.init(); runtime.setState('playing'); canvas.focus({ preventScroll: true }); }
   function endGame() {
     runtime.endStatisticsRun(true);
-    const previous = g.best; g.best = Math.max(g.best, g.score); write(g.mode === 'missions' ? 'blackout.missions.best' : 'blackout.best', g.best);
+    const previous = g.best;
+    if (!g.practice) { g.best = Math.max(g.best, g.score); write(g.mode === 'missions' ? 'blackout.missions.best' : 'blackout.best', g.best); }
     runtime.explosion(g.player.x, g.player.y, 140); g.bannerTime = 0; $('announcement').classList.remove('visible'); $('boss-hud').hidden = true;
-    $('record-label').textContent = t(g.score > previous ? 'record.new' : 'record.again');
+    $('record-label').textContent = t(!g.practice && g.score > previous ? 'record.new' : 'record.again');
     $('result-score').textContent = g.score.toLocaleString(settings.language); $('result-wave').textContent = pad(g.wave, 2); $('result-kills').textContent = g.kills; $('result-time').textContent = clock(g.time);
     $('result-wave-label').dataset.i18n = g.mission ? 'sortie.label' : 'panel.wave';
     $('result-wave-label').textContent = t($('result-wave-label').dataset.i18n);
@@ -9745,14 +10483,14 @@ function createScores(runtime){
 
   function showScores(){
     run={};
-    $('scores-section').hidden=Boolean(g.testRange)||g.mode==='missions';
+    $('scores-section').hidden=Boolean(g.testRange)||g.practice||g.mode==='missions';
     list.replaceChildren();
-    if(!g.testRange&&g.mode!=='missions')void loadScores();
+    if(!g.testRange&&!g.practice&&g.mode!=='missions')void loadScores();
   }
 
   function refreshScores(){
     if(!$('hall-content').hidden&&runtime.dialog.open)void loadScores(hallView);
-    if(g.state!=='over'||g.testRange||g.mode==='missions')return;
+    if(g.state!=='over'||g.testRange||g.practice||g.mode==='missions')return;
     run={};
     void loadScores();
   }
@@ -10082,7 +10820,7 @@ function createStatistics(runtime) {
     function startStatisticsRun() {
         endStatisticsRun();
         cannonStreak = rocketStreak = elapsed = 0;
-        if (g.testRange || g.mode === 'missions') return;
+        if (g.testRange || g.practice || g.mode === 'missions') return;
         active = { id: crypto.randomUUID(), sequence: 0, difficulty: settings.difficulty, finished: false, deaths: 0, kills: {}, lowestHealthPercent: 100 };
         for (const key of [...STATISTICS_METRICS, ...STATISTICS_MAXIMA]) active[key] = 0;
         checkpoint();
@@ -10185,7 +10923,7 @@ if(typeof location!=='undefined'&&new URLSearchParams(location.search).has('debu
   window.setCannonTracersEnabled=enabled=>{if(typeof enabled==='boolean')runtime.g.cannonTracersEnabled=enabled;};
   window.render_game_to_text=()=>JSON.stringify({
     coordinates:'world units; origin top-left; x right; y down',
-    state:runtime.g.state,mode:runtime.g.mode,wave:runtime.g.wave,score:runtime.g.score,
+    state:runtime.g.state,mode:runtime.g.mode,practice:runtime.g.practice,wave:runtime.g.wave,score:runtime.g.score,
     mission:runtime.g.mission?{seed:runtime.g.mission.seed,stage:runtime.g.mission.stage,hold:runtime.g.mission.hold,target:runtime.g.mission.target}:null,
     player:{x:runtime.g.player.x,y:runtime.g.player.y,health:runtime.g.player.health,
       rockets:runtime.g.player.rockets,heat:runtime.g.player.heat,dashCooldown:runtime.g.player.dashCooldown},

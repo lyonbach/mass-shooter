@@ -371,24 +371,31 @@ export const LEVEL_DATA = [
     ],
     "accent": "#83d2aa",
     "reinforcements": {
-      "count": 64,
+      "count": 48,
       "interval": 2,
       "batchSize": 5,
       "maxActive": 28
     }
   },
   {
-    "name": "RED ZONE",
-    "layout": "canyon",
-    "seed": 26843,
+    "name": "RIVER PATROL",
+    "layout": "valley",
+    "seed": 27767,
     "colors": [
-      "#b87559",
-      "#885552",
-      "#51485a"
+      "#557c66",
+      "#426e63",
+      "#294c50"
     ],
-    "accent": "#f1a984",
+    "accent": "#83d2aa",
+    "environment": {
+      "time": "day",
+      "weather": {
+        "type": "none",
+        "intensity": 0
+      }
+    },
     "reinforcements": {
-      "count": 68,
+      "count": 48,
       "interval": 2,
       "batchSize": 5,
       "maxActive": 28
@@ -412,7 +419,312 @@ export const LEVEL_DATA = [
       }
     },
     "reinforcements": {
-      "count": 72,
+      "count": 54,
+      "interval": 2,
+      "batchSize": 5,
+      "maxActive": 28
+    }
+  },
+  {
+    "name": "MISTY CROSSING",
+    "layout": "valley",
+    "seed": 29009,
+    "colors": [
+      "#557c66",
+      "#426e63",
+      "#294c50"
+    ],
+    "accent": "#83d2aa",
+    "environment": {
+      "time": "dawn",
+      "weather": {
+        "type": "fog",
+        "intensity": 0.7
+      }
+    },
+    "reinforcements": {
+      "count": 48,
+      "interval": 2,
+      "batchSize": 5,
+      "maxActive": 28
+    }
+  },
+  {
+    "name": "FOREST SHADOWS",
+    "layout": "valley",
+    "seed": 30313,
+    "colors": [
+      "#557c66",
+      "#426e63",
+      "#294c50"
+    ],
+    "accent": "#83d2aa",
+    "environment": {
+      "time": "dusk",
+      "weather": {
+        "type": "none",
+        "intensity": 0
+      }
+    },
+    "reinforcements": {
+      "count": 48,
+      "interval": 2,
+      "batchSize": 5,
+      "maxActive": 28
+    }
+  },
+  {
+    "name": "CANOPY RUN",
+    "layout": "valley",
+    "seed": 31627,
+    "colors": [
+      "#557c66",
+      "#426e63",
+      "#294c50"
+    ],
+    "accent": "#83d2aa",
+    "environment": {
+      "time": "day",
+      "weather": {
+        "type": "none",
+        "intensity": 0
+      }
+    },
+    "reinforcements": {
+      "count": 48,
+      "interval": 2,
+      "batchSize": 5,
+      "maxActive": 28
+    }
+  },
+  {
+    "name": "RAINY RIDGE",
+    "layout": "valley",
+    "seed": 32939,
+    "colors": [
+      "#557c66",
+      "#426e63",
+      "#294c50"
+    ],
+    "accent": "#83d2aa",
+    "environment": {
+      "time": "day",
+      "weather": {
+        "type": "rain",
+        "intensity": 0.7
+      }
+    },
+    "reinforcements": {
+      "count": 48,
+      "interval": 2,
+      "batchSize": 5,
+      "maxActive": 28
+    }
+  },
+  {
+    "name": "DAWN CANOPY",
+    "layout": "valley",
+    "seed": 34253,
+    "colors": [
+      "#557c66",
+      "#426e63",
+      "#294c50"
+    ],
+    "accent": "#83d2aa",
+    "environment": {
+      "time": "dawn",
+      "weather": {
+        "type": "none",
+        "intensity": 0
+      }
+    },
+    "reinforcements": {
+      "count": 48,
+      "interval": 2,
+      "batchSize": 5,
+      "maxActive": 28
+    }
+  },
+  {
+    "name": "RIVER HAZE",
+    "layout": "valley",
+    "seed": 35569,
+    "colors": [
+      "#557c66",
+      "#426e63",
+      "#294c50"
+    ],
+    "accent": "#83d2aa",
+    "environment": {
+      "time": "dusk",
+      "weather": {
+        "type": "fog",
+        "intensity": 0.7
+      }
+    },
+    "reinforcements": {
+      "count": 48,
+      "interval": 2,
+      "batchSize": 5,
+      "maxActive": 28
+    }
+  },
+  {
+    "name": "SILENT GROVE",
+    "layout": "valley",
+    "seed": 36877,
+    "colors": [
+      "#3f5c52",
+      "#31504c",
+      "#1d3640"
+    ],
+    "accent": "#6fc4e8",
+    "environment": {
+      "time": "night",
+      "weather": {
+        "type": "none",
+        "intensity": 0
+      }
+    },
+    "reinforcements": {
+      "count": 48,
+      "interval": 2,
+      "batchSize": 5,
+      "maxActive": 28
+    }
+  },
+  {
+    "name": "WOODLAND PATROL",
+    "layout": "valley",
+    "seed": 38197,
+    "colors": [
+      "#557c66",
+      "#426e63",
+      "#294c50"
+    ],
+    "accent": "#83d2aa",
+    "environment": {
+      "time": "day",
+      "weather": {
+        "type": "none",
+        "intensity": 0
+      }
+    },
+    "reinforcements": {
+      "count": 48,
+      "interval": 2,
+      "batchSize": 5,
+      "maxActive": 28
+    }
+  },
+  {
+    "name": "STORM VALLEY",
+    "layout": "valley",
+    "seed": 39503,
+    "colors": [
+      "#557c66",
+      "#426e63",
+      "#294c50"
+    ],
+    "accent": "#83d2aa",
+    "environment": {
+      "time": "dusk",
+      "weather": {
+        "type": "rain",
+        "intensity": 0.7
+      }
+    },
+    "reinforcements": {
+      "count": 48,
+      "interval": 2,
+      "batchSize": 5,
+      "maxActive": 28
+    }
+  },
+  {
+    "name": "LOW CLOUDS",
+    "layout": "valley",
+    "seed": 41813,
+    "colors": [
+      "#557c66",
+      "#426e63",
+      "#294c50"
+    ],
+    "accent": "#83d2aa",
+    "environment": {
+      "time": "dawn",
+      "weather": {
+        "type": "fog",
+        "intensity": 0.7
+      }
+    },
+    "reinforcements": {
+      "count": 48,
+      "interval": 2,
+      "batchSize": 5,
+      "maxActive": 28
+    }
+  },
+  {
+    "name": "TWILIGHT WINGS",
+    "layout": "valley",
+    "seed": 43133,
+    "colors": [
+      "#557c66",
+      "#426e63",
+      "#294c50"
+    ],
+    "accent": "#83d2aa",
+    "environment": {
+      "time": "dusk",
+      "weather": {
+        "type": "none",
+        "intensity": 0
+      }
+    },
+    "reinforcements": {
+      "count": 48,
+      "interval": 2,
+      "batchSize": 5,
+      "maxActive": 28
+    }
+  },
+  {
+    "name": "LAST CROSSING",
+    "layout": "valley",
+    "seed": 44449,
+    "colors": [
+      "#3f5c52",
+      "#31504c",
+      "#1d3640"
+    ],
+    "accent": "#6fc4e8",
+    "environment": {
+      "time": "night",
+      "weather": {
+        "type": "rain",
+        "intensity": 0.7
+      }
+    },
+    "reinforcements": {
+      "count": 48,
+      "interval": 2,
+      "batchSize": 5,
+      "maxActive": 28
+    }
+  },
+  {
+    "name": "RED ZONE",
+    "layout": "canyon",
+    "seed": 26843,
+    "colors": [
+      "#b87559",
+      "#885552",
+      "#51485a"
+    ],
+    "accent": "#f1a984",
+    "reinforcements": {
+      "count": 68,
       "interval": 2,
       "batchSize": 5,
       "maxActive": 28

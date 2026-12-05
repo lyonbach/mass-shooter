@@ -32,6 +32,7 @@ export function createMissions(runtime) {
     }
     g.wave = number;
     g.plan = { ...wavePlan(number, settings.difficulty), boss: false, specialBoss: false };
+    if ((map.tiles?.biome ?? map.layout) === 'valley') g.plan.count = Math.round(g.plan.count * .75);
     g.plan.count = spawnTypes?.length ?? blueprint.defenders ?? g.plan.count;
     if (spawnTypes) g.jetWave = null;
     else runtime.prepareJetWave(seededRandom(seed ^ 0xbb67ae85));
@@ -58,7 +59,7 @@ export function createMissions(runtime) {
     sound.play('wave'); sound.setMusicScene('waves',map.tiles?.biome??map.layout,g.wave);
   }
 
-  function missionSpawnPoint(radius) {
+  function missionSpawnPoint(radius, airborne = false) {
     const p = g.player, { width: W, height: H } = g.world;
     const riverX = g.map.landmarks.bridge[0] * W, bounds = runtime.enemySpawnBounds(radius);
     const candidates = g.map.spawnPoints.map(position);
@@ -72,6 +73,7 @@ export function createMissions(runtime) {
       (point.x <= bounds.left || point.x >= bounds.right || point.y <= bounds.top || point.y >= bounds.bottom) &&
       Math.hypot(point.x - p.x, point.y - p.y) >= 360 &&
       !g.geometry.inWater(point.x, point.y, radius) && !g.geometry.inBuilding(point.x, point.y, radius + 22) &&
+      (airborne || !g.geometry.treeAt(point.x, point.y, radius * .5)) &&
       !g.enemies.some(enemy => enemy.health > 0 && Math.hypot(point.x - enemy.x, point.y - enemy.y) < radius + enemy.radius + 24));
     if (!points.length) return null;
     // Prefer the player's bank; this avoids sending an entire force through one crossing.

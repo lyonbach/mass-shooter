@@ -298,28 +298,31 @@
                             <span>→</span></button><button class="text-button" id="restart"
                             data-i18n="panel.restart">START NEW SORTIE</button>
                     </div>
-                    <div class="panel debrief" id="over-panel" hidden><span class="panel-kicker"
-                            data-i18n="panel.over.kicker">AFTER-ACTION REPORT</span>
-                        <h2 data-i18n="panel.over.title">SEE YOU ON THE<br><em>NEXT SORTIE.</em></h2>
-                        <p id="record-label">Every flight makes you stronger. Take off again.</p>
-                        <div class="results">
-                            <div><strong id="result-score">0</strong><span data-i18n="panel.score">SCORE</span></div>
-                            <div><strong id="result-wave">1</strong><span id="result-wave-label" data-i18n="panel.wave">WAVE</span></div>
-                            <div><strong id="result-kills">0</strong><span data-i18n="panel.kills">KILLS</span></div>
-                            <div><strong id="result-time">00:00</strong><span data-i18n="panel.flightTime">FLIGHT
-                                    TIME</span></div>
-                        </div><button class="primary-button" id="retry" data-i18n="panel.retry">TAKE OFF AGAIN
+                    <div class="panel debrief" id="over-panel" hidden>
+                        <div class="debrief-content">
+                            <span class="panel-kicker" data-i18n="panel.over.kicker">AFTER-ACTION REPORT</span>
+                            <h2 data-i18n="panel.over.title">SEE YOU ON THE<br><em>NEXT SORTIE.</em></h2>
+                            <p id="record-label">Every flight makes you stronger. Take off again.</p>
+                            <div class="results">
+                                <div><strong id="result-score">0</strong><span data-i18n="panel.score">SCORE</span></div>
+                                <div><strong id="result-wave">1</strong><span id="result-wave-label" data-i18n="panel.wave">WAVE</span></div>
+                                <div><strong id="result-kills">0</strong><span data-i18n="panel.kills">KILLS</span></div>
+                                <div><strong id="result-time">00:00</strong><span data-i18n="panel.flightTime">FLIGHT
+                                        TIME</span></div>
+                            </div>
+                            <section id="scores-section" aria-labelledby="scores-title">
+                                <h3 id="scores-title" data-i18n="scores.title">GLOBAL TOP 10</h3>
+                                <p class="settings-note" data-i18n="scores.notice">Signed-in players' best finished-run
+                                    scores and callsigns are published automatically when statistics sync. Anonymous runs
+                                    stay local.</p>
+                                <ol id="high-scores" class="high-scores"></ol>
+                                <p id="scores-status" class="settings-note" role="status"></p>
+                                <button class="text-button" id="scores-refresh" data-i18n="scores.refresh">REFRESH
+                                    SCORES</button>
+                            </section>
+                        </div>
+                        <button class="primary-button" id="retry" data-i18n="panel.retry">TAKE OFF AGAIN
                             <span>↗</span></button>
-                        <section id="scores-section" aria-labelledby="scores-title">
-                            <h3 id="scores-title" data-i18n="scores.title">GLOBAL TOP 10</h3>
-                            <p class="settings-note" data-i18n="scores.notice">Signed-in players' best finished-run
-                                scores and callsigns are published automatically when statistics sync. Anonymous runs
-                                stay local.</p>
-                            <ol id="high-scores" class="high-scores"></ol>
-                            <p id="scores-status" class="settings-note" role="status"></p>
-                            <button class="text-button" id="scores-refresh" data-i18n="scores.refresh">REFRESH
-                                SCORES</button>
-                        </section>
                     </div>
                     <div class="panel debrief" id="boss-debrief-panel" hidden>
                         <span class="panel-kicker" data-i18n="bossDebrief.kicker">CURRENT RUN REPORT</span>

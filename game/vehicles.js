@@ -1,5 +1,5 @@
 import { clamp, distance, turn, jetPassStage, ENEMIES, ARTILLERY, COMMANDER, JETS } from '../core.js';
-import { TANK_TRACK_HALF_WIDTH, GOLIATH_TRACK_HALF_WIDTH, TREAD_MARK_SPACING, TREAD_MARK_LIFETIME, TREAD_MARK_LIMIT, JET_ATTACK_REST, JET_FLYBY_OFFSET } from './constants.js';
+import { TANK_TRACK_HALF_WIDTH, GOLIATH_TRACK_HALF_WIDTH, TREAD_MARK_SPACING, TREAD_MARK_LIFETIME, TREAD_MARK_LIMIT, JET_ATTACK_REST, JET_FLYBY_OFFSET, WINGMAN_ATTACK_DELAY } from './constants.js';
 
 function insideField(e,{world,field={left:0,top:60,right:world.width,bottom:world.height}}){
   return e.x>field.left&&e.x<field.right&&e.y>field.top&&e.y<field.bottom;
@@ -15,6 +15,76 @@ export function updateDroneVisual(e,dt,reduced=false){
   const pitch=reduced?0:clamp(speed/(e.speed||1),0,1)*(fast?.12:.09);
   e.visualBank=(Number.isFinite(e.visualBank)?e.visualBank:0)+(bank-(Number.isFinite(e.visualBank)?e.visualBank:0))*response;
   e.visualPitch=(Number.isFinite(e.visualPitch)?e.visualPitch:0)+(pitch-(Number.isFinite(e.visualPitch)?e.visualPitch:0))*response;
+}
+
+export function updateAirWingmen(enemies,target,time){
+  const aircraft=enemies.filter(e=>e.health>0&&!e.escaped&&e.movingVehicle.airborne&&!e.jetScout);
+  const active=new Set(aircraft),pairs=new Set();
+  const finish=(pair,stagger=false)=>{
+    for(const member of [pair.leader,pair.wingman]){
+      delete member.wingmanPair;delete member.wingmanGoal;delete member.wingmanSpeed;
+      member.wingmanFinished=true;
+    }
+    if(stagger)pair.wingman.wingmanHold={leader:pair.leader,until:time+WINGMAN_ATTACK_DELAY,forwardX:pair.forwardX,forwardY:pair.forwardY};
+  };
+  for(const e of aircraft){
+    delete e.wingmanGoal;delete e.wingmanSpeed;
+    if(e.wingmanPair)pairs.add(e.wingmanPair);
+  }
+  for(const pair of pairs){
+    if([pair.leader,pair.wingman].some(e=>!active.has(e)||(e.movingVehicle.jet&&e.jetPhase!=='attack'))||
+      distance(pair.leader,pair.wingman)>1600){
+      finish(pair);pairs.delete(pair);
+    }
+  }
+  for(const e of aircraft){
+    const jet=Boolean(e.movingVehicle.jet),range=jet?1050:360;
+    if(e.wingmanPair||e.wingmanFinished||(jet&&(e.jetPass!==1||e.jetPhase!=='attack'))||distance(e,target)<range)continue;
+    let partner=null,nearest=jet?1000:450;
+    for(const other of aircraft){
+      if(other===e||other.wingmanPair||other.wingmanFinished||Boolean(other.movingVehicle.jet)!==jet||
+        (jet&&(other.jetPass!==1||other.jetPhase!=='attack'))||distance(other,target)<range||
+        Math.max(e.speed,other.speed)>Math.min(e.speed,other.speed)*1.3)continue;
+      const separation=distance(e,other);
+      const alignment=((e.x-target.x)*(other.x-target.x)+(e.y-target.y)*(other.y-target.y))/(distance(e,target)*distance(other,target));
+      if(separation<nearest&&alignment>.5){partner=other;nearest=separation;}
+    }
+    if(!partner)continue;
+    const pair={leader:e,wingman:partner,startedAt:time,splitAt:null,speed:Math.min(e.speed,partner.speed),jet};
+    e.wingmanPair=pair;partner.wingmanPair=pair;pairs.add(pair);
+  }
+  for(const pair of pairs){
+    const {leader,wingman,jet,speed}=pair,dx=target.x-leader.x,dy=target.y-leader.y,length=Math.max(1,Math.hypot(dx,dy));
+    const fx=dx/length,fy=dy/length;
+    if(pair.splitAt===null&&(Math.min(distance(leader,target),distance(wingman,target))<(jet?1000:330)||time-pair.startedAt>=5)){
+      pair.splitAt=time;pair.forwardX=fx;pair.forwardY=fy;
+    }
+    if(pair.splitAt===null){
+      const behind=jet?170:85,aside=jet?150:85;
+      leader.wingmanGoal=target;leader.wingmanSpeed=speed*.75;
+      wingman.wingmanGoal={x:leader.x-fx*behind-fy*aside,y:leader.y-fy*behind+fx*aside};
+      wingman.wingmanSpeed=clamp(distance(wingman,wingman.wingmanGoal)*2,jet?speed*.7:0,speed);
+    }else{
+      if(time-pair.splitAt>(jet?2.4:3.6)){finish(pair,true);continue;}
+      const sideDistance=jet?420:230,forwardDistance=jet?280:90;
+      for(const [member,side] of [[leader,-1],[wingman,1]]){
+        member.wingmanGoal={
+          x:target.x-pair.forwardX*forwardDistance-pair.forwardY*sideDistance*side,
+          y:target.y-pair.forwardY*forwardDistance+pair.forwardX*sideDistance*side
+        };
+        member.wingmanSpeed=jet?member.speed*.85:Math.min(member.speed*.75,distance(member,member.wingmanGoal)*2);
+      }
+      if(jet&&time-pair.splitAt>1.2&&[leader,wingman].some(member=>distance(member,member.wingmanGoal)<150))finish(pair,true);
+    }
+  }
+  for(const e of aircraft){
+    const hold=e.wingmanHold;
+    if(!hold)continue;
+    if(time>=hold.until||!active.has(hold.leader)){delete e.wingmanHold;continue;}
+    const jet=Boolean(e.movingVehicle.jet),aside=jet?500:260,behind=jet?350:180;
+    e.wingmanGoal={x:target.x-hold.forwardX*behind-hold.forwardY*aside,y:target.y-hold.forwardY*behind+hold.forwardX*aside};
+    e.wingmanSpeed=jet?e.speed*.85:Math.min(e.speed*.6,distance(e,e.wingmanGoal)*1.5);
+  }
 }
 
 export class MovingVehicle {
@@ -36,8 +106,9 @@ export class MovingVehicle {
     this.prepare(e,context);
     const stats=this.stats,a=Math.atan2(target.y-e.y,target.x-e.x),ga=goal===target?a:Math.atan2(goal.y-e.y,goal.x-e.x);
     const moving=this.wantsMove(e,target,goal),previousAngle=e.angle;
-    let vx=moving?Math.cos(ga)*e.speed:0,vy=moving?Math.sin(ga)*e.speed:0;
-    if(stats.strafeSpeed){
+    const speed=e.wingmanSpeed??e.speed;
+    let vx=moving?Math.cos(ga)*speed:0,vy=moving?Math.sin(ga)*speed:0;
+    if(stats.strafeSpeed&&!e.wingmanGoal){
       vx+=Math.cos(a+Math.PI/2)*Math.sin(time*1.3+e.seed)*stats.strafeSpeed;
       vy+=Math.sin(a+Math.PI/2)*Math.sin(time*1.3+e.seed)*stats.strafeSpeed;
     }
@@ -173,6 +244,8 @@ export class DroneVehicle extends MovingVehicle {
   constructor(stats,{dart=false}={}){
     super(stats);this.airborne=true;this.antenna=false;this.directionalArmor=false;this.contactDetonation=dart;
   }
+  move(e,context){super.move(e,e.wingmanGoal?{...context,goal:e.wingmanGoal}:context);}
+  canFire(e){return !e.wingmanGoal;}
   draw(renderer,c,e,char,t,reduced){renderer.drone(c,e,t,reduced,this.contactDetonation);}
 }
 
@@ -199,10 +272,10 @@ export class JetVehicle extends MovingVehicle {
   move(e,{target,field,dt,reduced,time,jetTraffic}){
     const initial=e.jetAimPass===undefined&&e.jetPass===1&&e.jetPhase==='attack';
     const approaching=['outbound','hold','turn'].includes(e.jetPhase);
-    const point=this.passTarget(e,target,e.jetPass+(approaching?1:0));
+    const passPoint=this.passTarget(e,target,e.jetPass+(approaching?1:0)),point=e.wingmanGoal??passPoint;
     if(initial)e.angle=Math.atan2(point.y-e.y,point.x-e.x);
     const dx=point.x-e.x,dy=point.y-e.y;
-    if(e.jetPhase==='attack'&&dx*Math.cos(e.angle)+dy*Math.sin(e.angle)<0){
+    if(!e.wingmanGoal&&e.jetPhase==='attack'&&dx*Math.cos(e.angle)+dy*Math.sin(e.angle)<0){
       if(jetTraffic.attacker===e){jetTraffic.attacker=null;jetTraffic.readyAt=time+JET_ATTACK_REST;}
       e.jetPhase=e.jetPass>=e.jetPassLimit?'depart':'outbound';
     }
@@ -222,19 +295,20 @@ export class JetVehicle extends MovingVehicle {
     const aim=Math.atan2(approach.y-e.y,approach.x-e.x);
     const delta=Math.atan2(Math.sin(aim-e.angle),Math.cos(aim-e.angle));
     const holding=e.jetPhase==='hold',holdDirection=Math.sin(e.seed)<0?-1:1;
-    const rate=e.jetScout?0:e.jetPhase==='turn'||holding?this.stats.turnRate:e.jetPhase==='attack'?.25:0;
+    const rate=e.jetScout?0:e.wingmanGoal||e.jetPhase==='turn'||holding?this.stats.turnRate:e.jetPhase==='attack'?.25:0;
     const bank=holding?holdDirection:clamp(delta*2,-1,1);
     const rotation=holding?holdDirection*rate*dt:clamp(delta,-rate*dt,rate*dt);
     e.jetTurnRate=dt>0?rotation/dt:0;
     e.angle+=rotation;
     if(e.jetPhase==='turn'&&Math.abs(delta)<.12){e.jetPhase='attack';e.jetPass++;}
-    e.vx=Math.cos(e.angle)*e.speed;e.vy=Math.sin(e.angle)*e.speed;
+    const speed=e.wingmanSpeed??e.speed;
+    e.vx=Math.cos(e.angle)*speed;e.vy=Math.sin(e.angle)*speed;
     e.x+=e.vx*dt;e.y+=e.vy*dt;e.visualHeading=e.angle;
     const desired=reduced||!rate?0:bank*.5;
     e.visualBank=(e.visualBank||0)+(desired-(e.visualBank||0))*(1-Math.exp(-5*dt));
   }
 
-  canFire(e){return !e.jetScout&&e.jetPhase==='attack'&&['cannon','missiles'].includes(jetPassStage(e));}
+  canFire(e){return !e.wingmanGoal&&!e.jetScout&&e.jetPhase==='attack'&&['cannon','missiles'].includes(jetPassStage(e));}
   draw(renderer,c,e,char,t,reduced){renderer.jet(c,e,char,t,reduced);}
 }
 

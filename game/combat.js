@@ -4,6 +4,7 @@ import { FLARE_RANGE, FLARE_COOLDOWN, FLARE_DEFLECTION_CHANCE, MISSILE_ALARM_INT
 import { MUZZLE_FUME_OFFSET, HELICOPTER_FUME_INTERVAL, HELICOPTER_FUME_OFFSET, WEAPON_MUZZLE_TIME } from './constants.js';
 import { ENEMY_FIRE_MARGIN, ENEMY_ROCKET_FIRE_MARGIN, MAX_ENEMY_SHOOTERS, MISSILE_INTERCEPT_RADIUS, JET_FLARES, JET_ATTACK_REST } from './constants.js';
 import { POWERUPS, POWERUP_DROPS } from './powerups.js';
+import { updateAirWingmen } from './vehicles.js';
 export { updateDroneVisual } from './vehicles.js';
 export function createCombat(runtime) {
   const { g, settings, sound, keys, pointer, $, t } = runtime;
@@ -215,14 +216,14 @@ export function createCombat(runtime) {
   function groundMove(e, vx, vy, dt) {
     const w = g.geometry, r = e.radius * .5, bm = e.radius + 22, { width: W, height: H } = g.world;
     if (!w || flying(e)) return [vx, vy];
-    const treeAt = (x, y) => w.trees.find(t => Math.hypot(t.x - x, t.y - y) < t.radius + r);
+    const treeAt = (x, y) => w.treeAt(x, y, r);
     // Clearance zones around obstacles: full margin, 60% and the bare footprint. A unit already inside a
     // zone may only move without entering the next, deeper one, so it can slide along walls and back out.
-    const at = (x, y, k) => w.inWater(x, y, r * k) || w.trees.some(t => Math.hypot(t.x - x, t.y - y) < t.radius + r * k) || w.inBuilding(x, y, bm * k);
+    const at = (x, y, k) => w.inWater(x, y, r * k) || w.treeAt(x, y, r * k) || w.inBuilding(x, y, bm * k);
     const zone = at(e.x, e.y, 1) ? (at(e.x, e.y, .6) ? (at(e.x, e.y, 0) ? 3 : 2) : 1) : 0;
     // Distance outside the nearest building footprint; used so a unit pressed into a wall may only back away or slide.
     const gap = (x, y) => w.buildings.reduce((best, b) => { const cos = Math.cos(-b.angle), sin = Math.sin(-b.angle), dx = x - b.x, dy = y - b.y; return Math.min(best, Math.max(Math.abs(dx * cos - dy * sin) - b.hw, Math.abs(dx * sin + dy * cos) - b.hh)); }, Infinity);
-    const wallOnly = zone === 2 && !w.inWater(e.x, e.y, r * .6) && !w.trees.some(t => Math.hypot(t.x - e.x, t.y - e.y) < t.radius + r * .6), here = wallOnly ? gap(e.x, e.y) : 0;
+    const wallOnly = zone === 2 && !w.inWater(e.x, e.y, r * .6) && !w.treeAt(e.x, e.y, r * .6), here = wallOnly ? gap(e.x, e.y) : 0;
     const solid = (x, y) => x > 0 && x < W && y > 0 && y < H && (zone === 3 ? false : wallOnly ? at(x, y, 0) || (at(x, y, .6) && gap(x, y) < here - .01) : at(x, y, [1, .6, 0][zone]));
     if (!solid(e.x + vx * dt, e.y + vy * dt)) { e.detour = 0; return [vx, vy]; }
     if (Math.abs(vx) > .01 && !solid(e.x + vx * dt, e.y)) return [vx, 0];
@@ -456,6 +457,7 @@ export function createCombat(runtime) {
       jetTraffic.attacker = null; jetTraffic.readyAt = g.time + JET_ATTACK_REST;
     }
     const shooters = [];
+    updateAirWingmen(g.enemies,p,g.time);
     for (const e of g.enemies) {
       if (e.health <= 0) continue; e.hit = Math.max(0, e.hit - dt);
       if (e.incendiaryBurnTime > 0) {

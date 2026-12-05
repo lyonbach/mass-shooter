@@ -155,7 +155,7 @@ Within 120 world units, automatic harpoons hook the nearest usable pickups, up t
 
 ## Wave tuning
 
-Edit the pacing columns in `levels.csv` and run `npm run build`. Each data row configures its corresponding Wave, starting at wave 1. The first 15 waves use desert layouts with varied lighting and weather.
+Edit the pacing columns in `levels.csv` and run `npm run build`. Each data row configures its corresponding Wave, starting at wave 1. Waves 1–15 use Desert, waves 16–30 use Valley with varied seeds, lighting and weather, and Canyon starts at wave 31.
 
 | Column | Meaning |
 | --- | --- |
@@ -163,6 +163,8 @@ Edit the pacing columns in `levels.csv` and run `npm run build`. Each data row c
 | `spawnInterval` | Seconds between reinforcement groups, after the initial 2.4-second delay. |
 | `spawnBatch` | Maximum enemies per group, entering from different offscreen directions where safe positions are available. |
 | `maxActive` | Maximum living enemies at once, including bosses. Groups wait for free slots. |
+
+Valley's reduced budgets are stored directly in `enemyCount`: 48 for most Valley waves and 54 for NIGHT WATCH. Wave mode applies no additional biome-specific count multiplier.
 
 Fill all four pacing fields or leave all four blank. Counts support 0-2,000, intervals must be positive, and group sizes and active limits must be integers from 1-64, with group size no larger than the active limit. Failed placements retry without consuming the enemy budget. Wave reinforcements check battlefield boundaries, water, buildings and clearance from living enemies.
 
@@ -364,10 +366,13 @@ Run `npm start` to serve the game at http://localhost:8080.
 | --- | --- | --- |
 | http://localhost:8080/index.html | Wave mode; testing buttons hidden | Local mock |
 | http://localhost:8080/index.html?api=aws | Wave mode; testing buttons hidden | AWS |
+| http://localhost:8080/index.html?wave=15 | Wave practice, starting at wave 15 | Local mock; run tracking disabled |
 | http://localhost:8080/index.html?mode=missions | Missions plus the Test Range button | Local mock |
 | http://localhost:8080/index.html?mode=missions&api=aws | Missions plus the Test Range button | AWS |
 
 Press **Start operation** to play the selected mode. In the mission-testing menu, **Open test range** opens the enemy and upgrade test controls instead.
+
+Use `?wave=N` to start Wave mode at any positive safe-integer wave number, or append `&wave=N` to an existing query. Retry restarts at that wave. You start with the normal, unupgraded helicopter; skipped waves do not grant upgrades. These practice runs need no account and do not save best scores, statistics, badges or rankings. Remove `wave` to return to ordinary play. Missions, editor missions and Test Range ignore this parameter. Invalid values log a browser-console warning and use the normal starting wave.
 
 On `localhost`, `127.0.0.1` and `[::1]`, account features default to the mock API at `http://127.0.0.1:8765`; it must be running to use those features. Adding `api=aws` selects the existing AWS backend while the game itself still runs locally. **AWS is the live backend:** ordinary Wave runs can update real account statistics, badges and rankings. Missions and Test Range do not submit run statistics or scores; mission scores stay local.
 

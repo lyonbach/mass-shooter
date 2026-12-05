@@ -53,14 +53,14 @@ export function createScores(runtime){
 
   function showScores(){
     run={};
-    $('scores-section').hidden=Boolean(g.testRange)||g.mode==='missions';
+    $('scores-section').hidden=Boolean(g.testRange)||g.practice||g.mode==='missions';
     list.replaceChildren();
-    if(!g.testRange&&g.mode!=='missions')void loadScores();
+    if(!g.testRange&&!g.practice&&g.mode!=='missions')void loadScores();
   }
 
   function refreshScores(){
     if(!$('hall-content').hidden&&runtime.dialog.open)void loadScores(hallView);
-    if(g.state!=='over'||g.testRange||g.mode==='missions')return;
+    if(g.state!=='over'||g.testRange||g.practice||g.mode==='missions')return;
     run={};
     void loadScores();
   }

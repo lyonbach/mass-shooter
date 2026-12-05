@@ -72,7 +72,12 @@ export function wavePlan(wave, difficulty = 'normal', reinforcements = null) {
   }
   return plan;
 }
-export function enemyType(wave, index) {
+export function enemyType(wave, index, biome) {
+  if (biome === 'valley') {
+    const types = ['drone','kamikaze','warpig','aa','drone','frmFighter','drone','warpig','artillery','drone','warpig','kamikaze','frmFighter','rocketSemi'];
+    const type = types[index % types.length];
+    return wave >= ENEMIES[type].spawnWave ? type : 'drone';
+  }
   for (const type of ['frmFighter','warpig','rocketSemi','aa','kamikaze','artillery','drone']) {
     const stats=ENEMIES[type];
     if (stats.spawnModulo && wave >= stats.spawnWave && index % stats.spawnModulo === stats.spawnRemainder) return type;

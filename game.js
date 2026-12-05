@@ -31,7 +31,7 @@ if(typeof location!=='undefined'&&new URLSearchParams(location.search).has('debu
   window.setCannonTracersEnabled=enabled=>{if(typeof enabled==='boolean')runtime.g.cannonTracersEnabled=enabled;};
   window.render_game_to_text=()=>JSON.stringify({
     coordinates:'world units; origin top-left; x right; y down',
-    state:runtime.g.state,mode:runtime.g.mode,wave:runtime.g.wave,score:runtime.g.score,
+    state:runtime.g.state,mode:runtime.g.mode,practice:runtime.g.practice,wave:runtime.g.wave,score:runtime.g.score,
     mission:runtime.g.mission?{seed:runtime.g.mission.seed,stage:runtime.g.mission.stage,hold:runtime.g.mission.hold,target:runtime.g.mission.target}:null,
     player:{x:runtime.g.player.x,y:runtime.g.player.y,health:runtime.g.player.health,
       rockets:runtime.g.player.rockets,heat:runtime.g.player.heat,dashCooldown:runtime.g.player.dashCooldown},
