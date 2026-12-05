@@ -3,8 +3,8 @@
 'use strict';
 // version-data.js
 // Generated from package.json and Git by scripts/build.mjs. Do not edit.
-const GAME_VERSION = "0.6.2";
-const GAME_REVISION = "f7bb992";
+const GAME_VERSION = "0.6.3";
+const GAME_REVISION = "a9370e4";
 
 // enemy-data.js
 // Generated from enemies.csv by scripts/build.mjs. Do not edit.
@@ -772,7 +772,7 @@ const LEVEL_DATA = [
     ],
     "accent": "#83d2aa",
     "reinforcements": {
-      "count": 48,
+      "count": 64,
       "interval": 2,
       "batchSize": 5,
       "maxActive": 28
@@ -796,7 +796,7 @@ const LEVEL_DATA = [
       }
     },
     "reinforcements": {
-      "count": 48,
+      "count": 64,
       "interval": 2,
       "batchSize": 5,
       "maxActive": 28
@@ -820,7 +820,7 @@ const LEVEL_DATA = [
       }
     },
     "reinforcements": {
-      "count": 54,
+      "count": 72,
       "interval": 2,
       "batchSize": 5,
       "maxActive": 28
@@ -844,7 +844,7 @@ const LEVEL_DATA = [
       }
     },
     "reinforcements": {
-      "count": 48,
+      "count": 64,
       "interval": 2,
       "batchSize": 5,
       "maxActive": 28
@@ -868,7 +868,7 @@ const LEVEL_DATA = [
       }
     },
     "reinforcements": {
-      "count": 48,
+      "count": 64,
       "interval": 2,
       "batchSize": 5,
       "maxActive": 28
@@ -892,7 +892,7 @@ const LEVEL_DATA = [
       }
     },
     "reinforcements": {
-      "count": 48,
+      "count": 64,
       "interval": 2,
       "batchSize": 5,
       "maxActive": 28
@@ -916,7 +916,7 @@ const LEVEL_DATA = [
       }
     },
     "reinforcements": {
-      "count": 48,
+      "count": 64,
       "interval": 2,
       "batchSize": 5,
       "maxActive": 28
@@ -940,7 +940,7 @@ const LEVEL_DATA = [
       }
     },
     "reinforcements": {
-      "count": 48,
+      "count": 64,
       "interval": 2,
       "batchSize": 5,
       "maxActive": 28
@@ -964,7 +964,7 @@ const LEVEL_DATA = [
       }
     },
     "reinforcements": {
-      "count": 48,
+      "count": 64,
       "interval": 2,
       "batchSize": 5,
       "maxActive": 28
@@ -988,7 +988,7 @@ const LEVEL_DATA = [
       }
     },
     "reinforcements": {
-      "count": 48,
+      "count": 64,
       "interval": 2,
       "batchSize": 5,
       "maxActive": 28
@@ -1012,7 +1012,7 @@ const LEVEL_DATA = [
       }
     },
     "reinforcements": {
-      "count": 48,
+      "count": 64,
       "interval": 2,
       "batchSize": 5,
       "maxActive": 28
@@ -1036,7 +1036,7 @@ const LEVEL_DATA = [
       }
     },
     "reinforcements": {
-      "count": 48,
+      "count": 64,
       "interval": 2,
       "batchSize": 5,
       "maxActive": 28
@@ -1060,7 +1060,7 @@ const LEVEL_DATA = [
       }
     },
     "reinforcements": {
-      "count": 48,
+      "count": 64,
       "interval": 2,
       "batchSize": 5,
       "maxActive": 28
@@ -1084,7 +1084,7 @@ const LEVEL_DATA = [
       }
     },
     "reinforcements": {
-      "count": 48,
+      "count": 64,
       "interval": 2,
       "batchSize": 5,
       "maxActive": 28
@@ -1108,7 +1108,7 @@ const LEVEL_DATA = [
       }
     },
     "reinforcements": {
-      "count": 48,
+      "count": 64,
       "interval": 2,
       "batchSize": 5,
       "maxActive": 28
@@ -3536,9 +3536,13 @@ const TIME_OF_DAY = {
   day: { tint: '#fff2cc', tintAlpha: 0, vignette: .22, shadow: [6, 8] },
   dawn: { tint: '#ffb87a', tintAlpha: .11, vignette: .3, shadow: [13, 6] },
   dusk: { tint: '#ff7a4a', tintAlpha: .15, vignette: .36, shadow: [16, 9] },
-  night: { tint: '#0b1a3a', tintAlpha: .3, vignette: .5, shadow: [4, 5] }
+  night: { tint: '#050b18', tintAlpha: .58, sceneAlpha: .35, vignette: .62, shadow: [4, 5] }
 };
 const WEATHER_TYPES = ['none', 'dust', 'fog', 'rain'];
+const WEATHER_VISUALS = {
+  fog: { density: 18, opacity: .48, veilAlpha: .16 },
+  rain: { density: 420, opacity: .5, speed: 760, length: 22 }
+};
 // Solid footprints inside a compound, in its local units: [x, y, width, height]. Keep in step with Renderer.compound.
 const COMPOUND_BUILDINGS = [[-100, -82, 108, 62], [25, -80, 84, 116], [-100, 0, 62, 82], [-19, 62, 94, 48]];
 const COMPOUND_TILT = .08;
@@ -6826,7 +6830,32 @@ class Renderer {
     geo.lakes.forEach((lake, li) => { for (let i = 0; i < 10; i++) { const a = i * 2.4 + li, d = Math.sqrt((i + 1) / 10) * .8; glint(lake.x + Math.cos(a + lake.rotation) * lake.rx * d, lake.y + Math.sin(a) * lake.ry * d, i + li * 20); } });
     c.restore();
   }
-  // Weather is an overlay in world space, so it scrolls with the camera. It is skipped when effects are off.
+  fogBanks(c, g, time, sprite, colour, intensity, wind) {
+    const tileSize = 2048, textureSize = 1024, scale = tileSize / textureSize, fog = WEATHER_VISUALS.fog;
+    let field = this.fogField;
+    if (!field || field.seed !== g.map.seed || field.colour !== colour || field.intensity !== intensity || field.context !== c) {
+      const canvas = (this.canvas.ownerDocument || document).createElement('canvas');
+      canvas.width = canvas.height = textureSize;
+      const pc = canvas.getContext('2d'), random = seededRandom(g.map.seed);
+      pc.scale(1 / scale, 1 / scale); pc.globalAlpha = fog.opacity * intensity;
+      const count = Math.round((fog.density * intensity + 3) * tileSize * tileSize / (1600 * 900));
+      for (let i = 0; i < count; i++) {
+        const x = random() * tileSize, y = random() * tileSize, size = 240 + random() * 160;
+        // Wrap edge banks into adjacent copies so the repeating field has no seams.
+        for (const ox of [-tileSize, 0, tileSize]) for (const oy of [-tileSize, 0, tileSize])
+          pc.drawImage(sprite, x + ox - size, y + oy - size * .6, size * 2, size * 1.2);
+      }
+      const pattern = c.createPattern(canvas, 'repeat');
+      if (!pattern) throw new Error('Unable to create world fog pattern');
+      field = this.fogField = { seed: g.map.seed, colour, intensity, context: c, pattern };
+    }
+    const dx = time * wind[0] * .6, dy = time * wind[1] * .6, zoom = g.camera.zoom || 1;
+    c.save(); c.translate(dx, dy); c.scale(scale, scale);
+    c.globalAlpha = 1; c.fillStyle = field.pattern;
+    c.fillRect((g.camera.x - dx) / scale, (g.camera.y - dy) / scale, g.viewport.width / zoom / scale, g.viewport.height / zoom / scale);
+    c.restore();
+  }
+  // Weather overlays are skipped when effects are off; fog banks use a cached world-anchored field.
   weather(c, g, t, dt) {
     const env = this.env; if (!this.settings.effects || !env || env.weather.type === 'none' || !env.weather.intensity) return;
     const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches, time = reduced ? 0 : t;
@@ -6834,13 +6863,20 @@ class Renderer {
     const left = cam.x, top = cam.y, vw = W / zoom, vh = H / zoom;
     c.save();
     if (type === 'fog' || type === 'dust') {
-      const colour = type === 'fog' ? '220,232,226' : '196,160,106', count = Math.round(9 * intensity + 3), cell = 260;
+      const fog = WEATHER_VISUALS.fog;
+      const colour = type === 'fog' ? (env.time === 'night' ? '87,108,124' : '220,232,226') : '196,160,106';
+      const count = Math.round(9 * intensity + 3);
+      if (type === 'fog') {
+        c.fillStyle = `rgba(${colour},${fog.veilAlpha * intensity})`;
+        c.fillRect(left, top, vw, vh);
+      }
       this.hazeSprite ??= {};
       const key = colour; if (!this.hazeSprite[key]) { const h = document.createElement('canvas'); h.width = h.height = 128; const hc = h.getContext('2d'), gr = hc.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, `rgba(${colour},.5)`); gr.addColorStop(1, `rgba(${colour},0)`); hc.fillStyle = gr; hc.fillRect(0, 0, 128, 128); this.hazeSprite[key] = h; }
-      for (let i = 0; i < count; i++) {
+      if (type === 'fog') this.fogBanks(c, g, time, this.hazeSprite[key], colour, intensity, wind);
+      else for (let i = 0; i < count; i++) {
         const size = 240 + (i * 97 % 160), speed = (wind[0] || 8) * .6;
         const x = ((i * 317 + time * speed + i * i * 13) % (vw + size * 2)) - size + left, y = top + ((i * 211 % 1000) / 1000) * vh + Math.sin(time * .15 + i) * 20;
-        c.globalAlpha = (type === 'fog' ? .27 : .22) * intensity; c.drawImage(this.hazeSprite[key], x - size, y - size * .6, size * 2, size * 1.2);
+        c.globalAlpha = .22 * intensity; c.drawImage(this.hazeSprite[key], x - size, y - size * .6, size * 2, size * 1.2);
       }
       if (type === 'dust') {
         c.strokeStyle = '#d8bd8a'; c.lineWidth = 1; c.globalAlpha = .26 * intensity; c.beginPath();
@@ -6851,11 +6887,13 @@ class Renderer {
         c.stroke();
       }
     } else if (type === 'rain') {
-      c.strokeStyle = '#bfd4e0'; c.lineWidth = 1; c.globalAlpha = .3 * intensity; c.beginPath();
+      const rain = WEATHER_VISUALS.rain;
+      c.strokeStyle = '#bfd4e0'; c.lineWidth = 1.2; c.globalAlpha = rain.opacity * intensity; c.beginPath();
       const slant = (wind[0] || 0) * .012;
-      for (let i = 0, n = Math.round(140 * intensity); i < n; i++) {
-        const x = left + ((i * 131 + time * (wind[0] || 0) * .5 + slant * (time * 400 + i * 37) % vh) % vw + vw) % vw, y = top + ((i * 97 + time * 520 * (1 + i % 4 * .15)) % vh);
-        c.moveTo(x, y); c.lineTo(x + slant * 14, y + 14);
+      for (let i = 0, n = Math.round(rain.density * intensity); i < n; i++) {
+        const x = left + ((i * 131 + time * (wind[0] || 0) * .5 + slant * (time * 400 + i * 37) % vh) % vw + vw) % vw, y = top + ((i * 97 + time * rain.speed * (1 + i % 4 * .15)) % vh);
+        const length = rain.length + i % 3 * 6;
+        c.moveTo(x, y); c.lineTo(x + slant * length, y + length);
       }
       c.stroke();
     }
@@ -7775,10 +7813,16 @@ class Renderer {
         c.lineWidth = 4; c.beginPath(); c.arc(g.player.x, g.player.y, 46, -Math.PI / 2, -Math.PI / 2 + TAU * g.player.shieldTime / POWERUPS.shield.duration); c.stroke(); c.restore();
       }
       if (g.player.invulnerable > 0) { c.strokeStyle = '#dbea9b40'; c.lineWidth = 1; c.beginPath(); c.arc(g.player.x, g.player.y, 43, 0, TAU); c.stroke(); }
-      this.activePowerups(c, g.player, camera, g.viewport);
     }
     for (const p of g.particles) { if (p.screenSmoke) continue; if (p.smoke) { this.smoke(c, p, p.fume ? .15 : p.gunFume ? .4 : 1); } else if (p.flare) { this.flare(c, p); } else if (p.contactFlash) { this.missileImpact(c, p); } else if (p.flakFlash) { c.save(); c.globalAlpha = clamp(p.life / p.maxLife, 0, 1); const glow = c.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.size); glow.addColorStop(0, '#fff6d0ee'); glow.addColorStop(.4, '#ff9c4ca0'); glow.addColorStop(1, '#ff792600'); c.fillStyle = glow; c.fillRect(p.x - p.size, p.y - p.size, p.size * 2, p.size * 2); c.restore(); } else { c.globalAlpha = clamp(p.life / p.maxLife, 0, 1); c.strokeStyle = p.color; c.lineWidth = p.size; c.beginPath(); c.moveTo(p.x, p.y); c.lineTo(p.x - p.vx * .025, p.y - p.vy * .025); c.stroke(); c.globalAlpha = 1; } } c.globalAlpha = 1;
     for (const e of g.explosions) { if (e.style === 'fuel') { this.fuelExplosion(c, e); continue; } const progress = 1 - e.life / e.maxLife; c.globalAlpha = (1 - progress) * .75; c.strokeStyle = '#ffcf8b'; c.lineWidth = 3 * (1 - progress); c.beginPath(); c.arc(e.x, e.y, e.size * progress, 0, TAU); c.stroke(); if (progress < .4) { const flash = c.createRadialGradient(e.x, e.y, 0, e.x, e.y, e.size * .6); flash.addColorStop(0, '#fff6c9aa'); flash.addColorStop(1, '#ffc06b00'); c.fillStyle = flash; c.fillRect(e.x - e.size, e.y - e.size, e.size * 2, e.size * 2); } } c.globalAlpha = 1;
+    const lighting = TIME_OF_DAY[this.env.time];
+    if (lighting.sceneAlpha) {
+      c.save(); c.setTransform(this.scale, 0, 0, this.scale, 0, 0);
+      c.globalAlpha = lighting.sceneAlpha; c.fillStyle = lighting.tint; c.fillRect(0, 0, vw, vh);
+      c.restore();
+    }
+    if (g.player.health > 0) this.activePowerups(c, g.player, camera, g.viewport);
     for (const f of g.floaters) { c.globalAlpha = clamp(f.life, 0, 1); c.font = `bold ${f.big ? 19 : 12}px monospace`; c.fillStyle = f.color; c.textAlign = 'center'; c.fillText(f.text, f.x, f.y); } c.globalAlpha = 1;
     // Enemy arrival indicators give the pilot time to react.
     if (g.state === 'playing') for (const e of g.enemies) {
@@ -9230,7 +9274,7 @@ function prepareJetWave(random=Math.random){
 }
 function nextWave(){
   if(g.mode==='missions'){runtime.beginMission();return;}
-  g.wave++;g.map=mapForWave(g.wave);
+  g.wave++;g.map={...mapForWave(g.wave),seed:Math.floor(Math.random()*4294967296)};
   const reinforcements=g.wave<=MAPS.length?g.map.reinforcements:null;
   g.plan=wavePlan(g.wave,settings.difficulty,reinforcements??{});
   prepareJetWave();

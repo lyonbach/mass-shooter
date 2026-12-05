@@ -17,7 +17,7 @@ function prepareJetWave(random=Math.random){
 }
 function nextWave(){
   if(g.mode==='missions'){runtime.beginMission();return;}
-  g.wave++;g.map=mapForWave(g.wave);
+  g.wave++;g.map={...mapForWave(g.wave),seed:Math.floor(Math.random()*4294967296)};
   const reinforcements=g.wave<=MAPS.length?g.map.reinforcements:null;
   g.plan=wavePlan(g.wave,settings.difficulty,reinforcements??{});
   prepareJetWave();

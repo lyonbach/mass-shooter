@@ -371,7 +371,7 @@ export const LEVEL_DATA = [
     ],
     "accent": "#83d2aa",
     "reinforcements": {
-      "count": 48,
+      "count": 64,
       "interval": 2,
       "batchSize": 5,
       "maxActive": 28
@@ -395,7 +395,7 @@ export const LEVEL_DATA = [
       }
     },
     "reinforcements": {
-      "count": 48,
+      "count": 64,
       "interval": 2,
       "batchSize": 5,
       "maxActive": 28
@@ -419,7 +419,7 @@ export const LEVEL_DATA = [
       }
     },
     "reinforcements": {
-      "count": 54,
+      "count": 72,
       "interval": 2,
       "batchSize": 5,
       "maxActive": 28
@@ -443,7 +443,7 @@ export const LEVEL_DATA = [
       }
     },
     "reinforcements": {
-      "count": 48,
+      "count": 64,
       "interval": 2,
       "batchSize": 5,
       "maxActive": 28
@@ -467,7 +467,7 @@ export const LEVEL_DATA = [
       }
     },
     "reinforcements": {
-      "count": 48,
+      "count": 64,
       "interval": 2,
       "batchSize": 5,
       "maxActive": 28
@@ -491,7 +491,7 @@ export const LEVEL_DATA = [
       }
     },
     "reinforcements": {
-      "count": 48,
+      "count": 64,
       "interval": 2,
       "batchSize": 5,
       "maxActive": 28
@@ -515,7 +515,7 @@ export const LEVEL_DATA = [
       }
     },
     "reinforcements": {
-      "count": 48,
+      "count": 64,
       "interval": 2,
       "batchSize": 5,
       "maxActive": 28
@@ -539,7 +539,7 @@ export const LEVEL_DATA = [
       }
     },
     "reinforcements": {
-      "count": 48,
+      "count": 64,
       "interval": 2,
       "batchSize": 5,
       "maxActive": 28
@@ -563,7 +563,7 @@ export const LEVEL_DATA = [
       }
     },
     "reinforcements": {
-      "count": 48,
+      "count": 64,
       "interval": 2,
       "batchSize": 5,
       "maxActive": 28
@@ -587,7 +587,7 @@ export const LEVEL_DATA = [
       }
     },
     "reinforcements": {
-      "count": 48,
+      "count": 64,
       "interval": 2,
       "batchSize": 5,
       "maxActive": 28
@@ -611,7 +611,7 @@ export const LEVEL_DATA = [
       }
     },
     "reinforcements": {
-      "count": 48,
+      "count": 64,
       "interval": 2,
       "batchSize": 5,
       "maxActive": 28
@@ -635,7 +635,7 @@ export const LEVEL_DATA = [
       }
     },
     "reinforcements": {
-      "count": 48,
+      "count": 64,
       "interval": 2,
       "batchSize": 5,
       "maxActive": 28
@@ -659,7 +659,7 @@ export const LEVEL_DATA = [
       }
     },
     "reinforcements": {
-      "count": 48,
+      "count": 64,
       "interval": 2,
       "batchSize": 5,
       "maxActive": 28
@@ -683,7 +683,7 @@ export const LEVEL_DATA = [
       }
     },
     "reinforcements": {
-      "count": 48,
+      "count": 64,
       "interval": 2,
       "batchSize": 5,
       "maxActive": 28
@@ -707,7 +707,7 @@ export const LEVEL_DATA = [
       }
     },
     "reinforcements": {
-      "count": 48,
+      "count": 64,
       "interval": 2,
       "batchSize": 5,
       "maxActive": 28

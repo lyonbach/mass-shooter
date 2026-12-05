@@ -77,6 +77,8 @@ animation loop. No settings are saved or applied to the game.
 
 Coordinates are fractions of the world size. Roads that cross rivers get bridges automatically; ground enemies cannot enter water and route to a bridge, while drones and kamikazes fly over. `generateProps` places seeded destructible props (crates, barrels, sandbags). Explosive barrels and petrol pumps damage nearby enemies, chain-damage other props, and hurt the helicopter within blast range. Player blast damage uses normal difficulty scaling and brief hit protection, preventing instant damage stacking from a chain reaction. Wave mode still takes its levels from `levels.csv`, whose optional `time` (`day|dawn|dusk|night`) and `weather` (`none|dust|fog|rain`) columns override the layout defaults when filled in (e.g. `NIGHT WATCH` is a rainy night).
 
+Shared weather appearance is tuned in `environment.js` through `WEATHER_VISUALS` and `TIME_OF_DAY`. Fog uses map-seeded, world-anchored banks and a continuous haze. The banks form a cached seamless field that drifts with both wind axes, independent of camera movement, zoom and viewport size; zero wind leaves them stationary. Rain has three times the previous streak density, with longer, faster and brighter drops. Night lighting darkens both terrain and dynamic world objects, while HUD text, warnings and aiming indicators remain undimmed. Night fog uses a darker blue-gray palette instead of whitening the battlefield. Weather types, configured intensity and scheduling are unchanged. Weather overlays still respect the effects setting and freeze their motion with reduced motion; night darkness remains active independently of effects quality. These settings apply to all biomes in both Wave and Mission modes.
+
 ### Biome content
 
 Each biome has its own folder under `biomes/`: `desert/`, `valley/` and `canyon/`. Its `config.js` owns the default environment and main-road route; `props.js` owns custom prop definitions and placement settings. `biomes/shared/props.js` provides reusable crates, barrels, sandbags and the default placement mix. Rendering, collision checks, damage, lighting and weather stay shared. `levels.csv` still selects the layout and supplies per-level colors, lighting, weather and Wave pacing.
@@ -158,6 +160,8 @@ Within 120 world units, automatic harpoons hook the nearest usable pickups, up t
 ## Wave tuning
 
 Edit the pacing columns in `levels.csv` and run `npm run build`. Each data row configures its corresponding Wave, starting at wave 1. Waves 1–15 use Desert, waves 16–30 use Valley with varied seeds, lighting and weather, and Canyon starts at wave 31.
+
+Each Wave receives a fresh random terrain seed, including on a new run or retry. This varies trees, props and terrain detail without modifying the CSV templates; biome order, roads, pond locations, lighting and enemy pacing still follow their configured layouts. The CSV seed remains available for fixed previews and Test Range. Mission generation keeps its separate seed handling.
 
 | Column | Meaning |
 | --- | --- |

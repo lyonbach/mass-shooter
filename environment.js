@@ -12,9 +12,13 @@ export const TIME_OF_DAY = {
   day: { tint: '#fff2cc', tintAlpha: 0, vignette: .22, shadow: [6, 8] },
   dawn: { tint: '#ffb87a', tintAlpha: .11, vignette: .3, shadow: [13, 6] },
   dusk: { tint: '#ff7a4a', tintAlpha: .15, vignette: .36, shadow: [16, 9] },
-  night: { tint: '#0b1a3a', tintAlpha: .3, vignette: .5, shadow: [4, 5] }
+  night: { tint: '#050b18', tintAlpha: .58, sceneAlpha: .35, vignette: .62, shadow: [4, 5] }
 };
 export const WEATHER_TYPES = ['none', 'dust', 'fog', 'rain'];
+export const WEATHER_VISUALS = {
+  fog: { density: 18, opacity: .48, veilAlpha: .16 },
+  rain: { density: 420, opacity: .5, speed: 760, length: 22 }
+};
 // Solid footprints inside a compound, in its local units: [x, y, width, height]. Keep in step with Renderer.compound.
 export const COMPOUND_BUILDINGS = [[-100, -82, 108, 62], [25, -80, 84, 116], [-100, 0, 62, 82], [-19, 62, 94, 48]];
 export const COMPOUND_TILT = .08;
