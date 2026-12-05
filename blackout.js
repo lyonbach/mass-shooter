@@ -3,8 +3,8 @@
 'use strict';
 // version-data.js
 // Generated from package.json and Git by scripts/build.mjs. Do not edit.
-const GAME_VERSION = "0.5.8";
-const GAME_REVISION = "ceff482";
+const GAME_VERSION = "0.5.9";
+const GAME_REVISION = "2a0b0a6";
 
 // enemy-data.js
 // Generated from enemies.csv by scripts/build.mjs. Do not edit.
@@ -2700,11 +2700,32 @@ function drawDesertAtmosphere(c, { game: g, environment, geometry, state, enable
   c.restore();
 }
 
+// biomes/desert/vehicles.js
+const DESERT_VEHICLE_PAINT = {
+  armor: '#c4ae7b', dark: '#7d6948', light: '#ead7a6',
+  patches: [
+    { color: '#a18a55', points: [[-12, 9], [5, 3], [18, 8], [22, 19], [34, 24], [29, 34], [12, 30], [5, 20], [-9, 23]] },
+    { color: '#a18a55', points: [[44, -9], [62, -5], [69, 8], [60, 17], [66, 30], [53, 38], [42, 28], [46, 14], [36, 4]] },
+    { color: '#a18a55', points: [[87, 18], [102, 12], [116, 22], [135, 20], [139, 34], [120, 40], [113, 51], [98, 46], [99, 32]] },
+    { color: '#a18a55', points: [[14, 54], [28, 48], [42, 57], [39, 70], [52, 79], [42, 91], [27, 86], [23, 71], [10, 68]] },
+    { color: '#a18a55', points: [[69, 62], [84, 55], [94, 64], [91, 77], [103, 87], [94, 99], [79, 94], [77, 80], [64, 75]] },
+    { color: '#a18a55', points: [[-9, 98], [7, 91], [20, 99], [18, 113], [31, 123], [24, 136], [9, 130], [4, 115], [-10, 114]] },
+    { color: '#a18a55', points: [[49, 104], [62, 99], [75, 110], [71, 124], [57, 134], [45, 122], [36, 119], [40, 109]] },
+    { color: '#a18a55', points: [[106, 103], [120, 97], [134, 105], [138, 119], [125, 132], [110, 125], [101, 114]] },
+    { color: '#715b3d', points: [[16, 16], [25, 16], [31, 23], [43, 26], [40, 34], [29, 32], [26, 26], [17, 25]] },
+    { color: '#715b3d', points: [[70, 35], [78, 29], [87, 35], [85, 43], [93, 49], [87, 56], [77, 49], [78, 41]] },
+    { color: '#715b3d', points: [[45, 70], [55, 66], [61, 73], [58, 81], [65, 89], [56, 95], [47, 86], [49, 79]] },
+    { color: '#715b3d', points: [[113, 69], [123, 65], [132, 72], [131, 81], [120, 86], [110, 79]] },
+    { color: '#715b3d', points: [[82, 111], [91, 105], [101, 112], [98, 121], [105, 129], [94, 134], [85, 126], [88, 119]] }
+  ]
+};
+
 // biomes/desert/config.js
 
 const DESERT_BIOME = {
   mainRoad: [[-.05, .68], [.24, .43], [.43, .9], [.65, .61], [.84, .36], [.91, .56], [1.06, .24]],
   environment: {
+    vehiclePaint: DESERT_VEHICLE_PAINT,
     dunes: { density: 1, direction: -.28 },
     time: 'day', weather: { type: 'dust', intensity: .5, wind: [38, 6] },
     density: { rocks: 1, vegetation: .8, craters: 1.2, props: 1 }, vegetation: ['scrub', 'cactus'],
@@ -5259,6 +5280,30 @@ function wreckFireState(d) {
 
 class Renderer {
   constructor(canvas, settings) { this.canvas = canvas; this.ctx = canvas.getContext('2d', { alpha: false }); this.settings = settings; this.smokePuffs = new Map(); this.tankShades = new WeakMap(); this.abilityHudStates = new WeakMap(); this.jetApproachStates = new WeakMap(); }
+  vehicleColor(tone, fallback, char = false) {
+    return !char && this.env?.vehiclePaint ? this.env.vehiclePaint[tone] : fallback;
+  }
+  vehicleSurface(c, points, fill, stroke, char = false) {
+    const paint = !char && this.env?.vehiclePaint;
+    if (paint) {
+      this.vehiclePatterns ??= new WeakMap();
+      let cached = this.vehiclePatterns.get(c);
+      if (cached?.paint !== paint) {
+        const canvas = (this.canvas.ownerDocument || document).createElement('canvas');
+        canvas.width = canvas.height = 128;
+        const pc = canvas.getContext('2d');
+        pc.fillStyle = paint.armor; pc.fillRect(0, 0, 128, 128);
+        for (const patch of paint.patches) for (const x of [-128, 0, 128]) for (const y of [-128, 0, 128]) {
+          pc.save(); pc.translate(x, y); path(pc, patch.points, patch.color); pc.restore();
+        }
+        const pattern = c.createPattern(canvas, 'repeat');
+        if (!pattern) throw new Error('Unable to create vehicle camouflage pattern');
+        cached = { paint, pattern }; this.vehiclePatterns.set(c, cached);
+      }
+      fill = cached.pattern;
+    }
+    path(c, points, fill, stroke);
+  }
   tankShade(c) {
     let shade = this.tankShades.get(c);
     if (!shade) { shade = c.createLinearGradient(0, -16, 0, 16); shade.addColorStop(0, '#ffffff25'); shade.addColorStop(.5, '#ffffff00'); shade.addColorStop(1, '#10181055'); this.tankShades.set(c, shade); }
@@ -6182,9 +6227,9 @@ class Renderer {
       if (ghost) c.globalAlpha *= .3;
       for (const side of [-1, 1]) {
         const remaining = Math.floor(p.basicRockets / 2) + (p.basicRockets % 2 && side === p.basicRocketSide ? 1 : 0);
-        c.fillStyle = '#475b48'; c.fillRect(-14, side * rack.offset - 10, 36, 20);
+        c.fillStyle = this.vehicleColor('dark', '#475b48'); c.fillRect(-14, side * rack.offset - 10, 36, 20);
         c.strokeStyle = '#f39e7999'; c.lineWidth = 1; c.strokeRect(-14, side * rack.offset - 10, 36, 20);
-        c.fillStyle = '#788a67'; c.fillRect(-8, side < 0 ? -rack.offset : 16, 8, rack.offset - 16);
+        c.fillStyle = this.vehicleColor('armor', '#788a67'); c.fillRect(-8, side < 0 ? -rack.offset : 16, 8, rack.offset - 16);
         for (let tube = 0; tube < perSide; tube++) {
           const y = side * (rack.offset + (tube - (perSide - 1) / 2) * rack.tubeSpacing);
           c.fillStyle = '#17251c'; c.fillRect(-10, y - 1, 34, 2);
@@ -6237,27 +6282,27 @@ class Renderer {
       }
     }
     // Tail boom, stabilizers, armored pylons and engine housings.
-    path(c, [[-14, -6], [-63, -3], [-72, 0], [-62, 4], [-14, 6]], '#728471', '#c2cba755');
-    path(c, [[-22, -4], [-61, -2], [-65, 0], [-22, 1]], '#9aa98b');
-    path(c, [[-36, 1], [-61, 2], [-65, 0], [-36, 4]], '#526b59');
-    path(c, [[-52, -3], [-61, -18], [-66, -18], [-63, 0], [-62, 17], [-55, 17]], '#81947b');
+    this.vehicleSurface(c, [[-14, -6], [-63, -3], [-72, 0], [-62, 4], [-14, 6]], '#728471', '#c2cba755');
+    path(c, [[-22, -4], [-61, -2], [-65, 0], [-22, 1]], this.vehicleColor('light', '#9aa98b'));
+    path(c, [[-36, 1], [-61, 2], [-65, 0], [-36, 4]], this.vehicleColor('dark', '#526b59'));
+    this.vehicleSurface(c, [[-52, -3], [-61, -18], [-66, -18], [-63, 0], [-62, 17], [-55, 17]], '#81947b');
     // Tail detail: shaded stabilizer halves, leading edges, tip marks, boom seams and gearbox fairing.
-    path(c, [[-55, -3], [-61, -17], [-64, -17], [-62, -1]], '#9bab8c');
-    path(c, [[-55, 3], [-61, 16], [-64, 16], [-62, 1]], '#6a7e66');
+    this.vehicleSurface(c, [[-55, -3], [-61, -17], [-64, -17], [-62, -1]], '#9bab8c');
+    path(c, [[-55, 3], [-61, 16], [-64, 16], [-62, 1]], this.vehicleColor('dark', '#6a7e66'));
     c.strokeStyle = '#d3dcb8aa'; c.lineWidth = 1;
     c.beginPath(); c.moveTo(-52, -3); c.lineTo(-61, -18); c.moveTo(-55, 17); c.lineTo(-62, 17); c.stroke();
     c.fillStyle = '#d9a45a'; c.fillRect(-66, -18, 3, 2); c.fillRect(-65, 16, 3, 2);
     c.fillStyle = '#3d5143'; for (const x of [-30, -40, -50]) c.fillRect(x, -4, 1, 8);
-    path(c, [[-60, -3], [-68, -2], [-70, 0], [-68, 2], [-60, 3]], '#4a604f', '#b8c79c66');
+    path(c, [[-60, -3], [-68, -2], [-70, 0], [-68, 2], [-60, 3]], this.vehicleColor('dark', '#4a604f'), '#b8c79c66');
     c.fillStyle = '#dfe8c288'; c.fillRect(-46, -3, 14, 1);
     for (const side of [-1, 1]) {
       c.save(); c.scale(1, side);
-      path(c, [[-18, 10], [5, 11], [17, 20], [13, 24], [-18, 23], [-22, 17]], '#334b3c', '#bfca9e99');
-      path(c, [[-17, 13], [4, 13], [13, 19], [-15, 20]], '#9ba985');
-      path(c, [[-15, 20], [13, 20], [11, 23], [-17, 22]], '#61795e');
+      this.vehicleSurface(c, [[-18, 10], [5, 11], [17, 20], [13, 24], [-18, 23], [-22, 17]], '#334b3c', '#bfca9e99');
+      this.vehicleSurface(c, [[-17, 13], [4, 13], [13, 19], [-15, 20]], '#9ba985');
+      path(c, [[-15, 20], [13, 20], [11, 23], [-17, 22]], this.vehicleColor('dark', '#61795e'));
       c.fillStyle = '#283d33'; c.fillRect(-16, 15, 36, 4);
-      c.fillStyle = '#475f4c'; c.fillRect(-10, 16, 22, 7);
-      c.fillStyle = '#9aa484'; c.fillRect(4, 19, 19, 3);
+      c.fillStyle = this.vehicleColor('dark', '#475f4c'); c.fillRect(-10, 16, 22, 7);
+      c.fillStyle = this.vehicleColor('light', '#9aa484'); c.fillRect(4, 19, 19, 3);
       c.fillStyle = '#364b3c'; c.fillRect(10, 18, 3, 5);
       c.restore();
     }
@@ -6265,11 +6310,11 @@ class Renderer {
       c.fillStyle = '#303f32'; c.fillRect(-27, side < 0 ? -8 : 5, 5, 3);
       c.fillStyle = '#b1b797'; c.fillRect(-26, side < 0 ? -7 : 6, 1, 1); c.fillRect(-24, side < 0 ? -7 : 6, 1, 1);
     }
-    path(c, [[-25, -9], [-17, -15], [12, -14], [30, -7], [35, 0], [28, 9], [11, 14], [-18, 13], [-26, 6]], '#8b9a78', '#c1cba460');
-    path(c, [[-24, 0], [-19, 10], [-13, 12], [10, 12], [26, 7], [31, 2]], '#687e62');
-    path(c, [[-21, -8], [-11, -11], [4, -10], [4, 10], [-13, 11], [-21, 5]], '#657b61', '#b4c39c55');
-    path(c, [[-20, -8], [-12, -11], [3, -10], [5, -4], [-16, -3]], '#a4b18b');
-    path(c, [[-19, 2], [4, 3], [2, 9], [-14, 10], [-20, 6]], '#4f6b55');
+    this.vehicleSurface(c, [[-25, -9], [-17, -15], [12, -14], [30, -7], [35, 0], [28, 9], [11, 14], [-18, 13], [-26, 6]], '#8b9a78', '#c1cba460');
+    path(c, [[-24, 0], [-19, 10], [-13, 12], [10, 12], [26, 7], [31, 2]], this.vehicleColor('dark', '#687e62'));
+    this.vehicleSurface(c, [[-21, -8], [-11, -11], [4, -10], [4, 10], [-13, 11], [-21, 5]], '#657b61', '#b4c39c55');
+    path(c, [[-20, -8], [-12, -11], [3, -10], [5, -4], [-16, -3]], this.vehicleColor('light', '#a4b18b'));
+    path(c, [[-19, 2], [4, 3], [2, 9], [-14, 10], [-20, 6]], this.vehicleColor('dark', '#4f6b55'));
     // Layered canopy glass gives the cockpit a distinct forward-facing volume.
     path(c, [[-18, -7], [-10, -10], [2, -9], [7, -5], [-9, -4], [-17, -2]], '#b9d6b477');
     path(c, [[-16, -1], [7, -1], [7, 4], [1, 8], [-11, 8], [-17, 4]], '#18382fbb');
@@ -6277,15 +6322,15 @@ class Renderer {
     c.fillStyle = '#d5e8bd99'; c.fillRect(-9, -7, 9, 2); c.fillRect(-13, 5, 7, 1);
     for (const side of [-1, 1]) {
       c.save(); c.scale(1, side);
-      path(c, [[-26, 7], [-22, 14], [-8, 16], [1, 12], [1, 9], [-5, 7]], '#344c3e', '#bcc99f99');
-      path(c, [[-23, 8], [-20, 12], [-9, 13], [-4, 10], [-6, 8]], '#9aa987');
-      path(c, [[-21, 13], [-9, 14], [-5, 13], [-8, 16], [-20, 15]], '#61795e');
+      this.vehicleSurface(c, [[-26, 7], [-22, 14], [-8, 16], [1, 12], [1, 9], [-5, 7]], '#344c3e', '#bcc99f99');
+      this.vehicleSurface(c, [[-23, 8], [-20, 12], [-9, 13], [-4, 10], [-6, 8]], '#9aa987');
+      path(c, [[-21, 13], [-9, 14], [-5, 13], [-8, 16], [-20, 15]], this.vehicleColor('dark', '#61795e'));
       c.fillStyle = '#273b31'; c.fillRect(-26, 8, 4, 4);
       c.fillStyle = '#b78053'; c.globalAlpha *= .6; c.fillRect(-27, 9, 2, 2);
       c.restore();
     }
     c.fillStyle = '#435a46'; for (let x = -18; x <= -12; x += 3)c.fillRect(x, 3, 1, 4);
-    path(c, [[7, -12], [24, -9], [32, -4], [35, 0], [32, 4], [24, 9], [7, 12], [9, 0]], '#435b4c', '#b9c9a477');
+    path(c, [[7, -12], [24, -9], [32, -4], [35, 0], [32, 4], [24, 9], [7, 12], [9, 0]], this.vehicleColor('dark', '#435b4c'), '#b9c9a477');
     // Wraparound windshield: dark tinted panes, bright sky bands, a centre post and glints.
     path(c, [[9, -11], [24, -8], [31, -3], [32, 0], [31, 3], [24, 8], [9, 11], [11, 0]], '#16302c', '#c8e6c466');
     path(c, [[11, -9], [24, -6], [29, -2], [12, -1]], '#2c5e57');
@@ -6293,15 +6338,15 @@ class Renderer {
     path(c, [[13, -8], [22, -6], [26, -3], [14, -3]], '#8fd0c088');
     path(c, [[14, -6], [19, -5], [17, -4], [14, -4]], '#e6fff0aa');
     path(c, [[13, 4], [24, 4], [21, 6], [13, 7]], '#6fb3a855');
-    c.strokeStyle = '#a9bc92'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(11, 0); c.lineTo(32, 0); c.stroke();
+    c.strokeStyle = this.vehicleColor('light', '#a9bc92'); c.lineWidth = 1.2; c.beginPath(); c.moveTo(11, 0); c.lineTo(32, 0); c.stroke();
     c.fillStyle = '#e9ffe8'; c.fillRect(27, -3, 1, 1); c.fillRect(22, 5, 2, 1);
-    c.fillStyle = '#b5c096'; c.fillRect(-8, -10, 3, 20); c.fillStyle = '#3c503f'; c.fillRect(-14, -7, 5, 14);
+    c.fillStyle = this.vehicleColor('light', '#b5c096'); c.fillRect(-8, -10, 3, 20); c.fillStyle = this.vehicleColor('dark', '#3c503f'); c.fillRect(-14, -7, 5, 14);
     c.fillStyle = '#d2d7ad'; c.fillRect(4, -12, 1, 2); c.fillRect(4, 10, 1, 2);
     // Small landing rails and armored belly accents improve the grounded silhouette.
     c.strokeStyle = '#263a2f'; c.lineWidth = 2;
     for (const side of [-1, 1]) {
       c.beginPath(); c.moveTo(-14, side * 11); c.lineTo(-11, side * 17); c.lineTo(8, side * 17); c.stroke();
-      c.fillStyle = '#718469'; c.fillRect(-9, side < 0 ? -16 : 15, 15, 2);
+      c.fillStyle = this.vehicleColor('armor', '#718469'); c.fillRect(-9, side < 0 ? -16 : 15, 15, 2);
     }
     c.fillStyle = '#b8c89f'; c.fillRect(-2, -12, 4, 2); c.fillRect(-2, 10, 4, 2);
     c.save(); c.translate(-62, 0); const rotorPhase = reduced ? 0 : Math.abs(Math.sin(t * 42)); ellipse(c, 0, 0, 15 + 4 * rotorPhase, 2 + rotorPhase, '#d8dfb699'); c.save(); c.rotate(reduced ? 0 : Math.sin(t * 42) * .12); ellipse(c, 0, 0, 13 + 3 * rotorPhase, 1, '#aebd9a88'); c.restore();// Two foreshortened blades sweep through the edge-on disc; tips are painted for visibility.
@@ -6338,9 +6383,9 @@ class Renderer {
     }
   }
   artilleryHull(c, char) {
-    const armor = char ? '#354033' : '#596b50', dark = char ? '#252e24' : '#354a35', light = char ? '#555e4b' : '#96a27b';
+    const armor = this.vehicleColor('armor', char ? '#354033' : '#596b50', char), dark = this.vehicleColor('dark', char ? '#252e24' : '#354a35', char), light = this.vehicleColor('light', char ? '#555e4b' : '#96a27b', char);
     const hull = [[-32, -12], [-26, -16], [23, -16], [31, -10], [31, 10], [23, 16], [-26, 16], [-32, 12]];
-    path(c, hull, armor, '#1d2a2088'); path(c, hull, this.tankShade(c));
+    this.vehicleSurface(c, hull, armor, '#1d2a2088', char); path(c, hull, this.tankShade(c));
     c.fillStyle = dark; c.fillRect(-29, -10, 11, 20); c.fillRect(13, -11, 14, 22);
     c.fillStyle = light; for (let y = -8; y <= 8; y += 4)c.fillRect(16, y, 9, 1);
     for (const side of [-1, 1]) {
@@ -6355,9 +6400,9 @@ class Renderer {
   }
   artilleryTurret(c, e, char) {
     c.save(); c.rotate((e.turret ?? e.angle) - e.angle);
-    const armor = char ? '#414a39' : '#7f8b65', dark = char ? '#252e24' : '#394b35', light = char ? '#606651' : '#b3b48b';
+    const armor = this.vehicleColor('armor', char ? '#414a39' : '#7f8b65', char), dark = this.vehicleColor('dark', char ? '#252e24' : '#394b35', char), light = this.vehicleColor('light', char ? '#606651' : '#b3b48b', char);
     const housing = [[-14, -12], [7, -12], [15, -7], [15, 7], [7, 12], [-14, 12], [-17, 8], [-17, -8]];
-    path(c, housing, armor, '#1d2a2088'); path(c, housing, this.tankShade(c));
+    this.vehicleSurface(c, housing, armor, '#1d2a2088', char); path(c, housing, this.tankShade(c));
     c.fillStyle = dark; c.fillRect(-15, -8, 6, 16); c.fillRect(-7, -10, 10, 3);
     c.fillStyle = light; c.fillRect(-11, -12, 16, 2);
     ellipse(c, -5, 2, 4, 4, dark); ellipse(c, -5, 2, 2.5, 2.5, light);
@@ -6415,7 +6460,7 @@ class Renderer {
     for (const x of [-33, 33]) {
       c.save(); c.translate(x, 0); this.tankTracks(c, e, true, char, { left: -30, right: 27, outer: 47, inner: 33 }); c.restore();
     }
-    path(c, [[-61, -28], [-53, -34], [49, -34], [59, -25], [61, 25], [49, 34], [-53, 34], [-61, 28]], char ? '#30392f' : '#59664c', '#19261d');
+    this.vehicleSurface(c, [[-61, -28], [-53, -34], [49, -34], [59, -25], [61, 25], [49, 34], [-53, 34], [-61, 28]], char ? '#30392f' : '#59664c', '#19261d', char);
     for (const x of [-30, 30]) for (const y of [-17, 17]) {
       c.save(); c.translate(x, y); this.goliathHull(c, char); c.restore();
     }
@@ -6424,7 +6469,7 @@ class Renderer {
       c.fillStyle = char ? '#30392f' : '#4c5946'; c.fillRect(COMMANDER.exhaustForward, y - 3, 9, 6);
       ellipse(c, COMMANDER.exhaustForward, y, 2, 3, '#131b14');
     }
-    c.fillStyle = char ? '#262e26' : '#414e3a'; c.fillRect(-5, -33, 10, 66); c.fillRect(-55, -3, 108, 6);
+    c.fillStyle = this.vehicleColor('dark', char ? '#262e26' : '#414e3a', char); c.fillRect(-5, -33, 10, 66); c.fillRect(-55, -3, 108, 6);
     c.fillStyle = char ? '#565b4a' : '#aaa078';
     for (const x of [-48, -12, 12, 48]) for (const y of [-29, 29]) c.fillRect(x, y, 3, 2);
     c.strokeStyle = char ? '#626451' : '#c5b78899'; c.lineWidth = 1;
@@ -6444,7 +6489,7 @@ class Renderer {
     const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
     const live = !e.wreck && !char && e.health > 0;
     c.save(); c.rotate((e.turret ?? e.angle) - e.angle);
-    path(c, [[-23, -17], [-12, -23], [19, -21], [29, -12], [29, 12], [19, 21], [-12, 23], [-23, 17]], char ? '#4b503d' : '#a49f75', '#202b20');
+    this.vehicleSurface(c, [[-23, -17], [-12, -23], [19, -21], [29, -12], [29, 12], [19, 21], [-12, 23], [-23, 17]], char ? '#4b503d' : '#a49f75', '#202b20', char);
     path(c, [[-23, -17], [-12, -23], [19, -21], [29, -12], [29, 12], [19, 21], [-12, 23], [-23, 17]], this.tankShade(c));
     const muzzle = live ? e.commanderMuzzle : null;
     const charge = live && (e.phase === 'shells' || e.phase === 'advance') ? clamp(1 - e.cooldown / .45, 0, 1) : 0;
@@ -6499,28 +6544,28 @@ class Renderer {
     drawTrack(e.rightTrackPhase ?? e.trackPhase ?? 0, trackInner + 1);
   }
   tankHull(c, boss, char) {
-    path(c, [[-25, -11], [-15, -16], [17, -16], [25, -8], [25, 8], [15, 16], [-20, 16]], char ? '#3d4436' : boss ? '#727356' : '#8c8e69', char ? '#141b14' : '#b4b38a55');
+    this.vehicleSurface(c, [[-25, -11], [-15, -16], [17, -16], [25, -8], [25, 8], [15, 16], [-20, 16]], char ? '#3d4436' : boss ? '#727356' : '#8c8e69', char ? '#141b14' : '#b4b38a55', char);
     path(c, [[-25, -11], [-15, -16], [17, -16], [25, -8], [25, 8], [15, 16], [-20, 16]], this.tankShade(c));
-    path(c, [[-21, 9], [-15, 13], [15, 13], [21, 8], [14, 9]], char ? '#292f27' : '#687052');
-    c.fillStyle = char ? '#565b4a' : '#a3a078'; c.fillRect(-16, -12, 29, 3); c.fillStyle = char ? '#222b22' : '#535f45'; c.fillRect(-20, -7, 8, 14);
-    c.fillStyle = char ? '#30392f' : '#69765a'; c.fillRect(-18, -5, 4, 10); c.fillRect(17, -6, 4, 12);
+    path(c, [[-21, 9], [-15, 13], [15, 13], [21, 8], [14, 9]], this.vehicleColor('dark', char ? '#292f27' : '#687052', char));
+    c.fillStyle = this.vehicleColor('light', char ? '#565b4a' : '#a3a078', char); c.fillRect(-16, -12, 29, 3); c.fillStyle = this.vehicleColor('dark', char ? '#222b22' : '#535f45', char); c.fillRect(-20, -7, 8, 14);
+    c.fillStyle = this.vehicleColor('armor', char ? '#30392f' : '#69765a', char); c.fillRect(-18, -5, 4, 10); c.fillRect(17, -6, 4, 12);
     c.fillStyle = char ? '#202820' : '#394b38'; for (let y = -4; y <= 4; y += 4)c.fillRect(-18, y, 4, 1);
-    c.fillStyle = char ? '#30392f' : '#5b694d'; c.fillRect(-10, 9, 10, 4); c.fillStyle = char ? '#626451' : '#aab18b'; c.fillRect(-10, 9, 10, 1);
+    c.fillStyle = this.vehicleColor('dark', char ? '#30392f' : '#5b694d', char); c.fillRect(-10, 9, 10, 4); c.fillStyle = this.vehicleColor('light', char ? '#626451' : '#aab18b', char); c.fillRect(-10, 9, 10, 1);
     c.strokeStyle = char ? '#1f281e' : '#546149'; c.lineWidth = 1; c.beginPath(); c.moveTo(11, -12); c.lineTo(17, -8); c.moveTo(10, 9); c.lineTo(15, 6); c.stroke();
     c.fillStyle = char ? '#74745a' : '#c0bb91'; c.fillRect(12, 10, 5, 1);
   }
   goliathHull(c, char) {
-    const armor = char ? '#3d4436' : '#727356', dark = char ? '#292f27' : '#4c5d46', light = char ? '#565b4a' : '#a3a078';
-    path(c, [[-30, -12], [-24, -18], [15, -18], [27, -12], [29, 0], [27, 12], [15, 18], [-24, 18], [-30, 12]], armor, '#18251c88');
+    const armor = this.vehicleColor('armor', char ? '#3d4436' : '#727356', char), dark = this.vehicleColor('dark', char ? '#292f27' : '#4c5d46', char), light = this.vehicleColor('light', char ? '#565b4a' : '#a3a078', char);
+    this.vehicleSurface(c, [[-30, -12], [-24, -18], [15, -18], [27, -12], [29, 0], [27, 12], [15, 18], [-24, 18], [-30, 12]], armor, '#18251c88', char);
     path(c, [[-30, -12], [-24, -18], [15, -18], [27, -12], [29, 0], [27, 12], [15, 18], [-24, 18], [-30, 12]], this.tankShade(c));
     for (const side of [-1, 1]) {
       path(c, [[-24, side * 13], [16, side * 13], [23, side * 17], [17, side * 20], [-23, side * 20], [-28, side * 17]], dark);
       c.fillStyle = light; c.fillRect(-22, side < 0 ? -19 : 18, 37, 2);
       c.fillStyle = char ? '#222b22' : '#394b38'; c.fillRect(-28, side < 0 ? -12 : 7, 5, 5);
     }
-    path(c, [[10, -12], [22, -11], [28, -7], [28, 7], [22, 11], [10, 12]], char ? '#4b503d' : '#899074', '#18251c88');
+    this.vehicleSurface(c, [[10, -12], [22, -11], [28, -7], [28, 7], [22, 11], [10, 12]], char ? '#4b503d' : '#899074', '#18251c88', char);
     c.fillStyle = light; c.fillRect(19, -8, 6, 2); c.fillRect(19, 6, 6, 2);
-    path(c, [[-13, -12], [7, -13], [14, -8], [14, 8], [7, 13], [-13, 12], [-17, 7], [-17, -7]], armor, '#18251c88');
+    this.vehicleSurface(c, [[-13, -12], [7, -13], [14, -8], [14, 8], [7, 13], [-13, 12], [-17, 7], [-17, -7]], armor, '#18251c88', char);
     c.fillStyle = char ? '#222b22' : '#394b38'; c.fillRect(-27, -9, 10, 18);
     c.fillStyle = light; for (let y = -7; y <= 7; y += 3)c.fillRect(-26, y, 8, 1);
     c.fillStyle = dark; c.fillRect(-29, -14, 7, 4); c.fillRect(-29, 10, 7, 4);
@@ -6530,7 +6575,7 @@ class Renderer {
   }
   tankTurret(c, e, char, recoilAmount = 2.5, flashSize = 10) {
     c.save(); c.rotate((e.turret ?? e.angle) - e.angle);
-    path(c, [[-9, -10], [9, -10], [16, -5], [16, 5], [8, 10], [-9, 10], [-13, 4], [-13, -4]], char ? '#4b503d' : '#a49f75', char ? '#171b16' : '#c5b68966');
+    this.vehicleSurface(c, [[-9, -10], [9, -10], [16, -5], [16, 5], [8, 10], [-9, 10], [-13, 4], [-13, -4]], char ? '#4b503d' : '#a49f75', char ? '#171b16' : '#c5b68966', char);
     path(c, [[-9, -10], [9, -10], [16, -5], [16, 5], [8, 10], [-9, 10], [-13, 4], [-13, -4]], this.tankShade(c));
     const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
     const life = !e.wreck && !char && e.health > 0 ? e.weaponMuzzle || 0 : 0;
@@ -6540,12 +6585,12 @@ class Renderer {
     c.fillStyle = char ? '#666959' : '#d0c799'; c.fillRect(8, -3, 15, 1); c.fillStyle = char ? '#242c23' : '#6a7457'; c.fillRect(22, -3, 2, 6);
     if (life && !reduced) this.muzzleEffect(c, life, 32, flashSize, .075);
     c.restore();
-    ellipse(c, -1, -1, 5, 5, '#5b674a'); ellipse(c, -1, -1, 3, 3, char ? '#383e32' : '#87926b'); c.fillStyle = '#dc9a6c'; c.fillRect(-4, -2, 6, 2); c.restore();
+    ellipse(c, -1, -1, 5, 5, this.vehicleColor('dark', '#5b674a', char)); ellipse(c, -1, -1, 3, 3, this.vehicleColor('armor', char ? '#383e32' : '#87926b', char)); c.fillStyle = '#dc9a6c'; c.fillRect(-4, -2, 6, 2); c.restore();
   }
   aaHull(c, char) {
-    const armor = char ? '#354036' : '#64765d', dark = char ? '#252e27' : '#3c5141', light = char ? '#596250' : '#a5b18b';
+    const armor = this.vehicleColor('armor', char ? '#354036' : '#64765d', char), dark = this.vehicleColor('dark', char ? '#252e27' : '#3c5141', char), light = this.vehicleColor('light', char ? '#596250' : '#a5b18b', char);
     const hull = [[-23, -9], [-16, -14], [14, -14], [23, -7], [23, 7], [14, 14], [-16, 14], [-23, 9]];
-    path(c, hull, armor, '#1b2a2088'); path(c, hull, this.tankShade(c));
+    this.vehicleSurface(c, hull, armor, '#1b2a2088', char); path(c, hull, this.tankShade(c));
     c.fillStyle = dark; c.fillRect(-20, -9, 8, 18); c.fillRect(13, -8, 6, 16);
     c.fillStyle = light; for (let y = -7; y <= 7; y += 3)c.fillRect(-19, y, 6, 1);
     c.fillStyle = dark; c.fillRect(-8, -12, 18, 24);
@@ -6556,9 +6601,9 @@ class Renderer {
   aaGun(c, e, char, t = 0) {
     c.save(); c.rotate((e.turret ?? e.angle) - e.angle);
     const housing = [[-14, -9], [-9, -12], [8, -12], [14, -7], [14, 7], [8, 12], [-9, 12], [-14, 9]];
-    path(c, housing, char ? '#414c3c' : '#859474', '#1c2b2088'); path(c, housing, this.tankShade(c));
-    c.fillStyle = char ? '#596250' : '#b8c29b'; c.fillRect(-8, -12, 14, 2);
-    c.fillStyle = char ? '#252e27' : '#3c5141'; c.fillRect(4, -4, 9, 8);
+    this.vehicleSurface(c, housing, char ? '#414c3c' : '#859474', '#1c2b2088', char); path(c, housing, this.tankShade(c));
+    c.fillStyle = this.vehicleColor('light', char ? '#596250' : '#b8c29b', char); c.fillRect(-8, -12, 14, 2);
+    c.fillStyle = this.vehicleColor('dark', char ? '#252e27' : '#3c5141', char); c.fillRect(4, -4, 9, 8);
     const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
     const muzzle = !e.wreck && !char && e.health > 0 ? e.aaMuzzle : null;
     for (let i = 0; i < 2; i++) {
@@ -6601,24 +6646,25 @@ class Renderer {
     c.restore();
   }
   drone(c, e, t, reduced, dart = false) {
+    const armor = this.vehicleColor('armor', '#829578', e.charred), dark = this.vehicleColor('dark', '#334b3d', e.charred), light = this.vehicleColor('light', '#a9b698', e.charred);
     const motors = dart ? [[10, -13], [10, 13], [-13, -17], [-13, 17]] : [[14, -15], [14, 15], [-14, -15], [-14, 15]];
-    c.strokeStyle = '#455847'; c.lineWidth = dart ? 3 : 4; c.lineCap = 'round'; c.beginPath();
+    c.strokeStyle = this.vehicleColor('dark', '#455847', e.charred); c.lineWidth = dart ? 3 : 4; c.lineCap = 'round'; c.beginPath();
     for (const [x, y] of motors) { c.moveTo(dart ? (x > 0 ? 3 : -5) : x * .35, y * .3); c.lineTo(x, y); } c.stroke();
     for (let i = 0; i < motors.length; i++)this.droneRotor(c, motors[i][0], motors[i][1], (reduced ? 0 : t * 18) + (e.seed || 0) + i * 1.3, !dart, reduced);
     c.save(); c.scale(dart ? 1 : .8, dart ? .75 : .8);
     if (dart) {
-      path(c, [[-14, -5], [-8, -8], [4, -6], [17, 0], [4, 6], [-8, 8], [-14, 5]], '#7c876b', '#c4c7a466');
-      path(c, [[-10, -4], [3, -4], [12, 0], [3, 4], [-10, 4]], '#a8ad89');
+      this.vehicleSurface(c, [[-14, -5], [-8, -8], [4, -6], [17, 0], [4, 6], [-8, 8], [-14, 5]], '#7c876b', '#c4c7a466', e.charred);
+      this.vehicleSurface(c, [[-10, -4], [3, -4], [12, 0], [3, 4], [-10, 4]], '#a8ad89', undefined, e.charred);
       path(c, [[4, -3], [14, 0], [4, 3]], '#d38a5e');
       c.fillStyle = '#4b5a48'; c.fillRect(-10, -2, 6, 4);
     } else {
       const hull = [[-16, -5], [-11, -10], [5, -12], [14, -7], [19, 0], [14, 7], [5, 12], [-11, 10], [-16, 5]];
-      path(c, hull, '#647b64', '#bdc9a677'); path(c, hull, this.tankShade(c));
-      path(c, [[-11, -8], [4, -9], [10, -5], [10, 5], [4, 9], [-11, 8], [-13, 3], [-13, -3]], '#829578', '#344d3c');
-      path(c, [[-11, 5], [4, 6], [11, 2], [13, 7], [5, 11], [-11, 9]], '#3d5947');
-      c.fillStyle = '#334b3d'; c.fillRect(-13, -5, 6, 10); c.fillRect(-5, -5, 10, 10);
-      c.fillStyle = '#a9b698'; c.fillRect(-4, -5, 8, 1); c.fillRect(-4, 4, 8, 1);
-      c.fillStyle = '#627960'; for (let y = -4; y <= 4; y += 2)c.fillRect(-12, y, 4, 1);
+      this.vehicleSurface(c, hull, '#647b64', '#bdc9a677', e.charred); path(c, hull, this.tankShade(c));
+      this.vehicleSurface(c, [[-11, -8], [4, -9], [10, -5], [10, 5], [4, 9], [-11, 8], [-13, 3], [-13, -3]], armor, '#344d3c', e.charred);
+      path(c, [[-11, 5], [4, 6], [11, 2], [13, 7], [5, 11], [-11, 9]], this.vehicleColor('dark', '#3d5947', e.charred));
+      c.fillStyle = dark; c.fillRect(-13, -5, 6, 10); c.fillRect(-5, -5, 10, 10);
+      c.fillStyle = light; c.fillRect(-4, -5, 8, 1); c.fillRect(-4, 4, 8, 1);
+      c.fillStyle = this.vehicleColor('armor', '#627960', e.charred); for (let y = -4; y <= 4; y += 2)c.fillRect(-12, y, 4, 1);
       c.strokeStyle = '#4d6751'; c.lineWidth = 1; c.beginPath(); c.moveTo(7, -8); c.lineTo(12, -4); c.moveTo(7, 8); c.lineTo(12, 4); c.stroke();
       for (const [x, y] of [[-9, -7], [-9, 7], [5, -7], [5, 7]]) ellipse(c, x, y, .7, .7, '#c0c9a2');
       ellipse(c, 13, 6, 5, 4, '#1b302b66');
@@ -6651,7 +6697,7 @@ class Renderer {
     c.restore();
   }
   rocketHull(c, e, char) {
-    const armor = char ? '#353e34' : '#627363', dark = char ? '#232e27' : '#334b43', light = char ? '#596250' : '#9cae91';
+    const armor = this.vehicleColor('armor', char ? '#353e34' : '#627363', char), dark = this.vehicleColor('dark', char ? '#232e27' : '#334b43', char), light = this.vehicleColor('light', char ? '#596250' : '#9cae91', char);
     c.fillStyle = '#182a1e77'; c.fillRect(-34, -15, 70, 37);
     for (const x of [-27, -12, 23]) for (const y of [-19, 11]) {
       c.save(); c.translate(x, y + 4); if (x === 23) c.rotate(e.steering || 0);
@@ -6661,7 +6707,7 @@ class Renderer {
       c.fillStyle = '#17221d'; for (const offset of [-4, 0, 4]) c.fillRect(offset, -4, 1, 8);
       c.restore();
     }
-    path(c, [[-35, -12], [-30, -15], [10, -15], [16, -10], [16, 10], [10, 15], [-30, 15], [-35, 12]], armor, '#1a2b2288');
+    this.vehicleSurface(c, [[-35, -12], [-30, -15], [10, -15], [16, -10], [16, 10], [10, 15], [-30, 15], [-35, 12]], armor, '#1a2b2288', char);
     c.fillStyle = dark; c.fillRect(-31, -11, 40, 22);
     c.fillStyle = light; c.fillRect(-32, -15, 40, 2); c.fillRect(-32, 13, 40, 2);
     for (const x of [-29, -16, 1]) {
@@ -6669,7 +6715,7 @@ class Renderer {
       c.fillStyle = dark; c.fillRect(x + 1, -15, 8, 1); c.fillRect(x + 1, 14, 8, 1);
     }
     const cab = [[12, -14], [27, -14], [35, -8], [35, 8], [27, 14], [12, 14], [9, 8], [9, -8]];
-    path(c, cab, char ? '#485143' : '#879784', '#1a2b2288'); path(c, cab, this.tankShade(c));
+    this.vehicleSurface(c, cab, char ? '#485143' : '#879784', '#1a2b2288', char); path(c, cab, this.tankShade(c));
     path(c, [[23, -11], [28, -10], [32, -6], [32, 6], [28, 10], [23, 11]], dark);
     path(c, [[24, -9], [28, -8], [30, -5], [30, -1], [24, -1]], char ? '#303d34' : '#557e7d');
     path(c, [[24, 1], [30, 1], [30, 5], [28, 8], [24, 9]], char ? '#303d34' : '#557e7d');
@@ -6685,10 +6731,10 @@ class Renderer {
   }
   rocketGun(c, e, char, reduced) {
     c.save(); c.rotate((e.turret ?? e.angle) - e.angle);
-    const armor = char ? '#3c473a' : '#70836a', dark = char ? '#232e27' : '#334b43', light = char ? '#66715a' : '#b4c29c';
+    const armor = this.vehicleColor('armor', char ? '#3c473a' : '#70836a', char), dark = this.vehicleColor('dark', char ? '#232e27' : '#334b43', char), light = this.vehicleColor('light', char ? '#66715a' : '#b4c29c', char);
     const live = !e.wreck && !char && e.health > 0, launching = live && e.launchIgnition > 0;
     ellipse(c, -3, 0, 10, 10, dark);
-    path(c, [[-25, -10], [-20, -13], [20, -13], [28, -8], [28, 8], [20, 13], [-20, 13], [-25, 10]], armor, '#1a2b2288');
+    this.vehicleSurface(c, [[-25, -10], [-20, -13], [20, -13], [28, -8], [28, 8], [20, 13], [-20, 13], [-25, 10]], armor, '#1a2b2288', char);
     c.fillStyle = dark; c.fillRect(-22, -10, 49, 20);
     c.fillStyle = light; c.fillRect(-20, -13, 39, 2); c.fillRect(-20, 11, 39, 2);
     for (const x of [-21, 9]) {
@@ -6696,7 +6742,7 @@ class Renderer {
       c.fillStyle = light; c.fillRect(x, -11, 4, 1);
     }
     for (const y of [-6, 0, 6]) {
-      c.fillStyle = armor; c.fillRect(-20, y - 2.5, 50, 5);
+      this.vehicleSurface(c, [[-20, y - 2.5], [30, y - 2.5], [30, y + 2.5], [-20, y + 2.5]], armor, undefined, char);
       c.fillStyle = light; c.fillRect(-19, y - 2.5, 48, 1);
       c.fillStyle = dark; c.fillRect(-18, y + 1.5, 47, 1); c.fillRect(-24, y - 2, 4, 4);
       ellipse(c, 30, y, 2.5, 2.8, light); ellipse(c, 30, y, 1.6, 2, '#15251c');
@@ -6712,15 +6758,15 @@ class Renderer {
     c.restore();
   }
   jet(c, e, char, time, reduced) {
-    const attacker = e.type === 'warpig', armor = char ? '#38403d' : attacker ? '#7d8b72' : '#899da7';
-    const light = char ? '#535b50' : attacker ? '#b1b59a' : '#c1d0d0', dark = char ? '#252e2b' : attacker ? '#4a5b48' : '#455b66';
+    const attacker = e.type === 'warpig', armor = this.vehicleColor('armor', char ? '#38403d' : attacker ? '#7d8b72' : '#899da7', char);
+    const light = this.vehicleColor('light', char ? '#535b50' : attacker ? '#b1b59a' : '#c1d0d0', char), dark = this.vehicleColor('dark', char ? '#252e2b' : attacker ? '#4a5b48' : '#455b66', char);
     for (const side of [-1, 1]) {
       const points = attacker ? [[9, 8], [5, 51], [-8, 53], [-14, 9]]
         : [[18, 7], [-19, 39], [-29, 38], [-16, 8]];
-      path(c, points.map(([x, y]) => [x, y * side]), armor, '#20302b99');
+      this.vehicleSurface(c, points.map(([x, y]) => [x, y * side]), armor, '#20302b99', char);
       const tail = attacker ? [[-32, 6], [-34, 25], [-44, 25], [-46, 5]]
         : [[-26, 6], [-39, 23], [-47, 21], [-42, 4]];
-      path(c, tail.map(([x, y]) => [x, y * side]), dark, '#20302b99');
+      this.vehicleSurface(c, tail.map(([x, y]) => [x, y * side]), dark, '#20302b99', char);
       c.strokeStyle = light; c.lineWidth = 1;
       c.beginPath(); c.moveTo(attacker ? 2 : 8, side * 15); c.lineTo(attacker ? 0 : -20, side * (attacker ? 47 : 33)); c.stroke();
       c.fillStyle = dark; c.fillRect(attacker ? -9 : -23, side < 0 ? (attacker ? -48 : -35) : (attacker ? 46 : 33), 7, 2);
@@ -6750,7 +6796,7 @@ class Renderer {
     }
     if (attacker) for (const side of [-1, 1]) {
       const y = side * 13;
-      path(c, [[-42, y - 5], [-12, y - 5], [-7, y], [-12, y + 5], [-42, y + 5]], dark, light);
+      this.vehicleSurface(c, [[-42, y - 5], [-12, y - 5], [-7, y], [-12, y + 5], [-42, y + 5]], dark, light, char);
       c.strokeStyle = '#172c3277'; c.lineWidth = .7;
       for (const x of [-35, -24, -15]) { c.beginPath(); c.moveTo(x, y - 4); c.lineTo(x, y + 4); c.stroke(); }
       c.fillStyle = '#17231f55'; c.fillRect(-45, y - 4, 8, 8);
@@ -6765,7 +6811,7 @@ class Renderer {
     }
     const body = attacker ? [[51, 0], [36, -7], [-31, -8], [-46, -4], [-48, 0], [-46, 4], [-31, 8], [36, 7]]
       : [[56, 0], [29, -5], [8, -9], [-28, -8], [-43, -5], [-43, 5], [-28, 8], [8, 9], [29, 5]];
-    path(c, body, armor, '#22352b'); path(c, body, this.tankShade(c));
+    this.vehicleSurface(c, body, armor, '#22352b', char); path(c, body, this.tankShade(c));
     c.strokeStyle = char ? '#17221e88' : '#293f4666'; c.lineWidth = .7;
     for (const x of [-23, -10, 2, 36]) {
       c.beginPath(); c.moveTo(x, -5); c.lineTo(x, 5); c.stroke();
@@ -6795,7 +6841,7 @@ class Renderer {
       c.fillStyle = '#283b32'; c.fillRect(44, -3, 10, 4);
       for (const y of [-2, 0]) { c.fillStyle = light; c.fillRect(48, y, 6, 1); }
     } else {
-      path(c, [[-40, 0], [-28, -3], [-13, 0], [-28, 3]], dark, light);
+      this.vehicleSurface(c, [[-40, 0], [-28, -3], [-13, 0], [-28, 3]], dark, light, char);
       ellipse(c, -41, 0, 2, 4, '#243239');
       ellipse(c, -41, 0, 1, 2.8, char ? dark : '#101e27');
       c.strokeStyle = '#b2bdba88'; c.lineWidth = .6;
