@@ -41,6 +41,24 @@ export function turn(current, target, rate) {
   const delta = Math.atan2(Math.sin(target - current), Math.cos(target - current));
   return current + delta * clamp(rate, 0, 1);
 }
+export function predictIntercept(origin, target, speed, maxTime) {
+  const dx = target.x - origin.x, dy = target.y - origin.y, vx = target.vx ?? 0, vy = target.vy ?? 0;
+  const a = vx * vx + vy * vy - speed * speed, b = 2 * (dx * vx + dy * vy), c = dx * dx + dy * dy;
+  let time = Infinity;
+  // Solve the constant-velocity intercept and choose the earliest future meeting.
+  if (Math.abs(a) < 1e-6) {
+    if (b < 0) time = -c / b;
+  } else {
+    const discriminant = b * b - 4 * a * c;
+    if (discriminant >= 0) {
+      const root = Math.sqrt(discriminant), first = (-b - root) / (2 * a), second = (-b + root) / (2 * a);
+      time = Math.min(first >= 0 ? first : Infinity, second >= 0 ? second : Infinity);
+    }
+  }
+  // An unreachable target is pursued directly rather than led indefinitely.
+  const lead = Number.isFinite(time) ? clamp(time, 0, maxTime) : 0;
+  return { x: target.x + vx * lead, y: target.y + vy * lead };
+}
 export function segmentHitsCircle(ax, ay, bx, by, cx, cy, radius) {
   const dx = bx - ax, dy = by - ay;
   const t = clamp(((cx - ax) * dx + (cy - ay) * dy) / (dx * dx + dy * dy || 1), 0, 1);

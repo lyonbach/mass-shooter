@@ -10,7 +10,8 @@ export const POWERUPS = {
   incendiary: { color: '#ff9254', duration: 10, burnDuration: 3, burnDamage: 1 },
   minigun: { color: '#83e1bc', duration: 10, fireRate: 75, spinUp: .6, spinDown: .4, damage: .5, spread: 3 }
 };
-export const POWERUP_DROPS = { enemy: .15, crate: .35, boss: 1 };
+export const POWERUP_DROPS = { enemy: .3, crate: .5, boss: 1 };
+export const POWERUP_REPAIR_BIAS = { healthThreshold: .5, criticalHealth: .25, maxChance: .5 };
 export const PICKUP_HOOK_RANGE = 120, PICKUP_HOOK_TIME = .18, PICKUP_RETRIEVAL_TIME = 1;
 export const PICKUP_HOOK_CAPACITY = 3;
 
@@ -24,7 +25,12 @@ export function createPowerups(runtime) {
   const { g, sound, t } = runtime;
   function dropPowerup(source, chance) {
     if (g.testRange || g.state !== 'playing' || Math.random() >= chance) return;
-    const types = Object.keys(POWERUPS), type = types[Math.floor(Math.random() * types.length)];
+    const types = Object.keys(POWERUPS), others = types.filter(type => type !== 'repair');
+    const health = g.player.health / g.player.maxHealth, bias = POWERUP_REPAIR_BIAS;
+    const urgency = clamp((bias.healthThreshold - health) / (bias.healthThreshold - bias.criticalHealth), 0, 1);
+    const baseChance = 1 / types.length, repairChance = baseChance + (bias.maxChance - baseChance) * urgency;
+    const roll = Math.random();
+    const type = roll < repairChance ? 'repair' : others[Math.floor((roll - repairChance) / (1 - repairChance) * others.length)];
     g.pickups.push({ type, x: clamp(source.x, 40, g.world.width - 40), y: clamp(source.y, 120, g.world.height - 60), life: 25 });
   }
   function updatePowerups(dt, move) {

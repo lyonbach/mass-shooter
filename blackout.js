@@ -3,8 +3,8 @@
 'use strict';
 // version-data.js
 // Generated from package.json and Git by scripts/build.mjs. Do not edit.
-const GAME_VERSION = "0.6.0";
-const GAME_REVISION = "b27f436";
+const GAME_VERSION = "0.6.1";
+const GAME_REVISION = "bb9ad29";
 
 // enemy-data.js
 // Generated from enemies.csv by scripts/build.mjs. Do not edit.
@@ -2380,6 +2380,24 @@ function armorDamageMultiplier(enemy,origin){
 function turn(current, target, rate) {
   const delta = Math.atan2(Math.sin(target - current), Math.cos(target - current));
   return current + delta * clamp(rate, 0, 1);
+}
+function predictIntercept(origin, target, speed, maxTime) {
+  const dx = target.x - origin.x, dy = target.y - origin.y, vx = target.vx ?? 0, vy = target.vy ?? 0;
+  const a = vx * vx + vy * vy - speed * speed, b = 2 * (dx * vx + dy * vy), c = dx * dx + dy * dy;
+  let time = Infinity;
+  // Solve the constant-velocity intercept and choose the earliest future meeting.
+  if (Math.abs(a) < 1e-6) {
+    if (b < 0) time = -c / b;
+  } else {
+    const discriminant = b * b - 4 * a * c;
+    if (discriminant >= 0) {
+      const root = Math.sqrt(discriminant), first = (-b - root) / (2 * a), second = (-b + root) / (2 * a);
+      time = Math.min(first >= 0 ? first : Infinity, second >= 0 ? second : Infinity);
+    }
+  }
+  // An unreachable target is pursued directly rather than led indefinitely.
+  const lead = Number.isFinite(time) ? clamp(time, 0, maxTime) : 0;
+  return { x: target.x + vx * lead, y: target.y + vy * lead };
 }
 function segmentHitsCircle(ax, ay, bx, by, cx, cy, radius) {
   const dx = bx - ax, dy = by - ay;
@@ -5717,7 +5735,8 @@ const POWERUPS = {
   incendiary: { color: '#ff9254', duration: 10, burnDuration: 3, burnDamage: 1 },
   minigun: { color: '#83e1bc', duration: 10, fireRate: 75, spinUp: .6, spinDown: .4, damage: .5, spread: 3 }
 };
-const POWERUP_DROPS = { enemy: .15, crate: .35, boss: 1 };
+const POWERUP_DROPS = { enemy: .3, crate: .5, boss: 1 };
+const POWERUP_REPAIR_BIAS = { healthThreshold: .5, criticalHealth: .25, maxChance: .5 };
 const PICKUP_HOOK_RANGE = 120, PICKUP_HOOK_TIME = .18, PICKUP_RETRIEVAL_TIME = 1;
 const PICKUP_HOOK_CAPACITY = 3;
 
@@ -5731,7 +5750,12 @@ function createPowerups(runtime) {
   const { g, sound, t } = runtime;
   function dropPowerup(source, chance) {
     if (g.testRange || g.state !== 'playing' || Math.random() >= chance) return;
-    const types = Object.keys(POWERUPS), type = types[Math.floor(Math.random() * types.length)];
+    const types = Object.keys(POWERUPS), others = types.filter(type => type !== 'repair');
+    const health = g.player.health / g.player.maxHealth, bias = POWERUP_REPAIR_BIAS;
+    const urgency = clamp((bias.healthThreshold - health) / (bias.healthThreshold - bias.criticalHealth), 0, 1);
+    const baseChance = 1 / types.length, repairChance = baseChance + (bias.maxChance - baseChance) * urgency;
+    const roll = Math.random();
+    const type = roll < repairChance ? 'repair' : others[Math.floor((roll - repairChance) / (1 - repairChance) * others.length)];
     g.pickups.push({ type, x: clamp(source.x, 40, g.world.width - 40), y: clamp(source.y, 120, g.world.height - 60), life: 25 });
   }
   function updatePowerups(dt, move) {
@@ -9882,7 +9906,11 @@ function createCombat(runtime) {
         const speed = Math.min(b.maxSpeed, Math.hypot(b.vx, b.vy) + b.acceleration * stepDt);
         if (b.decoyed) { b.decoyTimer -= stepDt; if (b.decoyTimer <= 0) { b.life = 0; burst(b.x, b.y, '#ffc866', 5, .25); continue; } }
         const target = b.decoyed ? { x: b.decoyX, y: b.decoyY } : p;
-        const a = turn(Math.atan2(b.vy, b.vx), Math.atan2(target.y - b.y, target.x - b.x), stepDt * b.turn);
+        const predictive = b.jetProjectile && !b.decoyed;
+        const point = predictive ? predictIntercept(b, target, speed, b.life) : target;
+        const heading = Math.atan2(b.vy, b.vx), aim = Math.atan2(point.y - b.y, point.x - b.x);
+        const delta = Math.atan2(Math.sin(aim - heading), Math.cos(aim - heading)), maxTurn = stepDt * b.turn;
+        const a = predictive ? heading + clamp(delta, -maxTurn, maxTurn) : turn(heading, aim, maxTurn);
         b.vx = Math.cos(a) * speed; b.vy = Math.sin(a) * speed;
       }
       b.x += b.vx * stepDt; b.y += b.vy * stepDt;

@@ -130,7 +130,7 @@ After every boss wave is cleared, including regular bosses and major commanders,
 
 ## Battlefield power-ups
 
-Defeated enemies have a 15% drop chance, destroyed crates 35%, and bosses always drop one pickup. Each of the eight types is equally likely. Drops last 25 seconds; Test Range drops remain disabled.
+Defeated enemies have a 30% drop chance, destroyed crates 50%, and bosses always drop one pickup. At half health or above, each of the eight types is equally likely. Below half health, the repair share increases linearly from 12.5% to 50% at quarter health, staying at 50% below that; the other seven types share the remaining chance equally. The bias uses current health as a fraction of maximum health when the pickup drops, including at jet impact. Tune `POWERUP_DROPS` and `POWERUP_REPAIR_BIAS` in `game/powerups.js`. Drops last 25 seconds; Test Range drops remain disabled.
 
 Test Range has a **Power-up** selector listing all pickup types. The selected pickup spawns beside the helicopter on launch or restart; hover still to hook and activate it normally. Repair and rocket refills wait until needed. Choose **None** for no supplied pickup; random drops remain disabled.
 
@@ -206,6 +206,8 @@ Player homing missiles show a dashed amber **TARGET** preview using the same sel
 ### Attack-pass jets
 
 The straight-wing, twin-engine **HM-AJ Warpig** unlocks on wave 6. It flies at 760 units/s, just below the player's homing missile maximum of 820. Each sortie consists of three separate passes: an unarmed target-acquisition flyby, a forward 75-round/s minigun attack after a 0.6-second spin-up, then a missile-only pass launching one homing missile within 750 units. Its missile deals 18 base damage and lasts 4.5 seconds. Its minigun reuses the motor and square/sawtooth/snap sound layers with independent positional audio, stopping on pause, mute, destruction or leaving combat.
+
+Warpig and FRM guided missiles predict an interception point from the helicopter's current velocity, capped by the missile's remaining lifetime. Their `rocketTurn` values in `enemies.csv` limit steering in radians per second. Guidance updates throughout flight; unreachable targets use direct pursuit. Ground-launched missiles, unguided rockets and flare-decoy steering retain their existing behavior.
 
 The swept-wing, single-engine **FRM Fighter** unlocks on wave 9 and flies at 920 units/s. Each sortie consists of an unarmed target-acquisition flyby, a rocket/missile attack pass, then an unarmed distraction flyby. The attack pass fires two three-rocket unguided bursts, followed by two sequential homing missiles within 825 units. Unguided rockets deal 15 base damage and last 3.75 seconds; homing missiles deal 20 base damage and last 4.5 seconds. It outruns homing-missile pursuit, but is not immune: intercepted rockets, faster Basic Rockets and cannon rounds still damage it normally. Incoming targeted homing missiles within 420 units trigger two defensive flares 0.2 seconds apart; each flare has a 70% chance to divert one missile, with an eight-second salvo cooldown. Flares do not affect unguided rockets or cannon rounds.
 
