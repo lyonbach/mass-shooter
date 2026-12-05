@@ -94,16 +94,18 @@ export function enemyType(wave, index, biome) {
   if (biome === 'valley') {
     const types = ['drone','kamikaze','warpig','aa','drone','frmFighter','drone','warpig','artillery','drone','warpig','kamikaze','frmFighter','rocketSemi'];
     const type = types[index % types.length];
+    if (JETS[type] && wave < 22) return 'drone';
     return wave >= ENEMIES[type].spawnWave ? type : 'drone';
   }
   for (const type of ['frmFighter','warpig','rocketSemi','aa','kamikaze','artillery','drone']) {
+    if (biome === 'desert' && type === 'frmFighter') continue;
     const stats=ENEMIES[type];
     if (stats.spawnModulo && wave >= stats.spawnWave && index % stats.spawnModulo === stats.spawnRemainder) return type;
   }
   return 'tank';
 }
-export function earlyJetEncounter(wave, count, random = Math.random) {
-  const types = Object.keys(JETS);
+export function earlyJetEncounter(wave, count, random = Math.random, biome) {
+  const types = Object.keys(JETS).filter(type => biome !== 'desert' || type !== 'frmFighter');
   if (wave < 3 || wave >= Math.min(...types.map(type => ENEMIES[type].spawnWave)) || count < 1 || random() >= .05) return null;
   return { type: types[Math.floor(random() * types.length)], index: Math.floor(random() * (count + 1)) };
 }

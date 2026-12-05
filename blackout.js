@@ -3,8 +3,8 @@
 'use strict';
 // version-data.js
 // Generated from package.json and Git by scripts/build.mjs. Do not edit.
-const GAME_VERSION = "0.6.1";
-const GAME_REVISION = "bb9ad29";
+const GAME_VERSION = "0.6.2";
+const GAME_REVISION = "f7bb992";
 
 // enemy-data.js
 // Generated from enemies.csv by scripts/build.mjs. Do not edit.
@@ -1173,6 +1173,65 @@ const WEAPON_DATA = {
     "launchCooldown": 0.45,
     "rechargeTime": 7,
     "rechargeUpgradeFactor": 0.8
+  }
+};
+
+// vehicle-paint-data.js
+// Generated from vehicle-paint.csv by scripts/build.mjs. Do not edit.
+const VEHICLE_PAINT_DATA = {
+  "desert": {
+    "default": {
+      "armor": "#c4ae7b",
+      "dark": "#7d6948",
+      "light": "#ead7a6",
+      "patch1": "#a18a55",
+      "patch2": "#715b3d",
+      "camouflage": true,
+      "hazard": false
+    },
+    "kamikaze": {
+      "camouflage": true,
+      "hazard": false,
+      "beacon": "#ffb23b",
+      "beaconCore": "#fff0b5",
+      "beaconGlow": "#ffb23b99",
+      "beaconFlashRange": 400,
+      "beaconFlashRate": 2
+    }
+  },
+  "valley": {
+    "default": {
+      "armor": "#7d8964",
+      "dark": "#354a38",
+      "light": "#b8bc94",
+      "patch1": "#465c40",
+      "patch2": "#6d5840",
+      "camouflage": true,
+      "hazard": false
+    },
+    "kamikaze": {
+      "camouflage": true,
+      "hazard": false,
+      "beacon": "#ffb23b",
+      "beaconCore": "#fff0b5",
+      "beaconGlow": "#ffb23b99",
+      "beaconFlashRange": 400,
+      "beaconFlashRate": 2
+    }
+  },
+  "canyon": {
+    "kamikaze": {
+      "armor": "#7c876b",
+      "dark": "#455847",
+      "light": "#a8ad89",
+      "camouflage": false,
+      "hazard": false,
+      "beacon": "#ffb23b",
+      "beaconCore": "#fff0b5",
+      "beaconGlow": "#ffb23b99",
+      "beaconFlashRange": 400,
+      "beaconFlashRate": 2
+    }
   }
 };
 
@@ -2434,16 +2493,18 @@ function enemyType(wave, index, biome) {
   if (biome === 'valley') {
     const types = ['drone','kamikaze','warpig','aa','drone','frmFighter','drone','warpig','artillery','drone','warpig','kamikaze','frmFighter','rocketSemi'];
     const type = types[index % types.length];
+    if (JETS[type] && wave < 22) return 'drone';
     return wave >= ENEMIES[type].spawnWave ? type : 'drone';
   }
   for (const type of ['frmFighter','warpig','rocketSemi','aa','kamikaze','artillery','drone']) {
+    if (biome === 'desert' && type === 'frmFighter') continue;
     const stats=ENEMIES[type];
     if (stats.spawnModulo && wave >= stats.spawnWave && index % stats.spawnModulo === stats.spawnRemainder) return type;
   }
   return 'tank';
 }
-function earlyJetEncounter(wave, count, random = Math.random) {
-  const types = Object.keys(JETS);
+function earlyJetEncounter(wave, count, random = Math.random, biome) {
+  const types = Object.keys(JETS).filter(type => biome !== 'desert' || type !== 'frmFighter');
   if (wave < 3 || wave >= Math.min(...types.map(type => ENEMIES[type].spawnWave)) || count < 1 || random() >= .05) return null;
   return { type: types[Math.floor(random() * types.length)], index: Math.floor(random() * (count + 1)) };
 }
@@ -3037,21 +3098,20 @@ function drawDesertAtmosphere(c, { game: g, environment, geometry, state, enable
 
 // biomes/desert/vehicles.js
 const DESERT_VEHICLE_PAINT = {
-  armor: '#c4ae7b', dark: '#7d6948', light: '#ead7a6',
   patches: [
-    { color: '#a18a55', points: [[-12, 9], [5, 3], [18, 8], [22, 19], [34, 24], [29, 34], [12, 30], [5, 20], [-9, 23]] },
-    { color: '#a18a55', points: [[44, -9], [62, -5], [69, 8], [60, 17], [66, 30], [53, 38], [42, 28], [46, 14], [36, 4]] },
-    { color: '#a18a55', points: [[87, 18], [102, 12], [116, 22], [135, 20], [139, 34], [120, 40], [113, 51], [98, 46], [99, 32]] },
-    { color: '#a18a55', points: [[14, 54], [28, 48], [42, 57], [39, 70], [52, 79], [42, 91], [27, 86], [23, 71], [10, 68]] },
-    { color: '#a18a55', points: [[69, 62], [84, 55], [94, 64], [91, 77], [103, 87], [94, 99], [79, 94], [77, 80], [64, 75]] },
-    { color: '#a18a55', points: [[-9, 98], [7, 91], [20, 99], [18, 113], [31, 123], [24, 136], [9, 130], [4, 115], [-10, 114]] },
-    { color: '#a18a55', points: [[49, 104], [62, 99], [75, 110], [71, 124], [57, 134], [45, 122], [36, 119], [40, 109]] },
-    { color: '#a18a55', points: [[106, 103], [120, 97], [134, 105], [138, 119], [125, 132], [110, 125], [101, 114]] },
-    { color: '#715b3d', points: [[16, 16], [25, 16], [31, 23], [43, 26], [40, 34], [29, 32], [26, 26], [17, 25]] },
-    { color: '#715b3d', points: [[70, 35], [78, 29], [87, 35], [85, 43], [93, 49], [87, 56], [77, 49], [78, 41]] },
-    { color: '#715b3d', points: [[45, 70], [55, 66], [61, 73], [58, 81], [65, 89], [56, 95], [47, 86], [49, 79]] },
-    { color: '#715b3d', points: [[113, 69], [123, 65], [132, 72], [131, 81], [120, 86], [110, 79]] },
-    { color: '#715b3d', points: [[82, 111], [91, 105], [101, 112], [98, 121], [105, 129], [94, 134], [85, 126], [88, 119]] }
+    { tone: 'patch1', points: [[-12, 9], [5, 3], [18, 8], [22, 19], [34, 24], [29, 34], [12, 30], [5, 20], [-9, 23]] },
+    { tone: 'patch1', points: [[44, -9], [62, -5], [69, 8], [60, 17], [66, 30], [53, 38], [42, 28], [46, 14], [36, 4]] },
+    { tone: 'patch1', points: [[87, 18], [102, 12], [116, 22], [135, 20], [139, 34], [120, 40], [113, 51], [98, 46], [99, 32]] },
+    { tone: 'patch1', points: [[14, 54], [28, 48], [42, 57], [39, 70], [52, 79], [42, 91], [27, 86], [23, 71], [10, 68]] },
+    { tone: 'patch1', points: [[69, 62], [84, 55], [94, 64], [91, 77], [103, 87], [94, 99], [79, 94], [77, 80], [64, 75]] },
+    { tone: 'patch1', points: [[-9, 98], [7, 91], [20, 99], [18, 113], [31, 123], [24, 136], [9, 130], [4, 115], [-10, 114]] },
+    { tone: 'patch1', points: [[49, 104], [62, 99], [75, 110], [71, 124], [57, 134], [45, 122], [36, 119], [40, 109]] },
+    { tone: 'patch1', points: [[106, 103], [120, 97], [134, 105], [138, 119], [125, 132], [110, 125], [101, 114]] },
+    { tone: 'patch2', points: [[16, 16], [25, 16], [31, 23], [43, 26], [40, 34], [29, 32], [26, 26], [17, 25]] },
+    { tone: 'patch2', points: [[70, 35], [78, 29], [87, 35], [85, 43], [93, 49], [87, 56], [77, 49], [78, 41]] },
+    { tone: 'patch2', points: [[45, 70], [55, 66], [61, 73], [58, 81], [65, 89], [56, 95], [47, 86], [49, 79]] },
+    { tone: 'patch2', points: [[113, 69], [123, 65], [132, 72], [131, 81], [120, 86], [110, 79]] },
+    { tone: 'patch2', points: [[82, 111], [91, 105], [101, 112], [98, 121], [105, 129], [94, 134], [85, 126], [88, 119]] }
   ]
 };
 
@@ -3221,21 +3281,20 @@ const VALLEY_PROPS = {
 
 // biomes/valley/vehicles.js
 const VALLEY_VEHICLE_PAINT = {
-  armor: '#7d8964', dark: '#354a38', light: '#b8bc94',
   patches: [
-    { color: '#465c40', points: [[-14, 4], [4, -5], [19, 3], [24, 16], [39, 19], [34, 33], [17, 35], [7, 23], [-10, 25]] },
-    { color: '#465c40', points: [[48, -12], [66, -4], [72, 10], [63, 23], [72, 37], [55, 45], [42, 33], [47, 19], [37, 6]] },
-    { color: '#465c40', points: [[92, 12], [110, 8], [121, 21], [139, 25], [134, 41], [117, 41], [109, 55], [94, 47], [98, 31]] },
-    { color: '#465c40', points: [[6, 53], [22, 43], [39, 50], [43, 65], [55, 75], [45, 91], [29, 86], [20, 71], [4, 70]] },
-    { color: '#465c40', points: [[67, 60], [82, 51], [98, 58], [96, 74], [109, 87], [98, 101], [81, 93], [78, 79], [62, 74]] },
-    { color: '#465c40', points: [[-13, 99], [5, 90], [23, 99], [21, 114], [34, 125], [22, 139], [5, 128], [-10, 121]] },
-    { color: '#465c40', points: [[47, 104], [63, 96], [79, 109], [73, 125], [58, 137], [41, 126], [34, 114]] },
-    { color: '#465c40', points: [[104, 106], [121, 95], [138, 106], [140, 123], [122, 136], [108, 126], [97, 119]] },
-    { color: '#6d5840', points: [[15, 17], [28, 12], [36, 22], [49, 26], [44, 37], [30, 33], [24, 27], [13, 29]] },
-    { color: '#6d5840', points: [[71, 31], [84, 26], [95, 37], [90, 47], [99, 55], [88, 63], [76, 53], [79, 43]] },
-    { color: '#6d5840', points: [[43, 69], [56, 63], [66, 73], [61, 84], [70, 95], [57, 101], [45, 89], [49, 80]] },
-    { color: '#6d5840', points: [[112, 64], [126, 62], [138, 73], [131, 85], [116, 88], [105, 78]] },
-    { color: '#6d5840', points: [[82, 108], [95, 102], [107, 114], [101, 124], [110, 135], [95, 139], [84, 126], [88, 118]] }
+    { tone: 'patch1', points: [[-14, 4], [4, -5], [19, 3], [24, 16], [39, 19], [34, 33], [17, 35], [7, 23], [-10, 25]] },
+    { tone: 'patch1', points: [[48, -12], [66, -4], [72, 10], [63, 23], [72, 37], [55, 45], [42, 33], [47, 19], [37, 6]] },
+    { tone: 'patch1', points: [[92, 12], [110, 8], [121, 21], [139, 25], [134, 41], [117, 41], [109, 55], [94, 47], [98, 31]] },
+    { tone: 'patch1', points: [[6, 53], [22, 43], [39, 50], [43, 65], [55, 75], [45, 91], [29, 86], [20, 71], [4, 70]] },
+    { tone: 'patch1', points: [[67, 60], [82, 51], [98, 58], [96, 74], [109, 87], [98, 101], [81, 93], [78, 79], [62, 74]] },
+    { tone: 'patch1', points: [[-13, 99], [5, 90], [23, 99], [21, 114], [34, 125], [22, 139], [5, 128], [-10, 121]] },
+    { tone: 'patch1', points: [[47, 104], [63, 96], [79, 109], [73, 125], [58, 137], [41, 126], [34, 114]] },
+    { tone: 'patch1', points: [[104, 106], [121, 95], [138, 106], [140, 123], [122, 136], [108, 126], [97, 119]] },
+    { tone: 'patch2', points: [[15, 17], [28, 12], [36, 22], [49, 26], [44, 37], [30, 33], [24, 27], [13, 29]] },
+    { tone: 'patch2', points: [[71, 31], [84, 26], [95, 37], [90, 47], [99, 55], [88, 63], [76, 53], [79, 43]] },
+    { tone: 'patch2', points: [[43, 69], [56, 63], [66, 73], [61, 84], [70, 95], [57, 101], [45, 89], [49, 80]] },
+    { tone: 'patch2', points: [[112, 64], [126, 62], [138, 73], [131, 85], [116, 88], [105, 78]] },
+    { tone: 'patch2', points: [[82, 108], [95, 102], [107, 114], [101, 124], [110, 135], [95, 139], [84, 126], [88, 118]] }
   ]
 };
 
@@ -3383,7 +3442,7 @@ const VALLEY_BIOME = {
     landing: [.68, .22],
     compounds: [[.78, .76, .84], [.38, .24, .72], [.17, .7, .5], [.57, .52, .48]],
     rivers: [{ pts: [[.1, -.07], [.3, .2], [.06, .54], [.32, 1.07]], width: 105 }],
-    lakes: [[.5, .86, .06, .04, .2]]
+    lakes: [[.5, .86, .09, .06, .2]]
   },
   props: VALLEY_PROPS,
   drawGround: drawValleyGround,
@@ -3498,14 +3557,18 @@ const BASE = {
 };
 // Merge order: base defaults, layout defaults, then the level's own overrides.
 function environmentFor(map) {
-  const biome = BIOMES[map.tiles?.biome ?? map.layout] || BIOMES.desert, layout = biome.environment;
+  const biomeId = Object.hasOwn(BIOMES, map.tiles?.biome ?? map.layout) ? (map.tiles?.biome ?? map.layout) : 'desert';
+  const biome = BIOMES[biomeId], layout = biome.environment, paints = VEHICLE_PAINT_DATA[biomeId] || {};
   const own = map.environment || {};
   const env = {
-    ...BASE, ...layout, drawGround: biome.drawGround, drawMissionGround: biome.drawMissionGround, drawAtmosphere: biome.drawAtmosphere, ...own,
+    ...BASE, ...layout, vehiclePaint: paints.default ? { ...layout.vehiclePaint, ...paints.default } : layout.vehiclePaint,
+    drawGround: biome.drawGround, drawMissionGround: biome.drawMissionGround, drawAtmosphere: biome.drawAtmosphere, ...own,
     weather: { ...BASE.weather, ...layout.weather, ...own.weather },
     density: { ...BASE.density, ...layout.density, ...own.density },
     propPlacement: { ...biome.props.placement, ...own.propPlacement }
   };
+  env.vehiclePaintOverrides = Object.fromEntries(Object.entries(paints).filter(([type]) => type !== 'default')
+    .map(([type, paint]) => [type, { ...env.vehiclePaint, ...paint }]));
   const main = { pts: biome.mainRoad, curve: true, width: 76, shoulder: 105, surface: '#343f3288', edge: '#9a96754a', centre: true };
   const secondary = { pts: [[.72, -.04], [.72, .4], [.84, .48]], curve: false, width: 39, shoulder: 53, surface: '#424c3877', edge: '#9a967530', centre: false };
   if (!own.roads) env.roads = [main, secondary];
@@ -5939,27 +6002,30 @@ function wreckFireState(d) {
 class Renderer {
   constructor(canvas, settings) { this.canvas = canvas; this.ctx = canvas.getContext('2d', { alpha: false }); this.settings = settings; this.smokePuffs = new Map(); this.tankShades = new WeakMap(); this.abilityHudStates = new WeakMap(); this.jetApproachStates = new WeakMap(); }
   vehicleColor(tone, fallback, char = false) {
-    return !char && this.env?.vehiclePaint ? this.env.vehiclePaint[tone] : fallback;
+    const paint = this.activeVehiclePaint ?? this.env?.vehiclePaint;
+    return !char && paint ? paint[tone] : fallback;
   }
-  vehicleSurface(c, points, fill, stroke, char = false) {
-    const paint = !char && this.env?.vehiclePaint;
-    if (paint) {
+  vehicleSurface(c, points, fill, stroke, char = false, tone = 'armor') {
+    const paint = !char && (this.activeVehiclePaint ?? this.env?.vehiclePaint);
+    if (paint && paint.camouflage !== false) {
       this.vehiclePatterns ??= new WeakMap();
-      let cached = this.vehiclePatterns.get(c);
-      if (cached?.paint !== paint) {
+      let patterns = this.vehiclePatterns.get(c);
+      if (!patterns) { patterns = new WeakMap(); this.vehiclePatterns.set(c, patterns); }
+      let pattern = patterns.get(paint);
+      if (!pattern) {
         const canvas = (this.canvas.ownerDocument || document).createElement('canvas');
         canvas.width = canvas.height = 128;
         const pc = canvas.getContext('2d');
         pc.fillStyle = paint.armor; pc.fillRect(0, 0, 128, 128);
         for (const patch of paint.patches) for (const x of [-128, 0, 128]) for (const y of [-128, 0, 128]) {
-          pc.save(); pc.translate(x, y); path(pc, patch.points, patch.color); pc.restore();
+          pc.save(); pc.translate(x, y); path(pc, patch.points, patch.color ?? paint[patch.tone]); pc.restore();
         }
-        const pattern = c.createPattern(canvas, 'repeat');
+        pattern = c.createPattern(canvas, 'repeat');
         if (!pattern) throw new Error('Unable to create vehicle camouflage pattern');
-        cached = { paint, pattern }; this.vehiclePatterns.set(c, cached);
+        patterns.set(paint, pattern);
       }
-      fill = cached.pattern;
-    }
+      fill = pattern;
+    } else if (paint) fill = paint[tone];
     path(c, points, fill, stroke);
   }
   tankShade(c) {
@@ -7318,16 +7384,24 @@ class Renderer {
     ellipse(c, 0, 0, 4.5, 4.5, '#384a3c'); ellipse(c, 0, 0, 2.4, 2.4, '#a9b394'); ellipse(c, 0, 0, 1, 1, '#39483a');
     c.restore();
   }
-  drone(c, e, t, reduced, dart = false) {
+  drone(c, e, t, reduced, dart = false, target) {
     const armor = this.vehicleColor('armor', '#829578', e.charred), dark = this.vehicleColor('dark', '#334b3d', e.charred), light = this.vehicleColor('light', '#a9b698', e.charred);
+    const paint = !e.charred && !e.wreck && e.health > 0 ? (this.activeVehiclePaint ?? this.env?.vehiclePaint) : null;
     const motors = dart ? [[10, -13], [10, 13], [-13, -17], [-13, 17]] : [[14, -15], [14, 15], [-14, -15], [-14, 15]];
     c.strokeStyle = this.vehicleColor('dark', '#455847', e.charred); c.lineWidth = dart ? 3 : 4; c.lineCap = 'round'; c.beginPath();
     for (const [x, y] of motors) { c.moveTo(dart ? (x > 0 ? 3 : -5) : x * .35, y * .3); c.lineTo(x, y); } c.stroke();
     for (let i = 0; i < motors.length; i++)this.droneRotor(c, motors[i][0], motors[i][1], (reduced ? 0 : t * 18) + (e.seed || 0) + i * 1.3, !dart, reduced);
     c.save(); c.scale(dart ? 1 : .8, dart ? .75 : .8);
     if (dart) {
-      this.vehicleSurface(c, [[-14, -5], [-8, -8], [4, -6], [17, 0], [4, 6], [-8, 8], [-14, 5]], '#7c876b', '#c4c7a466', e.charred);
-      this.vehicleSurface(c, [[-10, -4], [3, -4], [12, 0], [3, 4], [-10, 4]], '#a8ad89', undefined, e.charred);
+      const hull = [[-14, -5], [-8, -8], [4, -6], [17, 0], [4, 6], [-8, 8], [-14, 5]];
+      const panel = [[-10, -4], [3, -4], [12, 0], [3, 4], [-10, 4]];
+      c.lineWidth = paint?.hazard ? 1.5 : 3;
+      this.vehicleSurface(c, hull, '#7c876b', paint?.hazard ? light : '#c4c7a466', e.charred);
+      this.vehicleSurface(c, panel, '#a8ad89', undefined, e.charred, 'light');
+      if (paint?.hazard) {
+        c.fillStyle = dark;
+        for (const x of [-7, -1]) c.fillRect(x, -4, 3, 8);
+      }
       path(c, [[4, -3], [14, 0], [4, 3]], '#d38a5e');
       c.fillStyle = '#4b5a48'; c.fillRect(-10, -2, 6, 4);
     } else {
@@ -7351,8 +7425,25 @@ class Renderer {
       ellipse(c, motors[0][0], motors[0][1], 3, 3, '#ff6b6330');
       ellipse(c, motors[1][0], motors[1][1], 3, 3, '#99e9bd30');
     }
-    ellipse(c, motors[0][0], motors[0][1], 1.2, 1.2, dart ? '#e5bf7c' : '#ff857b');
-    ellipse(c, motors[1][0], motors[1][1], 1.2, 1.2, dart ? '#d77b68' : '#a6edc2');
+    if (paint?.beacon) {
+      const near = target && Math.hypot(e.x - target.x, e.y - target.y) <= paint.beaconFlashRange;
+      const flashing = near && !reduced && paint.beaconFlashRate > 0;
+      const brightness = flashing && Math.sin(t * TAU * paint.beaconFlashRate) < 0 ? .2 : 1;
+      c.save(); c.globalAlpha *= brightness;
+      for (const [x, y] of motors) {
+        if (this.settings.effects) {
+          const glow = c.createRadialGradient(x, y, 0, x, y, 11);
+          glow.addColorStop(0, paint.beaconCore); glow.addColorStop(.25, paint.beaconGlow); glow.addColorStop(1, '#00000000');
+          ellipse(c, x, y, 11, 11, glow);
+        }
+        ellipse(c, x, y, 2.8, 2.8, paint.beacon);
+        ellipse(c, x, y, 1.8, 1.8, paint.beaconCore);
+      }
+      c.restore();
+    } else {
+      ellipse(c, motors[0][0], motors[0][1], 1.2, 1.2, dart ? '#e5bf7c' : '#ff857b');
+      ellipse(c, motors[1][0], motors[1][1], 1.2, 1.2, dart ? '#d77b68' : '#a6edc2');
+    }
     if (!dart && (reduced || Math.sin(t * 2 + (e.seed || 0)) > -.4)) ellipse(c, -13, 0, 1.1, 1.1, '#e5bf7c');
   }
   droneGun(c, e, char, reduced) {
@@ -7522,7 +7613,7 @@ class Renderer {
     }
     if (!char) { ellipse(c, attacker ? 1 : -21, attacker ? -49 : -36, 1.5, 1, '#e78b73'); ellipse(c, attacker ? 1 : -21, attacker ? 49 : 36, 1.5, 1, '#b9daa0'); }
   }
-  enemy(c, e, t) {
+  enemy(c, e, t, target) {
     const vehicle = e.movingVehicle || createVehicle(e.type, e.specialBoss), gun = 'gun' in e ? e.gun : createGun(e.type, e.specialBoss), drone = vehicle.airborne;
     const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
     const descent = e.jetCrash?.progress ?? 0, scale = vehicle.scale * (1 - descent * .5);
@@ -7537,8 +7628,11 @@ class Renderer {
       c.translate(pitch * 4, bank * 4 + (reduced ? 0 : Math.sin(t * 2 + (e.seed || 0)) * 1.2)); c.rotate(bank * .4); c.scale(1 - Math.abs(pitch) * .2, 1 - Math.abs(bank) * .3);
       heading = (e.visualHeading ?? e.angle) + bank * .4;
     }
-    vehicle.draw(this, c, e, char, t, reduced);
+    const previousPaint = this.activeVehiclePaint;
+    this.activeVehiclePaint = !e.wreck && !char && e.health > 0 ? this.env?.vehiclePaintOverrides?.[e.type] : undefined;
+    vehicle.draw(this, c, e, char, t, reduced, target);
     if (gun) gun.draw(this, c, e, char, { heading, time: t, reduced });
+    this.activeVehiclePaint = previousPaint;
     if (vehicle.antenna) { c.strokeStyle = '#c5b78866'; c.lineWidth = 1; c.beginPath(); c.moveTo(-14, -12); c.lineTo(-18, -32); c.stroke(); }
     if (e.hit > 0) { c.globalAlpha = clamp(e.hit * 5, 0, .65); ellipse(c, 0, 0, 22, 17, '#fff6c4'); c.globalAlpha = 1; }
     if (e.charge > .4) { c.strokeStyle = `rgba(243,151,94,${e.charge * .6})`; c.lineWidth = 1; c.beginPath(); c.arc(0, 0, 31, 0, TAU * e.charge); c.stroke(); }
@@ -7660,7 +7754,7 @@ class Renderer {
     for (const p of g.pickups) this.powerup(c, p, t, g.player);
     for (const p of g.particles) if (p.screenSmoke) this.screenSmoke(c, p, SCREEN_SMOKE_RENDER.behind);
     for (const e of g.enemies) this.commanderSpotlight(c, e, g.player);
-    for (const e of g.enemies) this.enemy(c, e, t);
+    for (const e of g.enemies) this.enemy(c, e, t, g.player);
     for (const p of g.particles) if (p.screenSmoke) this.screenSmoke(c, p, SCREEN_SMOKE_RENDER.front);
     if (g.state === 'ready') { this.enemy(c, { x: camera.x + vw * .7 / zoom, y: camera.y + vh * .73 / zoom, angle: -2.2, type: 'tank', health: 3, maxHealth: 3 }, t); this.enemy(c, { x: camera.x + vw * .87 / zoom, y: camera.y + vh * .57 / zoom, angle: -2.5, type: 'tank', health: 3, maxHealth: 3 }, t); }
     for (const b of g.bullets) {
@@ -8032,7 +8126,7 @@ class DroneVehicle extends MovingVehicle {
   }
   move(e,context){super.move(e,e.wingmanGoal?{...context,goal:e.wingmanGoal}:context);}
   canFire(e){return !e.wingmanGoal;}
-  draw(renderer,c,e,char,t,reduced){renderer.drone(c,e,t,reduced,this.contactDetonation);}
+  draw(renderer,c,e,char,t,reduced,target){renderer.drone(c,e,t,reduced,this.contactDetonation,target);}
 }
 
 class JetVehicle extends MovingVehicle {
@@ -9140,7 +9234,7 @@ function nextWave(){
   const reinforcements=g.wave<=MAPS.length?g.map.reinforcements:null;
   g.plan=wavePlan(g.wave,settings.difficulty,reinforcements??{});
   prepareJetWave();
-  g.plan.surpriseJet=earlyJetEncounter(g.wave,g.plan.count);
+  g.plan.surpriseJet=earlyJetEncounter(g.wave,g.plan.count,Math.random,g.map.tiles?.biome??g.map.layout);
   if(g.plan.surpriseJet)g.plan.count++;
   g.spawnRemaining=g.plan.count;g.spawnIndex=0;g.spawnTimer=2.4;g.waveWait=-1;
   runtime.startStatisticsWave();
@@ -9170,12 +9264,13 @@ function updateWaveSpawns(dt){
 }
 function spawnEnemy(forced,entrySide){
   const specialBoss=forced==='commander';
-  const valley=!g.testRange&&(g.map.tiles?.biome??g.map.layout)==='valley',fallback=valley?'drone':'tank';
+  const biome=!g.testRange?(g.map.tiles?.biome??g.map.layout):undefined;
+  const valley=biome==='valley',fallback=valley?'drone':'tank';
   const reinforcement=g.mode==='operation'&&!g.testRange&&!forced;
   const surpriseJet=!g.testRange?g.plan.surpriseJet:null;
   const encounter=!forced&&surpriseJet?.index===g.spawnIndex?surpriseJet:null;
   const regularIndex=g.spawnIndex-(surpriseJet&&g.spawnIndex>surpriseJet.index?1:0);
-  let type=specialBoss?'boss':forced||encounter?.type||(g.mission?.spawnTypes?g.mission.spawnTypes[regularIndex]:enemyType(g.wave,regularIndex,valley?'valley':undefined));
+  let type=specialBoss?'boss':forced||encounter?.type||(g.mission?.spawnTypes?g.mission.spawnTypes[regularIndex]:enemyType(g.wave,regularIndex,biome));
   if(valley&&type==='tank')type='drone';
   const regularJet=!forced&&!encounter&&!g.testRange&&!g.mission?.spawnTypes;
   if(regularJet&&JETS[type]&&g.jetWave?.allowed===false)type=fallback;
@@ -9273,7 +9368,7 @@ function createMissions(runtime) {
     if (spawnTypes) g.jetWave = null;
     else runtime.prepareJetWave(seededRandom(seed ^ 0xbb67ae85));
     if (!spawnTypes) {
-      g.plan.surpriseJet = earlyJetEncounter(number, g.plan.count, seededRandom(seed ^ 0x3c6ef372));
+      g.plan.surpriseJet = earlyJetEncounter(number, g.plan.count, seededRandom(seed ^ 0x3c6ef372), map.tiles?.biome ?? map.layout);
       if (g.plan.surpriseJet) g.plan.count++;
     }
     g.spawnRemaining = g.plan.count; g.spawnIndex = 0; g.spawnTimer = 2.4; g.waveWait = -1; g.specialBossPending = false;

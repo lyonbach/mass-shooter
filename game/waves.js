@@ -21,7 +21,7 @@ function nextWave(){
   const reinforcements=g.wave<=MAPS.length?g.map.reinforcements:null;
   g.plan=wavePlan(g.wave,settings.difficulty,reinforcements??{});
   prepareJetWave();
-  g.plan.surpriseJet=earlyJetEncounter(g.wave,g.plan.count);
+  g.plan.surpriseJet=earlyJetEncounter(g.wave,g.plan.count,Math.random,g.map.tiles?.biome??g.map.layout);
   if(g.plan.surpriseJet)g.plan.count++;
   g.spawnRemaining=g.plan.count;g.spawnIndex=0;g.spawnTimer=2.4;g.waveWait=-1;
   runtime.startStatisticsWave();
@@ -51,12 +51,13 @@ function updateWaveSpawns(dt){
 }
 function spawnEnemy(forced,entrySide){
   const specialBoss=forced==='commander';
-  const valley=!g.testRange&&(g.map.tiles?.biome??g.map.layout)==='valley',fallback=valley?'drone':'tank';
+  const biome=!g.testRange?(g.map.tiles?.biome??g.map.layout):undefined;
+  const valley=biome==='valley',fallback=valley?'drone':'tank';
   const reinforcement=g.mode==='operation'&&!g.testRange&&!forced;
   const surpriseJet=!g.testRange?g.plan.surpriseJet:null;
   const encounter=!forced&&surpriseJet?.index===g.spawnIndex?surpriseJet:null;
   const regularIndex=g.spawnIndex-(surpriseJet&&g.spawnIndex>surpriseJet.index?1:0);
-  let type=specialBoss?'boss':forced||encounter?.type||(g.mission?.spawnTypes?g.mission.spawnTypes[regularIndex]:enemyType(g.wave,regularIndex,valley?'valley':undefined));
+  let type=specialBoss?'boss':forced||encounter?.type||(g.mission?.spawnTypes?g.mission.spawnTypes[regularIndex]:enemyType(g.wave,regularIndex,biome));
   if(valley&&type==='tank')type='drone';
   const regularJet=!forced&&!encounter&&!g.testRange&&!g.mission?.spawnTypes;
   if(regularJet&&JETS[type]&&g.jetWave?.allowed===false)type=fallback;

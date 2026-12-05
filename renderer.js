@@ -124,27 +124,30 @@ export function wreckFireState(d) {
 export class Renderer {
   constructor(canvas, settings) { this.canvas = canvas; this.ctx = canvas.getContext('2d', { alpha: false }); this.settings = settings; this.smokePuffs = new Map(); this.tankShades = new WeakMap(); this.abilityHudStates = new WeakMap(); this.jetApproachStates = new WeakMap(); }
   vehicleColor(tone, fallback, char = false) {
-    return !char && this.env?.vehiclePaint ? this.env.vehiclePaint[tone] : fallback;
+    const paint = this.activeVehiclePaint ?? this.env?.vehiclePaint;
+    return !char && paint ? paint[tone] : fallback;
   }
-  vehicleSurface(c, points, fill, stroke, char = false) {
-    const paint = !char && this.env?.vehiclePaint;
-    if (paint) {
+  vehicleSurface(c, points, fill, stroke, char = false, tone = 'armor') {
+    const paint = !char && (this.activeVehiclePaint ?? this.env?.vehiclePaint);
+    if (paint && paint.camouflage !== false) {
       this.vehiclePatterns ??= new WeakMap();
-      let cached = this.vehiclePatterns.get(c);
-      if (cached?.paint !== paint) {
+      let patterns = this.vehiclePatterns.get(c);
+      if (!patterns) { patterns = new WeakMap(); this.vehiclePatterns.set(c, patterns); }
+      let pattern = patterns.get(paint);
+      if (!pattern) {
         const canvas = (this.canvas.ownerDocument || document).createElement('canvas');
         canvas.width = canvas.height = 128;
         const pc = canvas.getContext('2d');
         pc.fillStyle = paint.armor; pc.fillRect(0, 0, 128, 128);
         for (const patch of paint.patches) for (const x of [-128, 0, 128]) for (const y of [-128, 0, 128]) {
-          pc.save(); pc.translate(x, y); path(pc, patch.points, patch.color); pc.restore();
+          pc.save(); pc.translate(x, y); path(pc, patch.points, patch.color ?? paint[patch.tone]); pc.restore();
         }
-        const pattern = c.createPattern(canvas, 'repeat');
+        pattern = c.createPattern(canvas, 'repeat');
         if (!pattern) throw new Error('Unable to create vehicle camouflage pattern');
-        cached = { paint, pattern }; this.vehiclePatterns.set(c, cached);
+        patterns.set(paint, pattern);
       }
-      fill = cached.pattern;
-    }
+      fill = pattern;
+    } else if (paint) fill = paint[tone];
     path(c, points, fill, stroke);
   }
   tankShade(c) {
@@ -1503,16 +1506,24 @@ export class Renderer {
     ellipse(c, 0, 0, 4.5, 4.5, '#384a3c'); ellipse(c, 0, 0, 2.4, 2.4, '#a9b394'); ellipse(c, 0, 0, 1, 1, '#39483a');
     c.restore();
   }
-  drone(c, e, t, reduced, dart = false) {
+  drone(c, e, t, reduced, dart = false, target) {
     const armor = this.vehicleColor('armor', '#829578', e.charred), dark = this.vehicleColor('dark', '#334b3d', e.charred), light = this.vehicleColor('light', '#a9b698', e.charred);
+    const paint = !e.charred && !e.wreck && e.health > 0 ? (this.activeVehiclePaint ?? this.env?.vehiclePaint) : null;
     const motors = dart ? [[10, -13], [10, 13], [-13, -17], [-13, 17]] : [[14, -15], [14, 15], [-14, -15], [-14, 15]];
     c.strokeStyle = this.vehicleColor('dark', '#455847', e.charred); c.lineWidth = dart ? 3 : 4; c.lineCap = 'round'; c.beginPath();
     for (const [x, y] of motors) { c.moveTo(dart ? (x > 0 ? 3 : -5) : x * .35, y * .3); c.lineTo(x, y); } c.stroke();
     for (let i = 0; i < motors.length; i++)this.droneRotor(c, motors[i][0], motors[i][1], (reduced ? 0 : t * 18) + (e.seed || 0) + i * 1.3, !dart, reduced);
     c.save(); c.scale(dart ? 1 : .8, dart ? .75 : .8);
     if (dart) {
-      this.vehicleSurface(c, [[-14, -5], [-8, -8], [4, -6], [17, 0], [4, 6], [-8, 8], [-14, 5]], '#7c876b', '#c4c7a466', e.charred);
-      this.vehicleSurface(c, [[-10, -4], [3, -4], [12, 0], [3, 4], [-10, 4]], '#a8ad89', undefined, e.charred);
+      const hull = [[-14, -5], [-8, -8], [4, -6], [17, 0], [4, 6], [-8, 8], [-14, 5]];
+      const panel = [[-10, -4], [3, -4], [12, 0], [3, 4], [-10, 4]];
+      c.lineWidth = paint?.hazard ? 1.5 : 3;
+      this.vehicleSurface(c, hull, '#7c876b', paint?.hazard ? light : '#c4c7a466', e.charred);
+      this.vehicleSurface(c, panel, '#a8ad89', undefined, e.charred, 'light');
+      if (paint?.hazard) {
+        c.fillStyle = dark;
+        for (const x of [-7, -1]) c.fillRect(x, -4, 3, 8);
+      }
       path(c, [[4, -3], [14, 0], [4, 3]], '#d38a5e');
       c.fillStyle = '#4b5a48'; c.fillRect(-10, -2, 6, 4);
     } else {
@@ -1536,8 +1547,25 @@ export class Renderer {
       ellipse(c, motors[0][0], motors[0][1], 3, 3, '#ff6b6330');
       ellipse(c, motors[1][0], motors[1][1], 3, 3, '#99e9bd30');
     }
-    ellipse(c, motors[0][0], motors[0][1], 1.2, 1.2, dart ? '#e5bf7c' : '#ff857b');
-    ellipse(c, motors[1][0], motors[1][1], 1.2, 1.2, dart ? '#d77b68' : '#a6edc2');
+    if (paint?.beacon) {
+      const near = target && Math.hypot(e.x - target.x, e.y - target.y) <= paint.beaconFlashRange;
+      const flashing = near && !reduced && paint.beaconFlashRate > 0;
+      const brightness = flashing && Math.sin(t * TAU * paint.beaconFlashRate) < 0 ? .2 : 1;
+      c.save(); c.globalAlpha *= brightness;
+      for (const [x, y] of motors) {
+        if (this.settings.effects) {
+          const glow = c.createRadialGradient(x, y, 0, x, y, 11);
+          glow.addColorStop(0, paint.beaconCore); glow.addColorStop(.25, paint.beaconGlow); glow.addColorStop(1, '#00000000');
+          ellipse(c, x, y, 11, 11, glow);
+        }
+        ellipse(c, x, y, 2.8, 2.8, paint.beacon);
+        ellipse(c, x, y, 1.8, 1.8, paint.beaconCore);
+      }
+      c.restore();
+    } else {
+      ellipse(c, motors[0][0], motors[0][1], 1.2, 1.2, dart ? '#e5bf7c' : '#ff857b');
+      ellipse(c, motors[1][0], motors[1][1], 1.2, 1.2, dart ? '#d77b68' : '#a6edc2');
+    }
     if (!dart && (reduced || Math.sin(t * 2 + (e.seed || 0)) > -.4)) ellipse(c, -13, 0, 1.1, 1.1, '#e5bf7c');
   }
   droneGun(c, e, char, reduced) {
@@ -1707,7 +1735,7 @@ export class Renderer {
     }
     if (!char) { ellipse(c, attacker ? 1 : -21, attacker ? -49 : -36, 1.5, 1, '#e78b73'); ellipse(c, attacker ? 1 : -21, attacker ? 49 : 36, 1.5, 1, '#b9daa0'); }
   }
-  enemy(c, e, t) {
+  enemy(c, e, t, target) {
     const vehicle = e.movingVehicle || createVehicle(e.type, e.specialBoss), gun = 'gun' in e ? e.gun : createGun(e.type, e.specialBoss), drone = vehicle.airborne;
     const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
     const descent = e.jetCrash?.progress ?? 0, scale = vehicle.scale * (1 - descent * .5);
@@ -1722,8 +1750,11 @@ export class Renderer {
       c.translate(pitch * 4, bank * 4 + (reduced ? 0 : Math.sin(t * 2 + (e.seed || 0)) * 1.2)); c.rotate(bank * .4); c.scale(1 - Math.abs(pitch) * .2, 1 - Math.abs(bank) * .3);
       heading = (e.visualHeading ?? e.angle) + bank * .4;
     }
-    vehicle.draw(this, c, e, char, t, reduced);
+    const previousPaint = this.activeVehiclePaint;
+    this.activeVehiclePaint = !e.wreck && !char && e.health > 0 ? this.env?.vehiclePaintOverrides?.[e.type] : undefined;
+    vehicle.draw(this, c, e, char, t, reduced, target);
     if (gun) gun.draw(this, c, e, char, { heading, time: t, reduced });
+    this.activeVehiclePaint = previousPaint;
     if (vehicle.antenna) { c.strokeStyle = '#c5b78866'; c.lineWidth = 1; c.beginPath(); c.moveTo(-14, -12); c.lineTo(-18, -32); c.stroke(); }
     if (e.hit > 0) { c.globalAlpha = clamp(e.hit * 5, 0, .65); ellipse(c, 0, 0, 22, 17, '#fff6c4'); c.globalAlpha = 1; }
     if (e.charge > .4) { c.strokeStyle = `rgba(243,151,94,${e.charge * .6})`; c.lineWidth = 1; c.beginPath(); c.arc(0, 0, 31, 0, TAU * e.charge); c.stroke(); }
@@ -1845,7 +1876,7 @@ export class Renderer {
     for (const p of g.pickups) this.powerup(c, p, t, g.player);
     for (const p of g.particles) if (p.screenSmoke) this.screenSmoke(c, p, SCREEN_SMOKE_RENDER.behind);
     for (const e of g.enemies) this.commanderSpotlight(c, e, g.player);
-    for (const e of g.enemies) this.enemy(c, e, t);
+    for (const e of g.enemies) this.enemy(c, e, t, g.player);
     for (const p of g.particles) if (p.screenSmoke) this.screenSmoke(c, p, SCREEN_SMOKE_RENDER.front);
     if (g.state === 'ready') { this.enemy(c, { x: camera.x + vw * .7 / zoom, y: camera.y + vh * .73 / zoom, angle: -2.2, type: 'tank', health: 3, maxHealth: 3 }, t); this.enemy(c, { x: camera.x + vw * .87 / zoom, y: camera.y + vh * .57 / zoom, angle: -2.5, type: 'tank', health: 3, maxHealth: 3 }, t); }
     for (const b of g.bullets) {

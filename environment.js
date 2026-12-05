@@ -1,5 +1,6 @@
 import { seededRandom, clamp } from './core.js';
 import { BIOMES, PROP_TYPES } from './biomes/index.js';
+import { VEHICLE_PAINT_DATA } from './vehicle-paint-data.js';
 export { PROP_TYPES } from './biomes/index.js';
 
 // An environment describes everything about a battlefield except the enemies:
@@ -32,14 +33,18 @@ const BASE = {
 };
 // Merge order: base defaults, layout defaults, then the level's own overrides.
 export function environmentFor(map) {
-  const biome = BIOMES[map.tiles?.biome ?? map.layout] || BIOMES.desert, layout = biome.environment;
+  const biomeId = Object.hasOwn(BIOMES, map.tiles?.biome ?? map.layout) ? (map.tiles?.biome ?? map.layout) : 'desert';
+  const biome = BIOMES[biomeId], layout = biome.environment, paints = VEHICLE_PAINT_DATA[biomeId] || {};
   const own = map.environment || {};
   const env = {
-    ...BASE, ...layout, drawGround: biome.drawGround, drawMissionGround: biome.drawMissionGround, drawAtmosphere: biome.drawAtmosphere, ...own,
+    ...BASE, ...layout, vehiclePaint: paints.default ? { ...layout.vehiclePaint, ...paints.default } : layout.vehiclePaint,
+    drawGround: biome.drawGround, drawMissionGround: biome.drawMissionGround, drawAtmosphere: biome.drawAtmosphere, ...own,
     weather: { ...BASE.weather, ...layout.weather, ...own.weather },
     density: { ...BASE.density, ...layout.density, ...own.density },
     propPlacement: { ...biome.props.placement, ...own.propPlacement }
   };
+  env.vehiclePaintOverrides = Object.fromEntries(Object.entries(paints).filter(([type]) => type !== 'default')
+    .map(([type, paint]) => [type, { ...env.vehiclePaint, ...paint }]));
   const main = { pts: biome.mainRoad, curve: true, width: 76, shoulder: 105, surface: '#343f3288', edge: '#9a96754a', centre: true };
   const secondary = { pts: [[.72, -.04], [.72, .4], [.84, .48]], curve: false, width: 39, shoulder: 53, surface: '#424c3877', edge: '#9a967530', centre: false };
   if (!own.roads) env.roads = [main, secondary];

@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 // Rebuilds blackout.js when a source module or CSV changes.
 // Generated files are ignored so a build never retriggers itself.
 const root = fileURLToPath(new URL('../', import.meta.url));
-const generated = new Set(['blackout.js', 'version-data.js', 'level-data.js', 'weapon-data.js', 'enemy-data.js', 'badge-data.js', 'audio/sound-data.js', 'audio/music/track-data.js']);
+const generated = new Set(['blackout.js', 'version-data.js', 'level-data.js', 'weapon-data.js', 'enemy-data.js', 'vehicle-paint-data.js', 'badge-data.js', 'audio/sound-data.js', 'audio/music/track-data.js']);
 const watched = /\.(js|mjs|csv)$/;
 const ignoredDirs = /(^|[\\/])(node_modules|\.git|tests)([\\/]|$)/;
 let timer = null, running = false, pending = false;

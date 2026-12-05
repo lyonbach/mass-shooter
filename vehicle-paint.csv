@@ -1,0 +1,6 @@
+biome,type,armor,dark,light,patch1,patch2,camouflage,hazard,beacon,beaconCore,beaconGlow,beaconFlashRange,beaconFlashRate
+desert,default,#c4ae7b,#7d6948,#ead7a6,#a18a55,#715b3d,true,false,,,,,
+valley,default,#7d8964,#354a38,#b8bc94,#465c40,#6d5840,true,false,,,,,
+desert,kamikaze,,,,,,true,false,#ffb23b,#fff0b5,#ffb23b99,400,2
+valley,kamikaze,,,,,,true,false,#ffb23b,#fff0b5,#ffb23b99,400,2
+canyon,kamikaze,#7c876b,#455847,#a8ad89,,,false,false,#ffb23b,#fff0b5,#ffb23b99,400,2

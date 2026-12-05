@@ -37,7 +37,7 @@ export function createMissions(runtime) {
     if (spawnTypes) g.jetWave = null;
     else runtime.prepareJetWave(seededRandom(seed ^ 0xbb67ae85));
     if (!spawnTypes) {
-      g.plan.surpriseJet = earlyJetEncounter(number, g.plan.count, seededRandom(seed ^ 0x3c6ef372));
+      g.plan.surpriseJet = earlyJetEncounter(number, g.plan.count, seededRandom(seed ^ 0x3c6ef372), map.tiles?.biome ?? map.layout);
       if (g.plan.surpriseJet) g.plan.count++;
     }
     g.spawnRemaining = g.plan.count; g.spawnIndex = 0; g.spawnTimer = 2.4; g.waveWait = -1; g.specialBossPending = false;

@@ -146,11 +146,55 @@ if (!weapons.gun.speed || !weapons.gun.life || !weapons.gun.cooldown || !weapons
 await writeFile(new URL('weapon-data.js', root), `// Generated from weapons.csv by scripts/build.mjs. Do not edit.\nexport const WEAPON_DATA = ${JSON.stringify(weapons, null, 2)};\n`);
 const data = `// Generated from enemies.csv by scripts/build.mjs. Do not edit.\nexport const ENEMY_DATA = ${JSON.stringify(enemies, null, 2)};\n`;
 await writeFile(new URL('enemy-data.js', root), data);
+const paintCsv = (await readFile(new URL('vehicle-paint.csv', root), 'utf8')).trim().split(/\r?\n/);
+const paintColumns = paintCsv.shift().split(',');
+if (paintColumns.join(',') !== 'biome,type,armor,dark,light,patch1,patch2,camouflage,hazard,beacon,beaconCore,beaconGlow,beaconFlashRange,beaconFlashRate')
+  throw new Error('Invalid vehicle-paint.csv header');
+const vehiclePaint = {};
+for (const line of paintCsv) {
+  const cells = line.split(',').map(cell => cell.trim()), [biome, type] = cells;
+  if (cells.length !== paintColumns.length || !Object.hasOwn(BIOMES, biome) ||
+    (type !== 'default' && !Object.hasOwn(enemies, type)) || vehiclePaint[biome]?.[type])
+    throw new Error(`Invalid or duplicate vehicle paint row: ${line}`);
+  const paint = {};
+  for (let i = 2; i < cells.length; i++) {
+    const key = paintColumns[i], value = cells[i];
+    if (!value) continue;
+    if (key === 'camouflage' || key === 'hazard') {
+      if (!['true', 'false'].includes(value)) throw new Error(`Invalid ${key} for ${biome}/${type}`);
+      paint[key] = value === 'true';
+    } else if (key === 'beaconFlashRange' || key === 'beaconFlashRate') {
+      const number = Number(value);
+      if (!Number.isFinite(number) || number < 0) throw new Error(`Invalid ${key} for ${biome}/${type}`);
+      paint[key] = number;
+    } else {
+      if (!/^#[0-9a-f]{6}([0-9a-f]{2})?$/i.test(value)) throw new Error(`Invalid ${key} color for ${biome}/${type}`);
+      paint[key] = value;
+    }
+  }
+  vehiclePaint[biome] ??= {};
+  vehiclePaint[biome][type] = paint;
+}
+for (const [biome, rows] of Object.entries(vehiclePaint)) {
+  for (const [type, row] of Object.entries(rows)) {
+    const paint = { ...rows.default, ...row };
+    if (!paint.armor || !paint.dark || !paint.light || typeof paint.camouflage !== 'boolean' ||
+      (paint.camouflage && (!BIOMES[biome].environment.vehiclePaint?.patches || !paint.patch1 || !paint.patch2)) ||
+      ([paint.beacon, paint.beaconCore, paint.beaconGlow].some(Boolean) && ![paint.beacon, paint.beaconCore, paint.beaconGlow].every(Boolean)) ||
+      (paint.beaconFlashRange > 0 && (!paint.beacon || !(paint.beaconFlashRate > 0))))
+      throw new Error(`Incomplete vehicle paint for ${biome}/${type}`);
+  }
+}
+for (const [biome, config] of Object.entries(BIOMES)) {
+  if (config.environment.vehiclePaint && !vehiclePaint[biome]?.default)
+    throw new Error(`Missing default vehicle paint for ${biome}`);
+}
+await writeFile(new URL('vehicle-paint-data.js', root), `// Generated from vehicle-paint.csv by scripts/build.mjs. Do not edit.\nexport const VEHICLE_PAINT_DATA = ${JSON.stringify(vehiclePaint, null, 2)};\n`);
 const audioFiles = ['audio/sound-data.js', 'audio/core/engine.js', 'audio/core/primitives.js', 'audio/core/effect.js',
   'audio/effects/gun-shot.js', 'audio/effects/enemy-shots.js', 'audio/effects/impacts.js', 'audio/effects/explosion.js',
   'audio/effects/rocket.js', 'audio/effects/ui.js', 'audio/effects/rotor.js', 'audio/effects/minigun.js', 'audio/effects/jet-engine.js', 'audio/music/index.js', 'audio/music/track-data.js', 'audio/music/player.js', 'audio/index.js'];
 const biomeFiles = ['biomes/shared/props.js', 'biomes/desert/props.js', 'biomes/desert/terrain.js', 'biomes/desert/effects.js', 'biomes/desert/vehicles.js', 'biomes/desert/config.js', 'biomes/valley/props.js', 'biomes/valley/vehicles.js', 'biomes/valley/terrain.js', 'biomes/valley/effects.js', 'biomes/valley/config.js', 'biomes/canyon/props.js', 'biomes/canyon/config.js', 'biomes/index.js'];
-const files = ['version-data.js', 'enemy-data.js', 'level-data.js', 'weapon-data.js', 'badge-data.js', 'i18n.js', 'core.js', ...biomeFiles, 'environment.js', 'terrain.js', ...audioFiles, 'audio.js', 'game/powerups.js', 'renderer.js', 'game/constants.js', 'game/vehicles.js', 'game/guns.js', 'game/mission-blueprint.js', 'game/mission-map.js', 'game/state.js', 'game/entities.js', 'game/waves.js', 'game/missions.js', 'game/loop.js', 'game/combat.js', 'game/upgrades.js', 'game/input.js', 'game/badges.js', 'game/scores.js', 'game/statistics.js', 'game.js'];
+const files = ['version-data.js', 'enemy-data.js', 'level-data.js', 'weapon-data.js', 'vehicle-paint-data.js', 'badge-data.js', 'i18n.js', 'core.js', ...biomeFiles, 'environment.js', 'terrain.js', ...audioFiles, 'audio.js', 'game/powerups.js', 'renderer.js', 'game/constants.js', 'game/vehicles.js', 'game/guns.js', 'game/mission-blueprint.js', 'game/mission-map.js', 'game/state.js', 'game/entities.js', 'game/waves.js', 'game/missions.js', 'game/loop.js', 'game/combat.js', 'game/upgrades.js', 'game/input.js', 'game/badges.js', 'game/scores.js', 'game/statistics.js', 'game.js'];
 const modules = [];
 for (const file of files) {
   const source = (await readFile(new URL(file, root), 'utf8'))

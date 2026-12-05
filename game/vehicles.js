@@ -246,7 +246,7 @@ export class DroneVehicle extends MovingVehicle {
   }
   move(e,context){super.move(e,e.wingmanGoal?{...context,goal:e.wingmanGoal}:context);}
   canFire(e){return !e.wingmanGoal;}
-  draw(renderer,c,e,char,t,reduced){renderer.drone(c,e,t,reduced,this.contactDetonation);}
+  draw(renderer,c,e,char,t,reduced,target){renderer.drone(c,e,t,reduced,this.contactDetonation,target);}
 }
 
 export class JetVehicle extends MovingVehicle {
