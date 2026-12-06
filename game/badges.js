@@ -8,10 +8,13 @@ export function validBadgeAwards(awards) {
 }
 
 export function createBadges(runtime) {
-    const { $, settings, t } = runtime;
+    const { $, arena, settings, t } = runtime;
     const rules = new Map(BADGE_RULES.map(rule => [rule.id, rule]));
     const cache = new Map(), waiting = new Map();
     let modulePromise, accountId = null, awards = null, syncState = '', rendered = '';
+    const waveBadges = [];
+    let waveBadgeLocale;
+    let wavePopupTimer;
     let zoom = null;
     const zoomPreview = document.createElement('div');
     zoomPreview.className = 'badge-zoom';
@@ -72,26 +75,36 @@ export function createBadges(runtime) {
         });
     }
     async function showBadgeZoom(frame, id, locale, award) {
-        if (!runtime.dialog.open || $('hall-content').hidden || !frame.isConnected || locale !== settings.language) return;
+        const debrief = !award;
+        if (!frame.isConnected || locale !== settings.language || (debrief
+            ? runtime.dialog.open || $('boss-debrief-panel').hidden
+            : !runtime.dialog.open || $('hall-content').hidden)) return;
+        (debrief ? arena : runtime.dialog).append(zoomPreview);
         const current = { frame, locale };
         zoom = current;
-        const image = document.createElement('div'), description = document.createElement('p'), date = document.createElement('time');
+        const image = document.createElement('div'), description = document.createElement('p');
         image.className = 'badge-zoom-artwork';
         image.textContent = t('badges.loading');
         description.className = 'badge-zoom-description';
         description.textContent = translate(BADGE_MAPPING[id].description);
-        date.className = 'badge-zoom-date';
-        date.dateTime = new Date(award.earnedAt * 1000).toISOString();
-        date.textContent = earnedLabel(award);
-        zoomPreview.replaceChildren(image, date, description);
+        zoomPreview.replaceChildren(image);
+        if (award) {
+            const date = document.createElement('time');
+            date.className = 'badge-zoom-date';
+            date.dateTime = new Date(award.earnedAt * 1000).toISOString();
+            date.textContent = earnedLabel(award);
+            zoomPreview.append(date);
+        }
+        zoomPreview.append(description);
         zoomPreview.hidden = false;
         const rect = frame.getBoundingClientRect(), preview = zoomPreview.getBoundingClientRect();
         const margin = 16, width = document.documentElement.clientWidth, height = window.innerHeight;
         let left = rect.right + margin;
         if (left + preview.width > width - margin) left = rect.left - preview.width - margin;
         if (left < margin) left = rect.left + rect.width / 2 - preview.width / 2;
+        const top = rect.top + rect.height / 2 - preview.height / 2;
         zoomPreview.style.left = `${Math.max(margin, Math.min(left, width - preview.width - margin))}px`;
-        zoomPreview.style.top = `${Math.max(margin, Math.min(rect.top + rect.height / 2 - preview.height / 2, height - preview.height - margin))}px`;
+        zoomPreview.style.top = `${Math.max(margin, Math.min(top, height - preview.height - margin))}px`;
         try {
             const source = await thumbnail(id, locale, 640);
             if (zoom !== current || !frame.isConnected) return;
@@ -101,10 +114,7 @@ export function createBadges(runtime) {
             if (zoom === current) image.textContent = t('badges.artError');
         }
     }
-    function artwork(id, size, award) {
-        const frame = document.createElement('div'), locale = settings.language;
-        frame.className = 'badge-artwork';
-        frame.style.width = frame.style.height = `${size}px`;
+    function bindBadgeZoom(frame, id, locale, award) {
         frame.tabIndex = 0;
         frame.setAttribute('role', 'img');
         frame.setAttribute('aria-label', [translate(BADGE_MAPPING[id].name), translate(BADGE_MAPPING[id].description)].filter(Boolean).join('. '));
@@ -118,6 +128,12 @@ export function createBadges(runtime) {
         frame.addEventListener('blur', () => {
             if (zoom?.frame === frame) hideBadgeZoom();
         });
+    }
+    function artwork(id, size, award) {
+        const frame = document.createElement('div'), locale = settings.language;
+        frame.className = 'badge-artwork';
+        frame.style.width = frame.style.height = `${size}px`;
+        bindBadgeZoom(frame, id, locale, award);
         waiting.set(frame, async () => {
             try {
                 const source = await thumbnail(id, locale, size);
@@ -181,6 +197,64 @@ export function createBadges(runtime) {
         return changed;
     }
     function setBadgeSyncState(state) { syncState = state; renderBadges(); }
+    function waveBadge(id, { preview = false, onArtwork } = {}) {
+        const locale = settings.language, name = translate(BADGE_MAPPING[id].name);
+        const frame = document.createElement('span');
+        frame.className = 'wave-badge-art';
+        frame.title = name;
+        frame.textContent = name;
+        if (preview) bindBadgeZoom(frame, id, locale);
+        void thumbnail(id, locale, 144).then(source => {
+            if (!frame.isConnected || locale !== settings.language) return;
+            frame.replaceChildren(copyThumbnail(source));
+            onArtwork?.();
+        }).catch(error => console.warn(`Unable to render wave badge ${id}`, error));
+        return frame;
+    }
+    function appendWaveBadge(id) {
+        $('wave-badge-hud').append(waveBadge(id));
+        $('wave-debrief-badges').append(waveBadge(id, { preview: true }));
+        $('wave-badge-report').hidden = false;
+    }
+    function clearWavePopup() {
+        clearTimeout(wavePopupTimer);
+        $('wave-badge-popup').hidden = true;
+        $('wave-badge-popup-items').replaceChildren();
+    }
+    function holdWavePopup(duration = 3200) {
+        clearTimeout(wavePopupTimer);
+        wavePopupTimer = setTimeout(clearWavePopup, duration);
+    }
+    function resetWaveBadges() {
+        clearWavePopup();
+        waveBadges.length = 0;
+        waveBadgeLocale = settings.language;
+        $('wave-badge-hud').replaceChildren();
+        $('wave-badge-status').textContent = '';
+        $('wave-debrief-badges').replaceChildren();
+        $('wave-badge-report').hidden = true;
+    }
+    function showWaveBadge(id) {
+        waveBadges.push(id);
+        appendWaveBadge(id);
+        const popup = $('wave-badge-popup'), item = document.createElement('div'), label = document.createElement('strong');
+        const name = translate(BADGE_MAPPING[id].name);
+        label.textContent = name;
+        item.append(waveBadge(id, { onArtwork: holdWavePopup }), label);
+        $('wave-badge-popup-items').append(item);
+        popup.hidden = false;
+        holdWavePopup(6500);
+        $('wave-badge-status').textContent = t('waveDebrief.earned', { badges: name });
+    }
+    function localizeWaveBadges() {
+        if (waveBadgeLocale === settings.language) return;
+        clearWavePopup();
+        waveBadgeLocale = settings.language;
+        $('wave-badge-hud').replaceChildren();
+        $('wave-badge-status').textContent = '';
+        $('wave-debrief-badges').replaceChildren();
+        for (const id of waveBadges) appendWaveBadge(id);
+    }
     function addScoreBadges(row, incoming) {
         if (!incoming.length) return;
         const ranked = [...incoming].sort((a, b) => b.earnedAt - a.earnedAt || a.id.localeCompare(b.id));
@@ -206,6 +280,8 @@ export function createBadges(runtime) {
     }
     runtime.dialog.addEventListener('close', hideBadgeZoom);
     runtime.dialog.addEventListener('scroll', hideBadgeZoom, true);
+    $('overlay').addEventListener('scroll', hideBadgeZoom, true);
     window.addEventListener('resize', hideBadgeZoom);
-    return { updateBadgeAccount, setBadgeAwards, setBadgeSyncState, renderBadges, addScoreBadges, pruneThumbnails, hideBadgeZoom };
+    return { updateBadgeAccount, setBadgeAwards, setBadgeSyncState, renderBadges, addScoreBadges, pruneThumbnails, hideBadgeZoom,
+        hasBadge: id => awards?.some(award => award.id === id) ?? false, resetWaveBadges, showWaveBadge, localizeWaveBadges };
 }

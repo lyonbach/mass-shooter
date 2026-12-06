@@ -881,10 +881,13 @@ test('dash grants brief protection and cannot be spammed',async()=>{
   game.damagePlayer(50);assert.equal(p.health,100);
   p.vx=123;game.dash();assert.equal(p.vx,123);
 });
-test('wave clear offers upgrades, clears hostile shells, and resumes next wave',async()=>{
+test('wave clear shows a debrief before upgrades and resumes next wave',async()=>{
   const game=createGame();await game.start();game.g.spawnRemaining=0;game.g.bullets=[{x:10,y:10,vx:0,vy:0,life:6,friendly:false}];
   for(let i=0;i<100&&game.g.state==='playing';i++)game.update(1/60);
-  assert.equal(game.g.state,'upgrade');assert.equal(game.g.bullets.length,0);assert.equal(game.getChoices().length,3);
+  assert.equal(game.g.state,'debrief');assert.equal(game.g.bullets.length,0);
+  assert.equal(game.elements.get('wave-debrief-title').innerHTML,'WAVE 1 COMPLETE');
+  game.elements.get('boss-debrief-continue').listeners.click[0]();
+  assert.equal(game.g.state,'upgrade');assert.equal(game.getChoices().length,3);
   const choice=game.getChoices()[0];game.selectUpgrade(choice.id);
   assert.equal(game.g.state,'playing');assert.equal(game.g.wave,2);assert.equal(game.getUpgrades()[choice.id],1);
 });

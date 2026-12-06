@@ -78,9 +78,9 @@ export function createUpgrades(runtime) {
   }
   function completeWave() {
     runtime.completeStatisticsWave();
-    const debrief = g.bossDefeated && !g.mission && !g.testRange && !g.practice;
-    g.bossDefeated = false;
+    const debrief = g.mode === 'operation' && !g.practice;
     if (debrief) {
+      g.bullets = [];
       runtime.renderRunStatistics();
       $('boss-debrief-values').scrollTop = 0;
       runtime.setState('debrief', 'boss-debrief-panel');
@@ -89,6 +89,8 @@ export function createUpgrades(runtime) {
     } else showUpgrades();
   }
   function showUpgrades() {
+    runtime.hideBadgeZoom();
+    g.bossDefeated = false;
     g.bullets = []; g.bannerTime = 0; $('announcement').classList.remove('visible');
     const available = UPGRADES.filter(u => (runtime.upgrades[u.id] || 0) < u.max && (u.id !== 'repair' || g.player.health < g.player.maxHealth * .8));
     runtime.choices = available.map(value => ({ value, sort: Math.random() })).sort((a, b) => a.sort - b.sort).slice(0, 3).map(item => item.value);
@@ -138,6 +140,7 @@ export function createUpgrades(runtime) {
     $('help-version').textContent = t('help.version', { version: GAME_VERSION, revision: GAME_REVISION });
     updatePilotLabel();
     runtime.renderBadges?.();
+    runtime.localizeWaveBadges();
     runtime.renderHallScores?.();
     if (g.state === 'debrief') runtime.renderRunStatistics();
     for (const [id, key] of [['volume', 'volume'], ['music-volume', 'musicVolume']]) {

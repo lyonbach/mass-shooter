@@ -3,8 +3,8 @@
 'use strict';
 // version-data.js
 // Generated from package.json and Git by scripts/build.mjs. Do not edit.
-const GAME_VERSION = "0.6.4";
-const GAME_REVISION = "e6f52df";
+const GAME_VERSION = "0.6.5";
+const GAME_REVISION = "db43987";
 
 // enemy-data.js
 // Generated from enemies.csv by scripts/build.mjs. Do not edit.
@@ -1867,6 +1867,8 @@ const translations = {
     'panel.upgrade.kicker': 'AREA SECURED', 'panel.upgrade.title': 'COME BACK <em>STRONGER.</em>',
     'bossDebrief.kicker': 'CURRENT RUN REPORT', 'bossDebrief.title': 'BOSS <em>DEFEATED.</em>',
     'bossDebrief.note': 'Your current run so far. The operation continues.', 'bossDebrief.continue': 'CONTINUE TO UPGRADES <span>→</span>',
+    'waveDebrief.title': 'WAVE {wave} COMPLETE', 'waveDebrief.note': 'Review this wave before choosing an upgrade.',
+    'waveDebrief.badges': 'Badges earned this wave', 'waveDebrief.earned': 'Badge earned: {badges}', 'waveDebrief.badgePopup': 'Badge earned',
     'status.debrief': 'DEBRIEF', 'mission.debrief': 'BOSS DEFEATED · REVIEW RUN STATISTICS',
     'touch.move': 'MOVE', 'touch.dash': 'Dash', 'touch.rocket': 'Fire rocket', 'touch.flare': 'Deploy flares', 'touch.fire': 'Fire',
     'manual.title': 'FLIGHT MANUAL', 'manual.heading': 'Trust your instincts.', 'manual.move': 'MOVE', 'manual.arrows': 'or arrow keys',
@@ -1986,6 +1988,8 @@ const translations = {
     'panel.upgrade.kicker': 'BÖLGE TEMİZLENDİ', 'panel.upgrade.title': 'DAHA <em>GÜÇLÜ DÖN.</em>',
     'bossDebrief.kicker': 'MEVCUT KOŞU RAPORU', 'bossDebrief.title': 'BOSS <em>YENİLDİ.</em>',
     'bossDebrief.note': 'Bu koşudaki istatistiklerin. Operasyon devam ediyor.', 'bossDebrief.continue': 'GELİŞTİRMELERE DEVAM ET <span>→</span>',
+    'waveDebrief.title': '{wave}. DALGA TAMAMLANDI', 'waveDebrief.note': 'Geliştirme seçmeden önce bu dalgayı incele.',
+    'waveDebrief.badges': 'Bu dalgada kazanılan rozetler', 'waveDebrief.earned': 'Kazanılan rozet: {badges}', 'waveDebrief.badgePopup': 'Rozet kazanıldı',
     'status.debrief': 'RAPOR', 'mission.debrief': 'BOSS YENİLDİ · KOŞU İSTATİSTİKLERİ',
     'touch.move': 'HAREKET', 'touch.dash': 'Kaçış manevrası', 'touch.rocket': 'Roket ateşle', 'touch.flare': 'Fişek bırak', 'touch.fire': 'Ateş et',
     'manual.title': 'UÇUŞ KILAVUZU', 'manual.heading': 'Reflekslerine güven.', 'manual.move': 'MANEVRA', 'manual.arrows': 'veya yön tuşları',
@@ -2105,6 +2109,8 @@ const translations = {
     'panel.upgrade.kicker': 'GEBIET GESICHERT', 'panel.upgrade.title': 'KOMM <em>STÄRKER ZURÜCK.</em>',
     'bossDebrief.kicker': 'BERICHT ZUM LAUFENDEN EINSATZ', 'bossDebrief.title': 'BOSS <em>BESIEGT.</em>',
     'bossDebrief.note': 'Deine bisherigen Einsatzstatistiken. Der Einsatz geht weiter.', 'bossDebrief.continue': 'WEITER ZU DEN VERBESSERUNGEN <span>→</span>',
+    'waveDebrief.title': 'WELLE {wave} ABGESCHLOSSEN', 'waveDebrief.note': 'Sieh dir diese Welle an, bevor du eine Verbesserung wählst.',
+    'waveDebrief.badges': 'In dieser Welle verdiente Abzeichen', 'waveDebrief.earned': 'Abzeichen verdient: {badges}', 'waveDebrief.badgePopup': 'Abzeichen verdient',
     'status.debrief': 'EINSATZBERICHT', 'mission.debrief': 'BOSS BESIEGT · EINSATZSTATISTIKEN ANSEHEN',
     'touch.move': 'BEWEGEN', 'touch.dash': 'Ausweichmanöver', 'touch.rocket': 'Rakete abfeuern', 'touch.flare': 'Täuschkörper ausstoßen', 'touch.fire': 'Feuern',
     'manual.title': 'FLUGHANDBUCH', 'manual.heading': 'Verlass dich auf deinen Instinkt.', 'manual.move': 'BEWEGEN', 'manual.arrows': 'oder Pfeiltasten',
@@ -2224,6 +2230,8 @@ const translations = {
     'panel.upgrade.kicker': 'ZONA ASEGURADA', 'panel.upgrade.title': 'VUELVE <em>MÁS FUERTE.</em>',
     'bossDebrief.kicker': 'INFORME DE LA PARTIDA ACTUAL', 'bossDebrief.title': 'JEFE <em>DERROTADO.</em>',
     'bossDebrief.note': 'Tus estadísticas de esta partida hasta ahora. La operación continúa.', 'bossDebrief.continue': 'CONTINUAR A LAS MEJORAS <span>→</span>',
+    'waveDebrief.title': 'OLEADA {wave} COMPLETADA', 'waveDebrief.note': 'Revisa esta oleada antes de elegir una mejora.',
+    'waveDebrief.badges': 'Insignias ganadas en esta oleada', 'waveDebrief.earned': 'Insignia ganada: {badges}', 'waveDebrief.badgePopup': 'Insignia ganada',
     'status.debrief': 'INFORME', 'mission.debrief': 'JEFE DERROTADO · CONSULTA LAS ESTADÍSTICAS',
     'touch.move': 'MOVER', 'touch.dash': 'Maniobra evasiva', 'touch.rocket': 'Lanzar cohete', 'touch.flare': 'Lanzar bengalas', 'touch.fire': 'Disparar',
     'manual.title': 'MANUAL DE VUELO', 'manual.heading': 'Confía en tus reflejos.', 'manual.move': 'MOVER', 'manual.arrows': 'o teclas de dirección',
@@ -2343,6 +2351,8 @@ const translations = {
     'panel.upgrade.kicker': 'ZONE SÉCURISÉE', 'panel.upgrade.title': 'REVENEZ <em>PLUS FORT.</em>',
     'bossDebrief.kicker': 'RAPPORT DE LA PARTIE EN COURS', 'bossDebrief.title': 'BOSS <em>VAINCU.</em>',
     'bossDebrief.note': 'Vos statistiques depuis le début de cette partie. L’opération continue.', 'bossDebrief.continue': 'CONTINUER VERS LES AMÉLIORATIONS <span>→</span>',
+    'waveDebrief.title': 'VAGUE {wave} TERMINÉE', 'waveDebrief.note': 'Consultez le bilan de cette vague avant de choisir une amélioration.',
+    'waveDebrief.badges': 'Badges obtenus pendant cette vague', 'waveDebrief.earned': 'Badge obtenu : {badges}', 'waveDebrief.badgePopup': 'Badge obtenu',
     'status.debrief': 'RAPPORT', 'mission.debrief': 'BOSS VAINCU · CONSULTEZ LES STATISTIQUES',
     'touch.move': 'DÉPLACER', 'touch.dash': 'Manœuvre d’esquive', 'touch.rocket': 'Tirer une roquette', 'touch.flare': 'Lancer des leurres', 'touch.fire': 'Tirer',
     'manual.title': 'MANUEL DE VOL', 'manual.heading': 'Fiez-vous à vos réflexes.', 'manual.move': 'DÉPLACEMENT', 'manual.arrows': 'ou flèches directionnelles',
@@ -10464,9 +10474,9 @@ function createUpgrades(runtime) {
   }
   function completeWave() {
     runtime.completeStatisticsWave();
-    const debrief = g.bossDefeated && !g.mission && !g.testRange && !g.practice;
-    g.bossDefeated = false;
+    const debrief = g.mode === 'operation' && !g.practice;
     if (debrief) {
+      g.bullets = [];
       runtime.renderRunStatistics();
       $('boss-debrief-values').scrollTop = 0;
       runtime.setState('debrief', 'boss-debrief-panel');
@@ -10475,6 +10485,8 @@ function createUpgrades(runtime) {
     } else showUpgrades();
   }
   function showUpgrades() {
+    runtime.hideBadgeZoom();
+    g.bossDefeated = false;
     g.bullets = []; g.bannerTime = 0; $('announcement').classList.remove('visible');
     const available = UPGRADES.filter(u => (runtime.upgrades[u.id] || 0) < u.max && (u.id !== 'repair' || g.player.health < g.player.maxHealth * .8));
     runtime.choices = available.map(value => ({ value, sort: Math.random() })).sort((a, b) => a.sort - b.sort).slice(0, 3).map(item => item.value);
@@ -10524,6 +10536,7 @@ function createUpgrades(runtime) {
     $('help-version').textContent = t('help.version', { version: GAME_VERSION, revision: GAME_REVISION });
     updatePilotLabel();
     runtime.renderBadges?.();
+    runtime.localizeWaveBadges();
     runtime.renderHallScores?.();
     if (g.state === 'debrief') runtime.renderRunStatistics();
     for (const [id, key] of [['volume', 'volume'], ['music-volume', 'musicVolume']]) {
@@ -10650,10 +10663,13 @@ function validBadgeAwards(awards) {
 }
 
 function createBadges(runtime) {
-    const { $, settings, t } = runtime;
+    const { $, arena, settings, t } = runtime;
     const rules = new Map(BADGE_RULES.map(rule => [rule.id, rule]));
     const cache = new Map(), waiting = new Map();
     let modulePromise, accountId = null, awards = null, syncState = '', rendered = '';
+    const waveBadges = [];
+    let waveBadgeLocale;
+    let wavePopupTimer;
     let zoom = null;
     const zoomPreview = document.createElement('div');
     zoomPreview.className = 'badge-zoom';
@@ -10714,26 +10730,36 @@ function createBadges(runtime) {
         });
     }
     async function showBadgeZoom(frame, id, locale, award) {
-        if (!runtime.dialog.open || $('hall-content').hidden || !frame.isConnected || locale !== settings.language) return;
+        const debrief = !award;
+        if (!frame.isConnected || locale !== settings.language || (debrief
+            ? runtime.dialog.open || $('boss-debrief-panel').hidden
+            : !runtime.dialog.open || $('hall-content').hidden)) return;
+        (debrief ? arena : runtime.dialog).append(zoomPreview);
         const current = { frame, locale };
         zoom = current;
-        const image = document.createElement('div'), description = document.createElement('p'), date = document.createElement('time');
+        const image = document.createElement('div'), description = document.createElement('p');
         image.className = 'badge-zoom-artwork';
         image.textContent = t('badges.loading');
         description.className = 'badge-zoom-description';
         description.textContent = translate(BADGE_MAPPING[id].description);
-        date.className = 'badge-zoom-date';
-        date.dateTime = new Date(award.earnedAt * 1000).toISOString();
-        date.textContent = earnedLabel(award);
-        zoomPreview.replaceChildren(image, date, description);
+        zoomPreview.replaceChildren(image);
+        if (award) {
+            const date = document.createElement('time');
+            date.className = 'badge-zoom-date';
+            date.dateTime = new Date(award.earnedAt * 1000).toISOString();
+            date.textContent = earnedLabel(award);
+            zoomPreview.append(date);
+        }
+        zoomPreview.append(description);
         zoomPreview.hidden = false;
         const rect = frame.getBoundingClientRect(), preview = zoomPreview.getBoundingClientRect();
         const margin = 16, width = document.documentElement.clientWidth, height = window.innerHeight;
         let left = rect.right + margin;
         if (left + preview.width > width - margin) left = rect.left - preview.width - margin;
         if (left < margin) left = rect.left + rect.width / 2 - preview.width / 2;
+        const top = rect.top + rect.height / 2 - preview.height / 2;
         zoomPreview.style.left = `${Math.max(margin, Math.min(left, width - preview.width - margin))}px`;
-        zoomPreview.style.top = `${Math.max(margin, Math.min(rect.top + rect.height / 2 - preview.height / 2, height - preview.height - margin))}px`;
+        zoomPreview.style.top = `${Math.max(margin, Math.min(top, height - preview.height - margin))}px`;
         try {
             const source = await thumbnail(id, locale, 640);
             if (zoom !== current || !frame.isConnected) return;
@@ -10743,10 +10769,7 @@ function createBadges(runtime) {
             if (zoom === current) image.textContent = t('badges.artError');
         }
     }
-    function artwork(id, size, award) {
-        const frame = document.createElement('div'), locale = settings.language;
-        frame.className = 'badge-artwork';
-        frame.style.width = frame.style.height = `${size}px`;
+    function bindBadgeZoom(frame, id, locale, award) {
         frame.tabIndex = 0;
         frame.setAttribute('role', 'img');
         frame.setAttribute('aria-label', [translate(BADGE_MAPPING[id].name), translate(BADGE_MAPPING[id].description)].filter(Boolean).join('. '));
@@ -10760,6 +10783,12 @@ function createBadges(runtime) {
         frame.addEventListener('blur', () => {
             if (zoom?.frame === frame) hideBadgeZoom();
         });
+    }
+    function artwork(id, size, award) {
+        const frame = document.createElement('div'), locale = settings.language;
+        frame.className = 'badge-artwork';
+        frame.style.width = frame.style.height = `${size}px`;
+        bindBadgeZoom(frame, id, locale, award);
         waiting.set(frame, async () => {
             try {
                 const source = await thumbnail(id, locale, size);
@@ -10823,6 +10852,64 @@ function createBadges(runtime) {
         return changed;
     }
     function setBadgeSyncState(state) { syncState = state; renderBadges(); }
+    function waveBadge(id, { preview = false, onArtwork } = {}) {
+        const locale = settings.language, name = translate(BADGE_MAPPING[id].name);
+        const frame = document.createElement('span');
+        frame.className = 'wave-badge-art';
+        frame.title = name;
+        frame.textContent = name;
+        if (preview) bindBadgeZoom(frame, id, locale);
+        void thumbnail(id, locale, 144).then(source => {
+            if (!frame.isConnected || locale !== settings.language) return;
+            frame.replaceChildren(copyThumbnail(source));
+            onArtwork?.();
+        }).catch(error => console.warn(`Unable to render wave badge ${id}`, error));
+        return frame;
+    }
+    function appendWaveBadge(id) {
+        $('wave-badge-hud').append(waveBadge(id));
+        $('wave-debrief-badges').append(waveBadge(id, { preview: true }));
+        $('wave-badge-report').hidden = false;
+    }
+    function clearWavePopup() {
+        clearTimeout(wavePopupTimer);
+        $('wave-badge-popup').hidden = true;
+        $('wave-badge-popup-items').replaceChildren();
+    }
+    function holdWavePopup(duration = 3200) {
+        clearTimeout(wavePopupTimer);
+        wavePopupTimer = setTimeout(clearWavePopup, duration);
+    }
+    function resetWaveBadges() {
+        clearWavePopup();
+        waveBadges.length = 0;
+        waveBadgeLocale = settings.language;
+        $('wave-badge-hud').replaceChildren();
+        $('wave-badge-status').textContent = '';
+        $('wave-debrief-badges').replaceChildren();
+        $('wave-badge-report').hidden = true;
+    }
+    function showWaveBadge(id) {
+        waveBadges.push(id);
+        appendWaveBadge(id);
+        const popup = $('wave-badge-popup'), item = document.createElement('div'), label = document.createElement('strong');
+        const name = translate(BADGE_MAPPING[id].name);
+        label.textContent = name;
+        item.append(waveBadge(id, { onArtwork: holdWavePopup }), label);
+        $('wave-badge-popup-items').append(item);
+        popup.hidden = false;
+        holdWavePopup(6500);
+        $('wave-badge-status').textContent = t('waveDebrief.earned', { badges: name });
+    }
+    function localizeWaveBadges() {
+        if (waveBadgeLocale === settings.language) return;
+        clearWavePopup();
+        waveBadgeLocale = settings.language;
+        $('wave-badge-hud').replaceChildren();
+        $('wave-badge-status').textContent = '';
+        $('wave-debrief-badges').replaceChildren();
+        for (const id of waveBadges) appendWaveBadge(id);
+    }
     function addScoreBadges(row, incoming) {
         if (!incoming.length) return;
         const ranked = [...incoming].sort((a, b) => b.earnedAt - a.earnedAt || a.id.localeCompare(b.id));
@@ -10848,8 +10935,10 @@ function createBadges(runtime) {
     }
     runtime.dialog.addEventListener('close', hideBadgeZoom);
     runtime.dialog.addEventListener('scroll', hideBadgeZoom, true);
+    $('overlay').addEventListener('scroll', hideBadgeZoom, true);
     window.addEventListener('resize', hideBadgeZoom);
-    return { updateBadgeAccount, setBadgeAwards, setBadgeSyncState, renderBadges, addScoreBadges, pruneThumbnails, hideBadgeZoom };
+    return { updateBadgeAccount, setBadgeAwards, setBadgeSyncState, renderBadges, addScoreBadges, pruneThumbnails, hideBadgeZoom,
+        hasBadge: id => awards?.some(award => award.id === id) ?? false, resetWaveBadges, showWaveBadge, localizeWaveBadges };
 }
 
 // game/scores.js
@@ -11023,6 +11112,7 @@ function createStatistics(runtime) {
     let identityChosen = false, pendingIdentity = null, syncPending = false, restoringSession = null;
     g.playerName = '';
     let cannonStreak = 0, rocketStreak = 0;
+    let earned = new Set(), waveStart = null;
     const status = $('statistics-status');
     const accountStatus = $('account-status');
     const profile = () => profiles.profiles[account?.id ?? 'anonymous'] ??= { runs: [] };
@@ -11062,14 +11152,27 @@ function createStatistics(runtime) {
         }
     }
     function renderRunStatistics() {
-        if (!active) throw new Error('No active run for boss debrief');
-        const result = {
+        if (!active) throw new Error('No active run for wave debrief');
+        const boss = g.bossDefeated;
+        const result = boss || !waveStart ? {
             score: active.score, highestWave: active.highestWave,
             kills: Object.values(active.kills).reduce((sum, value) => sum + value, 0),
             lowestHealthPercent: active.lowestHealthPercent
+        } : {
+            score: active.score - waveStart.score, flightTime: active.flightTime - waveStart.flightTime,
+            cannonShots: active.cannonShots - waveStart.cannonShots, cannonHits: active.cannonHits - waveStart.cannonHits,
+            rocketsFired: active.rocketsFired - waveStart.rocketsFired, damageTaken: active.damageTaken - waveStart.damageTaken,
+            powerupsCollected: active.powerupsCollected - waveStart.powerupsCollected,
+            kills: g.kills - waveStart.kills
         };
-        for (const key of [...STATISTICS_METRICS, ...STATISTICS_MAXIMA]) result[key] = active[key];
-        renderStatisticsValues($('boss-debrief-values'), result, active.kills, 'panel.score');
+        if (boss || !waveStart) for (const key of [...STATISTICS_METRICS, ...STATISTICS_MAXIMA]) result[key] = active[key];
+        const kills = boss || !waveStart ? active.kills : Object.fromEntries(STATISTICS_ENEMIES.map(type => [
+            type, (active.kills[type] ?? 0) - (waveStart.enemyKills[type] ?? 0)
+        ]));
+        $('wave-debrief-title').innerHTML = boss ? t('bossDebrief.title') : t('waveDebrief.title', { wave: g.wave });
+        $('wave-debrief-note').textContent = t(boss ? 'bossDebrief.note' : 'waveDebrief.note');
+        $('boss-debrief-values').setAttribute('aria-label', t(boss ? 'bossDebrief.kicker' : 'status.debrief'));
+        renderStatisticsValues($('boss-debrief-values'), result, kills, 'panel.score');
     }
     function renderStatistics() {
         runtime.updateBadgeAccount(account?.id ?? null);
@@ -11244,14 +11347,26 @@ function createStatistics(runtime) {
     function startStatisticsRun() {
         endStatisticsRun();
         cannonStreak = rocketStreak = elapsed = 0;
+        runtime.resetWaveBadges();
         if (g.testRange || g.practice || g.mode === 'missions') return;
+        earned = new Set(BADGE_RULES.filter(({ id, metric, threshold }) =>
+            runtime.hasBadge(id) || profile().runs.some(run => run[metric] >= threshold)).map(rule => rule.id));
         active = { id: crypto.randomUUID(), sequence: 0, difficulty: settings.difficulty, finished: false, deaths: 0, kills: {}, lowestHealthPercent: 100 };
         for (const key of [...STATISTICS_METRICS, ...STATISTICS_MAXIMA]) active[key] = 0;
         checkpoint();
     }
     function startStatisticsWave() {
         if (!active) return;
+        runtime.resetWaveBadges();
         wave = { cannon: 0, rocket: 0, damage: 0, lowHealth: false };
+        waveStart = { ...active, score: g.score, kills: g.kills, enemyKills: { ...active.kills } };
+    }
+    function showEarnedBadges(metric) {
+        if (!account || !active) return false;
+        const fresh = BADGE_RULES.filter(rule => (!metric || rule.metric === metric)
+            && active[rule.metric] >= rule.threshold && !earned.has(rule.id) && !runtime.hasBadge(rule.id));
+        for (const { id } of fresh) { earned.add(id); runtime.showWaveBadge(id); }
+        return fresh.length > 0;
     }
     function completeStatisticsWave() {
         if (!active || !wave) return;
@@ -11264,6 +11379,7 @@ function createStatistics(runtime) {
         cannonStreak = cannonOnly ? cannonStreak + 1 : 0; rocketStreak = rocketOnly ? rocketStreak + 1 : 0;
         active.bestCannonStreak = Math.max(active.bestCannonStreak, cannonStreak);
         active.bestRocketStreak = Math.max(active.bestRocketStreak, rocketStreak);
+        showEarnedBadges();
         wave = null; checkpoint();
     }
     function recordStatistics(type, value = 1) {
@@ -11276,7 +11392,10 @@ function createStatistics(runtime) {
         } else if (type === 'damage') {
             active.damageTaken += value;
             if (wave) wave.damage += value;
-        } else active[type] += value;
+        } else {
+            active[type] += value;
+            if ((type === 'barrelsDestroyed' || type === 'cratesDestroyed') && showEarnedBadges(type)) checkpoint();
+        }
     }
     function updateStatistics(dt) {
         if (!active) return;

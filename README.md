@@ -130,7 +130,7 @@ Ability indicators default to translucent quarter-circle arcs around the helicop
 
 ## Boss debrief
 
-After every boss wave is cleared, including regular bosses and major commanders, a debrief shows statistics for the current Wave run rather than lifetime totals. It includes the completed boss wave, score, flight time, kills by type, damage, supplies and weapon usage. Gameplay and timed effects stay paused until **Continue to upgrades**, then normal upgrade selection resumes. The debrief does not end the run or affect Missions and Test Range, which remain excluded from run statistics.
+After each regular Wave-mode wave, the debrief shows that wave's score, flight time, kills, damage, and weapon usage. Boss waves retain the full current-run report. For signed-in players, badges pop up at the top right as their thresholds are reached, shrink to small icons for the rest of the wave, and appear in that wave's debrief. The game still syncs permanent account awards with the server. Gameplay stays paused until **Continue to upgrades**; practice runs, Missions, and Test Range are excluded.
 
 ## Battlefield power-ups
 

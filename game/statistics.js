@@ -1,5 +1,6 @@
 import { validBadgeAwards } from './badges.js';
 import { JETS, LEGACY_JET_TYPES } from '../core.js';
+import { BADGE_RULES } from '../badge-data.js';
 
 const STATISTICS_KEY = 'blackout.statistics';
 const STATISTICS_SESSION_KEY = 'blackout.session';
@@ -86,6 +87,7 @@ export function createStatistics(runtime) {
     let identityChosen = false, pendingIdentity = null, syncPending = false, restoringSession = null;
     g.playerName = '';
     let cannonStreak = 0, rocketStreak = 0;
+    let earned = new Set(), waveStart = null;
     const status = $('statistics-status');
     const accountStatus = $('account-status');
     const profile = () => profiles.profiles[account?.id ?? 'anonymous'] ??= { runs: [] };
@@ -125,14 +127,27 @@ export function createStatistics(runtime) {
         }
     }
     function renderRunStatistics() {
-        if (!active) throw new Error('No active run for boss debrief');
-        const result = {
+        if (!active) throw new Error('No active run for wave debrief');
+        const boss = g.bossDefeated;
+        const result = boss || !waveStart ? {
             score: active.score, highestWave: active.highestWave,
             kills: Object.values(active.kills).reduce((sum, value) => sum + value, 0),
             lowestHealthPercent: active.lowestHealthPercent
+        } : {
+            score: active.score - waveStart.score, flightTime: active.flightTime - waveStart.flightTime,
+            cannonShots: active.cannonShots - waveStart.cannonShots, cannonHits: active.cannonHits - waveStart.cannonHits,
+            rocketsFired: active.rocketsFired - waveStart.rocketsFired, damageTaken: active.damageTaken - waveStart.damageTaken,
+            powerupsCollected: active.powerupsCollected - waveStart.powerupsCollected,
+            kills: g.kills - waveStart.kills
         };
-        for (const key of [...STATISTICS_METRICS, ...STATISTICS_MAXIMA]) result[key] = active[key];
-        renderStatisticsValues($('boss-debrief-values'), result, active.kills, 'panel.score');
+        if (boss || !waveStart) for (const key of [...STATISTICS_METRICS, ...STATISTICS_MAXIMA]) result[key] = active[key];
+        const kills = boss || !waveStart ? active.kills : Object.fromEntries(STATISTICS_ENEMIES.map(type => [
+            type, (active.kills[type] ?? 0) - (waveStart.enemyKills[type] ?? 0)
+        ]));
+        $('wave-debrief-title').innerHTML = boss ? t('bossDebrief.title') : t('waveDebrief.title', { wave: g.wave });
+        $('wave-debrief-note').textContent = t(boss ? 'bossDebrief.note' : 'waveDebrief.note');
+        $('boss-debrief-values').setAttribute('aria-label', t(boss ? 'bossDebrief.kicker' : 'status.debrief'));
+        renderStatisticsValues($('boss-debrief-values'), result, kills, 'panel.score');
     }
     function renderStatistics() {
         runtime.updateBadgeAccount(account?.id ?? null);
@@ -307,14 +322,26 @@ export function createStatistics(runtime) {
     function startStatisticsRun() {
         endStatisticsRun();
         cannonStreak = rocketStreak = elapsed = 0;
+        runtime.resetWaveBadges();
         if (g.testRange || g.practice || g.mode === 'missions') return;
+        earned = new Set(BADGE_RULES.filter(({ id, metric, threshold }) =>
+            runtime.hasBadge(id) || profile().runs.some(run => run[metric] >= threshold)).map(rule => rule.id));
         active = { id: crypto.randomUUID(), sequence: 0, difficulty: settings.difficulty, finished: false, deaths: 0, kills: {}, lowestHealthPercent: 100 };
         for (const key of [...STATISTICS_METRICS, ...STATISTICS_MAXIMA]) active[key] = 0;
         checkpoint();
     }
     function startStatisticsWave() {
         if (!active) return;
+        runtime.resetWaveBadges();
         wave = { cannon: 0, rocket: 0, damage: 0, lowHealth: false };
+        waveStart = { ...active, score: g.score, kills: g.kills, enemyKills: { ...active.kills } };
+    }
+    function showEarnedBadges(metric) {
+        if (!account || !active) return false;
+        const fresh = BADGE_RULES.filter(rule => (!metric || rule.metric === metric)
+            && active[rule.metric] >= rule.threshold && !earned.has(rule.id) && !runtime.hasBadge(rule.id));
+        for (const { id } of fresh) { earned.add(id); runtime.showWaveBadge(id); }
+        return fresh.length > 0;
     }
     function completeStatisticsWave() {
         if (!active || !wave) return;
@@ -327,6 +354,7 @@ export function createStatistics(runtime) {
         cannonStreak = cannonOnly ? cannonStreak + 1 : 0; rocketStreak = rocketOnly ? rocketStreak + 1 : 0;
         active.bestCannonStreak = Math.max(active.bestCannonStreak, cannonStreak);
         active.bestRocketStreak = Math.max(active.bestRocketStreak, rocketStreak);
+        showEarnedBadges();
         wave = null; checkpoint();
     }
     function recordStatistics(type, value = 1) {
@@ -339,7 +367,10 @@ export function createStatistics(runtime) {
         } else if (type === 'damage') {
             active.damageTaken += value;
             if (wave) wave.damage += value;
-        } else active[type] += value;
+        } else {
+            active[type] += value;
+            if ((type === 'barrelsDestroyed' || type === 'cratesDestroyed') && showEarnedBadges(type)) checkpoint();
+        }
     }
     function updateStatistics(dt) {
         if (!active) return;

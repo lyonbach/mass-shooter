@@ -134,6 +134,12 @@
                                 id="best">000000</b></span>
                     </div>
                 </div>
+                <div id="wave-badge-hud" class="wave-badge-hud"></div>
+                <aside id="wave-badge-popup" class="wave-badge-popup" hidden aria-hidden="true">
+                    <span data-i18n="waveDebrief.badgePopup">Badge earned</span>
+                    <div id="wave-badge-popup-items"></div>
+                </aside>
+                <span id="wave-badge-status" class="wave-badge-status" role="status" aria-atomic="true"></span>
                 <div class="combo" id="combo" hidden><strong id="combo-value">×2</strong><span
                         data-i18n="hud.combo">KILL
                         STREAK</span></div>
@@ -325,11 +331,14 @@
                             <span>↗</span></button>
                     </div>
                     <div class="panel debrief" id="boss-debrief-panel" hidden>
-                        <span class="panel-kicker" data-i18n="bossDebrief.kicker">CURRENT RUN REPORT</span>
-                        <h2 data-i18n="bossDebrief.title">BOSS <em>DEFEATED.</em></h2>
-                        <p data-i18n="bossDebrief.note">Your current run so far. The operation continues.</p>
-                        <dl id="boss-debrief-values" tabindex="0" aria-label="Current run report"
-                            data-i18n-aria="bossDebrief.kicker"></dl>
+                        <span class="panel-kicker" data-i18n="status.debrief">DEBRIEF</span>
+                        <h2 id="wave-debrief-title"></h2>
+                        <p id="wave-debrief-note"></p>
+                        <section id="wave-badge-report" hidden>
+                            <h3 data-i18n="waveDebrief.badges">Badges earned this wave</h3>
+                            <div id="wave-debrief-badges"></div>
+                        </section>
+                        <dl id="boss-debrief-values" tabindex="0" aria-label="Debrief"></dl>
                         <button class="primary-button" id="boss-debrief-continue" data-i18n="bossDebrief.continue">CONTINUE TO UPGRADES
                             <span>→</span></button>
                     </div>
