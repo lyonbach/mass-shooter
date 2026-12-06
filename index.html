@@ -192,6 +192,7 @@
                         </div>
                         <h2 id="intro-title" hidden></h2>
                         <button class="text-button" id="intro-signin" data-i18n="intro.link" title="Sign in">ESTABLISH PILOT LINK</button>
+                        <button class="text-button" id="test-access-open" data-i18n="testAccess.title" hidden>REQUEST TEST ACCESS</button>
                         <p id="intro-description" data-i18n="intro.text">You are behind enemy lines. Fly your helicopter and stop the waves.
                             Get stronger
                             with every sortie.</p>
@@ -413,6 +414,7 @@
                 data-i18n="settings.done">DONE <span>✓</span></button>
         </div>
         <div id="account-content" hidden>
+            <p class="settings-note" data-i18n="account.required">Sign in to play Blackout Protocol.</p>
             <p class="settings-note" data-i18n="account.note">Your callsign is your account username. A session token is
                 saved
                 for automatic sign-in; your password is never saved.</p>
@@ -430,13 +432,22 @@
                     maxlength="128" required>
                 <button class="text-button" id="statistics-login" type="submit" data-i18n="statistics.login">SIGN
                     IN</button>
-                <button class="text-button" id="statistics-register" type="button"
+                <button class="text-button" id="statistics-register" type="button" hidden disabled
                     data-i18n="statistics.register">CREATE
                     ACCOUNT</button>
             </form>
             <p id="account-status" class="settings-note" role="status"></p>
-            <button class="primary-button" id="account-anonymous" data-i18n="account.anonymous">PLAY
-                ANONYMOUSLY</button>
+            <button class="primary-button" id="account-test-access" data-i18n="testAccess.title">REQUEST TEST ACCESS</button>
+        </div>
+        <div id="test-access-content" hidden>
+            <form id="test-access-form">
+                <label class="setting" for="test-access-name" data-i18n="testAccess.name">Your name</label>
+                <input id="test-access-name" autocomplete="name" maxlength="64" required>
+                <label class="setting" for="test-access-email" data-i18n="testAccess.email">Your email</label>
+                <input id="test-access-email" type="email" autocomplete="email" maxlength="254" required>
+                <button class="primary-button" id="test-access-send" type="submit" data-i18n="testAccess.send">SEND REQUEST</button>
+            </form>
+            <p id="test-access-status" class="settings-note" role="status"></p>
         </div>
         <div id="statistics-content" hidden>
             <p id="statistics-profile" class="settings-note"></p>

@@ -130,7 +130,7 @@ export function createState(){
     const practice=mode==='operation'&&runtime.startWave!==null;
     runtime.starting=true;
     try{
-      if(mode!=='test'&&!practice&&!(mode==='missions'&&runtime.editorBlueprint)&&!await runtime.ensurePlayerIdentity())return;
+      if(!await runtime.ensurePlayerIdentity())return;
       if(mode==='operation'&&!practice){
         const saved=readWaveCheckpoint();
         if(saved?.wave>1&&!await confirmStartOver(saved.wave))return;

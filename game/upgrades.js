@@ -164,21 +164,23 @@ export function createUpgrades(runtime) {
   }
   function toggleMute() { settings.muted = !settings.muted; sound.init(); sound.configure(); saveSettings(); updateSettingsUI(); }
   function openSettings(view = 'settings') {
-    if (dialog.open && view !== 'account') return;
+    if (dialog.open && view !== 'account' && !(view === 'test-access' && !$('account-content').hidden)) return;
     runtime.hideBadgeZoom?.();
     const help = view === 'help';
     const account = view === 'account';
     const hall = view === 'hall';
     const statistics = view === 'statistics';
+    const testAccess = view === 'test-access';
     dialog.classList.toggle('large-dialog', hall || statistics);
-    $('settings-content').hidden = help || account || hall || statistics; $('help-content').hidden = !help; $('account-content').hidden = !account; $('hall-content').hidden = !hall; $('statistics-content').hidden = !statistics;
-    const kicker = account ? 'account.title' : statistics ? 'statistics.title' : hall ? 'scores.hall' : help ? 'manual.title' : 'settings.kicker', close = hall ? 'scores.close' : help ? 'help.close' : 'settings.close';
+    $('settings-content').hidden = help || account || hall || statistics || testAccess; $('help-content').hidden = !help; $('account-content').hidden = !account; $('hall-content').hidden = !hall; $('statistics-content').hidden = !statistics; $('test-access-content').hidden = !testAccess;
+    const kicker = testAccess ? 'testAccess.title' : account ? 'account.title' : statistics ? 'statistics.title' : hall ? 'scores.hall' : help ? 'manual.title' : 'settings.kicker', close = hall ? 'scores.close' : help ? 'help.close' : 'settings.close';
     $('dialog-kicker').dataset.i18n = kicker;
     $('dialog-kicker').textContent = t(kicker);
     $('settings-close').dataset.i18nAria = close;
     $('settings-close').setAttribute('aria-label', t(close));
     if (!dialog.open) { runtime.settingsPaused = g.state === 'playing'; if (runtime.settingsPaused) runtime.pause(); dialog.showModal(); }
     if (account) $('statistics-username').focus();
+    if (testAccess) $('test-access-name').focus();
     sound.init();
   }
   function closeSettings() { dialog.close(); if (runtime.settingsPaused) { runtime.settingsPaused = false; runtime.resume(); } }

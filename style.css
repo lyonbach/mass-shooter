@@ -1310,6 +1310,16 @@ dialog h2 {
     outline-offset: 3px
 }
 
+#test-access-name,
+#test-access-email {
+    width: 100%;
+    padding: 8px;
+    border: 1px solid #64774a;
+    background: #111b14;
+    color: var(--text);
+    font: inherit
+}
+
 .settings-note {
     font-size: 8px;
     color: #7f9070;

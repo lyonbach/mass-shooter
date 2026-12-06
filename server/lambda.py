@@ -70,6 +70,7 @@ LOGIN_ENDPOINT = "/auth/login"
 LOGOUT_ENDPOINT = "/auth/logout"
 STATISTICS_ENDPOINT = "/statistics"
 STATISTICS_RUNS_ENDPOINT = "/statistics/runs/"
+TEST_ACCESS_ENDPOINT = "/test-access"
 
 def _response(status, data):
     return {
@@ -516,6 +517,67 @@ def put_statistics(event, run_id):
         return _response(200, {"saved": True, "sequence": data["sequence"]})
     return _response(503, {"error": "Concurrent statistics update; retry the snapshot"})
 
+def request_test_access(event):
+    if _get_session(event) is not None:
+        return _response(403, {"error": "Test access requests are for anonymous players"})
+    data, error = _read_request_body(event)
+    if error is not None:
+        return error
+    name = data.get("name")
+    name = name.strip() if isinstance(name, str) else ""
+    if set(data) != {"name", "email"}:
+        return _response(422, {"error": "Name and email are required"})
+    if not 1 <= len(name) <= 64 or not name.isprintable():
+        return _response(422, {"error": "Enter a name of 1–64 characters"})
+    email = data["email"]
+    email = email.strip() if isinstance(email, str) else ""
+    domain_label = r"[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?"
+    if len(email) > 254 or not re.fullmatch(rf"[A-Za-z0-9.!#$%&'*+/=?^_`{{|}}~-]+@{domain_label}(?:\.{domain_label})*", email):
+        return _response(422, {"error": "Enter a valid email address"})
+    sender = os.environ.get("TEST_ACCESS_FROM")
+    recipient = os.environ.get("TEST_ACCESS_TO")
+    source_ip = event.get("requestContext", {}).get("http", {}).get("sourceIp")
+    if not sender or not recipient or not source_ip:
+        logger.error("Test access email configuration or request source is missing")
+        return _response(503, {"error": "Test access requests are unavailable"})
+
+    now = int(time.time())
+    source = hashlib.sha256(source_ip.encode("utf-8")).hexdigest()
+    hour, day = now // 3600, now // 86400
+    limits = [(f"source#{source}#{hour}", (hour + 1) * 3600, 1), (f"daily#{day}", (day + 1) * 86400, 30)]
+    try:
+        dynamodb.transact_write_items(TransactItems=[
+            {"Update": {
+                "TableName": table.name,
+                "Key": {"pk": {"S": "test-access#limit"}, "sk": {"S": key}},
+                "UpdateExpression": "SET #expires = :until ADD #count :one",
+                "ConditionExpression": "attribute_not_exists(#count) OR #count < :maximum",
+                "ExpressionAttributeNames": {"#expires": "expires", "#count": "count"},
+                "ExpressionAttributeValues": {":until": {"N": str(until)}, ":one": {"N": "1"},
+                    ":maximum": {"N": str(maximum)}},
+            }}
+            for key, until, maximum in limits
+        ])
+    except ClientError as error:
+        if any(reason.get("Code") == "ConditionalCheckFailed" for reason in error.response.get("CancellationReasons", [])):
+            return _response(429, {"error": "Too many test access requests"})
+        raise
+
+    try:
+        boto3.client("sesv2").send_email(
+            FromEmailAddress=sender,
+            Destination={"ToAddresses": [recipient]},
+            Content={"Simple": {
+                "Subject": {"Data": "Blackout Protocol test access request"},
+                "Body": {"Text": {"Data": f"The user {name} wants to try Blackout Protocol.\n\nEmail: {email}", "Charset": "UTF-8"}},
+            }},
+        )
+    except ClientError:
+        logger.exception("Test access email could not be sent")
+        return _response(503, {"error": "Test access email could not be sent"})
+    return _response(200, {"sent": True})
+
+
 def lambda_handler(event, context):
     method = (
         event.get("requestContext", {})
@@ -526,6 +588,10 @@ def lambda_handler(event, context):
     path = event.get("rawPath", "/").rstrip("/") or "/"
 
     try:
+        if path == TEST_ACCESS_ENDPOINT:
+            if method == "POST":
+                return request_test_access(event)
+            return _response(405, {"error": "Method not allowed"})
         if path == AUTH_WHO_AMI_ENDPOINT:
             if method == "GET":
                 return get_current_account(event)

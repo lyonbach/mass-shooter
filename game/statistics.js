@@ -88,7 +88,7 @@ export function createStatistics(runtime) {
         runtime.announce(t('statistics.title'), t('statistics.invalid'), '', 5);
     }
     let account = null, token = null, active = null, wave = null, elapsed = 0, syncing = false, authenticating = false, storageWarning = false;
-    let identityChosen = false, pendingIdentity = null, syncPending = false, restoringSession = null;
+    let pendingIdentity = null, syncPending = false, restoringSession = null;
     g.playerName = '';
     let cannonStreak = 0, rocketStreak = 0;
     let earned = new Set(), waveStart = null;
@@ -163,16 +163,20 @@ export function createStatistics(runtime) {
         $('statistics-account-open').hidden = Boolean(account);
         $('statistics-account-open').disabled = Boolean(active) || authenticating;
         $('intro-signin').disabled = Boolean(active) || authenticating;
+        $('test-access-open').hidden = Boolean(account);
+        $('test-access-open').disabled = authenticating;
         $('statistics-signout').hidden = !account;
         $('statistics-sync').hidden = !account;
         $('statistics-auth-note').textContent = localMock ? t('statistics.mock') : '';
         const locked = Boolean(active) || authenticating;
         $('test-range-start').disabled = authenticating;
         $('statistics-login').disabled = locked || !api;
-        $('statistics-register').disabled = locked || !api;
+        const registerButton = $('statistics-register');
+        registerButton.disabled = registerButton.hidden || locked || !api;
         $('statistics-signout').disabled = locked || syncing;
         $('statistics-sync').disabled = syncing;
-        $('account-anonymous').disabled = authenticating || Boolean(active);
+        $('account-test-access').hidden = Boolean(account);
+        $('account-test-access').disabled = authenticating;
         const kills = Object.fromEntries(STATISTICS_ENEMIES.map(type => [
             type, profile().runs.reduce((sum, run) => sum + (run.kills[type] ?? 0), 0)
         ]));
@@ -254,7 +258,6 @@ export function createStatistics(runtime) {
         } finally { authenticating = false; renderStatistics(); }
     }
     function finishIdentity() {
-        identityChosen = true;
         const resolve = pendingIdentity;
         pendingIdentity = null;
         if (runtime.dialog.open && !$('account-content').hidden) runtime.closeSettings();
@@ -268,7 +271,7 @@ export function createStatistics(runtime) {
             try {
                 const result = await request('/auth/me');
                 if (!validStatisticsUser(result.user)) throw new Error('Invalid session response');
-                account = result.user; g.playerName = account.username; identityChosen = true;
+                account = result.user; g.playerName = account.username;
                 void syncStatistics();
                 return true;
             } catch (error) {
@@ -289,7 +292,7 @@ export function createStatistics(runtime) {
     async function ensurePlayerIdentity() {
         if (restoringSession) await restoringSession;
         if (authenticating) return false;
-        if (identityChosen) return true;
+        if (account) return true;
         renderStatistics();
         runtime.openSettings('account');
         return await new Promise(resolve => { pendingIdentity = resolve; });
@@ -304,7 +307,7 @@ export function createStatistics(runtime) {
             console.warn('Unable to revoke server session', error);
             status.textContent = t('account.logoutError');
         } finally {
-            account = token = null; g.playerName = ''; identityChosen = false; authenticating = false;
+            account = token = null; g.playerName = ''; authenticating = false;
             if (!write(STATISTICS_SESSION_KEY, null)) {
                 console.warn('Unable to remove saved login session');
                 status.textContent = t('account.clearError');
@@ -432,10 +435,39 @@ export function createStatistics(runtime) {
     }
     $('statistics-account-open').addEventListener('click', openAccount);
     $('intro-signin').addEventListener('click', openAccount);
-    $('account-anonymous').addEventListener('click', () => {
-        if (authenticating || active) return;
+    let sendingTestAccess = false;
+    function openTestAccess() {
+        if (account || authenticating) return;
         $('statistics-password').value = '';
-        finishIdentity();
+        runtime.openSettings('test-access');
+    }
+    $('test-access-open').addEventListener('click', openTestAccess);
+    $('account-test-access').addEventListener('click', openTestAccess);
+    $('test-access-form').addEventListener('submit', async event => {
+        event.preventDefault();
+        if (account || authenticating || sendingTestAccess) return;
+        const form = event.currentTarget;
+        const input = $('test-access-name'), email = $('test-access-email'), button = $('test-access-send'), status = $('test-access-status');
+        const name = input.value.trim();
+        if (!name || /[\u0000-\u001f\u007f]/.test(name)) {
+            status.textContent = t('testAccess.invalid');
+            input.focus();
+            return;
+        }
+        if (localMock) { status.textContent = t('testAccess.unavailable'); return; }
+        sendingTestAccess = input.disabled = email.disabled = button.disabled = true;
+        status.textContent = t('testAccess.sending');
+        try {
+            const result = await request('/test-access', { method: 'POST', body: JSON.stringify({ name, email: email.value.trim() }) });
+            if (result?.sent !== true) throw new Error('Invalid test access response');
+            form.reset();
+            status.textContent = t('testAccess.sent');
+        } catch (error) {
+            console.warn('Unable to request test access', error);
+            status.textContent = t(error.status === 429 ? 'testAccess.limited' : 'testAccess.unavailable');
+        } finally {
+            sendingTestAccess = input.disabled = email.disabled = button.disabled = false;
+        }
     });
     $('statistics-sync').addEventListener('click', () => void syncStatistics());
     $('statistics-signout').addEventListener('click', () => void signOut());
