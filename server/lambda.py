@@ -62,6 +62,14 @@ BADGE_RULES = [
     {"id": "rocketeer_armageddon", "metric": "bestRocketStreak", "threshold": 30}
 ]
 
+# Endpoints
+AUTH_WHO_AMI_ENDPOINT = "/auth/me"
+SCORES_ENDPOINT = "/scores"
+SIGNUP_ENDPOINT = "/auth/register"
+LOGIN_ENDPOINT = "/auth/login"
+LOGOUT_ENDPOINT = "/auth/logout"
+STATISTICS_ENDPOINT = "/statistics"
+STATISTICS_RUNS_ENDPOINT = "/statistics/runs/"
 
 def _response(status, data):
     return {
@@ -499,7 +507,6 @@ def put_statistics(event, run_id):
         return _response(200, {"saved": True, "sequence": data["sequence"]})
     return _response(503, {"error": "Concurrent statistics update; retry the snapshot"})
 
-
 def lambda_handler(event, context):
     method = (
         event.get("requestContext", {})
@@ -510,37 +517,33 @@ def lambda_handler(event, context):
     path = event.get("rawPath", "/").rstrip("/") or "/"
 
     try:
-        if path == "/auth/me":
+        if path == AUTH_WHO_AMI_ENDPOINT:
             if method == "GET":
                 return get_current_account(event)
             return _response(405, {"error": "Method not allowed"})
-        if path == "/scores":
+        if path == SCORES_ENDPOINT:
             if method == "GET":
                 return _get_scores(event)
             return _response(405, {"error": "Method not allowed"})
-        if path == "/auth/register":
+        if path == SIGNUP_ENDPOINT:
             if method == "POST":
                 return register_account(event)
             return _response(405, {"error": "Method not allowed"})
-
-        if path == "/auth/login":
+        if path == LOGIN_ENDPOINT:
             if method == "POST":
                 return login_account(event)
             return _response(405, {"error": "Method not allowed"})
-
-        if path == "/auth/logout":
+        if path == LOGOUT_ENDPOINT:
             if method == "POST":
                 return logout_account(event)
             return _response(405, {"error": "Method not allowed"})
-
-        if path == "/statistics":
+        if path == STATISTICS_ENDPOINT:
             if method == "GET":
                 return _get_statistics(event)
             return _response(405, {"error": "Method not allowed"})
-
-        if path.startswith("/statistics/runs/"):
+        if path.startswith(STATISTICS_RUNS_ENDPOINT):
             if method == "PUT":
-                return put_statistics(event, path[len("/statistics/runs/"):])
+                return put_statistics(event, path[len(STATISTICS_RUNS_ENDPOINT):])
             return _response(405, {"error": "Method not allowed"})
 
         return _response(404, {"error": "Not found"})
