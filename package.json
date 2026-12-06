@@ -1,11 +1,12 @@
 {
   "name": "mass-shooter",
-  "version": "0.6.7",
+  "version": "0.6.8",
   "private": true,
   "type": "module",
   "description": "Mass Shooter - A dependency-free tactical helicopter shooter. One of mass shooter games.",
   "scripts": {
     "build": "node scripts/build.mjs",
+    "build:publish": "node scripts/build.mjs --publish",
     "watch": "node scripts/watch.mjs",
     "build:sounds": "node scripts/build-sounds.mjs",
     "sync:badges": "node scripts/sync-badges.mjs",

@@ -137,7 +137,8 @@ export function createUpgrades(runtime) {
     $('start').disabled = Boolean(runtime.selectedMode === 'missions' && runtime.editorLoadError);
     $('test-range-open').hidden = runtime.selectedMode !== 'missions' || !$('test-range').hidden;
     $('help-open').title = t('help.label');
-    $('help-version').textContent = t('help.version', { version: GAME_VERSION, revision: GAME_REVISION });
+    const versionLabel = t('help.version', { version: GAME_VERSION });
+    $('help-version').textContent = GAME_REVISION ? `${versionLabel} · ${GAME_REVISION}` : versionLabel;
     updatePilotLabel();
     runtime.renderBadges?.();
     runtime.localizeWaveBadges();

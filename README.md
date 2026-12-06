@@ -418,6 +418,6 @@ The tests cover continuous projectile collision, wave scaling, sector rotation, 
 
 For manual playtesting, add `?user=lyonbach` to the game URL (or `&user=lyonbach` alongside existing parameters). Press **N** during active play to skip directly to the next wave or mission, clearing the old enemies, projectiles and transient effects without awarding wave-completion rewards or opening upgrades. The shortcut is disabled in Test Range, dialogs and text fields. This URL flag is a local testing convenience, not authentication.
 
-The existing workflow deploys on pushes to `main`. Set **Settings → Pages → Build and deployment → Source** to **GitHub Actions**. All game assets use relative paths, so repository subpath hosting works without configuration.
+To publish a build with the commit hash shown in Help, check out the final commit in a fresh checkout and run `npm run build:publish` before uploading the site files. Upload the generated bundle as part of the site artifact; do not commit it back to the source repository. The regular `npm run build` makes the checked-in offline bundle, which shows only the game version. All game assets use relative paths, so repository subpath hosting works without configuration.
 
 Offline play is supported. Account features and statistics sync use the configured backend and require an internet connection when targeting AWS. Audio begins only after a user gesture. Current Chrome, Edge, Firefox, and Safari support the required Canvas, Web Audio, and ES modules APIs. Fullscreen is offered when the browser supports it.
