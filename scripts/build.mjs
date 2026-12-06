@@ -76,7 +76,7 @@ const csv = (await readFile(new URL('enemies.csv', root), 'utf8')).trim().split(
 const columns = csv.shift().split(',');
 const expected = 'type,health,healthPerWave,speed,speedMultiplier,points,radius,scale,stopDistance,contactDamage,spawnWave,spawnModulo,spawnRemainder,projectileDamage,projectileSpeed,projectileSpeedPerWave,projectileSpeedCap,projectileLife,fireInterval,fireWaveReduction,fireWaveReductionCap,fireRandom,initialCooldown,initialRandom,spread,shotCount,explosionRadius,warningDelay,warningSpread,burstInterval,rocketTurn,rocketAcceleration,rocketMaxSpeed,easyInterval,normalInterval,hardInterval,speedPerWave,speedWaveCap,strafeSpeed,turnRate,turretRate,deathExplosion';
 if (columns.join(',') !== expected) throw new Error('Invalid enemies.csv header');
-const required = ['tank', 'drone', 'artillery', 'kamikaze', 'aa', 'rocketSemi', 'boss', 'warpig', 'frmFighter'];
+const required = ['tank', 'drone', 'artillery', 'kamikaze', 'aa', 'rocketCarrier', 'rocketCarrierHeavy', 'rocketSemi', 'boss', 'warpig', 'frmFighter'];
 const enemies = {};
 for (const line of csv) {
   const cells = line.split(',');
@@ -96,9 +96,15 @@ for (const line of csv) {
 }
 if (required.some(type => !enemies[type])) throw new Error('Missing enemy type in enemies.csv');
 if (!enemies.aa.warningDelay || !enemies.aa.explosionRadius || !enemies.aa.burstInterval ||
-  !enemies.kamikaze.explosionRadius || !enemies.rocketSemi.projectileLife || !enemies.rocketSemi.rocketMaxSpeed ||
+  !enemies.kamikaze.explosionRadius ||
+  !enemies.rocketSemi.projectileLife || !enemies.rocketSemi.rocketMaxSpeed ||
   !enemies.rocketSemi.easyInterval || !enemies.rocketSemi.normalInterval || !enemies.rocketSemi.hardInterval)
   throw new Error('Invalid special enemy configuration');
+for (const [type, rackCount] of [['rocketCarrier', 1], ['rocketCarrierHeavy', 2]]) {
+  const stats = enemies[type];
+  if (!stats.projectileSpeed || !stats.projectileLife || !stats.burstInterval || stats.shotCount !== 5 * rackCount)
+    throw new Error(`Invalid rocket carrier configuration for ${type}`);
+}
 for (const type of ['warpig', 'frmFighter']) {
   const stats = enemies[type];
   if (!stats.speed || !stats.turnRate || !stats.fireInterval || !stats.projectileSpeed ||

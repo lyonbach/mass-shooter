@@ -65,7 +65,7 @@ function spawnEnemy(forced,entrySide){
   if(valley&&type==='tank')type='drone';
   const regularJet=!forced&&!encounter&&!g.testRange&&!g.mission?.spawnTypes;
   if(regularJet&&JETS[type]&&g.jetWave?.allowed===false)type=fallback;
-  if(reinforcement&&['aa','artillery'].includes(type)&&g.enemies.filter(enemy=>enemy.health>0&&enemy.type===type).length>=2)type=fallback;
+  if(reinforcement&&['aa','artillery','rocketCarrier','rocketCarrierHeavy'].includes(type)&&g.enemies.filter(enemy=>enemy.health>0&&enemy.type===type).length>=2)type=fallback;
   if((reinforcement||(valley&&!forced&&!encounter))&&JETS[type]&&g.enemies.filter(enemy=>enemy.health>0&&enemy.type===type).length>=JETS[type].maxActive)type=fallback;
   const stats=ENEMIES[type],health=(stats.health+stats.healthPerWave*g.wave)*g.plan.health,movingVehicle=createVehicle(type,specialBoss);
   const p=g.player,left=g.testRange?0:g.camera.x,top=g.testRange?0:g.camera.y;

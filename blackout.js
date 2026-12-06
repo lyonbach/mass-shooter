@@ -3,8 +3,8 @@
 'use strict';
 // version-data.js
 // Generated from package.json and Git by scripts/build.mjs. Do not edit.
-const GAME_VERSION = "0.6.6";
-const GAME_REVISION = "3b61d67";
+const GAME_VERSION = "0.6.7";
+const GAME_REVISION = "5f0d7bf";
 
 // enemy-data.js
 // Generated from enemies.csv by scripts/build.mjs. Do not edit.
@@ -223,6 +223,92 @@ const ENEMY_DATA = {
     "turnRate": 3,
     "turretRate": 2.5,
     "deathExplosion": 72
+  },
+  "rocketCarrier": {
+    "health": 7,
+    "healthPerWave": 0,
+    "speed": 29,
+    "speedMultiplier": 1.12,
+    "points": 275,
+    "radius": 27,
+    "scale": 1,
+    "stopDistance": 720,
+    "contactDamage": 15,
+    "spawnWave": 20,
+    "spawnModulo": 0,
+    "spawnRemainder": 0,
+    "projectileDamage": 12,
+    "projectileSpeed": 460,
+    "projectileSpeedPerWave": 0,
+    "projectileSpeedCap": 0,
+    "projectileLife": 3.3,
+    "fireInterval": 4.6,
+    "fireWaveReduction": 0,
+    "fireWaveReductionCap": 0,
+    "fireRandom": 0.6,
+    "initialCooldown": 2,
+    "initialRandom": 1.5,
+    "spread": 0.0225,
+    "shotCount": 5,
+    "explosionRadius": 0,
+    "warningDelay": 0,
+    "warningSpread": 0,
+    "burstInterval": 0.19,
+    "rocketTurn": 0,
+    "rocketAcceleration": 0,
+    "rocketMaxSpeed": 0,
+    "easyInterval": 1,
+    "normalInterval": 1,
+    "hardInterval": 1,
+    "speedPerWave": 1.5,
+    "speedWaveCap": 22,
+    "strafeSpeed": 0,
+    "turnRate": 3,
+    "turretRate": 2.5,
+    "deathExplosion": 72
+  },
+  "rocketCarrierHeavy": {
+    "health": 11,
+    "healthPerWave": 0,
+    "speed": 25,
+    "speedMultiplier": 1.12,
+    "points": 400,
+    "radius": 30,
+    "scale": 1.1,
+    "stopDistance": 760,
+    "contactDamage": 15,
+    "spawnWave": 23,
+    "spawnModulo": 0,
+    "spawnRemainder": 0,
+    "projectileDamage": 14,
+    "projectileSpeed": 460,
+    "projectileSpeedPerWave": 0,
+    "projectileSpeedCap": 0,
+    "projectileLife": 3.3,
+    "fireInterval": 5.4,
+    "fireWaveReduction": 0,
+    "fireWaveReductionCap": 0,
+    "fireRandom": 0.6,
+    "initialCooldown": 2,
+    "initialRandom": 1.5,
+    "spread": 0.025,
+    "shotCount": 10,
+    "explosionRadius": 0,
+    "warningDelay": 0,
+    "warningSpread": 0,
+    "burstInterval": 0.19,
+    "rocketTurn": 0,
+    "rocketAcceleration": 0,
+    "rocketMaxSpeed": 0,
+    "easyInterval": 1,
+    "normalInterval": 1,
+    "hardInterval": 1,
+    "speedPerWave": 1.5,
+    "speedWaveCap": 22,
+    "strafeSpeed": 0,
+    "turnRate": 3,
+    "turretRate": 2.5,
+    "deathExplosion": 85
   },
   "rocketSemi": {
     "health": 8,
@@ -2141,7 +2227,7 @@ const translations = {
     'hud.flare': 'TÄUSCHKÖRPER',
     'heat.warning': 'KANONE ÜBERHITZT',
     'missile.warning': 'RAKETE IM ANFLUG',
-    'missile.target': 'ZIEL', 'missile.locked': 'ERFASST',
+    'missile.target': 'ZIEL', 'missile.locked': 'AUFGESCHALTET',
     'settings.music': 'Taktische Musik', 'settings.shake': 'Bildschirmwackeln', 'settings.effects': 'Visuelle Effekte',
     'settings.note': 'Einstellungen und Bestwert werden in diesem Browser gespeichert.<br>Audio startet nach der ersten Interaktion.',
     'settings.done': 'FERTIG <span>✓</span>', 'settings.close': 'Einstellungen schließen', 'settings.label': 'Einstellungen', 'settings.fullscreen': 'Vollbild',
@@ -2519,7 +2605,7 @@ function wavePlan(wave, difficulty = 'normal', reinforcements = null) {
 }
 function enemyType(wave, index, biome) {
   if (biome === 'valley') {
-    const types = ['drone','kamikaze','warpig','aa','drone','frmFighter','drone','warpig','artillery','drone','warpig','kamikaze','frmFighter','rocketSemi'];
+    const types = ['drone','kamikaze','warpig','aa','drone','frmFighter','rocketCarrier','warpig','artillery','rocketCarrierHeavy','warpig','kamikaze','frmFighter','rocketSemi'];
     const type = types[index % types.length];
     if (JETS[type] && wave < 22) return 'drone';
     return wave >= ENEMIES[type].spawnWave ? type : 'drone';
@@ -5962,6 +6048,11 @@ const POWERUP_REPAIR_BIAS = { healthThreshold: .5, criticalHealth: .25, maxChanc
 const PICKUP_HOOK_RANGE = 120, PICKUP_HOOK_TIME = .18, PICKUP_RETRIEVAL_TIME = 1;
 const PICKUP_HOOK_CAPACITY = 3;
 
+function basicRocketTubeOffset(side, tube, offset = POWERUPS.basicRockets.offset) {
+  const rack = POWERUPS.basicRockets;
+  return side * (offset + (tube - (rack.ammo / 2 - 1) / 2) * rack.tubeSpacing);
+}
+
 function canUsePowerup(item, player) {
   if (!Object.hasOwn(POWERUPS, item.type)) throw new Error(`Unknown power-up type: ${item.type}`);
   return (item.type !== 'repair' || player.health < player.maxHealth) && (item.type !== 'rockets' || player.rockets < player.maxRockets)
@@ -6143,9 +6234,14 @@ const WRECK_FIRE_POINTS = {
   warpig: [[-42, -13], [-42, 13], [-15, 0], [4, -23], [9, 24]],
   frmFighter: [[-40, 0], [-17, -3], [8, 2], [-19, -22], [-12, 24]],
   rocketSemi: [[-20, 0], [12, -3], [-8, -5], [2, 5], [20, 3]],
+  rocketCarrier: [[-10, 0], [2, -4], [14, 4]],
+  rocketCarrierHeavy: [[-8, -15], [12, -15], [-8, 15], [12, 15]],
   boss: [[-23, 0], [-5, -4], [17, 3], [-15, 8], [9, -8]],
   commander: [[0, 0], [-54, -38], [54, 38], [-54, 38], [54, -38], [-26, 0], [26, 0], [0, -31], [0, 31], [-26, -31], [26, 31], [-26, 31], [26, -31], [-52, 0], [52, 0]],
   default: [[-14, 0], [0, -3], [12, 3], [-7, 7], [8, -7]]
+};
+const TARGET_VEHICLE_NAMES = {
+  rocketSemi: 'MISSILE LAUNCHER', rocketCarrier: 'ARM1', rocketCarrierHeavy: 'ARM2', boss: 'GOLIATH'
 };
 
 function wreckFireState(d) {
@@ -6886,6 +6982,11 @@ class Renderer {
     const preview = p.basicRockets > 0 || p.rockets <= 0 ? null : selectRocketTarget(g.enemies, g.touch ? p : g.pointer);
     const active = new Set(targets);
     if (preview) targets.add(preview);
+    if (!preview && !g.touch) {
+      const hovered = selectRocketTarget(g.enemies.filter(e => Math.hypot(e.x - g.pointer.x, e.y - g.pointer.y) <=
+        (e.movingVehicle?.jet ? Math.max(e.radius, 58 * e.movingVehicle.scale) : e.radius)), g.pointer);
+      if (hovered) targets.add(hovered);
+    }
     for (const target of targets) {
       const locked = active.has(target), color = locked ? '#dbea9b' : '#ffc17a';
       const x = (target.x - camera.x) * camera.zoom, y = (target.y - camera.y) * camera.zoom;
@@ -6900,7 +7001,7 @@ class Renderer {
         c.save(); c.translate(lx, my);
         c.rotate(Math.atan2(target.y - p.y, target.x - p.x));
         path(c, [[11, 0], [-8, -8], [-3, 0], [-8, 8]], null, color); c.restore();
-        ly = my + 22;
+        ly = my + 34;
       } else {
         if (!locked) c.setLineDash([4, 3]);
         const corner = Math.min(12, radius * .4);
@@ -6912,8 +7013,13 @@ class Renderer {
         }
         c.stroke(); c.setLineDash([]);
       }
-      const label = t(locked ? 'missile.locked' : 'missile.target'), padding = Math.min(c.measureText(label).width / 2 + 8, viewport.width / 2);
-      c.fillText(label, clamp(lx, padding, viewport.width - padding), clamp(ly, 110, viewport.height - 60), viewport.width - 16);
+      const label = t(locked ? 'missile.locked' : 'missile.target');
+      const name = target.specialBoss ? 'GOLIATH COMMANDER'
+        : (TARGET_VEHICLE_NAMES[target.type] ?? JETS[target.type]?.name ?? target.type ?? '').toUpperCase();
+      const padding = Math.min(Math.max(c.measureText(label).width, c.measureText(name).width) / 2 + 8, viewport.width / 2);
+      const labelX = clamp(lx, padding, viewport.width - padding), nameY = clamp(ly, 122, viewport.height - 60);
+      c.fillText(label, labelX, nameY - 12, viewport.width - 16);
+      if (name) c.fillText(name, labelX, nameY, viewport.width - 16);
       c.restore();
     }
   }
@@ -7323,22 +7429,12 @@ class Renderer {
       c.restore();
     }
     if (p.basicRockets > 0) {
-      const rack = POWERUPS.basicRockets, perSide = rack.ammo / 2;
+      const rack = POWERUPS.basicRockets;
       c.save(); c.rotate(p.cannonAngle ?? p.angle);
       if (ghost) c.globalAlpha *= .3;
       for (const side of [-1, 1]) {
         const remaining = Math.floor(p.basicRockets / 2) + (p.basicRockets % 2 && side === p.basicRocketSide ? 1 : 0);
-        c.fillStyle = this.vehicleColor('dark', '#475b48'); c.fillRect(-14, side * rack.offset - 10, 36, 20);
-        c.strokeStyle = '#f39e7999'; c.lineWidth = 1; c.strokeRect(-14, side * rack.offset - 10, 36, 20);
-        c.fillStyle = this.vehicleColor('armor', '#788a67'); c.fillRect(-8, side < 0 ? -rack.offset : 16, 8, rack.offset - 16);
-        for (let tube = 0; tube < perSide; tube++) {
-          const y = side * (rack.offset + (tube - (perSide - 1) / 2) * rack.tubeSpacing);
-          c.fillStyle = '#17251c'; c.fillRect(-10, y - 1, 34, 2);
-          if (tube >= perSide - remaining) {
-            c.fillStyle = '#d7cba0'; c.fillRect(-7, y - 1, 27, 2);
-            path(c, [[20, y - 1.4], [rack.forward, y], [20, y + 1.4]], rack.color);
-          }
-        }
+        this.basicRocketPod(c, side, rack.offset, remaining);
       }
       c.restore();
     }
@@ -7687,6 +7783,30 @@ class Renderer {
     if (life && !reduced) this.muzzleEffect(c, life, 32, flashSize, .075);
     c.restore();
     ellipse(c, -1, -1, 5, 5, this.vehicleColor('dark', '#5b674a', char)); ellipse(c, -1, -1, 3, 3, this.vehicleColor('armor', char ? '#383e32' : '#87926b', char)); c.fillStyle = '#dc9a6c'; c.fillRect(-4, -2, 6, 2); c.restore();
+  }
+  basicRocketPod(c, side, offset, remaining, char = false) {
+    const rack = POWERUPS.basicRockets, perSide = rack.ammo / 2, y0 = side * offset;
+    c.fillStyle = this.vehicleColor('dark', char ? '#252e27' : '#475b48', char); c.fillRect(-14, y0 - 10, 36, 20);
+    c.strokeStyle = char ? '#596250' : '#f39e7999'; c.lineWidth = 1; c.strokeRect(-14, y0 - 10, 36, 20);
+    if (offset > 16) {
+      c.fillStyle = this.vehicleColor('armor', '#788a67', char); c.fillRect(-8, side < 0 ? -offset : 16, 8, offset - 16);
+    }
+    for (let tube = 0; tube < perSide; tube++) {
+      const y = basicRocketTubeOffset(side, tube, offset);
+      c.fillStyle = '#17251c'; c.fillRect(-10, y - 1, 34, 2);
+      if (tube >= perSide - remaining) {
+        c.fillStyle = '#d7cba0'; c.fillRect(-7, y - 1, 27, 2);
+        path(c, [[20, y - 1.4], [rack.forward, y], [20, y + 1.4]], rack.color);
+      }
+    }
+  }
+  rocketPodCover(c, y, closed) {
+    const width = 10 * closed;
+    for (const side of [-1, 1]) {
+      const edge = y + side * 10, top = side < 0 ? edge : edge - width;
+      c.fillStyle = this.vehicleColor('armor', '#788a67'); c.fillRect(-14, top, 39, width);
+      c.strokeStyle = '#202b20'; c.lineWidth = .8; c.strokeRect(-14, top, 39, width);
+    }
   }
   aaHull(c, char) {
     const armor = this.vehicleColor('armor', char ? '#354036' : '#64765d', char), dark = this.vehicleColor('dark', char ? '#252e27' : '#3c5141', char), light = this.vehicleColor('light', char ? '#596250' : '#a5b18b', char);
@@ -8417,6 +8537,27 @@ class AAVehicle extends MovingVehicle {
   }
 }
 
+class RocketCarrierVehicle extends AAVehicle {
+  wantsMove(e,target,goal){
+    const moving=(!e.burstRemaining||distance(e,target)>e.gun.firingRange)&&super.wantsMove(e,target,goal);
+    e.carrierMoving=moving;
+    return moving;
+  }
+
+  canSeparate(e,moving){return moving;}
+  canTurn(e,moving){return moving;}
+  canFire(e){return !e.carrierMoving&&Math.hypot(e.vx||0,e.vy||0)===0;}
+
+  resolveMotion(e,vx,vy,dt,resolveMove){
+    if(!e.carrierMoving){
+      const speed=Math.hypot(e.vx||0,e.vy||0),nextSpeed=Math.max(0,speed-80*dt);
+      vx=nextSpeed>0?e.vx*nextSpeed/speed:0;
+      vy=nextSpeed>0?e.vy*nextSpeed/speed:0;
+    }
+    return super.resolveMotion(e,vx,vy,dt,resolveMove);
+  }
+}
+
 class ArtilleryVehicle extends MovingVehicle {
   constructor(stats){super(stats);this.antenna=false;}
   initialize(e){e.artilleryPhase='moving';e.supportLegs=0;e.volleysFired=0;}
@@ -8581,6 +8722,7 @@ function createVehicle(type,specialBoss=false){
   switch(type){
     case 'tank':return new MovingVehicle(stats);
     case 'aa':return new AAVehicle(stats);
+    case 'rocketCarrier':case 'rocketCarrierHeavy':return new RocketCarrierVehicle(stats);
     case 'artillery':return new ArtilleryVehicle(stats);
     case 'boss':return new GoliathVehicle(stats);
     case 'rocketSemi':return new RocketVehicle(stats);
@@ -8691,6 +8833,52 @@ class RocketGun extends Gun {
   startMuzzle(e){e.launchIgnition=LAUNCHER_IGNITION_TIME;}
   interval(e,runtime){return super.interval(e,runtime)*this.stats[`${runtime.settings.difficulty}Interval`];}
   drawWeapon(renderer,c,e,char,{reduced}){renderer.rocketGun(c,e,char,reduced);}
+}
+
+class RocketCarrierGun extends Gun {
+  constructor(stats,twin=false){
+    super(stats);this.rackSides=twin?[-1,1]:[1];this.rackOffset=twin?15:0;
+    this.firingRange=stats.projectileSpeed*stats.projectileLife;
+  }
+
+  initialize(e){e.burstRemaining=0;}
+
+  fire(e,runtime,audio){
+    if(e.health<=0||!e.movingVehicle.canFire(e))return;
+    const {g,sound}=runtime,stats=this.stats,aim=Math.atan2(g.player.y-e.y,g.player.x-e.x);
+    if(Math.abs(Math.atan2(Math.sin(aim-e.turret),Math.cos(aim-e.turret)))>.15)return;
+    if(!e.burstRemaining)e.burstRemaining=stats.shotCount;
+    const rack=POWERUPS.basicRockets,shot=stats.shotCount-e.burstRemaining;
+    const rackCount=this.rackSides.length,rackSide=this.rackSides[shot%rackCount];
+    const offset=basicRocketTubeOffset(rackSide,Math.floor(shot/rackCount),this.rackOffset);
+    const angle=e.turret+(shot-(stats.shotCount-1)/2)*stats.spread;
+    const point=this.position(e,rack.forward*e.movingVehicle.scale,e.turret,offset*e.movingVehicle.scale);
+    g.bullets.push({...point,vx:Math.cos(angle)*stats.projectileSpeed,vy:Math.sin(angle)*stats.projectileSpeed,
+      friendly:false,kind:'enemyUnguidedRocket',life:stats.projectileLife,damage:stats.projectileDamage,trail:0});
+    e.launchIgnition=LAUNCHER_IGNITION_TIME;e.rocketTubeOffset=offset;e.rocketTubesFired=shot+1;
+    e.burstRemaining--;e.cooldown=e.burstRemaining?stats.burstInterval:this.interval(e,runtime);
+    if(!e.burstRemaining)e.rocketReloadDuration=e.cooldown;
+    sound.play('rocket',audio.pan,audio.gain);
+  }
+
+  drawWeapon(renderer,c,e,char,{reduced}){
+    c.save();c.rotate((e.turret??e.angle)-e.angle);
+    const openingTime=.45, reloading=!e.burstRemaining&&e.rocketReloadDuration>0&&e.cooldown>0;
+    const closing=reloading?clamp((e.rocketReloadDuration-e.cooldown-.12)/.35,0,1):0;
+    const cover=reloading?Math.min(closing,e.cooldown/openingTime):0;
+    const fired=e.burstRemaining||(reloading&&e.cooldown>openingTime)?e.rocketTubesFired??0:0;
+    for(let i=0;i<this.rackSides.length;i++){
+      const spent=Math.ceil((fired-i)/this.rackSides.length);
+      const loaded=char||e.wreck?0:POWERUPS.basicRockets.ammo/2-spent;
+      renderer.basicRocketPod(c,this.rackSides[i],this.rackOffset,loaded,char);
+      if(!char&&!e.wreck&&cover>0)renderer.rocketPodCover(c,this.rackSides[i]*this.rackOffset,cover);
+    }
+    if(!char&&!e.wreck&&e.health>0&&e.launchIgnition>0){
+      c.translate(POWERUPS.basicRockets.forward-30,e.rocketTubeOffset);
+      renderer.launcherIgnition(c,e.launchIgnition,reduced);
+    }
+    c.restore();
+  }
 }
 
 class DroneGun extends Gun {
@@ -8830,6 +9018,8 @@ function createGun(type,specialBoss=false){
     case 'artillery':return new ArtilleryGun(stats);
     case 'boss':return new Gun(stats,{recoil:4,flashSize:17});
     case 'rocketSemi':return new RocketGun(stats);
+    case 'rocketCarrier':return new RocketCarrierGun(stats);
+    case 'rocketCarrierHeavy':return new RocketCarrierGun(stats,true);
     case 'drone':return new DroneGun(stats);
     case 'kamikaze':return null;
     case 'warpig':case 'frmFighter':return new JetGun(stats);
@@ -8841,7 +9031,7 @@ function createGun(type,specialBoss=false){
 
 const MISSION_BLUEPRINT_VERSION = 3;
 const MISSION_GRID = { columns: 64, rows: 64, tileSize: 400 };
-const MISSION_ENEMY_TYPES = ['tank', 'drone', 'artillery', 'kamikaze', 'aa', 'rocketSemi', 'warpig', 'frmFighter'];
+const MISSION_ENEMY_TYPES = ['tank', 'drone', 'artillery', 'kamikaze', 'aa', 'rocketSemi', 'warpig', 'frmFighter', 'rocketCarrier', 'rocketCarrierHeavy'];
 const MISSION_MAX_DEFENDERS = 2000;
 const MISSION_EDITOR_DRAFT_KEY = 'blackout.editor.draft';
 const MISSION_EDITOR_PLAY_KEY = 'blackout.editor.play';
@@ -8901,7 +9091,7 @@ function validateMissionBlueprint(value) {
       delete counts[legacyType];
     }
     enemyCounts = Object.fromEntries(MISSION_ENEMY_TYPES.map(type => {
-      const count = Object.hasOwn(counts, type) ? counts[type] : ['warpig', 'frmFighter'].includes(type) ? 0 : undefined;
+      const count = Object.hasOwn(counts, type) ? counts[type] : ['warpig', 'frmFighter', 'rocketCarrier', 'rocketCarrierHeavy'].includes(type) ? 0 : undefined;
       return [type, missionInteger(count, 0, MISSION_MAX_DEFENDERS, `${type} count`)];
     }));
     missionInteger(Object.values(enemyCounts).reduce((total, count) => total + count, 0), 0, MISSION_MAX_DEFENDERS, 'Total defender count');
@@ -9447,24 +9637,28 @@ function createEntities(runtime) {
     burst(tank.x + x * Math.cos(tank.angle) - y * Math.sin(tank.angle), tank.y + x * Math.sin(tank.angle) + y * Math.cos(tank.angle), '#ffc66d', 5, .35);
   }
   function updateAmmoCookoff(e, dt, scale = 1) {
-    const falling = Boolean(e.jetCrash), jet = falling || e.jetWreck;
+    const falling = Boolean(e.jetCrash), jet = falling || e.jetWreck, rack = e.rackBlasts !== undefined;
     e.ammoSparkTimer = (e.ammoSparkTimer ?? (falling ? .15 : .5)) - dt;
-    e.ammoExplosionTimer = (e.ammoExplosionTimer ?? (falling ? .3 + Math.random() * .25 : 1.5 + Math.random())) - dt;
-    if (e.ammoSparkTimer > 0 && e.ammoExplosionTimer > 0) return;
-    const forward = (jet ? -36 + Math.random() * 20 : -26 + Math.random() * 12) * scale;
-    const side = (Math.random() < .5 ? -1 : 1) * (jet ? e.type === 'warpig' ? 13 : 3 : 9 + Math.random() * 5) * scale;
-    const x = e.x + Math.cos(e.angle) * forward - Math.sin(e.angle) * side;
-    const y = e.y + Math.sin(e.angle) * forward + Math.cos(e.angle) * side;
+    const canExplode = !rack || e.rackBlasts > 0;
+    if (canExplode) e.ammoExplosionTimer = (e.ammoExplosionTimer ?? (falling ? .3 + Math.random() * .25 : 1.5 + Math.random())) - dt;
+    const explode = canExplode && e.ammoExplosionTimer <= 0;
+    if (e.ammoSparkTimer > 0 && !explode) return;
+    const forward = (rack ? -8 + Math.random() * 22 : jet ? -36 + Math.random() * 20 : -26 + Math.random() * 12) * scale;
+    const side = (Math.random() < .5 ? -1 : 1) * (rack ? (e.gun?.rackOffset ?? 0) + 3 : jet ? e.type === 'warpig' ? 13 : 3 : 9 + Math.random() * 5) * scale;
+    const angle = rack ? e.turret ?? e.angle : e.angle;
+    const x = e.x + Math.cos(angle) * forward - Math.sin(angle) * side;
+    const y = e.y + Math.sin(angle) * forward + Math.cos(angle) * side;
     const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
     const underCanopy = e.jetWreck && (g.geometry?.crownsNear(e.x, e.y).length || g.geometry?.crownsNear(x, y).length);
     if (e.ammoSparkTimer <= 0) {
       if (settings.effects && !reduced && !underCanopy) burst(x, y, '#ffc66d', 7, .55 * scale);
       e.ammoSparkTimer = falling ? .2 + Math.random() * .35 : .6 + Math.random() * 1.1;
     }
-    if (e.ammoExplosionTimer <= 0) {
+    if (explode) {
       if (!underCanopy && (!falling || settings.effects && !reduced))
-        explosion(x, y, (16 + Math.random() * 12) * scale, .35, falling ? .3 : .5);
-      e.ammoExplosionTimer = falling ? .45 + Math.random() * .5 : 1.8 + Math.random() * 2.2;
+        explosion(x, y, ((rack ? 38 : 16) + Math.random() * 12) * scale, rack ? .5 : .35, falling ? .3 : .5);
+      if (rack) e.rackBlasts--;
+      e.ammoExplosionTimer = rack ? .25 + Math.random() * .2 : falling ? .45 + Math.random() * .5 : 1.8 + Math.random() * 2.2;
     }
   }
   function emitJetSmoke(e, dt, ox = e.previousX ?? e.x, oy = e.previousY ?? e.y) {
@@ -9582,7 +9776,8 @@ function createEntities(runtime) {
         decal.transitionAge += dt;
       }
       decal.age = newAge; decal.burnTime = Math.max(0, WRECK_FIRE_TIME - newAge);
-      if ((decal.type === 'artillery' || decal.jetWreck) && decal.burnTime > 0) updateAmmoCookoff(decal, dt, decal.wreckScale ?? 1);
+      if ((decal.type === 'artillery' || decal.jetWreck || decal.rackBlasts !== undefined) && decal.burnTime > 0)
+        updateAmmoCookoff(decal, dt, decal.wreckScale ?? (decal.rackBlasts !== undefined ? decal.movingVehicle?.scale ?? 1 : 1));
     }
     for (const enemy of g.enemies) {
       if (enemy.jetCrash) { updateJetCrash(enemy, dt); continue; }
@@ -9608,7 +9803,7 @@ function createEntities(runtime) {
       if (remains) { source.x = remains.x; source.y = remains.y; }
       source.life -= dt; source.timer -= dt;
       if (source.life > 0 && source.timer <= 0) { emitWreckSmoke(source); source.timer *= 1 + (1 - source.life / WRECK_SMOKE_TIME) * 2; }
-      if (remains && remains.type !== 'artillery' && !remains.jetWreck && remains.burnTime > 0 && settings.effects && !(typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+      if (remains && remains.type !== 'artillery' && !remains.jetWreck && remains.rackBlasts === undefined && remains.burnTime > 0 && settings.effects && !(typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches)) {
         remains.sparkTimer = (remains.sparkTimer ?? (1 + (remains.seed || 0) * .3)) - dt;
         if (remains.sparkTimer <= 0) { burst(remains.x, remains.y, '#ffb65f', 3, .35); remains.sparkTimer = 1.5 + (remains.seed || 0) * .25; }
       }
@@ -9690,7 +9885,7 @@ function spawnEnemy(forced,entrySide){
   if(valley&&type==='tank')type='drone';
   const regularJet=!forced&&!encounter&&!g.testRange&&!g.mission?.spawnTypes;
   if(regularJet&&JETS[type]&&g.jetWave?.allowed===false)type=fallback;
-  if(reinforcement&&['aa','artillery'].includes(type)&&g.enemies.filter(enemy=>enemy.health>0&&enemy.type===type).length>=2)type=fallback;
+  if(reinforcement&&['aa','artillery','rocketCarrier','rocketCarrierHeavy'].includes(type)&&g.enemies.filter(enemy=>enemy.health>0&&enemy.type===type).length>=2)type=fallback;
   if((reinforcement||(valley&&!forced&&!encounter))&&JETS[type]&&g.enemies.filter(enemy=>enemy.health>0&&enemy.type===type).length>=JETS[type].maxActive)type=fallback;
   const stats=ENEMIES[type],health=(stats.health+stats.healthPerWave*g.wave)*g.plan.health,movingVehicle=createVehicle(type,specialBoss);
   const p=g.player,left=g.testRange?0:g.camera.x,top=g.testRange?0:g.camera.y;
@@ -9937,7 +10132,7 @@ function createCombat(runtime) {
     if (basic) {
       const definition = POWERUPS.basicRockets, a = p.cannonAngle, side = p.basicRocketSide;
       const tube = Math.floor((definition.ammo - p.basicRockets) / 2);
-      const offset = side * (definition.offset + (tube - (definition.ammo / 2 - 1) / 2) * definition.tubeSpacing);
+      const offset = basicRocketTubeOffset(side, tube);
       g.bullets.push({
         x: p.x + Math.cos(a) * definition.forward - Math.sin(a) * offset,
         y: p.y + Math.sin(a) * definition.forward + Math.cos(a) * offset,
@@ -10009,9 +10204,12 @@ function createCombat(runtime) {
       const multiplier = Math.min(5, 1 + Math.floor(g.combo / 3)), points = awardScore(e.points * multiplier);
       float(`+${points}${multiplier > 1 ? ' ×' + multiplier : ''}`, e.x, e.y - 35, '#e0efa6', multiplier > 1);
       const stats = ENEMIES[e.type];
+      const carrier = e.type === 'rocketCarrier' || e.type === 'rocketCarrierHeavy';
       if (e.movingVehicle.jet) runtime.startJetCrash(e);
-      else if (cannonWreck && !e.specialBoss) runtime.destructionSound(e.x, e.y);
-      else explosion(e.x, e.y, stats.deathExplosion, e.specialBoss ? BOSS_EXPLOSION_LIFE * 2 : e.type === 'boss' ? BOSS_EXPLOSION_LIFE : undefined);
+      else if (!carrier) {
+        if (cannonWreck && !e.specialBoss) runtime.destructionSound(e.x, e.y);
+        else explosion(e.x, e.y, stats.deathExplosion, e.specialBoss ? BOSS_EXPLOSION_LIFE * 2 : e.type === 'boss' ? BOSS_EXPLOSION_LIFE : undefined);
+      }
       if (e.specialBoss) {
         const largeBursts = new Set([2 + Math.floor(Math.random() * 3), 7 + Math.floor(Math.random() * 3), 12 + Math.floor(Math.random() * 3)]);
         for (let i = 0; i < 15; i++) {
@@ -10031,6 +10229,10 @@ function createCombat(runtime) {
         const stopped = Math.hypot(vx, vy) <= WRECK_STOP_SPEED;
         if (stopped) vx = vy = 0;
         const wreck = { ...e, wreck: true, age: 0, burnTime: WRECK_FIRE_TIME, transition: cannonWreck, stopped, transitionAge: 0, vx, vy, initialVx: vx, initialVy: vy };
+        if (carrier) {
+          wreck.rackBlasts = 1 + Math.floor(Math.random() * 3);
+          wreck.ammoExplosionTimer = .05;
+        }
         g.decals.push(wreck); if (g.decals.length > 55) { const removed = g.decals.shift(); g.wreckSmoke = g.wreckSmoke.filter(source => source.wreck !== removed); }
         const smoke = { x: e.x, y: e.y, life: WRECK_SMOKE_TIME, timer: 0, wreck };
         g.wreckSmoke.push(smoke); runtime.emitWreckSmoke(smoke);
@@ -10380,7 +10582,10 @@ function createCombat(runtime) {
         e.cooldown -= dt; e.charge = clamp(1 - e.cooldown / .7, 0, 1);
       }
       const weaponField = e.movingVehicle.jet ? jetFiringField : e.type === 'rocketSemi' ? rocketFiringField : firingField;
-      if (e.gun && e.movingVehicle.canFire(e) && e.x > weaponField.left && e.x < weaponField.right && e.y > weaponField.top && e.y < weaponField.bottom) shooters.push(e);
+      const inFiringRange = e.gun?.firingRange
+        ? distance(e, p) <= e.gun.firingRange
+        : e.x > weaponField.left && e.x < weaponField.right && e.y > weaponField.top && e.y < weaponField.bottom;
+      if (e.gun && e.movingVehicle.canFire(e) && inFiringRange) shooters.push(e);
       if (!e.jetScout && distance(e, p) < e.radius + 22) { if (e.movingVehicle.contactDetonation) hitEnemy(e, e.health); else damagePlayer(stats.contactDamage); }
       if (g.state !== 'playing') return;
     }
@@ -11148,7 +11353,8 @@ const STATISTICS_KEY = 'blackout.statistics';
 const STATISTICS_SESSION_KEY = 'blackout.session';
 const STATISTICS_METRICS = ['flightTime', 'barrelsDestroyed', 'cratesDestroyed', 'powerupsCollected', 'cannonShots', 'cannonHits', 'rocketsFired', 'missilesAvoided', 'damageTaken', 'completedWaves', 'damageFreeWaves', 'lowHealthWaves', 'cannonOnlyWaves', 'rocketOnlyWaves'];
 const STATISTICS_MAXIMA = ['score', 'highestWave', 'bestCannonStreak', 'bestRocketStreak', 'mostKillsWithOneShot'];
-const STATISTICS_ENEMIES = ['tank', 'drone', 'artillery', 'kamikaze', 'aa', 'rocketSemi', 'warpig', 'frmFighter', 'boss', 'commander'];
+const STATISTICS_ENEMIES = ['tank', 'drone', 'artillery', 'kamikaze', 'aa', 'rocketSemi', 'rocketCarrier', 'rocketCarrierHeavy', 'warpig', 'frmFighter', 'boss', 'commander'];
+const CARRIER_NAMES = { rocketCarrier: 'ARM1', rocketCarrierHeavy: 'ARM2' };
 
 class StatisticsApiError extends Error {
     constructor(status) {
@@ -11263,7 +11469,7 @@ function createStatistics(runtime) {
         }
         for (const type of STATISTICS_ENEMIES) {
             const label = document.createElement('dt'), number = document.createElement('dd');
-            label.textContent = `${t('statistics.kills')} / ${(JETS[type]?.name ?? type).toUpperCase()}`;
+            label.textContent = `${t('statistics.kills')} / ${(CARRIER_NAMES[type] ?? JETS[type]?.name ?? type).toUpperCase()}`;
             number.textContent = (kills[type] ?? 0).toLocaleString(settings.language);
             list.append(label, number);
         }

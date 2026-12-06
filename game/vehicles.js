@@ -154,6 +154,27 @@ export class AAVehicle extends MovingVehicle {
   }
 }
 
+class RocketCarrierVehicle extends AAVehicle {
+  wantsMove(e,target,goal){
+    const moving=(!e.burstRemaining||distance(e,target)>e.gun.firingRange)&&super.wantsMove(e,target,goal);
+    e.carrierMoving=moving;
+    return moving;
+  }
+
+  canSeparate(e,moving){return moving;}
+  canTurn(e,moving){return moving;}
+  canFire(e){return !e.carrierMoving&&Math.hypot(e.vx||0,e.vy||0)===0;}
+
+  resolveMotion(e,vx,vy,dt,resolveMove){
+    if(!e.carrierMoving){
+      const speed=Math.hypot(e.vx||0,e.vy||0),nextSpeed=Math.max(0,speed-80*dt);
+      vx=nextSpeed>0?e.vx*nextSpeed/speed:0;
+      vy=nextSpeed>0?e.vy*nextSpeed/speed:0;
+    }
+    return super.resolveMotion(e,vx,vy,dt,resolveMove);
+  }
+}
+
 export class ArtilleryVehicle extends MovingVehicle {
   constructor(stats){super(stats);this.antenna=false;}
   initialize(e){e.artilleryPhase='moving';e.supportLegs=0;e.volleysFired=0;}
@@ -318,6 +339,7 @@ export function createVehicle(type,specialBoss=false){
   switch(type){
     case 'tank':return new MovingVehicle(stats);
     case 'aa':return new AAVehicle(stats);
+    case 'rocketCarrier':case 'rocketCarrierHeavy':return new RocketCarrierVehicle(stats);
     case 'artillery':return new ArtilleryVehicle(stats);
     case 'boss':return new GoliathVehicle(stats);
     case 'rocketSemi':return new RocketVehicle(stats);

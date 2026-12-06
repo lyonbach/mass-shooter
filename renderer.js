@@ -1,10 +1,10 @@
-import { TAU, seededRandom, clamp, selectRocketTarget, jetPassStage, ENEMIES, COMMANDER, ARTILLERY, WEAPONS } from './core.js';
+import { TAU, seededRandom, clamp, selectRocketTarget, jetPassStage, ENEMIES, COMMANDER, ARTILLERY, WEAPONS, JETS } from './core.js';
 import { environmentFor, environmentGeometry, TIME_OF_DAY, WEATHER_VISUALS, PROP_TYPES } from './environment.js';
 import { drawMissionTerrain, drawMissionRoads, drawMissionBridgeGround, drawMissionBridgeDetails, drawRoadWear, fillRiverStrip } from './terrain.js';
 import { WRECK_TRANSITION_TIME, WRECK_COAST_TIME, WRECK_FIRE_TIME, ROCKET_NOZZLE_OFFSET, AA_MUZZLE_TIME, AA_FLASH_TIME, LAUNCHER_IGNITION_TIME, WEAPON_MUZZLE_TIME, FLARE_COOLDOWN } from './game/constants.js';
 import { createVehicle } from './game/vehicles.js';
 import { createGun } from './game/guns.js';
-import { POWERUPS, PICKUP_HOOK_TIME } from './game/powerups.js';
+import { POWERUPS, PICKUP_HOOK_TIME, basicRocketTubeOffset } from './game/powerups.js';
 import { t } from './i18n.js';
 
 const path = (c, points, fill, stroke) => {
@@ -106,9 +106,14 @@ const WRECK_FIRE_POINTS = {
   warpig: [[-42, -13], [-42, 13], [-15, 0], [4, -23], [9, 24]],
   frmFighter: [[-40, 0], [-17, -3], [8, 2], [-19, -22], [-12, 24]],
   rocketSemi: [[-20, 0], [12, -3], [-8, -5], [2, 5], [20, 3]],
+  rocketCarrier: [[-10, 0], [2, -4], [14, 4]],
+  rocketCarrierHeavy: [[-8, -15], [12, -15], [-8, 15], [12, 15]],
   boss: [[-23, 0], [-5, -4], [17, 3], [-15, 8], [9, -8]],
   commander: [[0, 0], [-54, -38], [54, 38], [-54, 38], [54, -38], [-26, 0], [26, 0], [0, -31], [0, 31], [-26, -31], [26, 31], [-26, 31], [26, -31], [-52, 0], [52, 0]],
   default: [[-14, 0], [0, -3], [12, 3], [-7, 7], [8, -7]]
+};
+const TARGET_VEHICLE_NAMES = {
+  rocketSemi: 'MISSILE LAUNCHER', rocketCarrier: 'ARM1', rocketCarrierHeavy: 'ARM2', boss: 'GOLIATH'
 };
 
 export function wreckFireState(d) {
@@ -849,6 +854,11 @@ export class Renderer {
     const preview = p.basicRockets > 0 || p.rockets <= 0 ? null : selectRocketTarget(g.enemies, g.touch ? p : g.pointer);
     const active = new Set(targets);
     if (preview) targets.add(preview);
+    if (!preview && !g.touch) {
+      const hovered = selectRocketTarget(g.enemies.filter(e => Math.hypot(e.x - g.pointer.x, e.y - g.pointer.y) <=
+        (e.movingVehicle?.jet ? Math.max(e.radius, 58 * e.movingVehicle.scale) : e.radius)), g.pointer);
+      if (hovered) targets.add(hovered);
+    }
     for (const target of targets) {
       const locked = active.has(target), color = locked ? '#dbea9b' : '#ffc17a';
       const x = (target.x - camera.x) * camera.zoom, y = (target.y - camera.y) * camera.zoom;
@@ -863,7 +873,7 @@ export class Renderer {
         c.save(); c.translate(lx, my);
         c.rotate(Math.atan2(target.y - p.y, target.x - p.x));
         path(c, [[11, 0], [-8, -8], [-3, 0], [-8, 8]], null, color); c.restore();
-        ly = my + 22;
+        ly = my + 34;
       } else {
         if (!locked) c.setLineDash([4, 3]);
         const corner = Math.min(12, radius * .4);
@@ -875,8 +885,13 @@ export class Renderer {
         }
         c.stroke(); c.setLineDash([]);
       }
-      const label = t(locked ? 'missile.locked' : 'missile.target'), padding = Math.min(c.measureText(label).width / 2 + 8, viewport.width / 2);
-      c.fillText(label, clamp(lx, padding, viewport.width - padding), clamp(ly, 110, viewport.height - 60), viewport.width - 16);
+      const label = t(locked ? 'missile.locked' : 'missile.target');
+      const name = target.specialBoss ? 'GOLIATH COMMANDER'
+        : (TARGET_VEHICLE_NAMES[target.type] ?? JETS[target.type]?.name ?? target.type ?? '').toUpperCase();
+      const padding = Math.min(Math.max(c.measureText(label).width, c.measureText(name).width) / 2 + 8, viewport.width / 2);
+      const labelX = clamp(lx, padding, viewport.width - padding), nameY = clamp(ly, 122, viewport.height - 60);
+      c.fillText(label, labelX, nameY - 12, viewport.width - 16);
+      if (name) c.fillText(name, labelX, nameY, viewport.width - 16);
       c.restore();
     }
   }
@@ -1286,22 +1301,12 @@ export class Renderer {
       c.restore();
     }
     if (p.basicRockets > 0) {
-      const rack = POWERUPS.basicRockets, perSide = rack.ammo / 2;
+      const rack = POWERUPS.basicRockets;
       c.save(); c.rotate(p.cannonAngle ?? p.angle);
       if (ghost) c.globalAlpha *= .3;
       for (const side of [-1, 1]) {
         const remaining = Math.floor(p.basicRockets / 2) + (p.basicRockets % 2 && side === p.basicRocketSide ? 1 : 0);
-        c.fillStyle = this.vehicleColor('dark', '#475b48'); c.fillRect(-14, side * rack.offset - 10, 36, 20);
-        c.strokeStyle = '#f39e7999'; c.lineWidth = 1; c.strokeRect(-14, side * rack.offset - 10, 36, 20);
-        c.fillStyle = this.vehicleColor('armor', '#788a67'); c.fillRect(-8, side < 0 ? -rack.offset : 16, 8, rack.offset - 16);
-        for (let tube = 0; tube < perSide; tube++) {
-          const y = side * (rack.offset + (tube - (perSide - 1) / 2) * rack.tubeSpacing);
-          c.fillStyle = '#17251c'; c.fillRect(-10, y - 1, 34, 2);
-          if (tube >= perSide - remaining) {
-            c.fillStyle = '#d7cba0'; c.fillRect(-7, y - 1, 27, 2);
-            path(c, [[20, y - 1.4], [rack.forward, y], [20, y + 1.4]], rack.color);
-          }
-        }
+        this.basicRocketPod(c, side, rack.offset, remaining);
       }
       c.restore();
     }
@@ -1650,6 +1655,30 @@ export class Renderer {
     if (life && !reduced) this.muzzleEffect(c, life, 32, flashSize, .075);
     c.restore();
     ellipse(c, -1, -1, 5, 5, this.vehicleColor('dark', '#5b674a', char)); ellipse(c, -1, -1, 3, 3, this.vehicleColor('armor', char ? '#383e32' : '#87926b', char)); c.fillStyle = '#dc9a6c'; c.fillRect(-4, -2, 6, 2); c.restore();
+  }
+  basicRocketPod(c, side, offset, remaining, char = false) {
+    const rack = POWERUPS.basicRockets, perSide = rack.ammo / 2, y0 = side * offset;
+    c.fillStyle = this.vehicleColor('dark', char ? '#252e27' : '#475b48', char); c.fillRect(-14, y0 - 10, 36, 20);
+    c.strokeStyle = char ? '#596250' : '#f39e7999'; c.lineWidth = 1; c.strokeRect(-14, y0 - 10, 36, 20);
+    if (offset > 16) {
+      c.fillStyle = this.vehicleColor('armor', '#788a67', char); c.fillRect(-8, side < 0 ? -offset : 16, 8, offset - 16);
+    }
+    for (let tube = 0; tube < perSide; tube++) {
+      const y = basicRocketTubeOffset(side, tube, offset);
+      c.fillStyle = '#17251c'; c.fillRect(-10, y - 1, 34, 2);
+      if (tube >= perSide - remaining) {
+        c.fillStyle = '#d7cba0'; c.fillRect(-7, y - 1, 27, 2);
+        path(c, [[20, y - 1.4], [rack.forward, y], [20, y + 1.4]], rack.color);
+      }
+    }
+  }
+  rocketPodCover(c, y, closed) {
+    const width = 10 * closed;
+    for (const side of [-1, 1]) {
+      const edge = y + side * 10, top = side < 0 ? edge : edge - width;
+      c.fillStyle = this.vehicleColor('armor', '#788a67'); c.fillRect(-14, top, 39, width);
+      c.strokeStyle = '#202b20'; c.lineWidth = .8; c.strokeRect(-14, top, 39, width);
+    }
   }
   aaHull(c, char) {
     const armor = this.vehicleColor('armor', char ? '#354036' : '#64765d', char), dark = this.vehicleColor('dark', char ? '#252e27' : '#3c5141', char), light = this.vehicleColor('light', char ? '#596250' : '#a5b18b', char);

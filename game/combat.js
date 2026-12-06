@@ -3,7 +3,7 @@ import { TAU, clamp, distance, turn, predictIntercept, segmentHitsCircle, segmen
 import { FLARE_RANGE, FLARE_COOLDOWN, FLARE_DEFLECTION_CHANCE, MISSILE_ALARM_INTERVAL, PLAYER_ACCELERATION, PLAYER_BANK_RESPONSE, PLAYER_DECELERATION, PLAYER_TOUCH_TURN_RATE, PLAYER_TURN_RATE, PLAYER_CANNON_TURN_RATE, ROCKET_RAIL_FORWARD, ROCKET_RAIL_OFFSET, ROCKET_NOZZLE_OFFSET, ROCKET_TRAIL_SPACING, ROCKET_TRAIL_LOW_SPACING, ROCKET_TRAIL_STEP_LIMIT, WRECK_SMOKE_TIME, WRECK_FIRE_TIME, WRECK_STOP_SPEED } from './constants.js';
 import { MUZZLE_FUME_OFFSET, HELICOPTER_FUME_INTERVAL, HELICOPTER_FUME_OFFSET, WEAPON_MUZZLE_TIME } from './constants.js';
 import { ENEMY_FIRE_MARGIN, ENEMY_ROCKET_FIRE_MARGIN, MAX_ENEMY_SHOOTERS, MISSILE_INTERCEPT_RADIUS, JET_FLARES, JET_ATTACK_REST } from './constants.js';
-import { POWERUPS, POWERUP_DROPS } from './powerups.js';
+import { POWERUPS, POWERUP_DROPS, basicRocketTubeOffset } from './powerups.js';
 import { updateAirWingmen } from './vehicles.js';
 export { updateDroneVisual } from './vehicles.js';
 export function createCombat(runtime) {
@@ -47,7 +47,7 @@ export function createCombat(runtime) {
     if (basic) {
       const definition = POWERUPS.basicRockets, a = p.cannonAngle, side = p.basicRocketSide;
       const tube = Math.floor((definition.ammo - p.basicRockets) / 2);
-      const offset = side * (definition.offset + (tube - (definition.ammo / 2 - 1) / 2) * definition.tubeSpacing);
+      const offset = basicRocketTubeOffset(side, tube);
       g.bullets.push({
         x: p.x + Math.cos(a) * definition.forward - Math.sin(a) * offset,
         y: p.y + Math.sin(a) * definition.forward + Math.cos(a) * offset,
@@ -119,9 +119,12 @@ export function createCombat(runtime) {
       const multiplier = Math.min(5, 1 + Math.floor(g.combo / 3)), points = awardScore(e.points * multiplier);
       float(`+${points}${multiplier > 1 ? ' ×' + multiplier : ''}`, e.x, e.y - 35, '#e0efa6', multiplier > 1);
       const stats = ENEMIES[e.type];
+      const carrier = e.type === 'rocketCarrier' || e.type === 'rocketCarrierHeavy';
       if (e.movingVehicle.jet) runtime.startJetCrash(e);
-      else if (cannonWreck && !e.specialBoss) runtime.destructionSound(e.x, e.y);
-      else explosion(e.x, e.y, stats.deathExplosion, e.specialBoss ? BOSS_EXPLOSION_LIFE * 2 : e.type === 'boss' ? BOSS_EXPLOSION_LIFE : undefined);
+      else if (!carrier) {
+        if (cannonWreck && !e.specialBoss) runtime.destructionSound(e.x, e.y);
+        else explosion(e.x, e.y, stats.deathExplosion, e.specialBoss ? BOSS_EXPLOSION_LIFE * 2 : e.type === 'boss' ? BOSS_EXPLOSION_LIFE : undefined);
+      }
       if (e.specialBoss) {
         const largeBursts = new Set([2 + Math.floor(Math.random() * 3), 7 + Math.floor(Math.random() * 3), 12 + Math.floor(Math.random() * 3)]);
         for (let i = 0; i < 15; i++) {
@@ -141,6 +144,10 @@ export function createCombat(runtime) {
         const stopped = Math.hypot(vx, vy) <= WRECK_STOP_SPEED;
         if (stopped) vx = vy = 0;
         const wreck = { ...e, wreck: true, age: 0, burnTime: WRECK_FIRE_TIME, transition: cannonWreck, stopped, transitionAge: 0, vx, vy, initialVx: vx, initialVy: vy };
+        if (carrier) {
+          wreck.rackBlasts = 1 + Math.floor(Math.random() * 3);
+          wreck.ammoExplosionTimer = .05;
+        }
         g.decals.push(wreck); if (g.decals.length > 55) { const removed = g.decals.shift(); g.wreckSmoke = g.wreckSmoke.filter(source => source.wreck !== removed); }
         const smoke = { x: e.x, y: e.y, life: WRECK_SMOKE_TIME, timer: 0, wreck };
         g.wreckSmoke.push(smoke); runtime.emitWreckSmoke(smoke);
@@ -490,7 +497,10 @@ export function createCombat(runtime) {
         e.cooldown -= dt; e.charge = clamp(1 - e.cooldown / .7, 0, 1);
       }
       const weaponField = e.movingVehicle.jet ? jetFiringField : e.type === 'rocketSemi' ? rocketFiringField : firingField;
-      if (e.gun && e.movingVehicle.canFire(e) && e.x > weaponField.left && e.x < weaponField.right && e.y > weaponField.top && e.y < weaponField.bottom) shooters.push(e);
+      const inFiringRange = e.gun?.firingRange
+        ? distance(e, p) <= e.gun.firingRange
+        : e.x > weaponField.left && e.x < weaponField.right && e.y > weaponField.top && e.y < weaponField.bottom;
+      if (e.gun && e.movingVehicle.canFire(e) && inFiringRange) shooters.push(e);
       if (!e.jetScout && distance(e, p) < e.radius + 22) { if (e.movingVehicle.contactDetonation) hitEnemy(e, e.health); else damagePlayer(stats.contactDamage); }
       if (g.state !== 'playing') return;
     }

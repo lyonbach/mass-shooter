@@ -15,6 +15,11 @@ export const POWERUP_REPAIR_BIAS = { healthThreshold: .5, criticalHealth: .25, m
 export const PICKUP_HOOK_RANGE = 120, PICKUP_HOOK_TIME = .18, PICKUP_RETRIEVAL_TIME = 1;
 export const PICKUP_HOOK_CAPACITY = 3;
 
+export function basicRocketTubeOffset(side, tube, offset = POWERUPS.basicRockets.offset) {
+  const rack = POWERUPS.basicRockets;
+  return side * (offset + (tube - (rack.ammo / 2 - 1) / 2) * rack.tubeSpacing);
+}
+
 export function canUsePowerup(item, player) {
   if (!Object.hasOwn(POWERUPS, item.type)) throw new Error(`Unknown power-up type: ${item.type}`);
   return (item.type !== 'repair' || player.health < player.maxHealth) && (item.type !== 'rockets' || player.rockets < player.maxRockets)

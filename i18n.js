@@ -329,7 +329,7 @@ export const translations = {
     'hud.flare': 'TÄUSCHKÖRPER',
     'heat.warning': 'KANONE ÜBERHITZT',
     'missile.warning': 'RAKETE IM ANFLUG',
-    'missile.target': 'ZIEL', 'missile.locked': 'ERFASST',
+    'missile.target': 'ZIEL', 'missile.locked': 'AUFGESCHALTET',
     'settings.music': 'Taktische Musik', 'settings.shake': 'Bildschirmwackeln', 'settings.effects': 'Visuelle Effekte',
     'settings.note': 'Einstellungen und Bestwert werden in diesem Browser gespeichert.<br>Audio startet nach der ersten Interaktion.',
     'settings.done': 'FERTIG <span>✓</span>', 'settings.close': 'Einstellungen schließen', 'settings.label': 'Einstellungen', 'settings.fullscreen': 'Vollbild',

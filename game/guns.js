@@ -1,5 +1,6 @@
 import { TAU, clamp, turn, ENEMIES, WEAPONS, ARTILLERY, COMMANDER, JETS, distance, jetPassStage } from '../core.js';
 import { AA_MUZZLE_TIME, WEAPON_MUZZLE_TIME, LAUNCHER_IGNITION_TIME, PLAYER_CANNON_TURN_RATE } from './constants.js';
+import { POWERUPS, basicRocketTubeOffset } from './powerups.js';
 
 export class Gun {
   constructor(stats,{forward=0,side=0,tip=30,muzzleTip=33,recoil=2.5,flashSize=10}={}){
@@ -99,6 +100,52 @@ export class RocketGun extends Gun {
   startMuzzle(e){e.launchIgnition=LAUNCHER_IGNITION_TIME;}
   interval(e,runtime){return super.interval(e,runtime)*this.stats[`${runtime.settings.difficulty}Interval`];}
   drawWeapon(renderer,c,e,char,{reduced}){renderer.rocketGun(c,e,char,reduced);}
+}
+
+export class RocketCarrierGun extends Gun {
+  constructor(stats,twin=false){
+    super(stats);this.rackSides=twin?[-1,1]:[1];this.rackOffset=twin?15:0;
+    this.firingRange=stats.projectileSpeed*stats.projectileLife;
+  }
+
+  initialize(e){e.burstRemaining=0;}
+
+  fire(e,runtime,audio){
+    if(e.health<=0||!e.movingVehicle.canFire(e))return;
+    const {g,sound}=runtime,stats=this.stats,aim=Math.atan2(g.player.y-e.y,g.player.x-e.x);
+    if(Math.abs(Math.atan2(Math.sin(aim-e.turret),Math.cos(aim-e.turret)))>.15)return;
+    if(!e.burstRemaining)e.burstRemaining=stats.shotCount;
+    const rack=POWERUPS.basicRockets,shot=stats.shotCount-e.burstRemaining;
+    const rackCount=this.rackSides.length,rackSide=this.rackSides[shot%rackCount];
+    const offset=basicRocketTubeOffset(rackSide,Math.floor(shot/rackCount),this.rackOffset);
+    const angle=e.turret+(shot-(stats.shotCount-1)/2)*stats.spread;
+    const point=this.position(e,rack.forward*e.movingVehicle.scale,e.turret,offset*e.movingVehicle.scale);
+    g.bullets.push({...point,vx:Math.cos(angle)*stats.projectileSpeed,vy:Math.sin(angle)*stats.projectileSpeed,
+      friendly:false,kind:'enemyUnguidedRocket',life:stats.projectileLife,damage:stats.projectileDamage,trail:0});
+    e.launchIgnition=LAUNCHER_IGNITION_TIME;e.rocketTubeOffset=offset;e.rocketTubesFired=shot+1;
+    e.burstRemaining--;e.cooldown=e.burstRemaining?stats.burstInterval:this.interval(e,runtime);
+    if(!e.burstRemaining)e.rocketReloadDuration=e.cooldown;
+    sound.play('rocket',audio.pan,audio.gain);
+  }
+
+  drawWeapon(renderer,c,e,char,{reduced}){
+    c.save();c.rotate((e.turret??e.angle)-e.angle);
+    const openingTime=.45, reloading=!e.burstRemaining&&e.rocketReloadDuration>0&&e.cooldown>0;
+    const closing=reloading?clamp((e.rocketReloadDuration-e.cooldown-.12)/.35,0,1):0;
+    const cover=reloading?Math.min(closing,e.cooldown/openingTime):0;
+    const fired=e.burstRemaining||(reloading&&e.cooldown>openingTime)?e.rocketTubesFired??0:0;
+    for(let i=0;i<this.rackSides.length;i++){
+      const spent=Math.ceil((fired-i)/this.rackSides.length);
+      const loaded=char||e.wreck?0:POWERUPS.basicRockets.ammo/2-spent;
+      renderer.basicRocketPod(c,this.rackSides[i],this.rackOffset,loaded,char);
+      if(!char&&!e.wreck&&cover>0)renderer.rocketPodCover(c,this.rackSides[i]*this.rackOffset,cover);
+    }
+    if(!char&&!e.wreck&&e.health>0&&e.launchIgnition>0){
+      c.translate(POWERUPS.basicRockets.forward-30,e.rocketTubeOffset);
+      renderer.launcherIgnition(c,e.launchIgnition,reduced);
+    }
+    c.restore();
+  }
 }
 
 export class DroneGun extends Gun {
@@ -238,6 +285,8 @@ export function createGun(type,specialBoss=false){
     case 'artillery':return new ArtilleryGun(stats);
     case 'boss':return new Gun(stats,{recoil:4,flashSize:17});
     case 'rocketSemi':return new RocketGun(stats);
+    case 'rocketCarrier':return new RocketCarrierGun(stats);
+    case 'rocketCarrierHeavy':return new RocketCarrierGun(stats,true);
     case 'drone':return new DroneGun(stats);
     case 'kamikaze':return null;
     case 'warpig':case 'frmFighter':return new JetGun(stats);

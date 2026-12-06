@@ -145,24 +145,28 @@ export function createEntities(runtime) {
     burst(tank.x + x * Math.cos(tank.angle) - y * Math.sin(tank.angle), tank.y + x * Math.sin(tank.angle) + y * Math.cos(tank.angle), '#ffc66d', 5, .35);
   }
   function updateAmmoCookoff(e, dt, scale = 1) {
-    const falling = Boolean(e.jetCrash), jet = falling || e.jetWreck;
+    const falling = Boolean(e.jetCrash), jet = falling || e.jetWreck, rack = e.rackBlasts !== undefined;
     e.ammoSparkTimer = (e.ammoSparkTimer ?? (falling ? .15 : .5)) - dt;
-    e.ammoExplosionTimer = (e.ammoExplosionTimer ?? (falling ? .3 + Math.random() * .25 : 1.5 + Math.random())) - dt;
-    if (e.ammoSparkTimer > 0 && e.ammoExplosionTimer > 0) return;
-    const forward = (jet ? -36 + Math.random() * 20 : -26 + Math.random() * 12) * scale;
-    const side = (Math.random() < .5 ? -1 : 1) * (jet ? e.type === 'warpig' ? 13 : 3 : 9 + Math.random() * 5) * scale;
-    const x = e.x + Math.cos(e.angle) * forward - Math.sin(e.angle) * side;
-    const y = e.y + Math.sin(e.angle) * forward + Math.cos(e.angle) * side;
+    const canExplode = !rack || e.rackBlasts > 0;
+    if (canExplode) e.ammoExplosionTimer = (e.ammoExplosionTimer ?? (falling ? .3 + Math.random() * .25 : 1.5 + Math.random())) - dt;
+    const explode = canExplode && e.ammoExplosionTimer <= 0;
+    if (e.ammoSparkTimer > 0 && !explode) return;
+    const forward = (rack ? -8 + Math.random() * 22 : jet ? -36 + Math.random() * 20 : -26 + Math.random() * 12) * scale;
+    const side = (Math.random() < .5 ? -1 : 1) * (rack ? (e.gun?.rackOffset ?? 0) + 3 : jet ? e.type === 'warpig' ? 13 : 3 : 9 + Math.random() * 5) * scale;
+    const angle = rack ? e.turret ?? e.angle : e.angle;
+    const x = e.x + Math.cos(angle) * forward - Math.sin(angle) * side;
+    const y = e.y + Math.sin(angle) * forward + Math.cos(angle) * side;
     const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
     const underCanopy = e.jetWreck && (g.geometry?.crownsNear(e.x, e.y).length || g.geometry?.crownsNear(x, y).length);
     if (e.ammoSparkTimer <= 0) {
       if (settings.effects && !reduced && !underCanopy) burst(x, y, '#ffc66d', 7, .55 * scale);
       e.ammoSparkTimer = falling ? .2 + Math.random() * .35 : .6 + Math.random() * 1.1;
     }
-    if (e.ammoExplosionTimer <= 0) {
+    if (explode) {
       if (!underCanopy && (!falling || settings.effects && !reduced))
-        explosion(x, y, (16 + Math.random() * 12) * scale, .35, falling ? .3 : .5);
-      e.ammoExplosionTimer = falling ? .45 + Math.random() * .5 : 1.8 + Math.random() * 2.2;
+        explosion(x, y, ((rack ? 38 : 16) + Math.random() * 12) * scale, rack ? .5 : .35, falling ? .3 : .5);
+      if (rack) e.rackBlasts--;
+      e.ammoExplosionTimer = rack ? .25 + Math.random() * .2 : falling ? .45 + Math.random() * .5 : 1.8 + Math.random() * 2.2;
     }
   }
   function emitJetSmoke(e, dt, ox = e.previousX ?? e.x, oy = e.previousY ?? e.y) {
@@ -280,7 +284,8 @@ export function createEntities(runtime) {
         decal.transitionAge += dt;
       }
       decal.age = newAge; decal.burnTime = Math.max(0, WRECK_FIRE_TIME - newAge);
-      if ((decal.type === 'artillery' || decal.jetWreck) && decal.burnTime > 0) updateAmmoCookoff(decal, dt, decal.wreckScale ?? 1);
+      if ((decal.type === 'artillery' || decal.jetWreck || decal.rackBlasts !== undefined) && decal.burnTime > 0)
+        updateAmmoCookoff(decal, dt, decal.wreckScale ?? (decal.rackBlasts !== undefined ? decal.movingVehicle?.scale ?? 1 : 1));
     }
     for (const enemy of g.enemies) {
       if (enemy.jetCrash) { updateJetCrash(enemy, dt); continue; }
@@ -306,7 +311,7 @@ export function createEntities(runtime) {
       if (remains) { source.x = remains.x; source.y = remains.y; }
       source.life -= dt; source.timer -= dt;
       if (source.life > 0 && source.timer <= 0) { emitWreckSmoke(source); source.timer *= 1 + (1 - source.life / WRECK_SMOKE_TIME) * 2; }
-      if (remains && remains.type !== 'artillery' && !remains.jetWreck && remains.burnTime > 0 && settings.effects && !(typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+      if (remains && remains.type !== 'artillery' && !remains.jetWreck && remains.rackBlasts === undefined && remains.burnTime > 0 && settings.effects && !(typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches)) {
         remains.sparkTimer = (remains.sparkTimer ?? (1 + (remains.seed || 0) * .3)) - dt;
         if (remains.sparkTimer <= 0) { burst(remains.x, remains.y, '#ffb65f', 3, .35); remains.sparkTimer = 1.5 + (remains.seed || 0) * .25; }
       }

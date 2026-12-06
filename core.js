@@ -92,7 +92,7 @@ export function wavePlan(wave, difficulty = 'normal', reinforcements = null) {
 }
 export function enemyType(wave, index, biome) {
   if (biome === 'valley') {
-    const types = ['drone','kamikaze','warpig','aa','drone','frmFighter','drone','warpig','artillery','drone','warpig','kamikaze','frmFighter','rocketSemi'];
+    const types = ['drone','kamikaze','warpig','aa','drone','frmFighter','rocketCarrier','warpig','artillery','rocketCarrierHeavy','warpig','kamikaze','frmFighter','rocketSemi'];
     const type = types[index % types.length];
     if (JETS[type] && wave < 22) return 'drone';
     return wave >= ENEMIES[type].spawnWave ? type : 'drone';
