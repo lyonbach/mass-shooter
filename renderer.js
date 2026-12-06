@@ -47,6 +47,8 @@ const SMOKE_STOPS = {
   wreck: [[0, '#202820cc'], [.45, '#171e18aa'], [1, '#11181200']],
   explosion: [[0, '#606858cc'], [.45, '#394539aa'], [1, '#28342a00']],
   crateDust: [[0, '#ccb17eaa'], [.45, '#b6986c66'], [1, '#9d825700']],
+  sandDust: [[0, '#e1cda0bb'], [.45, '#c6b18477'], [1, '#aa966b00']],
+  concreteDust: [[0, '#c8bfb0bb'], [.45, '#ad9f8c77'], [1, '#8e827200']],
   flak: [[0, '#30342fd9'], [.45, '#42463eb0'], [1, '#30383000']],
   exhaust: [[0, '#e4d9bccc'], [.45, '#b5aa91aa'], [1, '#938c7900']],
   enemyExhaust: [[0, '#fff0d9e0'], [.45, '#d3b498b8'], [1, '#a9958500']],
@@ -169,7 +171,7 @@ export class Renderer {
   smoke(c, p, alpha = 1) {
     const progress = clamp(1 - p.life / p.maxLife, 0, 1), radius = p.size * (.8 + progress * 1.5) * (p.screenSmoke ? SCREEN_SMOKE_RENDER.radius : 1);
     if (!(radius > 0)) return;
-    const kind = p.jetSmoke || (p.crateDust ? 'crateDust' : p.screenSmoke ? 'screen' : p.tankFume ? 'tankFume' : p.fume ? 'fume' : p.gunFume ? 'gunFume' : p.enemyExhaust ? 'enemyExhaust' : p.exhaust ? 'exhaust' : p.persistent ? 'wreck' : p.flakSmoke ? 'flak' : 'explosion');
+    const kind = p.jetSmoke || p.propDust || (p.screenSmoke ? 'screen' : p.tankFume ? 'tankFume' : p.fume ? 'fume' : p.gunFume ? 'gunFume' : p.enemyExhaust ? 'enemyExhaust' : p.exhaust ? 'exhaust' : p.persistent ? 'wreck' : p.flakSmoke ? 'flak' : 'explosion');
     if (p.smokeVariant === undefined) p.smokeVariant = Math.abs(Math.floor(p.x * 13 + p.y * 7)) % SMOKE_SHAPES.length;
     const variant = ((p.smokeVariant % SMOKE_SHAPES.length) + SMOKE_SHAPES.length) % SMOKE_SHAPES.length, key = `${kind}:${variant}`;
     let puff = this.smokePuffs.get(key);

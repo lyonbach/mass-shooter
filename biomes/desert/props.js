@@ -277,7 +277,7 @@ export const DESERT_PROPS = {
     },
     desertRuinedWall: {
       health: 5, radius: 31, points: 15, customShadow: true,
-      debrisColor: '#857452', hitColor: '#c4ae7f',
+      debrisColor: '#857452', hitColor: '#c4ae7f', destructionEffect: 'concrete', cover: true,
       draw(c, p, { flash, damaged, ellipse, path, shadow }) {
         ellipse(c, 0, 3, 35, 15, '#75604424');
         c.fillStyle = '#17201635'; c.fillRect(-28 + shadow[0] * .8, -8 + shadow[1] * .8, 56, 19);

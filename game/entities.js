@@ -8,12 +8,17 @@ const AIRCRAFT_SMOKE_OUTLETS = {
   warpig: [[-44, -13], [-44, 13]],
   frmFighter: [[-43, 0]]
 };
+const PROP_DEBRIS = {
+  wood: { dust: 'crateDust', colors: ['#ba915b', '#725235'], force: .46, size: 1 },
+  sand: { dust: 'sandDust', colors: ['#c7b689', '#8e805e'], force: .34, size: 1.2 },
+  concrete: { dust: 'concreteDust', colors: ['#b2a591', '#827664'], force: .52, size: 1.45 }
+};
 export function createEntities(runtime) {
   const { g, settings, sound } = runtime;
-  function burst(x, y, color, count = 10, force = 1, smoke = false) {
+  function burst(x, y, color, count = 10, force = 1, smoke = false, rate = 1) {
     const limit = settings.effects ? 650 : 180, amount = settings.effects ? count : Math.ceil(count * .45);
     for (let i = 0; i < amount && g.particles.length < limit; i++) {
-      const a = Math.random() * TAU, speed = (30 + Math.random() * 170) * force, life = smoke ? 1.1 + Math.random() : .15 + Math.random() * .5;
+      const a = Math.random() * TAU, speed = (30 + Math.random() * 170) * force * rate, life = (smoke ? 1.1 + Math.random() : .15 + Math.random() * .5) / rate;
       g.particles.push({ x, y, vx: Math.cos(a) * speed, vy: Math.sin(a) * speed, life, maxLife: life, color, size: smoke ? 6 + Math.random() * 12 : 1 + Math.random() * 2.5, smoke });
     }
   }
@@ -24,16 +29,19 @@ export function createEntities(runtime) {
       g.particles.push({ x, y, vx: Math.cos(a) * speed, vy: Math.sin(a) * speed, life, maxLife: life, color: Math.random() < .45 ? '#fff0ad' : '#ff9b59', size: .8 + Math.random() * 1.7, fireSplinter: true });
     }
   }
-  function woodBurst({ x, y, radius }) {
+  function propDebrisBurst({ x, y, radius }, material) {
+    const { dust, colors, force, size } = PROP_DEBRIS[material];
+    const rate = material === 'wood' ? 1 : 1.2;
     const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
     const full = settings.effects && !reduced, limit = settings.effects ? 650 : 180;
     for (let i = 0; i < (full ? 6 : 2) && g.particles.length < limit; i++) {
-      const a = i * 2.4, speed = 13 + Math.random() * 18, life = .3 + Math.random() * .24;
+      const a = i * 2.4, speed = (13 + Math.random() * 18) * rate, life = (.3 + Math.random() * .24) / rate;
       g.particles.push({ x: x + Math.cos(a) * radius * .5, y: y + Math.sin(a) * radius * .5,
         vx: Math.cos(a) * speed, vy: Math.sin(a) * speed, life, maxLife: life,
-        smoke: true, crateDust: true, size: 3 + Math.random() * 4 });
+        smoke: true, propDust: dust, size: (3 + Math.random() * 4) * size });
     }
-    for (const [color, count] of [['#ba915b', 8], ['#725235', 6]]) burst(x, y, color, full ? count : 3, .46);
+    burst(x, y, colors[0], full ? 8 : 3, force, false, rate);
+    burst(x, y, colors[1], full ? 6 : 3, force, false, rate);
   }
   function destructionSound(x, y, gain = 1) { sound.play('explode', { position: { x, y }, gain }); }
   function explosion(x, y, size = 75, life = .65, gain = 1, style) {
@@ -358,5 +366,5 @@ export function createEntities(runtime) {
     for (const e of g.explosions) e.life -= dt; g.explosions = g.explosions.filter(e => e.life > 0);
     for (const f of g.floaters) { f.y -= dt * 30; f.life -= dt; } g.floaters = g.floaters.filter(f => f.life > 0);
   }
-  return { burst, woodBurst, fireSplinters, destructionSound, explosion, fuelExplosion, flakBurst, missileContact, float, emitWreckSmoke, emitScreenSmoke, startJetCrash, updateEffects };
+  return { burst, propDebrisBurst, fireSplinters, destructionSound, explosion, fuelExplosion, flakBurst, missileContact, float, emitWreckSmoke, emitScreenSmoke, startJetCrash, updateEffects };
 }

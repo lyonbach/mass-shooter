@@ -21,7 +21,7 @@ export const SHARED_PROP_TYPES = {
     }
   },
   sandbags: {
-    health: 4, radius: 14, points: 15, debrisColor: '#6e654a', hitColor: '#b9a779',
+    health: 4, radius: 14, points: 15, debrisColor: '#6e654a', hitColor: '#b9a779', destructionEffect: 'sand', cover: true,
     draw(c, p, { flash, ellipse }) {
       const r = p.radius;
       for (let i = 0; i < 3; i++) { const x = -r + i * r * .67; ellipse(c, x + r * .34, -2, r * .42, r * .34, flash ? '#e8dcb4' : '#a89868'); ellipse(c, x + r * .34, 3, r * .42, r * .3, flash ? '#f4ecc8' : '#b8a878'); }

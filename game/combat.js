@@ -59,7 +59,7 @@ export function createCombat(runtime) {
       sound.play('rocket'); runtime.updateHud(); return;
     }
     const target = selectRocketTarget(g.enemies, g.touch ? p : pointer);
-    const a = target ? Math.atan2(target.y - p.y, target.x - p.x) : p.cannonAngle;
+    const a = p.angle;
     const railAngle = a + Math.PI / 2, side = p.rocketSide;
     p.rocketSide *= -1;
     g.bullets.push({ x: p.x + Math.cos(a) * ROCKET_RAIL_FORWARD + Math.cos(railAngle) * ROCKET_RAIL_OFFSET * side, y: p.y + Math.sin(a) * ROCKET_RAIL_FORWARD + Math.sin(railAngle) * ROCKET_RAIL_OFFSET * side, vx: Math.cos(a) * w.launchSpeed, vy: Math.sin(a) * w.launchSpeed, life: w.life, friendly: true, damage: w.damage + (runtime.upgrades.damage || 0) * w.damagePerUpgrade, kind: 'rocket', shot: { kills: 0 }, target, trail: 0, launchAngle: a, launchDelay: ROCKET_IGNITION_DELAY });
@@ -193,7 +193,7 @@ export function createCombat(runtime) {
     if (prop.hostile) { const points = awardScore(prop.points); float(`+${points}`, prop.x, prop.y - 20, '#e0efa6'); }
     const fuel = definition.destructionEffect === 'fuel';
     if (fuel) runtime.fuelExplosion(prop, definition.explosionRadius ?? prop.radius * 2);
-    if (definition.destructionEffect === 'wood') runtime.woodBurst(prop);
+    else if (definition.destructionEffect) runtime.propDebrisBurst(prop, definition.destructionEffect);
     if (!definition.explosive) return;
     if (!fuel) explosion(prop.x, prop.y, definition.explosionRadius);
     if (distance(g.player, prop) < definition.explosionRadius + 17) damagePlayer(definition.explosionDamage);
@@ -225,7 +225,7 @@ export function createCombat(runtime) {
     return w.onBridge(e.x, e.y) || distance(e, near) < 18 ? far : near;
   }
   // Water, trees and buildings are solid for ground units; a unit already inside one may still walk out of it.
-  function groundMove(e, vx, vy, dt) {
+  function groundMove(e, vx, vy, dt, coverProps) {
     const w = g.geometry, r = e.radius * .5, bm = e.radius + 22, { width: W, height: H } = g.world;
     if (!w || flying(e)) return [vx, vy];
     const treeAt = (x, y) => w.treeAt(x, y, r);
@@ -236,14 +236,19 @@ export function createCombat(runtime) {
     // Distance outside the nearest building footprint; used so a unit pressed into a wall may only back away or slide.
     const gap = (x, y) => w.buildings.reduce((best, b) => { const cos = Math.cos(-b.angle), sin = Math.sin(-b.angle), dx = x - b.x, dy = y - b.y; return Math.min(best, Math.max(Math.abs(dx * cos - dy * sin) - b.hw, Math.abs(dx * sin + dy * cos) - b.hh)); }, Infinity);
     const wallOnly = zone === 2 && !w.inWater(e.x, e.y, r * .6) && !w.treeAt(e.x, e.y, r * .6), here = wallOnly ? gap(e.x, e.y) : 0;
-    const solid = (x, y) => x > 0 && x < W && y > 0 && y < H && (zone === 3 ? false : wallOnly ? at(x, y, 0) || (at(x, y, .6) && gap(x, y) < here - .01) : at(x, y, [1, .6, 0][zone]));
+    const coverAt = (x, y) => coverProps.find(prop => {
+      const radius = prop.radius + r, dx = e.x - prop.x, dy = e.y - prop.y;
+      if (dx * dx + dy * dy <= radius * radius) return dx * (x - e.x) + dy * (y - e.y) < 0;
+      return segmentCircleHitTime(e.x, e.y, x, y, prop.x, prop.y, radius) !== null;
+    });
+    const solid = (x, y) => coverAt(x, y) || (x > 0 && x < W && y > 0 && y < H && (zone === 3 ? false : wallOnly ? at(x, y, 0) || (at(x, y, .6) && gap(x, y) < here - .01) : at(x, y, [1, .6, 0][zone])));
     if (!solid(e.x + vx * dt, e.y + vy * dt)) { e.detour = 0; return [vx, vy]; }
     if (Math.abs(vx) > .01 && !solid(e.x + vx * dt, e.y)) return [vx, 0];
     if (Math.abs(vy) > .01 && !solid(e.x, e.y + vy * dt)) return [0, vy];
     // Wedged against an obstacle: slide around a tree trunk, or along a wall in a remembered direction.
-    const tree = treeAt(e.x + vx * dt, e.y + vy * dt), speed = Math.hypot(vx, vy);
-    if (tree) {
-      const side = Math.sign((e.x - tree.x) * vy - (e.y - tree.y) * vx) || 1, nx = -(e.y - tree.y), ny = e.x - tree.x, len = Math.hypot(nx, ny) || 1;
+    const obstacle = treeAt(e.x + vx * dt, e.y + vy * dt) || coverAt(e.x + vx * dt, e.y + vy * dt), speed = Math.hypot(vx, vy);
+    if (obstacle) {
+      const side = Math.sign((e.x - obstacle.x) * vy - (e.y - obstacle.y) * vx) || 1, nx = -(e.y - obstacle.y), ny = e.x - obstacle.x, len = Math.hypot(nx, ny) || 1;
       const sx = nx / len * side * speed, sy = ny / len * side * speed;
       if (!solid(e.x + sx * dt, e.y + sy * dt)) return [sx, sy];
     }
@@ -342,11 +347,24 @@ export function createCombat(runtime) {
     }
     b.trailDistance = (previous + length) % spacing;
   }
-  function interceptEnemyMissiles(steps, dt) {
+  function enemyShotCover(ox, oy, b, coverProps) {
+    let prop = null, time = Infinity;
+    for (const candidate of coverProps) {
+      if (candidate.destroyed) continue;
+      const hit = segmentCircleHitTime(ox, oy, b.x, b.y, candidate.x, candidate.y, candidate.radius + 2);
+      if (hit !== null && hit < time) { prop = candidate; time = hit; }
+    }
+    return { prop, time };
+  }
+  function interceptEnemyMissiles(steps, dt, coverProps) {
     const events = [];
     const missiles = steps.filter(({ b }) => !b.friendly && (b.kind === 'enemyRocket' || b.kind === 'enemyUnguidedRocket'));
     if (!missiles.length) return;
-    for (const missile of missiles) missile.playerHit = segmentCircleHitTime(missile.ox, missile.oy, missile.b.x, missile.b.y, g.player.x, g.player.y, 17);
+    for (const missile of missiles) {
+      const { ox, oy, b } = missile;
+      missile.blockedAt = Math.min(segmentCircleHitTime(ox, oy, b.x, b.y, g.player.x, g.player.y, 17) ?? Infinity,
+        enemyShotCover(ox, oy, b, coverProps).time);
+    }
     for (const round of steps) {
       const { b, ox, oy, stepDt } = round;
       if (!b.friendly || b.kind !== 'gun') continue;
@@ -354,7 +372,7 @@ export function createCombat(runtime) {
       for (const missile of missiles) {
         const time = segmentCircleHitTime(ox - missile.ox, oy - missile.oy, b.x - missile.b.x, b.y - missile.b.y, 0, 0, MISSILE_INTERCEPT_RADIUS);
         if (time === null || time * stepDt > b.life || time * missile.stepDt > missile.b.life) continue;
-        if (missile.playerHit !== null && time >= missile.playerHit) continue;
+        if (time >= missile.blockedAt) continue;
         candidates.push({ round, missile, time });
       }
       if (!candidates.length) continue;
@@ -477,6 +495,8 @@ export function createCombat(runtime) {
       jetTraffic.attacker = null; jetTraffic.readyAt = g.time + JET_ATTACK_REST;
     }
     const shooters = [];
+    const coverProps = g.props.filter(prop => !prop.destroyed && PROP_TYPES[prop.type].cover);
+    const resolveMove = (e, vx, vy, dt) => groundMove(e, vx, vy, dt, coverProps);
     updateAirWingmen(g.enemies,p,g.time);
     for (const e of g.enemies) {
       if (e.health <= 0) continue; e.hit = Math.max(0, e.hit - dt);
@@ -504,7 +524,7 @@ export function createCombat(runtime) {
       const stats = ENEMIES[e.type], a = Math.atan2(p.y - e.y, p.x - e.x), goal = groundGoal(e, p);
       const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
       e.previousX = e.x; e.previousY = e.y;
-      e.movingVehicle.move(e, { target: p, goal, enemies: g.enemies, bullets: g.bullets, time: g.time, dt, resolveMove: groundMove, world: g.world, field, firingField, treadMarks: g.treadMarks, reduced, jetTraffic });
+      e.movingVehicle.move(e, { target: p, goal, enemies: g.enemies, bullets: g.bullets, time: g.time, dt, resolveMove, world: g.world, field, firingField, treadMarks: g.treadMarks, reduced, jetTraffic });
       if (e.escaped) continue;
       updateEnemyFlares(e, dt);
       if (e.gun) e.gun.update(e, a, dt);
@@ -570,10 +590,17 @@ export function createCombat(runtime) {
       b.x += b.vx * stepDt; b.y += b.vy * stepDt;
       projectileSteps.push({ b, ox, oy, stepDt, oldAngle, life: b.life - stepDt });
     }
-    interceptEnemyMissiles(projectileSteps, dt);
+    interceptEnemyMissiles(projectileSteps, dt, coverProps);
     for (const { b, ox, oy, stepDt, oldAngle, life } of projectileSteps) {
       if (b.life <= 0) continue;
       b.life = life;
+      const playerHit = b.friendly ? null : segmentCircleHitTime(ox, oy, b.x, b.y, p.x, p.y, 17);
+      const cover = b.friendly ? null : enemyShotCover(ox, oy, b, coverProps);
+      const blocked = cover?.prop && cover.time <= (playerHit ?? Infinity);
+      if (blocked) {
+        b.x = ox + (b.x - ox) * cover.time;
+        b.y = oy + (b.y - oy) * cover.time;
+      }
       if (b.kind === 'rocket' || b.kind === 'enemyRocket' || b.kind === 'enemyUnguidedRocket') rocketTrail(b, ox, oy, oldAngle);
       if (b.friendly) {
         let target = null, nearest = Infinity;
@@ -608,12 +635,15 @@ export function createCombat(runtime) {
           else detonate(b);
         }
         if (g.state !== 'playing') return;
-      } else if (segmentHitsCircle(ox, oy, b.x, b.y, p.x, p.y, 17)) {
+      } else if (blocked) {
+        const missile = b.kind === 'enemyRocket' || b.kind === 'enemyUnguidedRocket';
+        if (missile) runtime.missileContact(b.x, b.y);
+        else if (b.kind === 'heavyShell') explosion(b.x, b.y, 55, .45);
+        b.life = 0;
+        damageProp(cover.prop, missile || b.kind === 'heavyShell' ? 2 : 1);
+      } else if (playerHit !== null) {
         if (b.kind === 'enemyRocket' || b.kind === 'enemyUnguidedRocket' || b.kind === 'heavyShell') {
-          const dx = b.x - ox, dy = b.y - oy, fx = ox - p.x, fy = oy - p.y, a = dx * dx + dy * dy;
-          const projection = fx * dx + fy * dy, discriminant = projection * projection - a * (fx * fx + fy * fy - 17 * 17);
-          const contact = a > 0 ? clamp((-projection - Math.sqrt(Math.max(0, discriminant))) / a, 0, 1) : 0;
-          const x = ox + dx * contact, y = oy + dy * contact;
+          const x = ox + (b.x - ox) * playerHit, y = oy + (b.y - oy) * playerHit;
           if (b.kind === 'heavyShell') explosion(x, y, 55, .45);
           else runtime.missileContact(x, y);
         }
