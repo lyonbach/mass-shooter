@@ -207,8 +207,30 @@ export class ArtilleryVehicle extends MovingVehicle {
 }
 
 export class GoliathVehicle extends MovingVehicle {
-  constructor(stats){
+  constructor(stats,driveRampTime=2){
     super(stats);this.antenna=false;this.trackOffset=GOLIATH_TRACK_HALF_WIDTH;this.trackLength=30;this.trackWidth=24;
+    this.turnMultiplier=.3;this.driveRampTime=driveRampTime;
+  }
+
+  canTurn(){return !this.driveRampTime;}
+
+  resolveMotion(e,vx,vy,dt,resolveMove){
+    if(!this.driveRampTime)return super.resolveMotion(e,vx,vy,dt,resolveMove);
+    const desiredSpeed=Math.min(Math.hypot(vx,vy),e.speed);
+    let targetSpeed=0;
+    if(desiredSpeed>0){
+      const [navX,navY]=resolveMove(e,vx,vy,dt);
+      if(Math.hypot(navX,navY)>0){
+        const heading=Math.atan2(navY,navX);
+        e.angle=turn(e.angle,heading,dt*this.stats.turnRate*this.turnMultiplier);
+        targetSpeed=desiredSpeed*Math.max(0,Math.cos(heading-e.angle));
+      }
+    }
+    const speed=Math.hypot(e.vx??0,e.vy??0),maxChange=e.speed*dt/this.driveRampTime;
+    const driveSpeed=speed+clamp(targetSpeed-speed,-maxChange,maxChange);
+    const driveX=Math.cos(e.angle)*driveSpeed,driveY=Math.sin(e.angle)*driveSpeed;
+    const [safeX,safeY]=resolveMove(e,driveX,driveY,dt);
+    return Math.hypot(safeX-driveX,safeY-driveY)<.0001?[driveX,driveY]:[0,0];
   }
 
   draw(renderer,c,e,char){
@@ -219,7 +241,7 @@ export class GoliathVehicle extends MovingVehicle {
 
 export class CommanderVehicle extends GoliathVehicle {
   constructor(stats){
-    super(stats);this.scale=COMMANDER.scale;this.turnMultiplier=COMMANDER.turnMultiplier;
+    super(stats,0);this.scale=COMMANDER.scale;this.turnMultiplier=COMMANDER.turnMultiplier;
     this.trackOffset=COMMANDER.trackOffset;this.trackLength=COMMANDER.trackLength;
   }
 

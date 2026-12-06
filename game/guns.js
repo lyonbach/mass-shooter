@@ -37,14 +37,18 @@ export class Gun {
 
   fire(e,runtime,audio){
     if(e.health<=0)return;
-    const {sound}=runtime,stats=this.stats,a=e.turret;
+    const stats=this.stats,a=e.turret;
     this.startMuzzle(e);
     for(let i=0;i<stats.shotCount;i++){
       this.fireShot(e,runtime,a+(i-(stats.shotCount-1)/2)*stats.spread);
     }
     e.cooldown=this.interval(e,runtime);
+    this.playShotEffects(e,runtime,audio);
+  }
+
+  playShotEffects(e,runtime,audio){
     const point=this.position(e,this.muzzleTip);
-    runtime.burst(point.x,point.y,'#f0c185',4,.3);sound.play(this.sound,audio.pan,audio.gain);
+    runtime.burst(point.x,point.y,'#f0c185',4,.3);runtime.sound.play(this.sound,audio.pan,audio.gain);
   }
 
   drawWeapon(renderer,c,e,char,frame){renderer.tankTurret(c,e,char,this.recoil,this.flashSize);}
@@ -52,6 +56,39 @@ export class Gun {
   draw(renderer,c,e,char,{heading=e.angle,time=0,reduced=false}={}){
     c.save();c.translate(this.forward,this.side);c.rotate(e.angle-heading);
     this.drawWeapon(renderer,c,e,char,{time,reduced});c.restore();
+  }
+}
+
+export class GoliathGun extends Gun {
+  constructor(stats){
+    const speedMultiplier=1.3,rangeMultiplier=2;
+    super({...stats,
+      projectileSpeed:stats.projectileSpeed*speedMultiplier,
+      projectileSpeedPerWave:stats.projectileSpeedPerWave*speedMultiplier,
+      projectileSpeedCap:stats.projectileSpeedCap*speedMultiplier,
+      projectileLife:stats.projectileLife*rangeMultiplier/speedMultiplier
+    },{recoil:4,flashSize:17});
+    this.firingRange=stats.projectileSpeed*stats.projectileLife*rangeMultiplier;
+  }
+
+  initialize(e){e.burstRemaining=0;e.turret=e.angle;}
+
+  position(e,tip,aim=e.turret){return super.position(e,tip*e.movingVehicle.scale,aim);}
+
+  fire(e,runtime,audio){
+    if(e.health<=0)return;
+    const stats=this.stats;
+    if(!e.burstRemaining){
+      const p=runtime.g.player,aim=Math.atan2(p.y-e.y,p.x-e.x);
+      if(Math.cos(aim-e.turret)<Math.cos(stats.spread))return;
+      e.burstRemaining=stats.shotCount;
+    }
+    const shot=stats.shotCount-e.burstRemaining;
+    this.startMuzzle(e);
+    this.fireShot(e,runtime,e.turret+(shot-(stats.shotCount-1)/2)*stats.spread);
+    e.burstRemaining--;
+    e.cooldown=e.burstRemaining?stats.burstInterval:this.interval(e,runtime);
+    this.playShotEffects(e,runtime,audio);
   }
 }
 
@@ -370,7 +407,7 @@ export function createGun(type,specialBoss=false){
     case 'tank':return new Gun(stats);
     case 'aa':return new AAGun(stats);
     case 'artillery':return new ArtilleryGun(stats);
-    case 'boss':return new Gun(stats,{recoil:4,flashSize:17});
+    case 'boss':return new GoliathGun(stats);
     case 'otrera':return new OtreraGun(stats);
     case 'rocketSemi':return new RocketGun(stats);
     case 'rocketCarrier':return new RocketCarrierGun(stats);
