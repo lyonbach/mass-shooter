@@ -86,6 +86,7 @@ class Run(BaseModel):
     deaths: Annotated[int, Field(strict=True, ge=0, le=1)]
     flightTime: Amount
     score: Count
+    clearedWaveScore: Count | None = None
     highestWave: Count
     kills: dict[Enemy, Count]
     lowestHealthPercent: Annotated[float, Field(ge=0, le=100, allow_inf_nan=False)]
@@ -117,6 +118,11 @@ class Run(BaseModel):
         self.kills = kills
         if self.deaths and not self.finished:
             raise ValueError("A death must end the run")
+        if "clearedWaveScore" in self.model_fields_set and (
+            self.clearedWaveScore is None or self.clearedWaveScore > self.score
+            or (self.clearedWaveScore and not self.completedWaves)
+        ):
+            raise ValueError("Invalid cleared wave score")
         if self.cannonHits > self.cannonShots:
             raise ValueError("Cannon hits cannot exceed cannon shots")
         if self.mostKillsWithOneShot > sum(self.kills.values()):
@@ -192,7 +198,7 @@ def statistics(user_id: str = Depends(current_user)):
     with connect() as db:
         rows = db.execute("SELECT snapshot FROM runs WHERE user_id = ?", (user_id,)).fetchall()
         badges = get_badges(db, user_id)
-    return {"runs": [Run.model_validate_json(row[0]).model_dump(mode="json") for row in rows], "badges": badges}
+    return {"runs": [Run.model_validate_json(row[0]).model_dump(mode="json", exclude_none=True) for row in rows], "badges": badges}
 
 
 def get_badges(db, user_id):
@@ -223,8 +229,13 @@ def scores(limit: Annotated[int, Query(ge=1, le=100)] = 10):
         best = {}
         for user_id, username, snapshot in rows:
             run = Run.model_validate_json(snapshot)
-            if run.finished and (user_id not in best or run.score > best[user_id]["score"]):
-                best[user_id] = {"name": username, "score": run.score}
+            score = run.clearedWaveScore
+            if score is None and run.finished:
+                score = run.score
+            if score is None or run.clearedWaveScore == 0:
+                continue
+            if user_id not in best or score > best[user_id]["score"]:
+                best[user_id] = {"name": username, "score": score}
         ranked = sorted(best.items(), key=lambda entry: (-entry[1]["score"], entry[1]["name"], entry[0]))
         return {"scores": [
             {**entry, "badges": get_badges(db, user_id)} for user_id, entry in ranked[:limit]
@@ -255,7 +266,7 @@ def logout(
 def save_run(run_id: UUID, run: Run, user_id: str = Depends(current_user)):
     if run_id != run.id:
         raise HTTPException(422, "Run ID mismatch")
-    snapshot = json.dumps(run.model_dump(mode="json"), sort_keys=True)
+    snapshot = json.dumps(run.model_dump(mode="json", exclude_none=True), sort_keys=True)
     with connect() as db:
         db.execute("BEGIN IMMEDIATE")
         previous = db.execute(
@@ -264,7 +275,7 @@ def save_run(run_id: UUID, run: Run, user_id: str = Depends(current_user)):
         ).fetchone()
         if previous:
             previous_run = Run.model_validate_json(previous[1])
-            previous_snapshot = json.dumps(previous_run.model_dump(mode="json"), sort_keys=True)
+            previous_snapshot = json.dumps(previous_run.model_dump(mode="json", exclude_none=True), sort_keys=True)
             if previous[0] == run.sequence and previous_snapshot != snapshot:
                 raise HTTPException(409, "Conflicting snapshot sequence")
             if previous[0] >= run.sequence:

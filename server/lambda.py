@@ -401,7 +401,12 @@ def _get_scores(event):
 
 
 def _publish_best_score(session, data):
-    if not data["finished"]:
+    score = data.get("clearedWaveScore")
+    if score is None:
+        if not data["finished"]:
+            return
+        score = data["score"]
+    elif not score:
         return
     try:
         table.update_item(
@@ -409,7 +414,7 @@ def _publish_best_score(session, data):
             UpdateExpression="SET #name = :name, #score = :score",
             ConditionExpression="attribute_not_exists(#score) OR #score < :score",
             ExpressionAttributeNames={"#name": "name", "#score": "score"},
-            ExpressionAttributeValues={":name": session["username"], ":score": data["score"]},
+            ExpressionAttributeValues={":name": session["username"], ":score": score},
         )
     except ClientError as error:
         if error.response["Error"]["Code"] != "ConditionalCheckFailedException":
@@ -437,11 +442,15 @@ def put_statistics(event, run_id):
     fields = STATISTICS_COUNTS | STATISTICS_AMOUNTS | {
         "id", "difficulty", "finished", "deaths", "kills",
     }
-    if set(data) != fields:
+    if set(data) - {"clearedWaveScore"} != fields:
         return _response(422, {"error": "Missing or unknown statistics fields"})
     for key in STATISTICS_COUNTS:
         if type(data[key]) is not int or not 0 <= data[key] <= 1_000_000_000:
             return _response(422, {"error": f"{key} must be a non-negative integer up to 1000000000"})
+    if "clearedWaveScore" in data:
+        score = data["clearedWaveScore"]
+        if type(score) is not int or not 0 <= score <= data["score"] or (score and not data["completedWaves"]):
+            return _response(422, {"error": "Invalid cleared wave score"})
     for key in STATISTICS_AMOUNTS:
         value = data[key]
         maximum = 100 if key == "lowestHealthPercent" else 1_000_000_000

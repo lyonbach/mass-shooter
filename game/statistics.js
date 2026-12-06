@@ -25,6 +25,9 @@ function validStatisticsRun(run) {
     return run && typeof run.id === 'string' && /^[a-f0-9-]{36}$/.test(run.id) && Number.isSafeInteger(run.sequence) && run.sequence >= 0
         && ['easy', 'normal', 'hard'].includes(run.difficulty) && typeof run.finished === 'boolean' && [0, 1].includes(run.deaths)
         && [...STATISTICS_METRICS, ...STATISTICS_MAXIMA].every(key => Number.isFinite(run[key]) && run[key] >= 0)
+        && (run.clearedWaveScore === undefined || (Number.isSafeInteger(run.clearedWaveScore)
+            && run.clearedWaveScore >= 0 && run.clearedWaveScore <= run.score
+            && (run.clearedWaveScore === 0 || run.completedWaves > 0)))
         && Number.isSafeInteger(run.cannonHits) && run.cannonHits <= run.cannonShots
         && Number.isSafeInteger(run.mostKillsWithOneShot)
         && Number.isFinite(run.lowestHealthPercent) && run.lowestHealthPercent >= 0 && run.lowestHealthPercent <= 100
@@ -191,7 +194,7 @@ export function createStatistics(runtime) {
         if (!account) return;
         if (syncing) { syncPending = true; return; }
         syncPending = false;
-        let succeeded = false, finishedUploaded = false, badgesChanged = false;
+        let succeeded = false, scoreUploaded = false, badgesChanged = false;
         const syncAccount = account, currentProfile = profile();
         syncing = true; status.textContent = t('statistics.syncing'); renderStatistics();
         runtime.setBadgeSyncState('loading');
@@ -202,7 +205,7 @@ export function createStatistics(runtime) {
                 const snapshot = JSON.parse(JSON.stringify(run));
                 delete snapshot.syncedSequence;
                 await request(`/statistics/runs/${run.id}`, { method: 'PUT', body: JSON.stringify(snapshot) });
-                if (snapshot.finished) finishedUploaded = true;
+                if (snapshot.finished || snapshot.clearedWaveScore > 0) scoreUploaded = true;
                 run.syncedSequence = snapshot.sequence; persist();
             }
             const data = await request('/statistics');
@@ -224,7 +227,7 @@ export function createStatistics(runtime) {
             runtime.setBadgeSyncState('error');
         } finally {
             syncing = false; renderStatistics();
-            if (finishedUploaded || badgesChanged) runtime.refreshScores();
+            if (scoreUploaded || badgesChanged) runtime.refreshScores();
             if (succeeded && syncPending) void syncStatistics();
         }
     }
@@ -340,6 +343,7 @@ export function createStatistics(runtime) {
             runtime.hasBadge(id) || profile().runs.some(run => run[metric] >= threshold)).map(rule => rule.id));
         active = { id: crypto.randomUUID(), sequence: 0, difficulty: settings.difficulty, finished: false, deaths: 0, kills: {}, lowestHealthPercent: 100 };
         for (const key of [...STATISTICS_METRICS, ...STATISTICS_MAXIMA]) active[key] = 0;
+        active.clearedWaveScore = 0;
         checkpoint();
     }
     function startStatisticsWave() {
@@ -357,6 +361,7 @@ export function createStatistics(runtime) {
         const latest = profile().runs.find(run => run.id === saved.run.id);
         if (latest?.finished) return false;
         active = { ...saved.run, kills: { ...saved.run.kills }, sequence: Math.max(saved.run.sequence, latest?.sequence ?? 0) };
+        active.clearedWaveScore ??= active.completedWaves ? active.score : 0;
         cannonStreak = saved.cannonStreak; rocketStreak = saved.rocketStreak; elapsed = 0;
         earned = new Set(BADGE_RULES.filter(({ id }) => runtime.hasBadge(id)).map(({ id }) => id));
         return true;
@@ -371,6 +376,7 @@ export function createStatistics(runtime) {
     function completeStatisticsWave() {
         if (!active || !wave) return;
         active.completedWaves++;
+        active.clearedWaveScore = g.score;
         if (wave.damage === 0) active.damageFreeWaves++;
         if (wave.lowHealth) active.lowHealthWaves++;
         const cannonOnly = wave.cannon > 0 && wave.rocket === 0, rocketOnly = wave.rocket > 0 && wave.cannon === 0;
