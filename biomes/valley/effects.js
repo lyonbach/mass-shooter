@@ -11,8 +11,14 @@ export function drawValleyAtmosphere(c, { game: g, environment, geometry, state,
       const [x, y] = river.points[i];
       banks.push({ x, y, width: 110 + random() * 90, height: 20 + random() * 18, phase: random() * Math.PI * 2 });
     }
-    for (const lake of geometry.lakes) for (let i = 0; i < 3; i++)
-      banks.push({ x: lake.x + (random() - .5) * lake.rx, y: lake.y + (random() - .5) * lake.ry, width: 100 + random() * 80, height: 22 + random() * 16, phase: random() * Math.PI * 2 });
+    for (const lake of geometry.lakes) for (let i = 0; i < 6; i++)
+      banks.push({
+        x: lake.x + (random() - .5) * lake.rx * 1.35,
+        y: lake.y + (random() - .5) * lake.ry * .9,
+        width: lake.rx * (.22 + random() * .18),
+        height: lake.ry * (.12 + random() * .08),
+        phase: random() * Math.PI * 2
+      });
     const canvas = (c.canvas.ownerDocument || document).createElement('canvas');
     canvas.width = 256; canvas.height = 64;
     const pc = canvas.getContext('2d');
@@ -25,7 +31,7 @@ export function drawValleyAtmosphere(c, { game: g, environment, geometry, state,
   const { camera, viewport } = g, width = viewport.width / camera.zoom, height = viewport.height / camera.zoom;
   const time = g.time;
   c.save();
-  c.globalAlpha *= intensity * (environment.time === 'night' ? .22 : .38);
+  c.globalAlpha *= intensity * (environment.time === 'night' ? .34 : .62);
   for (const bank of mist.banks) {
     const x = bank.x + Math.sin(time * .055 + bank.phase) * (18 + Math.abs(wind[0]) * .3);
     const y = bank.y + Math.cos(time * .04 + bank.phase) * 9;

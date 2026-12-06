@@ -14,7 +14,7 @@ export const VALLEY_BIOME = {
     landing: [.68, .22],
     compounds: [[.78, .76, .84], [.38, .24, .72], [.17, .7, .5], [.57, .52, .48]],
     rivers: [{ pts: [[.1, -.07], [.3, .2], [.06, .54], [.32, 1.07]], width: 105 }],
-    lakes: [[.5, .86, .09, .06, .2]]
+    lakes: [[.5, .86, .135, .09, .2]]
   },
   props: VALLEY_PROPS,
   drawGround: drawValleyGround,

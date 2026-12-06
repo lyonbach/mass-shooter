@@ -4,7 +4,7 @@
 // version-data.js
 // Generated from package.json and Git by scripts/build.mjs. Do not edit.
 const GAME_VERSION = "0.6.3";
-const GAME_REVISION = "a9370e4";
+const GAME_REVISION = "a1d6342";
 
 // enemy-data.js
 // Generated from enemies.csv by scripts/build.mjs. Do not edit.
@@ -772,7 +772,7 @@ const LEVEL_DATA = [
     ],
     "accent": "#83d2aa",
     "reinforcements": {
-      "count": 64,
+      "count": 30,
       "interval": 2,
       "batchSize": 5,
       "maxActive": 28
@@ -796,7 +796,7 @@ const LEVEL_DATA = [
       }
     },
     "reinforcements": {
-      "count": 64,
+      "count": 30,
       "interval": 2,
       "batchSize": 5,
       "maxActive": 28
@@ -820,7 +820,7 @@ const LEVEL_DATA = [
       }
     },
     "reinforcements": {
-      "count": 72,
+      "count": 30,
       "interval": 2,
       "batchSize": 5,
       "maxActive": 28
@@ -844,7 +844,7 @@ const LEVEL_DATA = [
       }
     },
     "reinforcements": {
-      "count": 64,
+      "count": 30,
       "interval": 2,
       "batchSize": 5,
       "maxActive": 28
@@ -868,7 +868,7 @@ const LEVEL_DATA = [
       }
     },
     "reinforcements": {
-      "count": 64,
+      "count": 34,
       "interval": 2,
       "batchSize": 5,
       "maxActive": 28
@@ -892,7 +892,7 @@ const LEVEL_DATA = [
       }
     },
     "reinforcements": {
-      "count": 64,
+      "count": 38,
       "interval": 2,
       "batchSize": 5,
       "maxActive": 28
@@ -916,7 +916,7 @@ const LEVEL_DATA = [
       }
     },
     "reinforcements": {
-      "count": 64,
+      "count": 42,
       "interval": 2,
       "batchSize": 5,
       "maxActive": 28
@@ -940,7 +940,7 @@ const LEVEL_DATA = [
       }
     },
     "reinforcements": {
-      "count": 64,
+      "count": 22,
       "interval": 2,
       "batchSize": 5,
       "maxActive": 28
@@ -964,7 +964,7 @@ const LEVEL_DATA = [
       }
     },
     "reinforcements": {
-      "count": 64,
+      "count": 48,
       "interval": 2,
       "batchSize": 5,
       "maxActive": 28
@@ -988,7 +988,7 @@ const LEVEL_DATA = [
       }
     },
     "reinforcements": {
-      "count": 64,
+      "count": 52,
       "interval": 2,
       "batchSize": 5,
       "maxActive": 28
@@ -1012,7 +1012,7 @@ const LEVEL_DATA = [
       }
     },
     "reinforcements": {
-      "count": 64,
+      "count": 56,
       "interval": 2,
       "batchSize": 5,
       "maxActive": 28
@@ -1036,7 +1036,7 @@ const LEVEL_DATA = [
       }
     },
     "reinforcements": {
-      "count": 64,
+      "count": 60,
       "interval": 2,
       "batchSize": 5,
       "maxActive": 28
@@ -1060,7 +1060,7 @@ const LEVEL_DATA = [
       }
     },
     "reinforcements": {
-      "count": 64,
+      "count": 60,
       "interval": 2,
       "batchSize": 5,
       "maxActive": 28
@@ -1125,7 +1125,7 @@ const LEVEL_DATA = [
     ],
     "accent": "#f1a984",
     "reinforcements": {
-      "count": 68,
+      "count": 64,
       "interval": 2,
       "batchSize": 5,
       "maxActive": 28
@@ -3405,8 +3405,14 @@ function drawValleyAtmosphere(c, { game: g, environment, geometry, state, enable
       const [x, y] = river.points[i];
       banks.push({ x, y, width: 110 + random() * 90, height: 20 + random() * 18, phase: random() * Math.PI * 2 });
     }
-    for (const lake of geometry.lakes) for (let i = 0; i < 3; i++)
-      banks.push({ x: lake.x + (random() - .5) * lake.rx, y: lake.y + (random() - .5) * lake.ry, width: 100 + random() * 80, height: 22 + random() * 16, phase: random() * Math.PI * 2 });
+    for (const lake of geometry.lakes) for (let i = 0; i < 6; i++)
+      banks.push({
+        x: lake.x + (random() - .5) * lake.rx * 1.35,
+        y: lake.y + (random() - .5) * lake.ry * .9,
+        width: lake.rx * (.22 + random() * .18),
+        height: lake.ry * (.12 + random() * .08),
+        phase: random() * Math.PI * 2
+      });
     const canvas = (c.canvas.ownerDocument || document).createElement('canvas');
     canvas.width = 256; canvas.height = 64;
     const pc = canvas.getContext('2d');
@@ -3419,7 +3425,7 @@ function drawValleyAtmosphere(c, { game: g, environment, geometry, state, enable
   const { camera, viewport } = g, width = viewport.width / camera.zoom, height = viewport.height / camera.zoom;
   const time = g.time;
   c.save();
-  c.globalAlpha *= intensity * (environment.time === 'night' ? .22 : .38);
+  c.globalAlpha *= intensity * (environment.time === 'night' ? .34 : .62);
   for (const bank of mist.banks) {
     const x = bank.x + Math.sin(time * .055 + bank.phase) * (18 + Math.abs(wind[0]) * .3);
     const y = bank.y + Math.cos(time * .04 + bank.phase) * 9;
@@ -3442,7 +3448,7 @@ const VALLEY_BIOME = {
     landing: [.68, .22],
     compounds: [[.78, .76, .84], [.38, .24, .72], [.17, .7, .5], [.57, .52, .48]],
     rivers: [{ pts: [[.1, -.07], [.3, .2], [.06, .54], [.32, 1.07]], width: 105 }],
-    lakes: [[.5, .86, .09, .06, .2]]
+    lakes: [[.5, .86, .135, .09, .2]]
   },
   props: VALLEY_PROPS,
   drawGround: drawValleyGround,
