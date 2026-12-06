@@ -20,7 +20,9 @@ export function createEntities(runtime) {
   }
   function destructionSound(x, y, gain = 1) { sound.play('explode', { position: { x, y }, gain }); }
   function explosion(x, y, size = 75, life = .65, gain = 1, style) {
-    g.explosions.push({ x, y, size, life, maxLife: life, style }); burst(x, y, '#f9c57f', 46, size / 65); burst(x, y, '#28342a', 16, .45, true); fireSplinters(x, y, size);
+    g.explosions.push({ x, y, size, life, maxLife: life, style });
+    burst(x, y, '#f9c57f', 46, size / 65);
+    burst(x, y, '#28342a', 16, .45, true); fireSplinters(x, y, size);
     g.shake = Math.max(g.shake, size / 6); destructionSound(x, y, gain);
   }
   function fuelExplosion(prop, size) {
@@ -141,12 +143,14 @@ export function createEntities(runtime) {
     const x = e.x + Math.cos(e.angle) * forward - Math.sin(e.angle) * side;
     const y = e.y + Math.sin(e.angle) * forward + Math.cos(e.angle) * side;
     const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const underCanopy = e.jetWreck && (g.geometry?.crownsNear(e.x, e.y).length || g.geometry?.crownsNear(x, y).length);
     if (e.ammoSparkTimer <= 0) {
-      if (settings.effects && !reduced) burst(x, y, '#ffc66d', 7, .55 * scale);
+      if (settings.effects && !reduced && !underCanopy) burst(x, y, '#ffc66d', 7, .55 * scale);
       e.ammoSparkTimer = falling ? .2 + Math.random() * .35 : .6 + Math.random() * 1.1;
     }
     if (e.ammoExplosionTimer <= 0) {
-      if (!falling || settings.effects && !reduced) explosion(x, y, (16 + Math.random() * 12) * scale, .35, falling ? .3 : .5);
+      if (!underCanopy && (!falling || settings.effects && !reduced))
+        explosion(x, y, (16 + Math.random() * 12) * scale, .35, falling ? .3 : .5);
       e.ammoExplosionTimer = falling ? .45 + Math.random() * .5 : 1.8 + Math.random() * 2.2;
     }
   }
@@ -180,7 +184,7 @@ export function createEntities(runtime) {
   function startJetCrash(e) {
     e.jetCrash = { age: 0, progress: 0 };
     e.jetFiring = false; e.jetSpin = 0; e.jetFlareRemaining = 0; e.charge = 0; e.hit = 0;
-    sound.play('hit', { position: { x: e.x, y: e.y } });
+    explosion(e.x, e.y, ENEMIES[e.type].deathExplosion * .6, .35, .55);
   }
   function emitJetVapor(e, dt) {
     if (!e.movingVehicle?.jet) return;
@@ -220,7 +224,7 @@ export function createEntities(runtime) {
     if (crash.progress < 1) updateAmmoCookoff(e, step, e.movingVehicle.scale * (1 - crash.progress * .5));
     if (crash.progress < 1) return;
     const size = ENEMIES[e.type].deathExplosion;
-    explosion(e.x, e.y, size);
+    if (!g.geometry?.crownsNear(e.x, e.y).length) explosion(e.x, e.y, size);
     const wreck = { x: e.x, y: e.y, angle: e.angle, size: size * .5, type: e.type, seed: e.seed,
       wreck: true, jetWreck: true, age: 0, burnTime: WRECK_FIRE_TIME, wreckScale: e.movingVehicle.scale * .5 };
     g.decals.push(wreck);

@@ -6,7 +6,7 @@ export const CANYON_BIOME = {
     time: 'dusk', weather: { type: 'dust', intensity: .35, wind: [55, 12] },
     density: { rocks: 1.6, vegetation: .5, craters: .9, props: 1 }, vegetation: ['deadtree', 'scrub'],
     landing: [.24, .68],
-    compounds: [[.72, .25, .84], [.53, .82, .72], [.17, .32, .5], [.84, .65, .48]]
+    compounds: [[.79, .25, .84], [.53, .82, .72], [.17, .32, .5], [.84, .65, .48]]
   },
   props: CANYON_PROPS
 };

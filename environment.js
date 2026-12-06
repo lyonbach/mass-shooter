@@ -23,6 +23,8 @@ export const WEATHER_VISUALS = {
 export const COMPOUND_BUILDINGS = [[-100, -82, 108, 62], [25, -80, 84, 116], [-100, 0, 62, 82], [-19, 62, 94, 48]];
 export const COMPOUND_TILT = .08;
 export const COMPOUND_SCALE = 1.3;
+// Includes the perimeter fence and the offset roof art.
+const COMPOUND_CLEARANCE = 190;
 
 const BASE = {
   time: 'day',
@@ -49,8 +51,8 @@ export function environmentFor(map) {
   };
   env.vehiclePaintOverrides = Object.fromEntries(Object.entries(paints).filter(([type]) => type !== 'default')
     .map(([type, paint]) => [type, { ...env.vehiclePaint, ...paint }]));
-  const main = { pts: biome.mainRoad, curve: true, width: 76, shoulder: 105, surface: '#343f3288', edge: '#9a96754a', centre: true };
-  const secondary = { pts: [[.72, -.04], [.72, .4], [.84, .48]], curve: false, width: 39, shoulder: 53, surface: '#424c3877', edge: '#9a967530', centre: false };
+  const main = { pts: biome.mainRoad, curve: true, width: 76, shoulder: 105, surface: '#343f3288', edge: '#9a96754a', centre: true, surfaceType: 'asphalt' };
+  const secondary = { pts: [[.72, -.04], [.72, .4], [.84, .48]], curve: false, width: 39, shoulder: 53, surface: '#424c3877', edge: '#9a967530', centre: false, surfaceType: 'dirt' };
   if (!own.roads) env.roads = [main, secondary];
   env.time = TIME_OF_DAY[env.time] ? env.time : 'day';
   env.weather.type = WEATHER_TYPES.includes(env.weather.type) ? env.weather.type : 'none';
@@ -81,6 +83,31 @@ function distanceToPoints(points, x, y) {
     best = Math.min(best, Math.hypot(x - ax - t * dx, y - ay - t * dy));
   }
   return best;
+}
+
+const RIVER_WIDTH_PROFILE = [.92, 1.28, .76, 1.34, .82, 1.12, .9];
+const RIVER_ARM_PROFILE = [.68, 1, .77, .48, 0];
+
+function riverGeometry(river, W, H) {
+  const points = sampleShape(river.pts, true, W, H);
+  const profile = river.backwater ? RIVER_ARM_PROFILE : RIVER_WIDTH_PROFILE;
+  const sections = points.map(([x, y], i) => {
+    const [ax, ay] = points[Math.max(0, i - 1)], [bx, by] = points[Math.min(i + 1, points.length - 1)];
+    const length = Math.hypot(bx - ax, by - ay) || 1;
+    const progress = i / Math.max(1, points.length - 1) * (profile.length - 1);
+    const index = Math.min(Math.floor(progress), profile.length - 2), t = progress - index;
+    const scale = profile[index] + (profile[index + 1] - profile[index]) * t * t * (3 - 2 * t);
+    return { x, y, nx: (ay - by) / length, ny: (bx - ax) / length, half: river.width * scale / 2 };
+  });
+  return { ...river, points, sections, maxHalf: Math.max(...sections.map(section => section.half)) };
+}
+
+function riverSegmentContains(segment, x, y, margin) {
+  const { points: [[ax, ay], [bx, by]], from, to } = segment;
+  const dx = bx - ax, dy = by - ay;
+  const t = clamp(((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1), 0, 1);
+  const half = from.half + (to.half - from.half) * t + margin;
+  return half > 0 && (x - ax - t * dx) ** 2 + (y - ay - t * dy) ** 2 < half ** 2;
 }
 
 function intersection(a, b, c, d) {
@@ -118,9 +145,15 @@ function geometryBuckets(items, boundsFor, size = 400) {
 // Pixel-space geometry shared by the renderer (drawing) and prop placement.
 export function environmentGeometry(env, W, H, seed = 1) {
   const roads = env.roads.map(road => ({ ...road, points: sampleShape(road.pts, road.curve, W, H) }));
-  const rivers = env.rivers.map(river => ({ ...river, points: sampleShape(river.pts, true, W, H) }));
+  const rivers = env.rivers.flatMap(river => {
+    const main = riverGeometry(river, W, H);
+    const arms = (river.arms ?? []).map(({ at, controls, width }) => {
+      const [x, y] = main.points[Math.round(at * (main.points.length - 1))];
+      return riverGeometry({ pts: [[x / W, y / H], ...controls], width, backwater: true }, W, H);
+    });
+    return [...arms, main];
+  });
   const lakes = env.lakes.map(([x, y, rx, ry, rotation]) => ({ x: x * W, y: y * H, rx: rx * W, ry: ry * W, rotation }));
-  const compounds = env.compounds.map(([x, y, scale]) => ({ x: x * W, y: y * H, scale: scale * COMPOUND_SCALE }));
   const landing = { x: env.landing[0] * W, y: env.landing[1] * H };
   const segments = (paths, halfWidth) => paths.flatMap(path => path.points.slice(1).map((point, index) => ({
     points: [path.points[index], point], half: halfWidth(path)
@@ -132,9 +165,17 @@ export function environmentGeometry(env, W, H, seed = 1) {
     bottom: Math.max(segment.points[0][1], segment.points[1][1]) + segment.half + 8
   });
   const roadIndex = geometryBuckets(segments(roads, road => road.shoulder / 2), segmentBounds);
-  const riverIndex = geometryBuckets(segments(rivers, river => river.width / 2), segmentBounds);
+  const nearRoad = (x, y, margin) => roadIndex.near(x, y, margin)
+    .some(road => distanceToPoints(road.points, x, y) < road.half + margin);
+  const compounds = env.compounds
+    .map(([x, y, scale]) => ({ x: x * W, y: y * H, scale: scale * COMPOUND_SCALE }))
+    .filter(({ x, y, scale }) => !nearRoad(x, y, COMPOUND_CLEARANCE * scale));
+  const riverIndex = geometryBuckets(rivers.flatMap(river => river.sections.slice(1).map((to, i) => {
+    const from = river.sections[i];
+    return { points: [river.points[i], river.points[i + 1]], from, to, half: Math.max(from.half, to.half) };
+  })), segmentBounds);
   const compoundIndex = geometryBuckets(compounds, compound => {
-    const radius = 150 * compound.scale;
+    const radius = COMPOUND_CLEARANCE * compound.scale;
     return { left: compound.x - radius, top: compound.y - radius, right: compound.x + radius, bottom: compound.y + radius };
   });
   const bridges = [];
@@ -146,11 +187,12 @@ export function environmentGeometry(env, W, H, seed = 1) {
           found = intersection(road.points[i - 1], road.points[i], river.points[j - 1], river.points[j]);
         }
       }
-      if (found) bridges.push({ ...found, length: river.width + (river.bridgeExtension ?? 70), width: road.bridgeWidth ?? road.width, roadWidth: road.width });
+      if (found) bridges.push({ ...found, length: river.maxHalf * 2 + (river.bridgeExtension ?? 70), width: road.bridgeWidth ?? road.width, roadWidth: road.width });
     }
   }
-  const blocked = (x, y, { margin = 0, roads: avoidRoads = true } = {}) => {
-    if (x < 50 || y < 110 || x > W - 50 || y > H - 50) return true;
+  const blocked = (x, y, { margin = 0, roads: avoidRoads = true, allowMapEdge = false } = {}) => {
+    if (x < 0 || y < 0 || x > W || y > H) return true;
+    if (!allowMapEdge && (x < 50 || y < 110 || x > W - 50 || y > H - 50)) return true;
     if (Math.hypot(x - landing.x, y - landing.y) < 135 + margin) return true;
     for (const compound of compoundIndex.near(x, y, margin)) if (Math.hypot(x - compound.x, y - compound.y) < 150 * compound.scale + margin) return true;
     for (const lake of lakes) {
@@ -158,9 +200,8 @@ export function environmentGeometry(env, W, H, seed = 1) {
       const lx = (dx * cos - dy * sin) / (lake.rx + margin + 10), ly = (dx * sin + dy * cos) / (lake.ry + margin + 10);
       if (lx * lx + ly * ly < 1) return true;
     }
-    for (const river of riverIndex.near(x, y, margin)) if (distanceToPoints(river.points, x, y) < river.half + margin + 8) return true;
-    if (avoidRoads) for (const road of roadIndex.near(x, y, margin)) if (distanceToPoints(road.points, x, y) < road.half + margin) return true;
-    return false;
+    for (const river of riverIndex.near(x, y, margin)) if (riverSegmentContains(river, x, y, margin + 8)) return true;
+    return avoidRoads && nearRoad(x, y, margin);
   };
   // Water that ground units cannot enter; bridge decks are walkable.
   const onBridge = (x, y) => bridges.some(b => {
@@ -174,7 +215,7 @@ export function environmentGeometry(env, W, H, seed = 1) {
       const lx = (dx * cos - dy * sin) / (lake.rx + margin), ly = (dx * sin + dy * cos) / (lake.ry + margin);
       if (lx * lx + ly * ly < 1) return true;
     }
-    return riverIndex.near(x, y, margin).some(river => distanceToPoints(river.points, x, y) < river.half + margin);
+    return riverIndex.near(x, y, margin).some(river => riverSegmentContains(river, x, y, margin));
   };
   // World-space rectangles (centre, half size, rotation) used for ground collision.
   const buildings = compounds.flatMap(k => COMPOUND_BUILDINGS.map(([bx, by, bw, bh]) => {
@@ -193,22 +234,36 @@ export function environmentGeometry(env, W, H, seed = 1) {
   // Trees are placed from the seed so the renderer draws them and ground units collide with the same set.
   const trees = [], woods = env.vegetation.filter(k => k === 'tree' || k === 'pine');
   if (woods.length) {
+    // Reuse seeded prop placement before growing the forest, so structures keep their sites.
+    const structures = env.propPlacement ? generateProps(env, W, H, seed, { roads, compounds, blocked })
+      .filter(prop => PROP_TYPES[prop.type].clearsCanopy) : [];
+    const clearings = geometryBuckets(structures, prop => {
+      const radius = PROP_TYPES[prop.type].placementRadius;
+      return { left: prop.x - radius, top: prop.y - radius, right: prop.x + radius, bottom: prop.y + radius };
+    });
     const r = seededRandom((seed ^ 0x51ed270b) >>> 0), amount = env.density.vegetation;
+    const allowMapEdge = Boolean(env.forest);
     const add = (x, y, size) => {
-      if (blocked(x, y, { margin: size })) return;
+      if (blocked(x, y, { margin: size, allowMapEdge })) return;
       const roll = r(), chance = env.forest?.broadleafChance;
       const kind = chance !== undefined && woods.includes('tree') && woods.includes('pine')
         ? (roll < chance ? 'tree' : 'pine') : woods[Math.floor(roll * woods.length)];
       const treeSeed = r();
       if (kind === 'tree') size *= env.forest?.broadleafScale ?? 1;
-      if (!blocked(x, y, { margin: size })) trees.push({ x, y, size, kind, seed: treeSeed, radius: size * (env.forest ? .8 : .6) });
+      const crown = size * 1.06;
+      if (blocked(x, y, { margin: size, allowMapEdge })) return;
+      if (compoundIndex.near(x, y, crown).some(k => Math.hypot(x - k.x, y - k.y) < COMPOUND_CLEARANCE * k.scale + crown)) return;
+      if (clearings.near(x, y, crown).some(p => Math.hypot(x - p.x, y - p.y) < PROP_TYPES[p.type].placementRadius + crown)) return;
+      trees.push({ x, y, size, kind, seed: treeSeed, radius: size * (env.forest ? .8 : .6), crown });
     };
     if (env.forest) {
       const spacing = env.forest.spacing;
       for (let row = 0; row * spacing < H; row++) {
+        const top = row * spacing, cellHeight = Math.min(spacing, H - top);
         for (let column = 0; column * spacing < W; column++) {
-          const x = (column + .5 + (r() - .5) * .3) * spacing;
-          const y = (row + .5 + (r() - .5) * .3) * spacing;
+          const left = column * spacing, cellWidth = Math.min(spacing, W - left);
+          const x = left + (.5 + (r() - .5) * .3) * cellWidth;
+          const y = top + (.5 + (r() - .5) * .3) * cellHeight;
           add(x, y, spacing * (.72 + r() * .2));
         }
       }
@@ -225,10 +280,11 @@ export function environmentGeometry(env, W, H, seed = 1) {
     trees.sort((p, q) => p.y - q.y);
   }
   const treeIndex = geometryBuckets(trees, tree => ({
-    left: tree.x - tree.radius, top: tree.y - tree.radius, right: tree.x + tree.radius, bottom: tree.y + tree.radius
+    left: tree.x - tree.crown, top: tree.y - tree.crown, right: tree.x + tree.crown, bottom: tree.y + tree.crown
   }), 128);
   const treeAt = (x, y, margin = 0) => treeIndex.near(x, y, margin).find(tree => Math.hypot(tree.x - x, tree.y - y) < tree.radius + margin);
-  return { roads, rivers, lakes, compounds, landing, bridges, trees, buildings, blocked, inWater, inBuilding, onBridge, treeAt };
+  const crownsNear = (x, y, margin = 0) => treeIndex.near(x, y, margin).filter(tree => Math.hypot(tree.x - x, tree.y - y) < tree.crown + margin);
+  return { roads, rivers, lakes, compounds, landing, bridges, trees, buildings, blocked, inWater, inBuilding, onBridge, treeAt, crownsNear };
 }
 
 function pickEnvironmentProp(pool, roll) {

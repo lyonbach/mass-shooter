@@ -50,6 +50,7 @@ export const VALLEY_PROPS = {
     },
     valleyFieldTent: {
       health: 9, radius: 42, placementRadius: 70, points: 50, flammable: true, customShadow: true,
+      clearsCanopy: true,
       debrisColor: '#62734e', hitColor: '#b7c391', rotateCluster: true,
       cluster: [{ type: 'crate', offset: [-57, 27] }, { type: 'sandbags', offset: [55, 24] }],
       draw(c, p, { flash, damaged, ellipse, path, shadow }) {
@@ -88,6 +89,7 @@ export const VALLEY_PROPS = {
     },
     valleyRelayHut: {
       health: 12, radius: 46, placementRadius: 82, points: 65, flammable: true, customShadow: true,
+      clearsCanopy: true,
       debrisColor: '#616c50', hitColor: '#c0c6a2', rotateCluster: true,
       cluster: [{ type: 'barrel', offset: [-61, 19] }, { type: 'crate', offset: [63, 26] }],
       draw(c, p, { flash, damaged, ellipse, path, shadow }) {

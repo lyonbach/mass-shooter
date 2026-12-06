@@ -3,8 +3,8 @@
 'use strict';
 // version-data.js
 // Generated from package.json and Git by scripts/build.mjs. Do not edit.
-const GAME_VERSION = "0.6.3";
-const GAME_REVISION = "a1d6342";
+const GAME_VERSION = "0.6.4";
+const GAME_REVISION = "e6f52df";
 
 // enemy-data.js
 // Generated from enemies.csv by scripts/build.mjs. Do not edit.
@@ -2716,6 +2716,7 @@ const DESERT_PROPS = {
     },
     desertFuelCanopy: {
       health: 12, radius: 58, placementRadius: 132, points: 60, flammable: true,
+      clearsCanopy: true,
       destructionEffect: 'fuel',
       debrisColor: '#756450', hitColor: '#c4b38b', rotateCluster: true, customShadow: true,
       cluster: [
@@ -2767,6 +2768,7 @@ const DESERT_PROPS = {
     },
     desertGarage: {
       health: 18, radius: 72, placementRadius: 155, points: 85, flammable: true,
+      clearsCanopy: true,
       customShadow: true, rotateCluster: true, debrisColor: '#79684c', hitColor: '#d3bd8b',
       cluster: [
         { type: 'barrel', offset: [-103, 9] },
@@ -2863,6 +2865,7 @@ const DESERT_PROPS = {
     },
     desertRuinedOutpost: {
       health: 13, radius: 64, placementRadius: 300, points: 65, flammable: true,
+      clearsCanopy: true,
       customShadow: true, rotateCluster: true, debrisColor: '#847354', hitColor: '#cbb587',
       cluster: [
         { type: 'desertWatchtower', offset: [177, -60] },
@@ -2916,6 +2919,7 @@ const DESERT_PROPS = {
     },
     desertWatchtower: {
       health: 14, radius: 48, placementRadius: 105, points: 75, flammable: true,
+      clearsCanopy: true,
       debrisColor: '#66553a', hitColor: '#c6b383', rotateCluster: true, customShadow: true,
       cluster: [
         { type: 'sandbags', offset: [-74, 14] },
@@ -3185,6 +3189,7 @@ const VALLEY_PROPS = {
     },
     valleyFieldTent: {
       health: 9, radius: 42, placementRadius: 70, points: 50, flammable: true, customShadow: true,
+      clearsCanopy: true,
       debrisColor: '#62734e', hitColor: '#b7c391', rotateCluster: true,
       cluster: [{ type: 'crate', offset: [-57, 27] }, { type: 'sandbags', offset: [55, 24] }],
       draw(c, p, { flash, damaged, ellipse, path, shadow }) {
@@ -3223,6 +3228,7 @@ const VALLEY_PROPS = {
     },
     valleyRelayHut: {
       health: 12, radius: 46, placementRadius: 82, points: 65, flammable: true, customShadow: true,
+      clearsCanopy: true,
       debrisColor: '#616c50', hitColor: '#c0c6a2', rotateCluster: true,
       cluster: [{ type: 'barrel', offset: [-61, 19] }, { type: 'crate', offset: [63, 26] }],
       draw(c, p, { flash, damaged, ellipse, path, shadow }) {
@@ -3302,30 +3308,25 @@ const VALLEY_VEHICLE_PAINT = {
 
 function drawValleyGround(c, { width: W, height: H, seed, geometry, bounds = { left: 0, top: 0, right: W, bottom: H }, overview = false }) {
   const visible = (x, y, radius) => x + radius >= bounds.left && x - radius <= bounds.right && y + radius >= bounds.top && y - radius <= bounds.bottom;
-  c.save(); c.lineCap = 'round'; c.lineJoin = 'round';
+  c.save();
+  const bankOffset = (x, y) => Math.sin(x * .017 + y * .011 + seed) * 7;
   for (const river of geometry.rivers) {
     for (const [extra, color] of [[100, '#49633b24'], [58, '#78816538'], [25, '#494c3970']]) {
-      c.beginPath();
-      river.points.forEach(([x, y], i) => {
-        const before = river.points[Math.max(0, i - 1)], after = river.points[Math.min(river.points.length - 1, i + 1)];
-        const angle = Math.atan2(after[1] - before[1], after[0] - before[0]), offset = Math.sin(x * .017 + y * .011 + seed) * 7;
-        const px = x - Math.sin(angle) * offset, py = y + Math.cos(angle) * offset;
-        if (i) c.lineTo(px, py); else c.moveTo(px, py);
-      });
-      c.strokeStyle = color; c.lineWidth = river.width + extra; c.stroke();
+      fillRiverStrip(c, river, color, 1, extra / 2, bankOffset);
     }
     if (overview) continue;
     for (let segment = 1; segment < river.points.length; segment++) {
       const [ax, ay] = river.points[segment - 1], [bx, by] = river.points[segment];
       const dx = bx - ax, dy = by - ay, length = Math.hypot(dx, dy);
-      if (!length || !visible((ax + bx) / 2, (ay + by) / 2, length / 2 + river.width)) continue;
+      if (!length || !visible((ax + bx) / 2, (ay + by) / 2, length / 2 + river.maxHalf + 40)) continue;
+      const from = river.sections[segment - 1].half, to = river.sections[segment].half;
       const segmentSeed = seed ^ Math.imul(segment, 0x45d9f3b) ^ Math.floor(ax * 13 + ay * 7);
       for (let step = 0, count = Math.ceil(length / 24); step < count; step++) {
         for (const side of [-1, 1]) {
           const random = seededRandom((segmentSeed ^ Math.imul(step + 1, 0x9e3779b9) ^ (side < 0 ? 0x183a62 : 0)) >>> 0);
           const fraction = (step + .15 + random() * .7) / count;
           if (random() < .25) continue;
-          const offset = side * (river.width / 2 + 11 + random() * 18);
+          const offset = side * (from + (to - from) * fraction + 11 + random() * 18);
           const x = ax + dx * fraction - dy / length * offset, y = ay + dy * fraction + dx / length * offset;
           if (!visible(x, y, 18) || geometry.blocked(x, y, { margin: 4 }) || geometry.inWater(x, y, 3)) continue;
           c.fillStyle = '#303d2d28'; c.beginPath(); c.ellipse(x + 2, y + 3, 10, 4, 0, 0, Math.PI * 2); c.fill();
@@ -3401,9 +3402,10 @@ function drawValleyAtmosphere(c, { game: g, environment, geometry, state, enable
   let mist = state.valleyMist;
   if (!mist || mist.seed !== g.map.seed || mist.geometry !== geometry) {
     const random = seededRandom((g.map.seed ^ 0x731ab295) >>> 0), banks = [];
-    for (const river of geometry.rivers) for (let i = 1; i < river.points.length; i += 3) {
+    for (const river of geometry.rivers) for (let i = 1; i < river.points.length; i += river.backwater ? 10 : 3) {
       const [x, y] = river.points[i];
-      banks.push({ x, y, width: 110 + random() * 90, height: 20 + random() * 18, phase: random() * Math.PI * 2 });
+      const scale = river.backwater ? .55 : 1;
+      banks.push({ x, y, width: (110 + random() * 90) * scale, height: (20 + random() * 18) * scale, phase: random() * Math.PI * 2 });
     }
     for (const lake of geometry.lakes) for (let i = 0; i < 6; i++)
       banks.push({
@@ -3446,8 +3448,14 @@ const VALLEY_BIOME = {
     density: { rocks: .6, vegetation: 1.8, craters: .4, props: 1 }, vegetation: ['tree', 'pine', 'scrub'],
     forest: { spacing: 64, broadleafChance: .8, broadleafScale: 1.3 },
     landing: [.68, .22],
-    compounds: [[.78, .76, .84], [.38, .24, .72], [.17, .7, .5], [.57, .52, .48]],
-    rivers: [{ pts: [[.1, -.07], [.3, .2], [.06, .54], [.32, 1.07]], width: 105 }],
+    compounds: [[.78, .76, .84], [.38, .24, .72], [.17, .7, .5], [.57, .58, .48]],
+    rivers: [{
+      pts: [[.1, -.07], [.3, .2], [.06, .54], [.32, 1.07]], width: 105,
+      arms: [
+        { at: .46, controls: [[.145, .365], [.122, .435], [.07, .466]], width: 49 },
+        { at: .69, controls: [[.237, .61], [.245, .704], [.318, .721]], width: 57 }
+      ]
+    }],
     lakes: [[.5, .86, .135, .09, .2]]
   },
   props: VALLEY_PROPS,
@@ -3471,7 +3479,7 @@ const CANYON_BIOME = {
     time: 'dusk', weather: { type: 'dust', intensity: .35, wind: [55, 12] },
     density: { rocks: 1.6, vegetation: .5, craters: .9, props: 1 }, vegetation: ['deadtree', 'scrub'],
     landing: [.24, .68],
-    compounds: [[.72, .25, .84], [.53, .82, .72], [.17, .32, .5], [.84, .65, .48]]
+    compounds: [[.79, .25, .84], [.53, .82, .72], [.17, .32, .5], [.84, .65, .48]]
   },
   props: CANYON_PROPS
 };
@@ -3553,6 +3561,8 @@ const WEATHER_VISUALS = {
 const COMPOUND_BUILDINGS = [[-100, -82, 108, 62], [25, -80, 84, 116], [-100, 0, 62, 82], [-19, 62, 94, 48]];
 const COMPOUND_TILT = .08;
 const COMPOUND_SCALE = 1.3;
+// Includes the perimeter fence and the offset roof art.
+const COMPOUND_CLEARANCE = 190;
 
 const BASE = {
   time: 'day',
@@ -3579,8 +3589,8 @@ function environmentFor(map) {
   };
   env.vehiclePaintOverrides = Object.fromEntries(Object.entries(paints).filter(([type]) => type !== 'default')
     .map(([type, paint]) => [type, { ...env.vehiclePaint, ...paint }]));
-  const main = { pts: biome.mainRoad, curve: true, width: 76, shoulder: 105, surface: '#343f3288', edge: '#9a96754a', centre: true };
-  const secondary = { pts: [[.72, -.04], [.72, .4], [.84, .48]], curve: false, width: 39, shoulder: 53, surface: '#424c3877', edge: '#9a967530', centre: false };
+  const main = { pts: biome.mainRoad, curve: true, width: 76, shoulder: 105, surface: '#343f3288', edge: '#9a96754a', centre: true, surfaceType: 'asphalt' };
+  const secondary = { pts: [[.72, -.04], [.72, .4], [.84, .48]], curve: false, width: 39, shoulder: 53, surface: '#424c3877', edge: '#9a967530', centre: false, surfaceType: 'dirt' };
   if (!own.roads) env.roads = [main, secondary];
   env.time = TIME_OF_DAY[env.time] ? env.time : 'day';
   env.weather.type = WEATHER_TYPES.includes(env.weather.type) ? env.weather.type : 'none';
@@ -3611,6 +3621,31 @@ function distanceToPoints(points, x, y) {
     best = Math.min(best, Math.hypot(x - ax - t * dx, y - ay - t * dy));
   }
   return best;
+}
+
+const RIVER_WIDTH_PROFILE = [.92, 1.28, .76, 1.34, .82, 1.12, .9];
+const RIVER_ARM_PROFILE = [.68, 1, .77, .48, 0];
+
+function riverGeometry(river, W, H) {
+  const points = sampleShape(river.pts, true, W, H);
+  const profile = river.backwater ? RIVER_ARM_PROFILE : RIVER_WIDTH_PROFILE;
+  const sections = points.map(([x, y], i) => {
+    const [ax, ay] = points[Math.max(0, i - 1)], [bx, by] = points[Math.min(i + 1, points.length - 1)];
+    const length = Math.hypot(bx - ax, by - ay) || 1;
+    const progress = i / Math.max(1, points.length - 1) * (profile.length - 1);
+    const index = Math.min(Math.floor(progress), profile.length - 2), t = progress - index;
+    const scale = profile[index] + (profile[index + 1] - profile[index]) * t * t * (3 - 2 * t);
+    return { x, y, nx: (ay - by) / length, ny: (bx - ax) / length, half: river.width * scale / 2 };
+  });
+  return { ...river, points, sections, maxHalf: Math.max(...sections.map(section => section.half)) };
+}
+
+function riverSegmentContains(segment, x, y, margin) {
+  const { points: [[ax, ay], [bx, by]], from, to } = segment;
+  const dx = bx - ax, dy = by - ay;
+  const t = clamp(((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1), 0, 1);
+  const half = from.half + (to.half - from.half) * t + margin;
+  return half > 0 && (x - ax - t * dx) ** 2 + (y - ay - t * dy) ** 2 < half ** 2;
 }
 
 function intersection(a, b, c, d) {
@@ -3648,9 +3683,15 @@ function geometryBuckets(items, boundsFor, size = 400) {
 // Pixel-space geometry shared by the renderer (drawing) and prop placement.
 function environmentGeometry(env, W, H, seed = 1) {
   const roads = env.roads.map(road => ({ ...road, points: sampleShape(road.pts, road.curve, W, H) }));
-  const rivers = env.rivers.map(river => ({ ...river, points: sampleShape(river.pts, true, W, H) }));
+  const rivers = env.rivers.flatMap(river => {
+    const main = riverGeometry(river, W, H);
+    const arms = (river.arms ?? []).map(({ at, controls, width }) => {
+      const [x, y] = main.points[Math.round(at * (main.points.length - 1))];
+      return riverGeometry({ pts: [[x / W, y / H], ...controls], width, backwater: true }, W, H);
+    });
+    return [...arms, main];
+  });
   const lakes = env.lakes.map(([x, y, rx, ry, rotation]) => ({ x: x * W, y: y * H, rx: rx * W, ry: ry * W, rotation }));
-  const compounds = env.compounds.map(([x, y, scale]) => ({ x: x * W, y: y * H, scale: scale * COMPOUND_SCALE }));
   const landing = { x: env.landing[0] * W, y: env.landing[1] * H };
   const segments = (paths, halfWidth) => paths.flatMap(path => path.points.slice(1).map((point, index) => ({
     points: [path.points[index], point], half: halfWidth(path)
@@ -3662,9 +3703,17 @@ function environmentGeometry(env, W, H, seed = 1) {
     bottom: Math.max(segment.points[0][1], segment.points[1][1]) + segment.half + 8
   });
   const roadIndex = geometryBuckets(segments(roads, road => road.shoulder / 2), segmentBounds);
-  const riverIndex = geometryBuckets(segments(rivers, river => river.width / 2), segmentBounds);
+  const nearRoad = (x, y, margin) => roadIndex.near(x, y, margin)
+    .some(road => distanceToPoints(road.points, x, y) < road.half + margin);
+  const compounds = env.compounds
+    .map(([x, y, scale]) => ({ x: x * W, y: y * H, scale: scale * COMPOUND_SCALE }))
+    .filter(({ x, y, scale }) => !nearRoad(x, y, COMPOUND_CLEARANCE * scale));
+  const riverIndex = geometryBuckets(rivers.flatMap(river => river.sections.slice(1).map((to, i) => {
+    const from = river.sections[i];
+    return { points: [river.points[i], river.points[i + 1]], from, to, half: Math.max(from.half, to.half) };
+  })), segmentBounds);
   const compoundIndex = geometryBuckets(compounds, compound => {
-    const radius = 150 * compound.scale;
+    const radius = COMPOUND_CLEARANCE * compound.scale;
     return { left: compound.x - radius, top: compound.y - radius, right: compound.x + radius, bottom: compound.y + radius };
   });
   const bridges = [];
@@ -3676,11 +3725,12 @@ function environmentGeometry(env, W, H, seed = 1) {
           found = intersection(road.points[i - 1], road.points[i], river.points[j - 1], river.points[j]);
         }
       }
-      if (found) bridges.push({ ...found, length: river.width + (river.bridgeExtension ?? 70), width: road.bridgeWidth ?? road.width, roadWidth: road.width });
+      if (found) bridges.push({ ...found, length: river.maxHalf * 2 + (river.bridgeExtension ?? 70), width: road.bridgeWidth ?? road.width, roadWidth: road.width });
     }
   }
-  const blocked = (x, y, { margin = 0, roads: avoidRoads = true } = {}) => {
-    if (x < 50 || y < 110 || x > W - 50 || y > H - 50) return true;
+  const blocked = (x, y, { margin = 0, roads: avoidRoads = true, allowMapEdge = false } = {}) => {
+    if (x < 0 || y < 0 || x > W || y > H) return true;
+    if (!allowMapEdge && (x < 50 || y < 110 || x > W - 50 || y > H - 50)) return true;
     if (Math.hypot(x - landing.x, y - landing.y) < 135 + margin) return true;
     for (const compound of compoundIndex.near(x, y, margin)) if (Math.hypot(x - compound.x, y - compound.y) < 150 * compound.scale + margin) return true;
     for (const lake of lakes) {
@@ -3688,9 +3738,8 @@ function environmentGeometry(env, W, H, seed = 1) {
       const lx = (dx * cos - dy * sin) / (lake.rx + margin + 10), ly = (dx * sin + dy * cos) / (lake.ry + margin + 10);
       if (lx * lx + ly * ly < 1) return true;
     }
-    for (const river of riverIndex.near(x, y, margin)) if (distanceToPoints(river.points, x, y) < river.half + margin + 8) return true;
-    if (avoidRoads) for (const road of roadIndex.near(x, y, margin)) if (distanceToPoints(road.points, x, y) < road.half + margin) return true;
-    return false;
+    for (const river of riverIndex.near(x, y, margin)) if (riverSegmentContains(river, x, y, margin + 8)) return true;
+    return avoidRoads && nearRoad(x, y, margin);
   };
   // Water that ground units cannot enter; bridge decks are walkable.
   const onBridge = (x, y) => bridges.some(b => {
@@ -3704,7 +3753,7 @@ function environmentGeometry(env, W, H, seed = 1) {
       const lx = (dx * cos - dy * sin) / (lake.rx + margin), ly = (dx * sin + dy * cos) / (lake.ry + margin);
       if (lx * lx + ly * ly < 1) return true;
     }
-    return riverIndex.near(x, y, margin).some(river => distanceToPoints(river.points, x, y) < river.half + margin);
+    return riverIndex.near(x, y, margin).some(river => riverSegmentContains(river, x, y, margin));
   };
   // World-space rectangles (centre, half size, rotation) used for ground collision.
   const buildings = compounds.flatMap(k => COMPOUND_BUILDINGS.map(([bx, by, bw, bh]) => {
@@ -3723,22 +3772,36 @@ function environmentGeometry(env, W, H, seed = 1) {
   // Trees are placed from the seed so the renderer draws them and ground units collide with the same set.
   const trees = [], woods = env.vegetation.filter(k => k === 'tree' || k === 'pine');
   if (woods.length) {
+    // Reuse seeded prop placement before growing the forest, so structures keep their sites.
+    const structures = env.propPlacement ? generateProps(env, W, H, seed, { roads, compounds, blocked })
+      .filter(prop => PROP_TYPES[prop.type].clearsCanopy) : [];
+    const clearings = geometryBuckets(structures, prop => {
+      const radius = PROP_TYPES[prop.type].placementRadius;
+      return { left: prop.x - radius, top: prop.y - radius, right: prop.x + radius, bottom: prop.y + radius };
+    });
     const r = seededRandom((seed ^ 0x51ed270b) >>> 0), amount = env.density.vegetation;
+    const allowMapEdge = Boolean(env.forest);
     const add = (x, y, size) => {
-      if (blocked(x, y, { margin: size })) return;
+      if (blocked(x, y, { margin: size, allowMapEdge })) return;
       const roll = r(), chance = env.forest?.broadleafChance;
       const kind = chance !== undefined && woods.includes('tree') && woods.includes('pine')
         ? (roll < chance ? 'tree' : 'pine') : woods[Math.floor(roll * woods.length)];
       const treeSeed = r();
       if (kind === 'tree') size *= env.forest?.broadleafScale ?? 1;
-      if (!blocked(x, y, { margin: size })) trees.push({ x, y, size, kind, seed: treeSeed, radius: size * (env.forest ? .8 : .6) });
+      const crown = size * 1.06;
+      if (blocked(x, y, { margin: size, allowMapEdge })) return;
+      if (compoundIndex.near(x, y, crown).some(k => Math.hypot(x - k.x, y - k.y) < COMPOUND_CLEARANCE * k.scale + crown)) return;
+      if (clearings.near(x, y, crown).some(p => Math.hypot(x - p.x, y - p.y) < PROP_TYPES[p.type].placementRadius + crown)) return;
+      trees.push({ x, y, size, kind, seed: treeSeed, radius: size * (env.forest ? .8 : .6), crown });
     };
     if (env.forest) {
       const spacing = env.forest.spacing;
       for (let row = 0; row * spacing < H; row++) {
+        const top = row * spacing, cellHeight = Math.min(spacing, H - top);
         for (let column = 0; column * spacing < W; column++) {
-          const x = (column + .5 + (r() - .5) * .3) * spacing;
-          const y = (row + .5 + (r() - .5) * .3) * spacing;
+          const left = column * spacing, cellWidth = Math.min(spacing, W - left);
+          const x = left + (.5 + (r() - .5) * .3) * cellWidth;
+          const y = top + (.5 + (r() - .5) * .3) * cellHeight;
           add(x, y, spacing * (.72 + r() * .2));
         }
       }
@@ -3755,10 +3818,11 @@ function environmentGeometry(env, W, H, seed = 1) {
     trees.sort((p, q) => p.y - q.y);
   }
   const treeIndex = geometryBuckets(trees, tree => ({
-    left: tree.x - tree.radius, top: tree.y - tree.radius, right: tree.x + tree.radius, bottom: tree.y + tree.radius
+    left: tree.x - tree.crown, top: tree.y - tree.crown, right: tree.x + tree.crown, bottom: tree.y + tree.crown
   }), 128);
   const treeAt = (x, y, margin = 0) => treeIndex.near(x, y, margin).find(tree => Math.hypot(tree.x - x, tree.y - y) < tree.radius + margin);
-  return { roads, rivers, lakes, compounds, landing, bridges, trees, buildings, blocked, inWater, inBuilding, onBridge, treeAt };
+  const crownsNear = (x, y, margin = 0) => treeIndex.near(x, y, margin).filter(tree => Math.hypot(tree.x - x, tree.y - y) < tree.crown + margin);
+  return { roads, rivers, lakes, compounds, landing, bridges, trees, buildings, blocked, inWater, inBuilding, onBridge, treeAt, crownsNear };
 }
 
 function pickEnvironmentProp(pool, roll) {
@@ -3878,22 +3942,26 @@ function missionSurfaceSample(tiles, x, y, W, H, seed) {
   };
 }
 
+function fillRiverStrip(c, river, color, scale = 1, padding = 0, offset = null) {
+  const sections = river.sections;
+  const shifts = offset && sections.map(({ x, y }) => offset(x, y));
+  c.beginPath();
+  for (const side of [1, -1]) for (let i = 0; i < sections.length; i++) {
+    const index = side === 1 ? i : sections.length - 1 - i;
+    const { x, y, nx, ny, half } = sections[index];
+    const edge = side * (half * scale + padding) + (shifts?.[index] ?? 0);
+    c.lineTo(x + nx * edge, y + ny * edge);
+  }
+  c.closePath(); c.fillStyle = color; c.fill();
+}
+
 function drawMissionBanks(c, geometry, seed) {
-  c.save(); c.lineCap = 'round'; c.lineJoin = 'round';
+  const offset = (x, y) => (missionTerrainNoise(x / 170, y / 170, seed) - .5) * 32;
   for (const river of geometry.rivers) {
     for (const [extra, color] of [[230, '#7f805b18'], [170, '#76694c24'], [110, '#67543938'], [55, '#4d422e66']]) {
-      c.beginPath();
-      river.points.forEach(([x, y], index) => {
-        const offset = (missionTerrainNoise(x / 170, y / 170, seed) - .5) * 32;
-        const before = river.points[Math.max(0, index - 1)], after = river.points[Math.min(river.points.length - 1, index + 1)];
-        const angle = Math.atan2(after[1] - before[1], after[0] - before[0]);
-        const px = x - Math.sin(angle) * offset, py = y + Math.cos(angle) * offset;
-        if (index) c.lineTo(px, py); else c.moveTo(px, py);
-      });
-      c.lineWidth = river.width + extra; c.strokeStyle = color; c.stroke();
+      fillRiverStrip(c, river, color, 1, extra / 2, offset);
     }
   }
-  c.restore();
 }
 
 function drawMissionGroundDetail(c, map, W, H, geometry, bounds) {
@@ -3986,9 +4054,9 @@ function drawMissionRoadTapers(c, geometry, shoulder) {
   }
 }
 
-function drawMissionRoadWear(c, geometry, seed, bounds) {
+function drawRoadWear(c, roads, seed, bounds) {
   c.save(); c.lineCap = 'round'; c.lineJoin = 'round';
-  for (const road of geometry.roads) {
+  for (const road of roads) {
     const asphalt = road.surfaceType === 'asphalt';
     for (const side of [-1, 1]) {
       c.beginPath();
@@ -4063,7 +4131,7 @@ function drawMissionRoads(c, geometry, map, W, H, bounds = { left: 0, top: 0, ri
   c.globalAlpha = 1;
   for (const roads of layers) { trace(roads); c.lineWidth = roads[0].width; c.strokeStyle = roads[0].surface; c.stroke(); }
   drawMissionRoadTapers(c, geometry, false);
-  if (!overview) drawMissionRoadWear(c, geometry, map.seed, bounds);
+  if (!overview) drawRoadWear(c, geometry.roads, map.seed, bounds);
   c.beginPath(); c.rect(bounds.left, bounds.top, bounds.right - bounds.left, bounds.bottom - bounds.top);
   const { columns, rows, cells } = map.tiles, clearance = (geometry.primaryRoad || geometry.roads[0])?.width * .65 || 78;
   const width = W / columns, height = H / rows;
@@ -5949,13 +6017,15 @@ const SMOKE_SHAPES = [[1, 1], [1, .78], [.78, 1]], SMOKE_PUFF_SIZE = 64;
 const WRECK_FIRE_PEAK_TRANSITION = 4;
 const TERRAIN_CHUNK_SIZE = 1024, TERRAIN_CHUNK_LIMIT = 16, TERRAIN_CHUNK_HALO = 16;
 const TERRAIN_OVERVIEW_SIZE = 1536, TERRAIN_DETAIL_SCALE = .35;
+const WATER_SHALLOWS = '#54766a';
+const WATER_DEPTH_LAYERS = [[.93, '#365b6260'], [.83, '#28546045'], [.7, '#28546040'], [.54, '#264f5c35'], [.34, '#214a5830']];
 const terrainIntersects = (a, b) => a.left <= b.right && a.right >= b.left && a.top <= b.bottom && a.bottom >= b.top;
 
 function terrainFeatureBounds(feature, type) {
   if (feature.points) {
     let left = Infinity, top = Infinity, right = -Infinity, bottom = -Infinity;
     for (const [x, y] of feature.points) { left = Math.min(left, x); top = Math.min(top, y); right = Math.max(right, x); bottom = Math.max(bottom, y); }
-    const margin = type === 'rivers' ? feature.width / 2 + 140 : Math.max(feature.width, feature.shoulder || 0) / 2 + 30;
+    const margin = type === 'rivers' ? feature.maxHalf + 140 : Math.max(feature.width, feature.shoulder || 0) / 2 + 30;
     return { left: left - margin, top: top - margin, right: right + margin, bottom: bottom + margin };
   }
   const radius = type === 'compounds' ? 240 * feature.scale + 40
@@ -6375,7 +6445,7 @@ class Renderer {
     drawMissionTerrain(c, this.map, W, H, geo, bounds, overview);
     this.env.drawMissionGround?.(c, { width: W, height: H, seed: this.map.seed, geometry: geo, environment: this.env, bounds, overview });
     drawMissionBridgeGround(c, geo, this.map.seed, overview);
-    this.drawWater(c, geo);
+    this.drawWater(c, geo, overview ? null : bounds);
     drawMissionRoads(c, geo, this.map, W, H, bounds, overview);
     this.drawBridges(c, geo, overview);
     if (!overview) {
@@ -6469,31 +6539,90 @@ class Renderer {
     return this.terrainPending;
   }
   traceLine(c, points) { c.beginPath(); points.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); }
-  drawWater(c, geo) {
+  drawWater(c, geo, detailBounds = { left: 0, top: 0, right: this.world.width, bottom: this.world.height }) {
+    for (const river of geo.rivers) fillRiverStrip(c, river, '#59684655', 1, 9);
+    for (const river of geo.rivers) fillRiverStrip(c, river, WATER_SHALLOWS);
     for (const river of geo.rivers) {
-      this.traceLine(c, river.points); c.lineCap = 'round'; c.lineJoin = 'round';
-      c.strokeStyle = '#2c5a4a55'; c.lineWidth = river.width + 22; c.stroke();
-      c.strokeStyle = '#356b7b'; c.lineWidth = river.width; c.stroke(); c.strokeStyle = '#75b5b566'; c.lineWidth = river.width * .67; c.stroke();
-      c.lineCap = 'butt';
+      c.save();
+      for (const [width, color] of WATER_DEPTH_LAYERS) {
+        fillRiverStrip(c, river, color, width);
+      }
+      if (detailBounds) this.drawRiverbanks(c, river, detailBounds);
+      c.restore();
     }
     for (const lake of geo.lakes) {
       c.save(); c.translate(lake.x, lake.y); c.rotate(lake.rotation);
-      ellipse(c, 0, 0, lake.rx + 14, lake.ry + 12, '#8c8a5f44'); ellipse(c, 0, 0, lake.rx + 5, lake.ry + 4, '#2c5a4a88');
-      ellipse(c, 0, 0, lake.rx, lake.ry, '#356b7b'); ellipse(c, -lake.rx * .08, -lake.ry * .1, lake.rx * .72, lake.ry * .68, '#75b5b566');
+      ellipse(c, 0, 0, lake.rx + 11, lake.ry + 9, '#59684655');
+      ellipse(c, 0, 0, lake.rx, lake.ry, WATER_SHALLOWS);
+      for (const [scale, color] of WATER_DEPTH_LAYERS)
+        ellipse(c, -lake.rx * (1 - scale) * .28, -lake.ry * (1 - scale) * .2, lake.rx * scale, lake.ry * scale, color);
+      if (detailBounds) {
+        const random = seededRandom(this.map.seed ^ Math.floor(lake.x * 13 + lake.y * 7));
+        const count = Math.ceil(TAU * Math.max(lake.rx, lake.ry) / 42);
+        for (let i = 0; i < count; i++) {
+          if (random() < .28) continue;
+          const angle = (i + random()) / count * TAU, cos = Math.cos(angle), sin = Math.sin(angle);
+          const normal = Math.hypot(cos / lake.rx, sin / lake.ry);
+          this.drawWaterSediment(c, lake.rx * cos, lake.ry * sin, cos / lake.rx / normal, sin / lake.ry / normal, random);
+        }
+      }
       c.restore();
+    }
+  }
+  drawRiverbanks(c, river, bounds) {
+    const margin = river.maxHalf + 32;
+    for (let i = 1; i < river.points.length; i++) {
+      const [ax, ay] = river.points[i - 1], [bx, by] = river.points[i];
+      if (Math.max(ax, bx) + margin < bounds.left || Math.min(ax, bx) - margin > bounds.right ||
+          Math.max(ay, by) + margin < bounds.top || Math.min(ay, by) - margin > bounds.bottom) continue;
+      const dx = bx - ax, dy = by - ay, length = Math.hypot(dx, dy);
+      if (!length) continue;
+      const nx = -dy / length, ny = dx / length;
+      const from = river.sections[i - 1].half, to = river.sections[i].half;
+      const random = seededRandom(this.map.seed ^ Math.imul(i, 0x45d9f3b) ^ Math.floor(ax * 13 + ay * 7));
+      const count = Math.ceil(length / 36);
+      if (river.backwater && i <= 8) continue;
+      for (const side of [-1, 1]) for (let j = 0; j < count; j++) {
+        if (random() < .32) continue;
+        const along = (j + .15 + random() * .7) / count;
+        const half = from + (to - from) * along;
+        const x = ax + dx * along, y = ay + dy * along;
+        if (half >= 5) this.drawWaterSediment(c, x + nx * side * half, y + ny * side * half, nx * side, ny * side, random, Math.min(1, half / 28));
+      }
+    }
+  }
+  drawWaterSediment(c, x, y, nx, ny, random, scale = 1) {
+    const tx = -ny, ty = nx, inset = (2 + random() * 5) * scale;
+    const px = x - nx * inset, py = y - ny * inset;
+    const reach = (13 + random() * 16) * scale, depth = (4 + random() * 7) * scale;
+    c.fillStyle = '#9b906038'; c.beginPath();
+    c.ellipse(px, py, reach, depth, Math.atan2(ty, tx) + (random() - .5) * .35, 0, TAU); c.fill();
+    c.strokeStyle = '#afad7b40'; c.lineWidth = 1; c.beginPath();
+    c.moveTo(px - tx * reach * .65, py - ty * reach * .65);
+    c.quadraticCurveTo(px - nx * depth * .65, py - ny * depth * .65, px + tx * reach * .6, py + ty * reach * .6); c.stroke();
+    for (let pebble = 0, stones = 2 + Math.floor(random() * 5); pebble < stones; pebble++) {
+      const drift = (random() - .5) * reach * 1.6, setback = (7 + random() * 12) * scale;
+      const size = (.8 + random() * 2.5) * scale;
+      ellipse(c, x + tx * drift - nx * setback, y + ty * drift - ny * setback, size, size * .65, pebble % 2 ? '#263f3660' : '#aaa07765');
     }
   }
   drawRoads(c, geo) {
     if (this.map.tiles) { drawMissionRoads(c, geo, this.map, this.world.width, this.world.height); return; }
+    c.save();
     c.lineCap = 'round'; c.lineJoin = 'round';
     for (const road of geo.roads) {
       this.traceLine(c, road.points);
-      if (road.edge) { c.strokeStyle = road.edge; c.lineWidth = road.shoulder; c.stroke(); }
+      if (road.edge) {
+        c.strokeStyle = road.edge; c.globalAlpha = .35; c.lineWidth = road.shoulder + 10; c.stroke();
+        c.globalAlpha = 1; c.lineWidth = road.shoulder; c.stroke();
+      }
       c.strokeStyle = road.surface; c.lineWidth = road.width; c.stroke();
       if (this.env.weather.type === 'rain') { c.strokeStyle = '#0a121a40'; c.lineWidth = road.width - 6; c.stroke(); c.strokeStyle = '#9fb8c422'; c.lineWidth = 3; c.stroke(); c.lineWidth = road.width; }
-      if (road.centre) { c.strokeStyle = '#b4ac7733'; c.lineWidth = 2; c.setLineDash([18, 24]); c.stroke(); c.setLineDash([]); }
     }
-    c.lineCap = 'butt';
+    drawRoadWear(c, geo.roads, this.map.seed, { left: 0, top: 0, right: this.world.width, bottom: this.world.height });
+    c.strokeStyle = '#b4ac7733'; c.lineWidth = 2; c.setLineDash([18, 24]);
+    for (const road of geo.roads) if (road.centre) { this.traceLine(c, road.points); c.stroke(); }
+    c.restore();
   }
   drawBridges(c, geo, overview = false) {
     for (const b of geo.bridges) {
@@ -6821,19 +6950,90 @@ class Renderer {
     definition.draw(c, p, { flash, damaged, ellipse, path, shadow: localShadow, time: t });
     c.restore();
   }
-  // Sparse twinkling highlights on rivers and lakes; frozen under reduced motion and skipped without effects.
   waterGlints(c, t) {
-    const geo = this.geometry; if (!this.settings.effects || !geo || (!geo.rivers.length && !geo.lakes.length)) return;
+    const geo = this.geometry; if (!this.settings.effects || !geo?.lakes.length) return;
     const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches, time = reduced ? 0 : t;
     const rain = this.env.weather.type === 'rain' ? this.env.weather.intensity : 0;
-    c.save(); c.strokeStyle = '#e8f6f0'; c.lineWidth = 1.2; c.lineCap = 'round';
-    const glint = (x, y, i) => {
-      const phase = Math.sin(time * 1.7 + i * 2.3), a = Math.max(0, phase) ** 3;
-      if (a < .05) return; c.globalAlpha = a * .55; c.beginPath(); c.moveTo(x - 4, y); c.lineTo(x + 4, y); c.stroke();
-      if (rain) { const k = (time * 1.4 + i * .37) % 1; c.globalAlpha = (1 - k) * .35; c.beginPath(); c.ellipse(x + 9, y + 5, 2 + k * 7, 1 + k * 3, 0, 0, TAU); c.stroke(); }
-    };
-    geo.rivers.forEach((river, ri) => river.points.forEach(([x, y], i) => { if (i % 4 === 0) glint(x + Math.sin(i * 1.9) * river.width * .3, y + Math.cos(i * 2.7) * 10, i + ri * 50); }));
-    geo.lakes.forEach((lake, li) => { for (let i = 0; i < 10; i++) { const a = i * 2.4 + li, d = Math.sqrt((i + 1) / 10) * .8; glint(lake.x + Math.cos(a + lake.rotation) * lake.rx * d, lake.y + Math.sin(a) * lake.ry * d, i + li * 20); } });
+    for (const [li, lake] of geo.lakes.entries()) {
+      c.save(); c.translate(lake.x, lake.y); c.rotate(lake.rotation); c.lineWidth = 1.2; c.lineCap = 'round';
+      const count = clamp(Math.round(lake.rx * lake.ry / 2400), 12, 72);
+      for (let i = 0; i < count; i++) {
+        const angle = i * 2.4 + li, radius = Math.sqrt((i + .5) / count) * .86;
+        const phase = (time / (3.4 + i % 5 * .5) + i * .618) % 1;
+        const fade = Math.sin(Math.PI * clamp((phase - .2) / .64, 0, 1)) ** 2;
+        const x = Math.cos(angle) * lake.rx * radius, y = Math.sin(angle) * lake.ry * radius + (phase - .5) * 5;
+        const span = (3 + i % 5) * (.7 + phase * .3);
+        if (fade > .02) {
+          c.strokeStyle = i % 3 === 0 ? '#173a43' : '#c6e4d7'; c.globalAlpha = fade * .33;
+          c.beginPath(); c.moveTo(x - span, y); c.quadraticCurveTo(x, y - 2, x + span, y); c.stroke();
+        }
+        if (rain) {
+          const k = (time * 1.4 + i * .37) % 1;
+          c.strokeStyle = '#c6e4d7'; c.globalAlpha = (1 - k) * rain * .35;
+          c.beginPath(); c.ellipse(x, y, 2 + k * 7, 1 + k * 3, 0, 0, TAU); c.stroke();
+        }
+      }
+      c.restore();
+    }
+  }
+  riverCurrent(c, g, time) {
+    if (!this.settings.effects || !this.geometry?.rivers.length) return;
+    if (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches) time = 0;
+    const camera = g.camera, zoom = camera.zoom || 1;
+    const bounds = { left: camera.x - 100, top: camera.y - 100, right: camera.x + g.viewport.width / zoom + 100, bottom: camera.y + g.viewport.height / zoom + 100 };
+    const { width, height } = g.world;
+    this.riverPaths ??= new WeakMap();
+    c.save(); c.lineCap = 'round';
+    c.beginPath(); c.rect(0, 0, width, height); c.clip();
+    for (const bridge of this.geometry.bridges) {
+      // Cut out the whole deck and its rails, not just individual ripple endpoints.
+      c.beginPath(); c.rect(-16, -16, width + 32, height + 32);
+      c.save(); c.translate(bridge.x, bridge.y); c.rotate(bridge.angle);
+      c.rect(-bridge.length / 2 - 2, -bridge.width / 2 - 7, bridge.length + 4, bridge.width + 14);
+      c.restore(); c.clip('evenodd');
+    }
+    for (const river of this.geometry.rivers) {
+      let flow = this.riverPaths.get(river);
+      if (!flow) {
+        const segments = [], total = river.sections.slice(1).reduce((offset, to, i) => {
+          const from = river.sections[i], dx = to.x - from.x, dy = to.y - from.y, length = Math.hypot(dx, dy);
+          if (length) segments.push({ dx, dy, offset, length, from, to });
+          return offset + length;
+        }, 0);
+        const random = seededRandom(g.map.seed ^ Math.floor(river.points[0]?.[0] ?? 0));
+        const ripples = Array.from({ length: Math.ceil(total / 14) }, (_, i) => {
+          const lane = (random() * 2 - 1) * .86;
+          return {
+            distance: (i + random()) * 14, lane,
+            speed: (14 + 26 * (1 - lane ** 2)) * (.85 + random() * .3) * (river.backwater ? .35 : 1),
+            length: 5 + random() * 7, bend: (random() - .5) * 5, phase: random(),
+            period: 1.4 + random() * 2.6, alpha: .2 + random() * .32, dark: random() < .35
+          };
+        });
+        flow = { segments, total, ripples }; this.riverPaths.set(river, flow);
+      }
+      for (const ripple of flow.ripples) {
+        const phase = (time / ripple.period + ripple.phase) % 1;
+        const fade = Math.sin(Math.PI * clamp((phase - .22) / .6, 0, 1));
+        if (fade < .04) continue;
+        const distance = (ripple.distance + time * ripple.speed) % flow.total;
+        const segment = flow.segments.find(s => distance < s.offset + s.length) ?? flow.segments.at(-1);
+        const along = (distance - segment.offset) / segment.length;
+        const { from, to } = segment;
+        const nx = from.nx + (to.nx - from.nx) * along, ny = from.ny + (to.ny - from.ny) * along;
+        const half = from.half + (to.half - from.half) * along;
+        const scale = river.backwater ? Math.min(1, half / 12) : 1;
+        const lane = ripple.lane * half + Math.sin(phase * TAU) * 1.5 * scale;
+        const x = from.x + segment.dx * along + nx * lane, y = from.y + segment.dy * along + ny * lane;
+        if (x < bounds.left || x > bounds.right || y < bounds.top || y > bounds.bottom) continue;
+        const length = ripple.length * (.65 + fade * .35) * scale / 2, bend = ripple.bend * scale;
+        c.globalAlpha = ripple.alpha * fade * scale * Math.min(1, distance / 16, (flow.total - distance) / 16);
+        c.strokeStyle = ripple.dark ? '#173a43' : '#c6e4d7';
+        c.lineWidth = ripple.dark ? 2 : 1.3;
+        c.beginPath(); c.moveTo(x - ny * length, y + nx * length);
+        c.quadraticCurveTo(x + nx * bend, y + ny * bend, x + ny * length, y - nx * length); c.stroke();
+      }
+    }
     c.restore();
   }
   fogBanks(c, g, time, sprite, colour, intensity, wind) {
@@ -6907,11 +7107,21 @@ class Renderer {
   }
   compound(c, x, y, s) {
     const sh = this.env ? TIME_OF_DAY[this.env.time].shadow : [6, 8], k = 1.7, sx = sh[0] * k, sy = sh[1] * k, rnd = seededRandom(Math.floor(x * 31 + y * 17));
-    const paint = this.env?.compoundPaint;
+    const paint = this.env?.compoundPaint, night = this.env?.time === 'night';
     c.save(); c.translate(x, y); c.scale(s, s); c.rotate(.08);
     // Concrete apron and perimeter fence.
     c.fillStyle = '#8a8b7430'; c.fillRect(-112, -97, 244, 204); c.fillStyle = '#28352233'; c.fillRect(-110, -95, 240, 200);
-    c.strokeStyle = '#5d604c22'; c.lineWidth = 1; for (let i = -100; i < 130; i += 40) { c.beginPath(); c.moveTo(i, -95); c.lineTo(i, 105); c.stroke(); }
+    c.strokeStyle = '#35403538'; c.lineWidth = 1; c.beginPath();
+    for (let i = -100; i < 130; i += 40) { c.moveTo(i, -95); c.lineTo(i, 105); }
+    for (let i = -60; i <= 100; i += 40) { c.moveTo(-110, i); c.lineTo(130, i); }
+    c.stroke();
+    for (let i = 0; i < 18; i++) {
+      const px = -104 + rnd() * 222, py = -90 + rnd() * 185;
+      ellipse(c, px, py, 2 + rnd() * 6, 1 + rnd() * 2, i % 2 ? '#22292028' : '#c9bb8f23');
+    }
+    c.strokeStyle = '#c9b57a66'; c.lineWidth = 1.4; c.beginPath();
+    for (const px of [37, 83]) { c.moveTo(px, 37); c.lineTo(px, 56); c.lineTo(px + (px < 60 ? 6 : -6), 56); }
+    c.stroke();
     c.strokeStyle = '#a6a78b55'; c.lineWidth = 1; c.strokeRect(-125, -112, 263, 232);
     for (let i = -120; i < 130; i += 17) { c.fillStyle = '#c3c1a45c'; c.fillRect(i, -115, 2, 6); c.fillRect(i, 117, 2, 6); }
     // Extruded shadow: the roof outline is dragged along the light direction.
@@ -6924,12 +7134,28 @@ class Renderer {
       c.fillStyle = '#ffffff22'; c.fillRect(ux, uy, w, 1.5); c.fillStyle = '#00000033'; c.fillRect(ux, uy + h - 1.5, w, 1.5);
     };
     // Oblique view: the roof is lifted up and to the left, exposing the south and east walls.
-    const walls = (bx, by, w, h, H, tone) => {
+    const walls = (bx, by, w, h, H, tone, loadingBay = false) => {
       const lx = H * .32; shadow(bx, by, w, h, H / 12);
       c.fillStyle = tone[0]; c.beginPath(); c.moveTo(bx, by + h); c.lineTo(bx + w, by + h); c.lineTo(bx + w - lx, by + h - H); c.lineTo(bx - lx, by + h - H); c.closePath(); c.fill();
       c.fillStyle = tone[1]; c.beginPath(); c.moveTo(bx + w, by); c.lineTo(bx + w, by + h); c.lineTo(bx + w - lx, by + h - H); c.lineTo(bx + w - lx, by - H); c.closePath(); c.fill();
-      c.fillStyle = '#2b3a40';
-      for (let xx = bx + 8; xx < bx + w - 12; xx += 14) { c.beginPath(); c.moveTo(xx, by + h - H * .25); c.lineTo(xx + 7, by + h - H * .25); c.lineTo(xx + 7 - lx * .55, by + h - H * .7); c.lineTo(xx - lx * .55, by + h - H * .7); c.closePath(); c.fill(); }
+      const front = by + h;
+      const panel = (left, width, bottom, top, color) => path(c, [
+        [left - lx * bottom, front - H * bottom], [left + width - lx * bottom, front - H * bottom],
+        [left + width - lx * top, front - H * top], [left - lx * top, front - H * top]
+      ], color);
+      if (loadingBay) {
+        const door = bx + (w - 31) / 2;
+        panel(door - 2, 35, .03, .86, '#353c32');
+        panel(door, 31, .06, .77, '#777d70');
+        for (let i = .17; i < .75; i += .13) panel(door, 31, i, i + .028, '#333b3488');
+        panel(bx + 7, 9, .04, .69, '#444c43');
+      } else if (H > 8) {
+        for (let xx = bx + 8; xx < bx + w - 12; xx += 15) {
+          panel(xx, 9, .24, .69, '#262f2b');
+          panel(xx + 1, 7, .31, .62, night ? '#cdb67a' : '#577078');
+          panel(xx + 4, 1, .30, .63, '#333d37');
+        }
+      }
       c.fillStyle = '#00000030'; c.fillRect(bx, by + h - 1.5, w, 1.5);
     };
     const flat = (bx, by, w, h, roof, height) => {
@@ -6937,6 +7163,9 @@ class Renderer {
       c.fillStyle = '#2f3a2e'; c.fillRect(bx - 2, by - 2, w + 4, h + 4);                         // wall edge
       c.fillStyle = '#9a9c86'; c.fillRect(bx, by, w, h);                                    // parapet
       c.fillStyle = paint?.roof ?? roof; c.fillRect(bx + 3, by + 3, w - 6, h - 6);                                 // membrane
+      for (let i = 0; i < 13; i++) {
+        ellipse(c, bx + 8 + rnd() * (w - 16), by + 8 + rnd() * (h - 16), 1 + rnd() * 4, 1 + rnd() * 2, i % 2 ? '#bdbe981f' : '#202c2433');
+      }
       if (paint) {
         c.fillStyle = paint.moss;
         for (let i = 0; i < 7; i++) c.fillRect(bx + 5 + i * (w - 20) / 7, by + h - 12 - i % 3 * 2, 7 + i % 3, 5);
@@ -6956,17 +7185,20 @@ class Renderer {
     };
     // Gabled warehouse: two roof planes lit differently around a ridge line.
     const gabled = (bx, by, w, h) => {
-      const H = 24; walls(bx, by, w, h, H, [paint?.wallLight ?? '#8d927c', paint?.wallDark ?? '#686f5c']); c.save(); c.translate(-H * .32, -H);
-      c.fillStyle = '#2f3a2e'; c.fillRect(bx - 2, by - 2, w + 4, h + 4);
-      c.fillStyle = paint?.roofLight ?? '#8c8f78'; c.fillRect(bx, by, w / 2, h); c.fillStyle = paint?.roofDark ?? '#6e7560'; c.fillRect(bx + w / 2, by, w / 2, h);
+      const H = 17; walls(bx, by, w, h, H, [paint?.wallLight ?? '#8d927c', paint?.wallDark ?? '#686f5c'], true); c.save(); c.translate(-H * .32, -H);
+      const ridgeX = bx + w / 2 - 3, rise = 11;
+      path(c, [[bx, by + h], [ridgeX, by + h - rise], [bx + w, by + h]], paint?.wallDark ?? '#686f5c', '#343d33');
+      path(c, [[bx - 2, by], [ridgeX, by - rise], [ridgeX, by + h - rise], [bx - 2, by + h]], paint?.roofLight ?? '#8c8f78', '#343d33');
+      path(c, [[ridgeX, by - rise], [bx + w + 2, by], [bx + w + 2, by + h], [ridgeX, by + h - rise]], paint?.roofDark ?? '#6e7560', '#343d33');
       if (paint) {
         c.fillStyle = paint.moss;
         for (let i = 0; i < 8; i++) c.fillRect(bx + w - 10 - i % 3 * 3, by + 7 + i * (h - 20) / 8, 8, 7);
       }
-      c.strokeStyle = '#00000024'; c.lineWidth = 1; for (let yy = by + 6; yy < by + h; yy += 6) { c.beginPath(); c.moveTo(bx, yy); c.lineTo(bx + w, yy); c.stroke(); }
-      c.fillStyle = '#b4b79e'; c.fillRect(bx + w / 2 - 1, by, 2, h); c.fillStyle = '#ffffff18'; c.fillRect(bx, by, w / 2, 2);
-      c.fillStyle = '#4a5547'; for (let i = 0; i < 3; i++)c.fillRect(bx + w * .2 + i * w * .25, by + h * .25, 9, 6);
-      c.fillStyle = '#3b4a52aa'; c.fillRect(bx + 6, by + h - 16, w - 12, 4);
+      c.strokeStyle = '#20261f50'; c.lineWidth = 1; c.beginPath();
+      for (let yy = by + 6; yy < by + h; yy += 6) { c.moveTo(bx, yy); c.lineTo(ridgeX, yy - rise); c.lineTo(bx + w, yy); }
+      c.stroke();
+      c.fillStyle = '#b4b79e'; c.fillRect(ridgeX - 1, by - rise, 2, h);
+      for (let i = 0; i < 3; i++) unit(bx + w * .66, by + 20 + i * 25, 9, 6, '#53605b');
       c.restore();
     };
     flat(-98, -80, 104, 58, '#5c6554', 17);
@@ -7693,7 +7925,11 @@ class Renderer {
   }
   wreck(c, d) {
     if (d.jetWreck) {
+      if (this.geometry?.crownsNear(d.x, d.y).length) return;
+      c.save();
+      this.clipTreeCrowns(c, d.x, d.y, Math.max(d.size, 82 * d.wreckScale));
       this.jetDebris(c, d);
+      c.restore();
       this.objectFire(c, d, wreckFireState(d), d.age, d.wreckScale);
       return;
     }
@@ -7706,6 +7942,16 @@ class Renderer {
     const fire = wreckFireState(d);
     const scale = d.movingVehicle?.scale ?? (d.specialBoss ? COMMANDER.scale : ENEMIES[d.type].scale);
     this.objectFire(c, d, fire, d.age || 0, scale);
+  }
+  clipTreeCrowns(c, x, y, radius) {
+    // Clip each crown separately so overlapping crowns do not reopen holes.
+    for (const tree of this.geometry?.crownsNear(x, y, radius) ?? []) {
+      const extent = Math.hypot(tree.x - x, tree.y - y) + tree.crown + radius;
+      c.beginPath(); c.rect(x - extent, y - extent, extent * 2, extent * 2);
+      c.moveTo(tree.x + tree.size * .96, tree.y);
+      c.ellipse(tree.x, tree.y, tree.size * .96, tree.size * .92, 0, 0, TAU);
+      c.clip('evenodd');
+    }
   }
   jetDebris(c, d) {
     const attacker = d.type === 'warpig', random = seededRandom(Math.floor(d.seed * 1000000));
@@ -7767,6 +8013,7 @@ class Renderer {
     c.save(); if (g.state !== 'over' && this.settings.shake && g.shake > 0) { c.translate((Math.random() - .5) * g.shake, (Math.random() - .5) * g.shake); }
     const terrainMargin = this.settings.shake ? g.shake || 0 : 0;
     this.drawTerrain(c, { left: camera.x - terrainMargin, top: camera.y - terrainMargin, right: camera.x + vw / zoom + terrainMargin, bottom: camera.y + vh / zoom + terrainMargin }, this.scale * zoom);
+    this.riverCurrent(c, g, t);
     if (g.mission?.target && g.state === 'playing') {
       const x = g.mission.target[0] * W, y = g.mission.target[1] * H, radius = g.mission.radius;
       c.save(); c.strokeStyle = '#dbea9baa'; c.fillStyle = '#dbea9b0c'; c.lineWidth = 2;
@@ -8975,7 +9222,9 @@ function createEntities(runtime) {
   }
   function destructionSound(x, y, gain = 1) { sound.play('explode', { position: { x, y }, gain }); }
   function explosion(x, y, size = 75, life = .65, gain = 1, style) {
-    g.explosions.push({ x, y, size, life, maxLife: life, style }); burst(x, y, '#f9c57f', 46, size / 65); burst(x, y, '#28342a', 16, .45, true); fireSplinters(x, y, size);
+    g.explosions.push({ x, y, size, life, maxLife: life, style });
+    burst(x, y, '#f9c57f', 46, size / 65);
+    burst(x, y, '#28342a', 16, .45, true); fireSplinters(x, y, size);
     g.shake = Math.max(g.shake, size / 6); destructionSound(x, y, gain);
   }
   function fuelExplosion(prop, size) {
@@ -9096,12 +9345,14 @@ function createEntities(runtime) {
     const x = e.x + Math.cos(e.angle) * forward - Math.sin(e.angle) * side;
     const y = e.y + Math.sin(e.angle) * forward + Math.cos(e.angle) * side;
     const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const underCanopy = e.jetWreck && (g.geometry?.crownsNear(e.x, e.y).length || g.geometry?.crownsNear(x, y).length);
     if (e.ammoSparkTimer <= 0) {
-      if (settings.effects && !reduced) burst(x, y, '#ffc66d', 7, .55 * scale);
+      if (settings.effects && !reduced && !underCanopy) burst(x, y, '#ffc66d', 7, .55 * scale);
       e.ammoSparkTimer = falling ? .2 + Math.random() * .35 : .6 + Math.random() * 1.1;
     }
     if (e.ammoExplosionTimer <= 0) {
-      if (!falling || settings.effects && !reduced) explosion(x, y, (16 + Math.random() * 12) * scale, .35, falling ? .3 : .5);
+      if (!underCanopy && (!falling || settings.effects && !reduced))
+        explosion(x, y, (16 + Math.random() * 12) * scale, .35, falling ? .3 : .5);
       e.ammoExplosionTimer = falling ? .45 + Math.random() * .5 : 1.8 + Math.random() * 2.2;
     }
   }
@@ -9135,7 +9386,7 @@ function createEntities(runtime) {
   function startJetCrash(e) {
     e.jetCrash = { age: 0, progress: 0 };
     e.jetFiring = false; e.jetSpin = 0; e.jetFlareRemaining = 0; e.charge = 0; e.hit = 0;
-    sound.play('hit', { position: { x: e.x, y: e.y } });
+    explosion(e.x, e.y, ENEMIES[e.type].deathExplosion * .6, .35, .55);
   }
   function emitJetVapor(e, dt) {
     if (!e.movingVehicle?.jet) return;
@@ -9175,7 +9426,7 @@ function createEntities(runtime) {
     if (crash.progress < 1) updateAmmoCookoff(e, step, e.movingVehicle.scale * (1 - crash.progress * .5));
     if (crash.progress < 1) return;
     const size = ENEMIES[e.type].deathExplosion;
-    explosion(e.x, e.y, size);
+    if (!g.geometry?.crownsNear(e.x, e.y).length) explosion(e.x, e.y, size);
     const wreck = { x: e.x, y: e.y, angle: e.angle, size: size * .5, type: e.type, seed: e.seed,
       wreck: true, jetWreck: true, age: 0, burnTime: WRECK_FIRE_TIME, wreckScale: e.movingVehicle.scale * .5 };
     g.decals.push(wreck);

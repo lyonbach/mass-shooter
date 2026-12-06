@@ -1,6 +1,6 @@
 import { TAU, seededRandom, clamp, selectRocketTarget, jetPassStage, ENEMIES, COMMANDER, ARTILLERY, WEAPONS } from './core.js';
 import { environmentFor, environmentGeometry, TIME_OF_DAY, WEATHER_VISUALS, PROP_TYPES } from './environment.js';
-import { drawMissionTerrain, drawMissionRoads, drawMissionBridgeGround, drawMissionBridgeDetails } from './terrain.js';
+import { drawMissionTerrain, drawMissionRoads, drawMissionBridgeGround, drawMissionBridgeDetails, drawRoadWear, fillRiverStrip } from './terrain.js';
 import { WRECK_TRANSITION_TIME, WRECK_COAST_TIME, WRECK_FIRE_TIME, ROCKET_NOZZLE_OFFSET, AA_MUZZLE_TIME, AA_FLASH_TIME, LAUNCHER_IGNITION_TIME, WEAPON_MUZZLE_TIME, FLARE_COOLDOWN } from './game/constants.js';
 import { createVehicle } from './game/vehicles.js';
 import { createGun } from './game/guns.js';
@@ -61,13 +61,15 @@ const SMOKE_SHAPES = [[1, 1], [1, .78], [.78, 1]], SMOKE_PUFF_SIZE = 64;
 const WRECK_FIRE_PEAK_TRANSITION = 4;
 const TERRAIN_CHUNK_SIZE = 1024, TERRAIN_CHUNK_LIMIT = 16, TERRAIN_CHUNK_HALO = 16;
 const TERRAIN_OVERVIEW_SIZE = 1536, TERRAIN_DETAIL_SCALE = .35;
+const WATER_SHALLOWS = '#54766a';
+const WATER_DEPTH_LAYERS = [[.93, '#365b6260'], [.83, '#28546045'], [.7, '#28546040'], [.54, '#264f5c35'], [.34, '#214a5830']];
 const terrainIntersects = (a, b) => a.left <= b.right && a.right >= b.left && a.top <= b.bottom && a.bottom >= b.top;
 
 function terrainFeatureBounds(feature, type) {
   if (feature.points) {
     let left = Infinity, top = Infinity, right = -Infinity, bottom = -Infinity;
     for (const [x, y] of feature.points) { left = Math.min(left, x); top = Math.min(top, y); right = Math.max(right, x); bottom = Math.max(bottom, y); }
-    const margin = type === 'rivers' ? feature.width / 2 + 140 : Math.max(feature.width, feature.shoulder || 0) / 2 + 30;
+    const margin = type === 'rivers' ? feature.maxHalf + 140 : Math.max(feature.width, feature.shoulder || 0) / 2 + 30;
     return { left: left - margin, top: top - margin, right: right + margin, bottom: bottom + margin };
   }
   const radius = type === 'compounds' ? 240 * feature.scale + 40
@@ -487,7 +489,7 @@ export class Renderer {
     drawMissionTerrain(c, this.map, W, H, geo, bounds, overview);
     this.env.drawMissionGround?.(c, { width: W, height: H, seed: this.map.seed, geometry: geo, environment: this.env, bounds, overview });
     drawMissionBridgeGround(c, geo, this.map.seed, overview);
-    this.drawWater(c, geo);
+    this.drawWater(c, geo, overview ? null : bounds);
     drawMissionRoads(c, geo, this.map, W, H, bounds, overview);
     this.drawBridges(c, geo, overview);
     if (!overview) {
@@ -581,31 +583,90 @@ export class Renderer {
     return this.terrainPending;
   }
   traceLine(c, points) { c.beginPath(); points.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); }
-  drawWater(c, geo) {
+  drawWater(c, geo, detailBounds = { left: 0, top: 0, right: this.world.width, bottom: this.world.height }) {
+    for (const river of geo.rivers) fillRiverStrip(c, river, '#59684655', 1, 9);
+    for (const river of geo.rivers) fillRiverStrip(c, river, WATER_SHALLOWS);
     for (const river of geo.rivers) {
-      this.traceLine(c, river.points); c.lineCap = 'round'; c.lineJoin = 'round';
-      c.strokeStyle = '#2c5a4a55'; c.lineWidth = river.width + 22; c.stroke();
-      c.strokeStyle = '#356b7b'; c.lineWidth = river.width; c.stroke(); c.strokeStyle = '#75b5b566'; c.lineWidth = river.width * .67; c.stroke();
-      c.lineCap = 'butt';
+      c.save();
+      for (const [width, color] of WATER_DEPTH_LAYERS) {
+        fillRiverStrip(c, river, color, width);
+      }
+      if (detailBounds) this.drawRiverbanks(c, river, detailBounds);
+      c.restore();
     }
     for (const lake of geo.lakes) {
       c.save(); c.translate(lake.x, lake.y); c.rotate(lake.rotation);
-      ellipse(c, 0, 0, lake.rx + 14, lake.ry + 12, '#8c8a5f44'); ellipse(c, 0, 0, lake.rx + 5, lake.ry + 4, '#2c5a4a88');
-      ellipse(c, 0, 0, lake.rx, lake.ry, '#356b7b'); ellipse(c, -lake.rx * .08, -lake.ry * .1, lake.rx * .72, lake.ry * .68, '#75b5b566');
+      ellipse(c, 0, 0, lake.rx + 11, lake.ry + 9, '#59684655');
+      ellipse(c, 0, 0, lake.rx, lake.ry, WATER_SHALLOWS);
+      for (const [scale, color] of WATER_DEPTH_LAYERS)
+        ellipse(c, -lake.rx * (1 - scale) * .28, -lake.ry * (1 - scale) * .2, lake.rx * scale, lake.ry * scale, color);
+      if (detailBounds) {
+        const random = seededRandom(this.map.seed ^ Math.floor(lake.x * 13 + lake.y * 7));
+        const count = Math.ceil(TAU * Math.max(lake.rx, lake.ry) / 42);
+        for (let i = 0; i < count; i++) {
+          if (random() < .28) continue;
+          const angle = (i + random()) / count * TAU, cos = Math.cos(angle), sin = Math.sin(angle);
+          const normal = Math.hypot(cos / lake.rx, sin / lake.ry);
+          this.drawWaterSediment(c, lake.rx * cos, lake.ry * sin, cos / lake.rx / normal, sin / lake.ry / normal, random);
+        }
+      }
       c.restore();
+    }
+  }
+  drawRiverbanks(c, river, bounds) {
+    const margin = river.maxHalf + 32;
+    for (let i = 1; i < river.points.length; i++) {
+      const [ax, ay] = river.points[i - 1], [bx, by] = river.points[i];
+      if (Math.max(ax, bx) + margin < bounds.left || Math.min(ax, bx) - margin > bounds.right ||
+          Math.max(ay, by) + margin < bounds.top || Math.min(ay, by) - margin > bounds.bottom) continue;
+      const dx = bx - ax, dy = by - ay, length = Math.hypot(dx, dy);
+      if (!length) continue;
+      const nx = -dy / length, ny = dx / length;
+      const from = river.sections[i - 1].half, to = river.sections[i].half;
+      const random = seededRandom(this.map.seed ^ Math.imul(i, 0x45d9f3b) ^ Math.floor(ax * 13 + ay * 7));
+      const count = Math.ceil(length / 36);
+      if (river.backwater && i <= 8) continue;
+      for (const side of [-1, 1]) for (let j = 0; j < count; j++) {
+        if (random() < .32) continue;
+        const along = (j + .15 + random() * .7) / count;
+        const half = from + (to - from) * along;
+        const x = ax + dx * along, y = ay + dy * along;
+        if (half >= 5) this.drawWaterSediment(c, x + nx * side * half, y + ny * side * half, nx * side, ny * side, random, Math.min(1, half / 28));
+      }
+    }
+  }
+  drawWaterSediment(c, x, y, nx, ny, random, scale = 1) {
+    const tx = -ny, ty = nx, inset = (2 + random() * 5) * scale;
+    const px = x - nx * inset, py = y - ny * inset;
+    const reach = (13 + random() * 16) * scale, depth = (4 + random() * 7) * scale;
+    c.fillStyle = '#9b906038'; c.beginPath();
+    c.ellipse(px, py, reach, depth, Math.atan2(ty, tx) + (random() - .5) * .35, 0, TAU); c.fill();
+    c.strokeStyle = '#afad7b40'; c.lineWidth = 1; c.beginPath();
+    c.moveTo(px - tx * reach * .65, py - ty * reach * .65);
+    c.quadraticCurveTo(px - nx * depth * .65, py - ny * depth * .65, px + tx * reach * .6, py + ty * reach * .6); c.stroke();
+    for (let pebble = 0, stones = 2 + Math.floor(random() * 5); pebble < stones; pebble++) {
+      const drift = (random() - .5) * reach * 1.6, setback = (7 + random() * 12) * scale;
+      const size = (.8 + random() * 2.5) * scale;
+      ellipse(c, x + tx * drift - nx * setback, y + ty * drift - ny * setback, size, size * .65, pebble % 2 ? '#263f3660' : '#aaa07765');
     }
   }
   drawRoads(c, geo) {
     if (this.map.tiles) { drawMissionRoads(c, geo, this.map, this.world.width, this.world.height); return; }
+    c.save();
     c.lineCap = 'round'; c.lineJoin = 'round';
     for (const road of geo.roads) {
       this.traceLine(c, road.points);
-      if (road.edge) { c.strokeStyle = road.edge; c.lineWidth = road.shoulder; c.stroke(); }
+      if (road.edge) {
+        c.strokeStyle = road.edge; c.globalAlpha = .35; c.lineWidth = road.shoulder + 10; c.stroke();
+        c.globalAlpha = 1; c.lineWidth = road.shoulder; c.stroke();
+      }
       c.strokeStyle = road.surface; c.lineWidth = road.width; c.stroke();
       if (this.env.weather.type === 'rain') { c.strokeStyle = '#0a121a40'; c.lineWidth = road.width - 6; c.stroke(); c.strokeStyle = '#9fb8c422'; c.lineWidth = 3; c.stroke(); c.lineWidth = road.width; }
-      if (road.centre) { c.strokeStyle = '#b4ac7733'; c.lineWidth = 2; c.setLineDash([18, 24]); c.stroke(); c.setLineDash([]); }
     }
-    c.lineCap = 'butt';
+    drawRoadWear(c, geo.roads, this.map.seed, { left: 0, top: 0, right: this.world.width, bottom: this.world.height });
+    c.strokeStyle = '#b4ac7733'; c.lineWidth = 2; c.setLineDash([18, 24]);
+    for (const road of geo.roads) if (road.centre) { this.traceLine(c, road.points); c.stroke(); }
+    c.restore();
   }
   drawBridges(c, geo, overview = false) {
     for (const b of geo.bridges) {
@@ -933,19 +994,90 @@ export class Renderer {
     definition.draw(c, p, { flash, damaged, ellipse, path, shadow: localShadow, time: t });
     c.restore();
   }
-  // Sparse twinkling highlights on rivers and lakes; frozen under reduced motion and skipped without effects.
   waterGlints(c, t) {
-    const geo = this.geometry; if (!this.settings.effects || !geo || (!geo.rivers.length && !geo.lakes.length)) return;
+    const geo = this.geometry; if (!this.settings.effects || !geo?.lakes.length) return;
     const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches, time = reduced ? 0 : t;
     const rain = this.env.weather.type === 'rain' ? this.env.weather.intensity : 0;
-    c.save(); c.strokeStyle = '#e8f6f0'; c.lineWidth = 1.2; c.lineCap = 'round';
-    const glint = (x, y, i) => {
-      const phase = Math.sin(time * 1.7 + i * 2.3), a = Math.max(0, phase) ** 3;
-      if (a < .05) return; c.globalAlpha = a * .55; c.beginPath(); c.moveTo(x - 4, y); c.lineTo(x + 4, y); c.stroke();
-      if (rain) { const k = (time * 1.4 + i * .37) % 1; c.globalAlpha = (1 - k) * .35; c.beginPath(); c.ellipse(x + 9, y + 5, 2 + k * 7, 1 + k * 3, 0, 0, TAU); c.stroke(); }
-    };
-    geo.rivers.forEach((river, ri) => river.points.forEach(([x, y], i) => { if (i % 4 === 0) glint(x + Math.sin(i * 1.9) * river.width * .3, y + Math.cos(i * 2.7) * 10, i + ri * 50); }));
-    geo.lakes.forEach((lake, li) => { for (let i = 0; i < 10; i++) { const a = i * 2.4 + li, d = Math.sqrt((i + 1) / 10) * .8; glint(lake.x + Math.cos(a + lake.rotation) * lake.rx * d, lake.y + Math.sin(a) * lake.ry * d, i + li * 20); } });
+    for (const [li, lake] of geo.lakes.entries()) {
+      c.save(); c.translate(lake.x, lake.y); c.rotate(lake.rotation); c.lineWidth = 1.2; c.lineCap = 'round';
+      const count = clamp(Math.round(lake.rx * lake.ry / 2400), 12, 72);
+      for (let i = 0; i < count; i++) {
+        const angle = i * 2.4 + li, radius = Math.sqrt((i + .5) / count) * .86;
+        const phase = (time / (3.4 + i % 5 * .5) + i * .618) % 1;
+        const fade = Math.sin(Math.PI * clamp((phase - .2) / .64, 0, 1)) ** 2;
+        const x = Math.cos(angle) * lake.rx * radius, y = Math.sin(angle) * lake.ry * radius + (phase - .5) * 5;
+        const span = (3 + i % 5) * (.7 + phase * .3);
+        if (fade > .02) {
+          c.strokeStyle = i % 3 === 0 ? '#173a43' : '#c6e4d7'; c.globalAlpha = fade * .33;
+          c.beginPath(); c.moveTo(x - span, y); c.quadraticCurveTo(x, y - 2, x + span, y); c.stroke();
+        }
+        if (rain) {
+          const k = (time * 1.4 + i * .37) % 1;
+          c.strokeStyle = '#c6e4d7'; c.globalAlpha = (1 - k) * rain * .35;
+          c.beginPath(); c.ellipse(x, y, 2 + k * 7, 1 + k * 3, 0, 0, TAU); c.stroke();
+        }
+      }
+      c.restore();
+    }
+  }
+  riverCurrent(c, g, time) {
+    if (!this.settings.effects || !this.geometry?.rivers.length) return;
+    if (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches) time = 0;
+    const camera = g.camera, zoom = camera.zoom || 1;
+    const bounds = { left: camera.x - 100, top: camera.y - 100, right: camera.x + g.viewport.width / zoom + 100, bottom: camera.y + g.viewport.height / zoom + 100 };
+    const { width, height } = g.world;
+    this.riverPaths ??= new WeakMap();
+    c.save(); c.lineCap = 'round';
+    c.beginPath(); c.rect(0, 0, width, height); c.clip();
+    for (const bridge of this.geometry.bridges) {
+      // Cut out the whole deck and its rails, not just individual ripple endpoints.
+      c.beginPath(); c.rect(-16, -16, width + 32, height + 32);
+      c.save(); c.translate(bridge.x, bridge.y); c.rotate(bridge.angle);
+      c.rect(-bridge.length / 2 - 2, -bridge.width / 2 - 7, bridge.length + 4, bridge.width + 14);
+      c.restore(); c.clip('evenodd');
+    }
+    for (const river of this.geometry.rivers) {
+      let flow = this.riverPaths.get(river);
+      if (!flow) {
+        const segments = [], total = river.sections.slice(1).reduce((offset, to, i) => {
+          const from = river.sections[i], dx = to.x - from.x, dy = to.y - from.y, length = Math.hypot(dx, dy);
+          if (length) segments.push({ dx, dy, offset, length, from, to });
+          return offset + length;
+        }, 0);
+        const random = seededRandom(g.map.seed ^ Math.floor(river.points[0]?.[0] ?? 0));
+        const ripples = Array.from({ length: Math.ceil(total / 14) }, (_, i) => {
+          const lane = (random() * 2 - 1) * .86;
+          return {
+            distance: (i + random()) * 14, lane,
+            speed: (14 + 26 * (1 - lane ** 2)) * (.85 + random() * .3) * (river.backwater ? .35 : 1),
+            length: 5 + random() * 7, bend: (random() - .5) * 5, phase: random(),
+            period: 1.4 + random() * 2.6, alpha: .2 + random() * .32, dark: random() < .35
+          };
+        });
+        flow = { segments, total, ripples }; this.riverPaths.set(river, flow);
+      }
+      for (const ripple of flow.ripples) {
+        const phase = (time / ripple.period + ripple.phase) % 1;
+        const fade = Math.sin(Math.PI * clamp((phase - .22) / .6, 0, 1));
+        if (fade < .04) continue;
+        const distance = (ripple.distance + time * ripple.speed) % flow.total;
+        const segment = flow.segments.find(s => distance < s.offset + s.length) ?? flow.segments.at(-1);
+        const along = (distance - segment.offset) / segment.length;
+        const { from, to } = segment;
+        const nx = from.nx + (to.nx - from.nx) * along, ny = from.ny + (to.ny - from.ny) * along;
+        const half = from.half + (to.half - from.half) * along;
+        const scale = river.backwater ? Math.min(1, half / 12) : 1;
+        const lane = ripple.lane * half + Math.sin(phase * TAU) * 1.5 * scale;
+        const x = from.x + segment.dx * along + nx * lane, y = from.y + segment.dy * along + ny * lane;
+        if (x < bounds.left || x > bounds.right || y < bounds.top || y > bounds.bottom) continue;
+        const length = ripple.length * (.65 + fade * .35) * scale / 2, bend = ripple.bend * scale;
+        c.globalAlpha = ripple.alpha * fade * scale * Math.min(1, distance / 16, (flow.total - distance) / 16);
+        c.strokeStyle = ripple.dark ? '#173a43' : '#c6e4d7';
+        c.lineWidth = ripple.dark ? 2 : 1.3;
+        c.beginPath(); c.moveTo(x - ny * length, y + nx * length);
+        c.quadraticCurveTo(x + nx * bend, y + ny * bend, x + ny * length, y - nx * length); c.stroke();
+      }
+    }
     c.restore();
   }
   fogBanks(c, g, time, sprite, colour, intensity, wind) {
@@ -1019,11 +1151,21 @@ export class Renderer {
   }
   compound(c, x, y, s) {
     const sh = this.env ? TIME_OF_DAY[this.env.time].shadow : [6, 8], k = 1.7, sx = sh[0] * k, sy = sh[1] * k, rnd = seededRandom(Math.floor(x * 31 + y * 17));
-    const paint = this.env?.compoundPaint;
+    const paint = this.env?.compoundPaint, night = this.env?.time === 'night';
     c.save(); c.translate(x, y); c.scale(s, s); c.rotate(.08);
     // Concrete apron and perimeter fence.
     c.fillStyle = '#8a8b7430'; c.fillRect(-112, -97, 244, 204); c.fillStyle = '#28352233'; c.fillRect(-110, -95, 240, 200);
-    c.strokeStyle = '#5d604c22'; c.lineWidth = 1; for (let i = -100; i < 130; i += 40) { c.beginPath(); c.moveTo(i, -95); c.lineTo(i, 105); c.stroke(); }
+    c.strokeStyle = '#35403538'; c.lineWidth = 1; c.beginPath();
+    for (let i = -100; i < 130; i += 40) { c.moveTo(i, -95); c.lineTo(i, 105); }
+    for (let i = -60; i <= 100; i += 40) { c.moveTo(-110, i); c.lineTo(130, i); }
+    c.stroke();
+    for (let i = 0; i < 18; i++) {
+      const px = -104 + rnd() * 222, py = -90 + rnd() * 185;
+      ellipse(c, px, py, 2 + rnd() * 6, 1 + rnd() * 2, i % 2 ? '#22292028' : '#c9bb8f23');
+    }
+    c.strokeStyle = '#c9b57a66'; c.lineWidth = 1.4; c.beginPath();
+    for (const px of [37, 83]) { c.moveTo(px, 37); c.lineTo(px, 56); c.lineTo(px + (px < 60 ? 6 : -6), 56); }
+    c.stroke();
     c.strokeStyle = '#a6a78b55'; c.lineWidth = 1; c.strokeRect(-125, -112, 263, 232);
     for (let i = -120; i < 130; i += 17) { c.fillStyle = '#c3c1a45c'; c.fillRect(i, -115, 2, 6); c.fillRect(i, 117, 2, 6); }
     // Extruded shadow: the roof outline is dragged along the light direction.
@@ -1036,12 +1178,28 @@ export class Renderer {
       c.fillStyle = '#ffffff22'; c.fillRect(ux, uy, w, 1.5); c.fillStyle = '#00000033'; c.fillRect(ux, uy + h - 1.5, w, 1.5);
     };
     // Oblique view: the roof is lifted up and to the left, exposing the south and east walls.
-    const walls = (bx, by, w, h, H, tone) => {
+    const walls = (bx, by, w, h, H, tone, loadingBay = false) => {
       const lx = H * .32; shadow(bx, by, w, h, H / 12);
       c.fillStyle = tone[0]; c.beginPath(); c.moveTo(bx, by + h); c.lineTo(bx + w, by + h); c.lineTo(bx + w - lx, by + h - H); c.lineTo(bx - lx, by + h - H); c.closePath(); c.fill();
       c.fillStyle = tone[1]; c.beginPath(); c.moveTo(bx + w, by); c.lineTo(bx + w, by + h); c.lineTo(bx + w - lx, by + h - H); c.lineTo(bx + w - lx, by - H); c.closePath(); c.fill();
-      c.fillStyle = '#2b3a40';
-      for (let xx = bx + 8; xx < bx + w - 12; xx += 14) { c.beginPath(); c.moveTo(xx, by + h - H * .25); c.lineTo(xx + 7, by + h - H * .25); c.lineTo(xx + 7 - lx * .55, by + h - H * .7); c.lineTo(xx - lx * .55, by + h - H * .7); c.closePath(); c.fill(); }
+      const front = by + h;
+      const panel = (left, width, bottom, top, color) => path(c, [
+        [left - lx * bottom, front - H * bottom], [left + width - lx * bottom, front - H * bottom],
+        [left + width - lx * top, front - H * top], [left - lx * top, front - H * top]
+      ], color);
+      if (loadingBay) {
+        const door = bx + (w - 31) / 2;
+        panel(door - 2, 35, .03, .86, '#353c32');
+        panel(door, 31, .06, .77, '#777d70');
+        for (let i = .17; i < .75; i += .13) panel(door, 31, i, i + .028, '#333b3488');
+        panel(bx + 7, 9, .04, .69, '#444c43');
+      } else if (H > 8) {
+        for (let xx = bx + 8; xx < bx + w - 12; xx += 15) {
+          panel(xx, 9, .24, .69, '#262f2b');
+          panel(xx + 1, 7, .31, .62, night ? '#cdb67a' : '#577078');
+          panel(xx + 4, 1, .30, .63, '#333d37');
+        }
+      }
       c.fillStyle = '#00000030'; c.fillRect(bx, by + h - 1.5, w, 1.5);
     };
     const flat = (bx, by, w, h, roof, height) => {
@@ -1049,6 +1207,9 @@ export class Renderer {
       c.fillStyle = '#2f3a2e'; c.fillRect(bx - 2, by - 2, w + 4, h + 4);                         // wall edge
       c.fillStyle = '#9a9c86'; c.fillRect(bx, by, w, h);                                    // parapet
       c.fillStyle = paint?.roof ?? roof; c.fillRect(bx + 3, by + 3, w - 6, h - 6);                                 // membrane
+      for (let i = 0; i < 13; i++) {
+        ellipse(c, bx + 8 + rnd() * (w - 16), by + 8 + rnd() * (h - 16), 1 + rnd() * 4, 1 + rnd() * 2, i % 2 ? '#bdbe981f' : '#202c2433');
+      }
       if (paint) {
         c.fillStyle = paint.moss;
         for (let i = 0; i < 7; i++) c.fillRect(bx + 5 + i * (w - 20) / 7, by + h - 12 - i % 3 * 2, 7 + i % 3, 5);
@@ -1068,17 +1229,20 @@ export class Renderer {
     };
     // Gabled warehouse: two roof planes lit differently around a ridge line.
     const gabled = (bx, by, w, h) => {
-      const H = 24; walls(bx, by, w, h, H, [paint?.wallLight ?? '#8d927c', paint?.wallDark ?? '#686f5c']); c.save(); c.translate(-H * .32, -H);
-      c.fillStyle = '#2f3a2e'; c.fillRect(bx - 2, by - 2, w + 4, h + 4);
-      c.fillStyle = paint?.roofLight ?? '#8c8f78'; c.fillRect(bx, by, w / 2, h); c.fillStyle = paint?.roofDark ?? '#6e7560'; c.fillRect(bx + w / 2, by, w / 2, h);
+      const H = 17; walls(bx, by, w, h, H, [paint?.wallLight ?? '#8d927c', paint?.wallDark ?? '#686f5c'], true); c.save(); c.translate(-H * .32, -H);
+      const ridgeX = bx + w / 2 - 3, rise = 11;
+      path(c, [[bx, by + h], [ridgeX, by + h - rise], [bx + w, by + h]], paint?.wallDark ?? '#686f5c', '#343d33');
+      path(c, [[bx - 2, by], [ridgeX, by - rise], [ridgeX, by + h - rise], [bx - 2, by + h]], paint?.roofLight ?? '#8c8f78', '#343d33');
+      path(c, [[ridgeX, by - rise], [bx + w + 2, by], [bx + w + 2, by + h], [ridgeX, by + h - rise]], paint?.roofDark ?? '#6e7560', '#343d33');
       if (paint) {
         c.fillStyle = paint.moss;
         for (let i = 0; i < 8; i++) c.fillRect(bx + w - 10 - i % 3 * 3, by + 7 + i * (h - 20) / 8, 8, 7);
       }
-      c.strokeStyle = '#00000024'; c.lineWidth = 1; for (let yy = by + 6; yy < by + h; yy += 6) { c.beginPath(); c.moveTo(bx, yy); c.lineTo(bx + w, yy); c.stroke(); }
-      c.fillStyle = '#b4b79e'; c.fillRect(bx + w / 2 - 1, by, 2, h); c.fillStyle = '#ffffff18'; c.fillRect(bx, by, w / 2, 2);
-      c.fillStyle = '#4a5547'; for (let i = 0; i < 3; i++)c.fillRect(bx + w * .2 + i * w * .25, by + h * .25, 9, 6);
-      c.fillStyle = '#3b4a52aa'; c.fillRect(bx + 6, by + h - 16, w - 12, 4);
+      c.strokeStyle = '#20261f50'; c.lineWidth = 1; c.beginPath();
+      for (let yy = by + 6; yy < by + h; yy += 6) { c.moveTo(bx, yy); c.lineTo(ridgeX, yy - rise); c.lineTo(bx + w, yy); }
+      c.stroke();
+      c.fillStyle = '#b4b79e'; c.fillRect(ridgeX - 1, by - rise, 2, h);
+      for (let i = 0; i < 3; i++) unit(bx + w * .66, by + 20 + i * 25, 9, 6, '#53605b');
       c.restore();
     };
     flat(-98, -80, 104, 58, '#5c6554', 17);
@@ -1805,7 +1969,11 @@ export class Renderer {
   }
   wreck(c, d) {
     if (d.jetWreck) {
+      if (this.geometry?.crownsNear(d.x, d.y).length) return;
+      c.save();
+      this.clipTreeCrowns(c, d.x, d.y, Math.max(d.size, 82 * d.wreckScale));
       this.jetDebris(c, d);
+      c.restore();
       this.objectFire(c, d, wreckFireState(d), d.age, d.wreckScale);
       return;
     }
@@ -1818,6 +1986,16 @@ export class Renderer {
     const fire = wreckFireState(d);
     const scale = d.movingVehicle?.scale ?? (d.specialBoss ? COMMANDER.scale : ENEMIES[d.type].scale);
     this.objectFire(c, d, fire, d.age || 0, scale);
+  }
+  clipTreeCrowns(c, x, y, radius) {
+    // Clip each crown separately so overlapping crowns do not reopen holes.
+    for (const tree of this.geometry?.crownsNear(x, y, radius) ?? []) {
+      const extent = Math.hypot(tree.x - x, tree.y - y) + tree.crown + radius;
+      c.beginPath(); c.rect(x - extent, y - extent, extent * 2, extent * 2);
+      c.moveTo(tree.x + tree.size * .96, tree.y);
+      c.ellipse(tree.x, tree.y, tree.size * .96, tree.size * .92, 0, 0, TAU);
+      c.clip('evenodd');
+    }
   }
   jetDebris(c, d) {
     const attacker = d.type === 'warpig', random = seededRandom(Math.floor(d.seed * 1000000));
@@ -1879,6 +2057,7 @@ export class Renderer {
     c.save(); if (g.state !== 'over' && this.settings.shake && g.shake > 0) { c.translate((Math.random() - .5) * g.shake, (Math.random() - .5) * g.shake); }
     const terrainMargin = this.settings.shake ? g.shake || 0 : 0;
     this.drawTerrain(c, { left: camera.x - terrainMargin, top: camera.y - terrainMargin, right: camera.x + vw / zoom + terrainMargin, bottom: camera.y + vh / zoom + terrainMargin }, this.scale * zoom);
+    this.riverCurrent(c, g, t);
     if (g.mission?.target && g.state === 'playing') {
       const x = g.mission.target[0] * W, y = g.mission.target[1] * H, radius = g.mission.radius;
       c.save(); c.strokeStyle = '#dbea9baa'; c.fillStyle = '#dbea9b0c'; c.lineWidth = 2;

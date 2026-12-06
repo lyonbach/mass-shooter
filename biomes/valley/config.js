@@ -12,8 +12,14 @@ export const VALLEY_BIOME = {
     density: { rocks: .6, vegetation: 1.8, craters: .4, props: 1 }, vegetation: ['tree', 'pine', 'scrub'],
     forest: { spacing: 64, broadleafChance: .8, broadleafScale: 1.3 },
     landing: [.68, .22],
-    compounds: [[.78, .76, .84], [.38, .24, .72], [.17, .7, .5], [.57, .52, .48]],
-    rivers: [{ pts: [[.1, -.07], [.3, .2], [.06, .54], [.32, 1.07]], width: 105 }],
+    compounds: [[.78, .76, .84], [.38, .24, .72], [.17, .7, .5], [.57, .58, .48]],
+    rivers: [{
+      pts: [[.1, -.07], [.3, .2], [.06, .54], [.32, 1.07]], width: 105,
+      arms: [
+        { at: .46, controls: [[.145, .365], [.122, .435], [.07, .466]], width: 49 },
+        { at: .69, controls: [[.237, .61], [.245, .704], [.318, .721]], width: 57 }
+      ]
+    }],
     lakes: [[.5, .86, .135, .09, .2]]
   },
   props: VALLEY_PROPS,

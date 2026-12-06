@@ -151,6 +151,7 @@ export const DESERT_PROPS = {
     },
     desertFuelCanopy: {
       health: 12, radius: 58, placementRadius: 132, points: 60, flammable: true,
+      clearsCanopy: true,
       destructionEffect: 'fuel',
       debrisColor: '#756450', hitColor: '#c4b38b', rotateCluster: true, customShadow: true,
       cluster: [
@@ -202,6 +203,7 @@ export const DESERT_PROPS = {
     },
     desertGarage: {
       health: 18, radius: 72, placementRadius: 155, points: 85, flammable: true,
+      clearsCanopy: true,
       customShadow: true, rotateCluster: true, debrisColor: '#79684c', hitColor: '#d3bd8b',
       cluster: [
         { type: 'barrel', offset: [-103, 9] },
@@ -298,6 +300,7 @@ export const DESERT_PROPS = {
     },
     desertRuinedOutpost: {
       health: 13, radius: 64, placementRadius: 300, points: 65, flammable: true,
+      clearsCanopy: true,
       customShadow: true, rotateCluster: true, debrisColor: '#847354', hitColor: '#cbb587',
       cluster: [
         { type: 'desertWatchtower', offset: [177, -60] },
@@ -351,6 +354,7 @@ export const DESERT_PROPS = {
     },
     desertWatchtower: {
       health: 14, radius: 48, placementRadius: 105, points: 75, flammable: true,
+      clearsCanopy: true,
       debrisColor: '#66553a', hitColor: '#c6b383', rotateCluster: true, customShadow: true,
       cluster: [
         { type: 'sandbags', offset: [-74, 14] },

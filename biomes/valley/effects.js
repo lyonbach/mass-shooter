@@ -7,9 +7,10 @@ export function drawValleyAtmosphere(c, { game: g, environment, geometry, state,
   let mist = state.valleyMist;
   if (!mist || mist.seed !== g.map.seed || mist.geometry !== geometry) {
     const random = seededRandom((g.map.seed ^ 0x731ab295) >>> 0), banks = [];
-    for (const river of geometry.rivers) for (let i = 1; i < river.points.length; i += 3) {
+    for (const river of geometry.rivers) for (let i = 1; i < river.points.length; i += river.backwater ? 10 : 3) {
       const [x, y] = river.points[i];
-      banks.push({ x, y, width: 110 + random() * 90, height: 20 + random() * 18, phase: random() * Math.PI * 2 });
+      const scale = river.backwater ? .55 : 1;
+      banks.push({ x, y, width: (110 + random() * 90) * scale, height: (20 + random() * 18) * scale, phase: random() * Math.PI * 2 });
     }
     for (const lake of geometry.lakes) for (let i = 0; i < 6; i++)
       banks.push({

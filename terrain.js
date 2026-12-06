@@ -35,22 +35,26 @@ function missionSurfaceSample(tiles, x, y, W, H, seed) {
   };
 }
 
+export function fillRiverStrip(c, river, color, scale = 1, padding = 0, offset = null) {
+  const sections = river.sections;
+  const shifts = offset && sections.map(({ x, y }) => offset(x, y));
+  c.beginPath();
+  for (const side of [1, -1]) for (let i = 0; i < sections.length; i++) {
+    const index = side === 1 ? i : sections.length - 1 - i;
+    const { x, y, nx, ny, half } = sections[index];
+    const edge = side * (half * scale + padding) + (shifts?.[index] ?? 0);
+    c.lineTo(x + nx * edge, y + ny * edge);
+  }
+  c.closePath(); c.fillStyle = color; c.fill();
+}
+
 function drawMissionBanks(c, geometry, seed) {
-  c.save(); c.lineCap = 'round'; c.lineJoin = 'round';
+  const offset = (x, y) => (missionTerrainNoise(x / 170, y / 170, seed) - .5) * 32;
   for (const river of geometry.rivers) {
     for (const [extra, color] of [[230, '#7f805b18'], [170, '#76694c24'], [110, '#67543938'], [55, '#4d422e66']]) {
-      c.beginPath();
-      river.points.forEach(([x, y], index) => {
-        const offset = (missionTerrainNoise(x / 170, y / 170, seed) - .5) * 32;
-        const before = river.points[Math.max(0, index - 1)], after = river.points[Math.min(river.points.length - 1, index + 1)];
-        const angle = Math.atan2(after[1] - before[1], after[0] - before[0]);
-        const px = x - Math.sin(angle) * offset, py = y + Math.cos(angle) * offset;
-        if (index) c.lineTo(px, py); else c.moveTo(px, py);
-      });
-      c.lineWidth = river.width + extra; c.strokeStyle = color; c.stroke();
+      fillRiverStrip(c, river, color, 1, extra / 2, offset);
     }
   }
-  c.restore();
 }
 
 function drawMissionGroundDetail(c, map, W, H, geometry, bounds) {
@@ -143,9 +147,9 @@ function drawMissionRoadTapers(c, geometry, shoulder) {
   }
 }
 
-function drawMissionRoadWear(c, geometry, seed, bounds) {
+export function drawRoadWear(c, roads, seed, bounds) {
   c.save(); c.lineCap = 'round'; c.lineJoin = 'round';
-  for (const road of geometry.roads) {
+  for (const road of roads) {
     const asphalt = road.surfaceType === 'asphalt';
     for (const side of [-1, 1]) {
       c.beginPath();
@@ -220,7 +224,7 @@ export function drawMissionRoads(c, geometry, map, W, H, bounds = { left: 0, top
   c.globalAlpha = 1;
   for (const roads of layers) { trace(roads); c.lineWidth = roads[0].width; c.strokeStyle = roads[0].surface; c.stroke(); }
   drawMissionRoadTapers(c, geometry, false);
-  if (!overview) drawMissionRoadWear(c, geometry, map.seed, bounds);
+  if (!overview) drawRoadWear(c, geometry.roads, map.seed, bounds);
   c.beginPath(); c.rect(bounds.left, bounds.top, bounds.right - bounds.left, bounds.bottom - bounds.top);
   const { columns, rows, cells } = map.tiles, clearance = (geometry.primaryRoad || geometry.roads[0])?.width * .65 || 78;
   const width = W / columns, height = H / rows;

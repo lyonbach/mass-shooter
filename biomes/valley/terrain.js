@@ -1,31 +1,27 @@
 import { seededRandom } from '../../core.js';
+import { fillRiverStrip } from '../../terrain.js';
 
 export function drawValleyGround(c, { width: W, height: H, seed, geometry, bounds = { left: 0, top: 0, right: W, bottom: H }, overview = false }) {
   const visible = (x, y, radius) => x + radius >= bounds.left && x - radius <= bounds.right && y + radius >= bounds.top && y - radius <= bounds.bottom;
-  c.save(); c.lineCap = 'round'; c.lineJoin = 'round';
+  c.save();
+  const bankOffset = (x, y) => Math.sin(x * .017 + y * .011 + seed) * 7;
   for (const river of geometry.rivers) {
     for (const [extra, color] of [[100, '#49633b24'], [58, '#78816538'], [25, '#494c3970']]) {
-      c.beginPath();
-      river.points.forEach(([x, y], i) => {
-        const before = river.points[Math.max(0, i - 1)], after = river.points[Math.min(river.points.length - 1, i + 1)];
-        const angle = Math.atan2(after[1] - before[1], after[0] - before[0]), offset = Math.sin(x * .017 + y * .011 + seed) * 7;
-        const px = x - Math.sin(angle) * offset, py = y + Math.cos(angle) * offset;
-        if (i) c.lineTo(px, py); else c.moveTo(px, py);
-      });
-      c.strokeStyle = color; c.lineWidth = river.width + extra; c.stroke();
+      fillRiverStrip(c, river, color, 1, extra / 2, bankOffset);
     }
     if (overview) continue;
     for (let segment = 1; segment < river.points.length; segment++) {
       const [ax, ay] = river.points[segment - 1], [bx, by] = river.points[segment];
       const dx = bx - ax, dy = by - ay, length = Math.hypot(dx, dy);
-      if (!length || !visible((ax + bx) / 2, (ay + by) / 2, length / 2 + river.width)) continue;
+      if (!length || !visible((ax + bx) / 2, (ay + by) / 2, length / 2 + river.maxHalf + 40)) continue;
+      const from = river.sections[segment - 1].half, to = river.sections[segment].half;
       const segmentSeed = seed ^ Math.imul(segment, 0x45d9f3b) ^ Math.floor(ax * 13 + ay * 7);
       for (let step = 0, count = Math.ceil(length / 24); step < count; step++) {
         for (const side of [-1, 1]) {
           const random = seededRandom((segmentSeed ^ Math.imul(step + 1, 0x9e3779b9) ^ (side < 0 ? 0x183a62 : 0)) >>> 0);
           const fraction = (step + .15 + random() * .7) / count;
           if (random() < .25) continue;
-          const offset = side * (river.width / 2 + 11 + random() * 18);
+          const offset = side * (from + (to - from) * fraction + 11 + random() * 18);
           const x = ax + dx * fraction - dy / length * offset, y = ay + dy * fraction + dx / length * offset;
           if (!visible(x, y, 18) || geometry.blocked(x, y, { margin: 4 }) || geometry.inWater(x, y, 3)) continue;
           c.fillStyle = '#303d2d28'; c.beginPath(); c.ellipse(x + 2, y + 3, 10, 4, 0, 0, Math.PI * 2); c.fill();
