@@ -382,9 +382,9 @@ Run `npm start` to serve the game at http://localhost:8080.
 | http://localhost:8080/index.html?mode=missions | Missions plus the Test Range button | Local mock |
 | http://localhost:8080/index.html?mode=missions&api=aws | Missions plus the Test Range button | AWS |
 
-Press **Start operation** to play the selected mode. In the mission-testing menu, **Open test range** opens the enemy and upgrade test controls instead.
+In normal Waves, **Start from the beginning** starts at Wave 1 and replaces the current checkpoint. **Start from last checkpoint** restores the latest wave's starting state for the current player profile in this browser. Checkpoints are saved automatically when a wave begins and are not synced across devices. In the mission-testing menu, use **Start operation** or **Open test range**.
 
-Use `?wave=N` to start Wave mode at any positive safe-integer wave number, or append `&wave=N` to an existing query. Retry restarts at that wave. You start with the normal, unupgraded helicopter; skipped waves do not grant upgrades. These practice runs need no account and do not save best scores, statistics, badges or rankings. Remove `wave` to return to ordinary play. Missions, editor missions and Test Range ignore this parameter. Invalid values log a browser-console warning and use the normal starting wave.
+Use `?wave=N` to start Wave mode at any positive safe-integer wave number, or append `&wave=N` to an existing query. Retry restarts the wave you reached. You start with the normal, unupgraded helicopter; skipped waves do not grant upgrades. These practice runs need no account and do not save checkpoints, best scores, statistics, badges or rankings. Remove `wave` to return to ordinary play. Missions, editor missions and Test Range ignore this parameter. Invalid values log a browser-console warning and use the normal starting wave.
 
 On `localhost`, `127.0.0.1` and `[::1]`, account features default to the mock API at `http://127.0.0.1:8765`; it must be running to use those features. Adding `api=aws` selects the existing AWS backend while the game itself still runs locally. **AWS is the live backend:** ordinary Wave runs can update real account statistics, badges and rankings. Missions and Test Range do not submit run statistics or scores; mission scores stay local.
 

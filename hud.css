@@ -130,7 +130,7 @@ dialog.large-dialog {
 .intro-kicker, .intro-note, .panel-kicker, .text-button,
 .results span, .settings-note { font-size: 11px; }
 .intro-note, .settings-note { line-height: 1.6; }
-.difficulty button { font-size: 11px; min-width: 80px;}
+.difficulty button { font-size: 11px; min-width: 100px; }
 .upgrade-card p { font-size: 12px; }
 .upgrade-card small, .upgrade-card kbd { font-size: 11px; }
 .test-grid label, .test-upgrades-title { font-size: 11px; }

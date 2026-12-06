@@ -702,7 +702,7 @@ dialog h2 em {
 }
 
 .primary-button {
-    min-width: 240px;
+    min-width: 360px;
     border: 1px solid var(--lime);
     background: var(--lime);
     color: #202719;
@@ -712,8 +712,8 @@ dialog h2 em {
     letter-spacing: .09em;
     display: inline-flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 35px;
+    justify-content: center;
+    gap: 1em;
     margin-top: 15px;
     transition: background .15s, transform .15s
 }
@@ -755,6 +755,7 @@ dialog h2 em {
 }
 
 .text-button {
+    min-width: 360px;
     border: 1px solid #8a99634d;
     background: #1b271350;
     color: #acb799;
@@ -763,7 +764,6 @@ dialog h2 em {
     padding: 15px;
     display: block;
     margin: 15px auto 0;
-    min-width: 240px;
 }
 
 .text-button:hover {
@@ -1320,6 +1320,17 @@ dialog h2 {
 dialog .primary-button {
     width: 100%;
     margin-top: 20px
+}
+
+#start-over-dialog form {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    margin-top: 20px
+}
+
+#start-over-dialog .primary-button {
+    width: auto;
+    margin-top: 0
 }
 
 .touch-controls {
@@ -2209,4 +2220,9 @@ dialog .primary-button {
 
 .game-frame:fullscreen .frame-footer {
     flex-shrink: 0
+}
+
+#start-checkpoint {
+    line-height: 1.5;
+    white-space: pre-line;
 }

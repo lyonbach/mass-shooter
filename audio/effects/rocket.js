@@ -1,4 +1,4 @@
-import { SoundEffect } from '../core/effect.js';
+import { LoopingSound, SoundEffect } from '../core/effect.js';
 import { Tone, Noise } from '../core/primitives.js';
 import { ROCKET_IGNITION_DELAY } from '../../core.js';
 
@@ -23,5 +23,33 @@ export class Missile extends SoundEffect {
         new Tone(this.engine, { voice, freq: 115 * pitch, end: 40 * pitch, duration: 0.07, gain: gain * this.n('snapSubGain'), type: 'sine', time: at });
         new Noise(this.engine, { voice, duration: 1.15 * duration, gain: gain * this.n('whooshGain'), frequency: 1500 * pitch, pan, time: whooshAt });
         new Noise(this.engine, { voice, duration: 0.95 * duration, gain: gain * this.n('whooshTailGain'), frequency: 650 * pitch, pan, time: whooshAt });
+    }
+}
+
+export class MissileExhaust extends LoopingSound {
+    render({ voice, at }) {
+        const ctx = this.engine.ctx;
+        const source = ctx.createBufferSource(), body = ctx.createBiquadFilter(), hiss = ctx.createBiquadFilter();
+        const bodyGain = ctx.createGain(), hissGain = ctx.createGain();
+        source.buffer = this.engine.noiseBuffer; source.loop = true;
+        body.type = 'lowpass'; body.frequency.value = 480; bodyGain.gain.value = .7;
+        hiss.type = 'bandpass'; hiss.frequency.value = 1350; hiss.Q.value = .65; hissGain.gain.value = .45;
+        voice.track(source, [source, body, hiss, bodyGain, hissGain]);
+        source.connect(body); body.connect(bodyGain); bodyGain.connect(voice.output);
+        source.connect(hiss); hiss.connect(hissGain); hissGain.connect(voice.output);
+        voice.output.gain.value = 0;
+        this.source = source; this.body = body; this.hiss = hiss;
+        source.start(at, this.engine.random());
+    }
+
+    update({ gain, pan, pitch }) {
+        const voice = this.start();
+        if (!voice) return;
+        const at = this.engine.ctx.currentTime;
+        voice.output.gain.setTargetAtTime(gain, at, .035);
+        voice.panner?.pan.setTargetAtTime(pan, at, .025);
+        this.source.playbackRate.setTargetAtTime(pitch, at, .04);
+        this.body.frequency.setTargetAtTime(480 * pitch, at, .04);
+        this.hiss.frequency.setTargetAtTime(1350 * pitch, at, .04);
     }
 }

@@ -9,7 +9,7 @@ export const ARTILLERY = {deploymentTime:2,volleyCount:9,repositionMargin:90,tur
 export const COMMANDER = {wave:15,healthMultiplier:5,speed:18,radius:112,scale:1.8,shellCount:12,shellInterval:.3,shellBarrelTip:15+49*1.3,shellSpeedMultiplier:1.8,shellDamageMultiplier:2,reloadTime:1,cannonCount:30,cannonOffset:5,advanceTime:3,turnMultiplier:.125,spotlightFlickerTime:1.2,exhaustForward:-66,exhaustOffset:24,trackOffset:72,trackLength:96,trackWidth:24};
 export const ROCKET_IGNITION_DELAY = .3;
 export const OTRERA = {
-  name: 'Otrera', rackSides: [-1, 1], rackSize: 5, rackShift: -19, rocketRange: 1350,
+  name: 'Otrera', arrivalFraction: .9, rackSides: [-1, 1], rackSize: 5, rackShift: -19, rocketRange: 1350,
   phases: [
     { gunRange: 920, burstMultiplier: 1, healthCap: 1 },
     { distance: 900, gunRange: 0, burstMultiplier: 0, healthCap: .66 },

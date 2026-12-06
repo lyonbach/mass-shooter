@@ -6,9 +6,10 @@ export function createLoop(runtime){
       sound.setListener?.({x:g.player.x,y:g.player.y,panDistance:g.viewport.width*.35});
       if(g.state==='playing'){g.visualTime+=dt;runtime.update(dt);runtime.updateEffects(dt);}
       else if(g.state==='ready'||g.state==='over'){if(!matchMedia('(prefers-reduced-motion:reduce)').matches)g.visualTime+=dt;runtime.updateEffects(dt);}
+      if(g.state==='playing')sound.updateMissileExhaust?.(g.bullets,g.player,g.viewport.width);
       sound.update(g.state==='playing'?Math.hypot(g.player.vx,g.player.vy)/300:0,runtime.upgrades.engine||0);
       renderer.draw(g,dt,runtime.upgrades);
-    }
+    }else sound.stopMissileExhaust?.();
     requestAnimationFrame(frame);
   }
   return {frame};

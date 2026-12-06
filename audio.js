@@ -1,5 +1,6 @@
 import { createAudioEngine, Minigun, WarpigEngine, FrmFighterEngine } from './audio/index.js';
 import { MusicPlayer } from './audio/music/player.js';
+import { MissileExhaust } from './audio/effects/rocket.js';
 
 // Compatibility facade: the game can keep sound.play(name, pan, gain).
 export class SoundEngine {
@@ -12,6 +13,7 @@ export class SoundEngine {
         this.musicBiome = null;
         this.musicWave = 1;
         this.enemyAircraft = new Map();
+        this.missileExhaust = new Map();
     }
     get ctx() { return this.engine.ctx; }
     get musicTrack() { return this.musicPlayer.current; }
@@ -34,6 +36,7 @@ export class SoundEngine {
         this.engine.configure(this.settings);
         if (!this.active || this.settings.muted) this.engine.effect('minigun').stop();
         if (!this.active || this.settings.muted) this.stopEnemyAircraft();
+        if (!this.active || this.settings.muted) this.stopMissileExhaust();
         if (!this.active || this.settings.muted) this.rotor.stop();
         else if (this.ctx?.state === 'running') this.rotor.start();
     }
@@ -41,6 +44,7 @@ export class SoundEngine {
         this.active = Boolean(active);
         if (!this.active) this.engine.effect('minigun').stop();
         if (!this.active) this.stopEnemyAircraft();
+        if (!this.active) this.stopMissileExhaust();
         if (this.active && !this.settings.muted) this.rotor.start();
         else this.rotor.stop();
     }
@@ -52,6 +56,43 @@ export class SoundEngine {
     stopEnemyAircraft() {
         for (const sounds of this.enemyAircraft.values()) { sounds.jet.stop(); sounds.minigun?.stop(); }
         this.enemyAircraft.clear();
+    }
+    stopMissileExhaust() {
+        for (const effect of this.missileExhaust.values()) effect.stop();
+        this.missileExhaust.clear();
+    }
+    updateMissileExhaust(projectiles, listener, width) {
+        if (!this.active || this.settings.muted || this.ctx?.state !== 'running') {
+            this.stopMissileExhaust(); return;
+        }
+        const range = Math.max(480, Math.min(850, width * .65));
+        const nearby = [];
+        for (const b of projectiles) {
+            if (b.life <= 0 || b.launchDelay > 0 ||
+                (b.kind !== 'rocket' && b.kind !== 'enemyRocket' && b.kind !== 'enemyUnguidedRocket')) continue;
+            const dx = b.x - listener.x, dy = b.y - listener.y, distance = Math.hypot(dx, dy);
+            if (distance < range) nearby.push({ b, dx, dy, distance });
+        }
+        const audible = nearby.sort((a, b) => a.distance - b.distance).slice(0, 6);
+        const selected = new Set(audible.map(({ b }) => b));
+        for (const [b, effect] of this.missileExhaust) if (!selected.has(b)) {
+            effect.stop(); this.missileExhaust.delete(b);
+        }
+        for (const { b, dx, dy, distance } of audible) {
+            let effect = this.missileExhaust.get(b);
+            if (!effect) {
+                effect = new MissileExhaust(this.engine, { maxVoices: 1 });
+                this.missileExhaust.set(b, effect);
+            }
+            const radial = ((b.vx - listener.vx) * dx + (b.vy - listener.vy) * dy) / Math.max(1, distance);
+            const doppler = Math.max(.75, Math.min(1.3, 3800 / (3800 + radial)));
+            const guided = b.kind !== 'enemyUnguidedRocket' && !b.unguided;
+            effect.update({
+                pan: this.engine.spatialize(b).pan,
+                gain: (1 - distance / range) ** 2 * (b.friendly ? .055 : .13) * (guided ? 1 : .7),
+                pitch: doppler * (guided ? 1 : 1.15)
+            });
+        }
     }
     updateEnemyAircraft(enemies, listener, width) {
         if (!this.active || this.settings.muted) { this.stopEnemyAircraft(); return; }
@@ -97,5 +138,5 @@ export class SoundEngine {
         this.rotor.update({ speed, rotorUpgrade });
         this.score.update(this.ctx.currentTime, this.settings.music && !this.settings.muted, this.musicScene, this.musicTrack);
     }
-    async dispose() { this.stopEnemyAircraft(); this.musicPlayer.dispose(); await this.engine.dispose(); }
+    async dispose() { this.stopEnemyAircraft(); this.stopMissileExhaust(); this.musicPlayer.dispose(); await this.engine.dispose(); }
 }

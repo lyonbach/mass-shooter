@@ -115,7 +115,11 @@ export function createUpgrades(runtime) {
   function pause() { if (g.state !== 'playing') return; runtime.setState('paused', 'pause-panel'); runtime.focusPanel('resume'); }
   async function resume() { if (g.state !== 'paused' || dialog.open) return; await sound.init(); runtime.setState('playing'); canvas.focus({ preventScroll: true }); }
   function endGame() {
-    runtime.endStatisticsRun(true);
+    if (g.mode === 'operation' && g.waveCheckpoint) {
+      g.score = g.waveCheckpoint.score;
+      g.kills = g.waveCheckpoint.kills;
+      runtime.rollbackStatisticsWave();
+    } else runtime.endStatisticsRun(true);
     const previous = g.best;
     if (!g.practice) { g.best = Math.max(g.best, g.score); write(g.mode === 'missions' ? 'blackout.missions.best' : 'blackout.best', g.best); }
     runtime.explosion(g.player.x, g.player.y, 140); g.bannerTime = 0; $('announcement').classList.remove('visible'); $('boss-hud').hidden = true;
@@ -127,6 +131,7 @@ export function createUpgrades(runtime) {
     runtime.showScores();
   }
   function updateSettingsUI() {
+    runtime.updateCheckpointMenu();
     const intro = $('intro-description'), note = $('intro-panel').querySelector('.intro-note');
     intro.dataset.i18n = runtime.selectedMode === 'missions' ? (runtime.editorBlueprint ? 'sortie.editorIntro' : 'sortie.intro') : 'intro.text';
     note.dataset.i18n = runtime.selectedMode === 'missions' ? 'sortie.preview' : 'intro.objective';

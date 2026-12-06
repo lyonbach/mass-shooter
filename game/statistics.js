@@ -91,7 +91,8 @@ export function createStatistics(runtime) {
     let earned = new Set(), waveStart = null;
     const status = $('statistics-status');
     const accountStatus = $('account-status');
-    const profile = () => profiles.profiles[account?.id ?? 'anonymous'] ??= { runs: [] };
+    const statisticsProfileId = () => account?.id ?? 'anonymous';
+    const profile = () => profiles.profiles[statisticsProfileId()] ??= { runs: [] };
     function persist() {
         if (!write(STATISTICS_KEY, profiles) && !storageWarning) {
             storageWarning = true; console.warn('Unable to persist statistics');
@@ -152,6 +153,7 @@ export function createStatistics(runtime) {
     }
     function renderStatistics() {
         runtime.updateBadgeAccount(account?.id ?? null);
+        runtime.updateCheckpointMenu();
         runtime.updatePilotLabel();
         $('statistics-profile').textContent = account ? t('statistics.signedIn', { name: account.username }) : t('statistics.anonymous');
         $('statistics-auth').hidden = Boolean(account);
@@ -316,9 +318,18 @@ export function createStatistics(runtime) {
         persist();
         if (account) void syncStatistics();
     }
-    function endStatisticsRun(died = false) {
+    let awaitingRetry = false;
+    function endStatisticsRun(died = awaitingRetry) {
         if (!active) return;
         active.finished = true; active.deaths = Number(died); checkpoint(); active = null; wave = null;
+        awaitingRetry = false;
+    }
+    function rollbackStatisticsWave() {
+        if (!active || !waveStart) return;
+        for (const key of [...STATISTICS_METRICS, ...STATISTICS_MAXIMA]) active[key] = waveStart[key];
+        active.lowestHealthPercent = waveStart.lowestHealthPercent;
+        active.kills = { ...waveStart.enemyKills };
+        wave = null; elapsed = 0; awaitingRetry = true; checkpoint();
     }
     function startStatisticsRun() {
         endStatisticsRun();
@@ -333,9 +344,22 @@ export function createStatistics(runtime) {
     }
     function startStatisticsWave() {
         if (!active) return;
+        awaitingRetry = false;
         runtime.resetWaveBadges();
         wave = { cannon: 0, rocket: 0, damage: 0, lowHealth: false };
         waveStart = { ...active, score: g.score, kills: g.kills, enemyKills: { ...active.kills } };
+    }
+    function saveWaveStatistics() {
+        return active && { run: { ...active, score: g.score, highestWave: g.wave, kills: { ...active.kills } }, cannonStreak, rocketStreak };
+    }
+    function restoreWaveStatistics(saved) {
+        if (!validStatisticsRun(saved?.run) || saved.run.finished) return false;
+        const latest = profile().runs.find(run => run.id === saved.run.id);
+        if (latest?.finished) return false;
+        active = { ...saved.run, kills: { ...saved.run.kills }, sequence: Math.max(saved.run.sequence, latest?.sequence ?? 0) };
+        cannonStreak = saved.cannonStreak; rocketStreak = saved.rocketStreak; elapsed = 0;
+        earned = new Set(BADGE_RULES.filter(({ id }) => runtime.hasBadge(id)).map(({ id }) => id));
+        return true;
     }
     function showEarnedBadges(metric) {
         if (!account || !active) return false;
@@ -415,7 +439,10 @@ export function createStatistics(runtime) {
         pendingIdentity = null;
         resolve?.(false);
     });
-    window.addEventListener('pagehide', () => checkpoint());
+    window.addEventListener('pagehide', event => {
+        if (awaitingRetry && !event.persisted && !runtime.readWaveCheckpoint()) endStatisticsRun();
+        else checkpoint();
+    });
     window.addEventListener('online', () => void syncStatistics());
-    return { statisticsApiUrl: api, syncStatistics, startStatisticsRun, endStatisticsRun, startStatisticsWave, completeStatisticsWave, recordStatistics, recordStatisticsDamage, updateStatistics, renderStatistics, renderRunStatistics, ensurePlayerIdentity, initializePlayerSession };
+    return { statisticsApiUrl: api, syncStatistics, statisticsProfileId, saveWaveStatistics, restoreWaveStatistics, startStatisticsRun, endStatisticsRun, startStatisticsWave, rollbackStatisticsWave, completeStatisticsWave, recordStatistics, recordStatisticsDamage, updateStatistics, renderStatistics, renderRunStatistics, ensurePlayerIdentity, initializePlayerSession };
 }

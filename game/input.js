@@ -1,5 +1,6 @@
 export function createInput(runtime) {
   const { g, settings, sound, $, canvas, arena, dialog, keys, pointer, t } = runtime;
+  const startOverDialog = $('start-over-dialog');
   const waveSkipEnabled = new URLSearchParams(location.search).get('user') === 'lyonbach';
   for (const type of ['selectstart', 'dragstart']) arena.addEventListener(type, event => { if (g.state === 'playing') event.preventDefault(); });
   $('settings-open').addEventListener('click', runtime.openSettings); $('settings-close').addEventListener('click', runtime.closeSettings); $('settings-done').addEventListener('click', runtime.closeSettings);
@@ -20,7 +21,9 @@ export function createInput(runtime) {
   document.addEventListener('keydown', runtime.activateMenuMusic, { once: true });
   document.querySelectorAll('[data-difficulty]').forEach(button => button.addEventListener('click', () => { settings.difficulty = button.dataset.difficulty; runtime.saveSettings(); runtime.updateSettingsUI(); runtime.updateHud(); sound.init(); sound.play('ui'); }));
   $('start').addEventListener('click', () => runtime.start(runtime.selectedMode));
-  for (const id of ['retry', 'restart']) $(id).addEventListener('click', () => runtime.start(g.mode));
+  $('start-checkpoint').addEventListener('click', () => runtime.startCheckpoint());
+  $('retry').addEventListener('click', () => runtime.retry());
+  $('restart').addEventListener('click', () => runtime.start(g.mode));
   $('editor-mission-clear').addEventListener('click', () => {
     runtime.editorBlueprint = null; runtime.editorLoadError = false;
     const url = new URL(location.href); url.searchParams.delete('mission'); history.replaceState(null, '', url);
@@ -32,7 +35,7 @@ export function createInput(runtime) {
   $('resume').addEventListener('click', runtime.resume); $('pause').addEventListener('click', runtime.pause);
   $('boss-debrief-continue').addEventListener('click', () => { if (g.state === 'debrief' && !dialog.open) runtime.showUpgrades(); });
   window.addEventListener('keydown', event => {
-    if (dialog.open || /^(INPUT|TEXTAREA|SELECT)$/.test(event.target.tagName)) return;
+    if (dialog.open || startOverDialog.open || /^(INPUT|TEXTAREA|SELECT)$/.test(event.target.tagName)) return;
     const code = event.code;
     if (event.target.closest('button') && code === 'Space') return;
     if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(code) && g.state === 'playing') event.preventDefault();

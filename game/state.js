@@ -59,6 +59,71 @@ export function createState(){
   function focusPanel(id){requestAnimationFrame(()=>$(id).focus({preventScroll:true}));}
   function announce(tag,title,note='',duration=2.5){$('announcement-tag').textContent=tag;$('announcement-title').textContent=title;$('announcement-note').textContent=note;g.bannerTime=duration;$('announcement').classList.add('visible');}
   function activateMenuMusic(){if(g.state==='ready'||g.state==='over')void sound.init();}
+  const checkpointKey=()=>`blackout.wave-checkpoint.v1.${runtime.statisticsProfileId()}`;
+  function readWaveCheckpoint(){
+    const saved=read(checkpointKey(),null), snapshot=saved?.snapshot;
+    return Number.isSafeInteger(saved?.wave)&&saved.wave>0&&['easy','normal','hard'].includes(saved.difficulty)&&
+      snapshot?.map&&snapshot.plan&&snapshot.player?.health>0&&Array.isArray(snapshot.player.pickupTargets)&&Array.isArray(snapshot.pickups)&&snapshot.upgrades&&
+      Number.isFinite(snapshot.score)&&Number.isSafeInteger(snapshot.kills)&&Number.isFinite(snapshot.time)&&saved.statistics?saved:null;
+  }
+  function saveWaveCheckpoint(){
+    const snapshot=g.waveCheckpoint;
+    const saved={wave:g.wave,difficulty:settings.difficulty,
+      snapshot:{...snapshot,player:{...snapshot.player,pickupTargets:snapshot.player.pickupTargets.map(item=>snapshot.pickups.indexOf(item))}},
+      statistics:runtime.saveWaveStatistics()};
+    if(!write(checkpointKey(),saved))console.warn('Unable to save the Wave checkpoint');
+  }
+  function updateCheckpointMenu(){
+    const waves=runtime.selectedMode==='operation'&&runtime.startWave===null;
+    const saved=waves&&runtime.statisticsProfileId()!=='anonymous'?readWaveCheckpoint():null;
+    $('start').textContent=t(saved?'intro.startBeginning':'intro.start');
+    const button=$('start-checkpoint');
+    button.hidden=button.disabled=!saved;
+    button.textContent = saved
+      ? `${t('intro.startCheckpoint')}\n${t('hud.wave')} ${runtime.pad(saved.wave,2)}`
+      : t('intro.startCheckpoint');
+  }
+  async function startCheckpoint(){
+    if(g.state!=='ready'||dialog.open||runtime.starting)return;
+    runtime.starting=true;
+    try{
+      if(!await runtime.ensurePlayerIdentity())return;
+      const saved=readWaveCheckpoint();
+      if(!saved){updateCheckpointMenu();return;}
+      await sound.init();
+      const {snapshot}=saved;
+      snapshot.player.pickupTargets=snapshot.player.pickupTargets.map(index=>snapshot.pickups[index]).filter(Boolean);
+      if(!runtime.restoreWaveStatistics(saved.statistics)){
+        console.warn('Unable to resume statistics for the saved Wave checkpoint');
+        write(checkpointKey(),null);updateCheckpointMenu();return;
+      }
+      const previousMode=g.mode;
+      Object.assign(g,{mode:'operation',mission:null,testRange:null,practice:false,wave:saved.wave,waveCheckpoint:snapshot});
+      settings.difficulty=saved.difficulty;
+      const best=read('blackout.best',0);
+      g.best=Number.isFinite(best)?Math.max(0,best):0;
+      if(previousMode!=='operation')resize();
+      runtime.retryWave();
+      setState('playing');runtime.updateSettingsUI();runtime.updateHud();canvas.focus({preventScroll:true});
+    }finally{runtime.starting=false;}
+  }
+  async function retry(){
+    if(g.state!=='over'||dialog.open||runtime.starting)return;
+    if(g.mode!=='operation'||!g.waveCheckpoint)return start(g.mode);
+    runtime.starting=true;
+    try{
+      await sound.init();
+      runtime.retryWave();
+      setState('playing');runtime.updateHud();canvas.focus({preventScroll:true});
+    }finally{runtime.starting=false;}
+  }
+  function confirmStartOver(wave){
+    const confirmation=$('start-over-dialog');
+    $('start-over-message').textContent=t('intro.confirmStartBeginning',{wave});
+    confirmation.returnValue='cancel';
+    confirmation.showModal();
+    return new Promise(resolve=>confirmation.addEventListener('close',()=>resolve(confirmation.returnValue==='restart'),{once:true}));
+  }
   async function start(mode='operation'){
     if(dialog.open||runtime.starting)return;
     if(mode==='missions'&&runtime.editorLoadError)return;
@@ -66,8 +131,13 @@ export function createState(){
     runtime.starting=true;
     try{
       if(mode!=='test'&&!practice&&!(mode==='missions'&&runtime.editorBlueprint)&&!await runtime.ensurePlayerIdentity())return;
+      if(mode==='operation'&&!practice){
+        const saved=readWaveCheckpoint();
+        if(saved?.wave>1&&!await confirmStartOver(saved.wave))return;
+      }
       $('mission-generation-error').hidden=true;
       await sound.init();runtime.endStatisticsRun();
+      g.waveCheckpoint=null;
       const previousMode=g.mode;g.mode=mode;g.practice=practice;g.testRange=mode==='test'?readTestRange():null;g.mission=null;
       if(previousMode!==mode&&mode!=='missions')resize();
       const best=read(mode==='missions'?'blackout.missions.best':'blackout.best',0);
@@ -103,5 +173,5 @@ export function createState(){
     }
     new ResizeObserver(resize).observe(arena);resize();applyLanguage();requestAnimationFrame(runtime.frame);
   }
-  return Object.assign(runtime,{newPlayer,readTestRange,applyStartingUpgrades,resize,clearInput,updateStateText,setState,focusPanel,announce,activateMenuMusic,start,applyLanguage,initialize});
+  return Object.assign(runtime,{newPlayer,readTestRange,applyStartingUpgrades,resize,clearInput,updateStateText,setState,focusPanel,announce,activateMenuMusic,start,retry,readWaveCheckpoint,saveWaveCheckpoint,updateCheckpointMenu,startCheckpoint,applyLanguage,initialize});
 }

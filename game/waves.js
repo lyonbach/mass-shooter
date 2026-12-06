@@ -1,4 +1,4 @@
-import { TAU, enemyType, earlyJetEncounter, mapForWave, wavePlan, regionalBoss, MAPS, ENEMIES, COMMANDER, JETS } from '../core.js';
+import { TAU, enemyType, earlyJetEncounter, mapForWave, wavePlan, regionalBoss, MAPS, ENEMIES, COMMANDER, JETS, OTRERA } from '../core.js';
 import { SCREEN_SMOKE_CHANCE } from './constants.js';
 import { createVehicle } from './vehicles.js';
 import { createGun } from './guns.js';
@@ -27,6 +27,14 @@ function nextWave(){
   prepareJetWave();
   g.plan.surpriseJet=earlyJetEncounter(g.wave,g.plan.count,Math.random,g.map.tiles?.biome??g.map.layout);
   if(g.plan.surpriseJet)g.plan.count++;
+  g.waveCheckpoint=structuredClone({
+    map:g.map,plan:g.plan,jetWave:g.jetWave,player:g.player,pickups:g.pickups,
+    upgrades:runtime.upgrades,score:g.score,kills:g.kills,time:g.time,jetTraffic:g.jetTraffic
+  });
+  if(!g.practice)runtime.saveWaveCheckpoint();
+  beginWaveAttempt();
+}
+function beginWaveAttempt(){
   g.spawnRemaining=g.plan.count;g.spawnIndex=0;g.spawnTimer=2.4;g.waveWait=-1;
   runtime.startStatisticsWave();
   g.specialBossPending=g.plan.specialBoss;
@@ -34,12 +42,21 @@ function nextWave(){
   renderer.mapLabel=t(`map.${g.map.layout}`);$('sector-name').textContent=renderer.mapLabel;
   $('wave').innerHTML=`${t('hud.wave')} <b>${pad(g.wave,2)}</b>`;
   const boss=g.plan.boss&&!g.plan.specialBoss?regionalBoss(g.map):null,otrera=boss==='otrera';
-  if(otrera)g.plan.otreraArrival=g.kills+Math.ceil(g.plan.count*.7);
+  if(otrera)g.plan.otreraArrival=g.kills+Math.ceil(g.plan.count*OTRERA.arrivalFraction);
   const immediateBoss=boss&&!otrera;
   announce(t(immediateBoss?'wave.bossTag':'wave.enemyTag'),t(immediateBoss?'wave.bossTitle':'wave.title',{wave:pad(g.wave,2)}),`${renderer.mapLabel} · ${t(immediateBoss?'wave.bossNote':g.wave===1?'wave.firstNote':'wave.note')}`,3.2);
   sound.play(immediateBoss?'alert':'wave');
   if(immediateBoss)runtime.spawnEnemy(boss);
   sound.setMusicScene(immediateBoss?'boss':'waves',g.map.tiles?.biome??g.map.layout,g.wave);
+}
+function retryWave(){
+  const {map,plan,jetWave,player,pickups,upgrades,score,kills,time,jetTraffic}=structuredClone(g.waveCheckpoint);
+  Object.assign(g,{map,plan,jetWave,player,pickups,score,kills,time,jetTraffic,combo:0,comboTimer:0,shake:0,bossDefeated:false});
+  runtime.upgrades=upgrades;
+  for(const key of ['enemies','bullets','particles','explosions','deathBursts','warnings','floaters'])g[key]=[];
+  Object.assign(g.pointer,{x:player.x,y:player.y-150,screenX:null,screenY:null});
+  runtime.updateCamera(0,true);
+  beginWaveAttempt();
 }
 function updateOtreraArrival(areaCleared){
   if(!areaCleared&&g.kills<g.plan.otreraArrival)return false;
@@ -129,5 +146,5 @@ function spawnEnemy(forced,entrySide){
   if(regularJet&&JETS[type])g.jetWave.appeared=true;
   if(!forced)g.spawnIndex++;return enemy;
 }
-  return {nextWave,spawnEnemy,enemySpawnBounds,updateWaveSpawns,updateOtreraArrival,prepareJetWave};
+  return {nextWave,retryWave,spawnEnemy,enemySpawnBounds,updateWaveSpawns,updateOtreraArrival,prepareJetWave};
 }

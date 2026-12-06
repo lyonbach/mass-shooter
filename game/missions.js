@@ -1,4 +1,4 @@
-import { wavePlan, seededRandom, earlyJetEncounter, regionalBoss } from '../core.js';
+import { wavePlan, seededRandom, earlyJetEncounter, regionalBoss, OTRERA } from '../core.js';
 import { generateMissionMap, MissionMapError, MISSION_WORLD } from './mission-map.js';
 import { createMissionBlueprint, MissionBlueprintError, MISSION_ENEMY_TYPES } from './mission-blueprint.js';
 
@@ -44,7 +44,7 @@ export function createMissions(runtime) {
     const objectives = blueprint.objectives.map(objective => !custom && objective.type === 'boss' && objective.enemy === 'boss'
       ? { ...objective, enemy: regionalBoss(map) } : objective);
     g.mission = { seed, name: custom ? blueprint.name : null, objectives, objectiveIndex: -1, spawnTypes, random: seededRandom(seed ^ 0x51ed270b) };
-    if (objectives.at(-1).enemy === 'otrera') g.mission.otreraArrival = g.kills + Math.ceil(g.plan.count * .7);
+    if (objectives.at(-1).enemy === 'otrera') g.mission.otreraArrival = g.kills + Math.ceil(g.plan.count * OTRERA.arrivalFraction);
     g.map = map; g.decals = []; g.treadMarks = []; g.wreckSmoke = []; g.pickups = [];
     advanceObjective();
     g.particles = g.particles.filter(particle => !particle.smoke);
