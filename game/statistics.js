@@ -6,7 +6,7 @@ const STATISTICS_KEY = 'blackout.statistics';
 const STATISTICS_SESSION_KEY = 'blackout.session';
 const STATISTICS_METRICS = ['flightTime', 'barrelsDestroyed', 'cratesDestroyed', 'powerupsCollected', 'cannonShots', 'cannonHits', 'rocketsFired', 'missilesAvoided', 'damageTaken', 'completedWaves', 'damageFreeWaves', 'lowHealthWaves', 'cannonOnlyWaves', 'rocketOnlyWaves'];
 const STATISTICS_MAXIMA = ['score', 'highestWave', 'bestCannonStreak', 'bestRocketStreak', 'mostKillsWithOneShot'];
-const STATISTICS_ENEMIES = ['tank', 'drone', 'artillery', 'kamikaze', 'aa', 'rocketSemi', 'rocketCarrier', 'rocketCarrierHeavy', 'warpig', 'frmFighter', 'boss', 'commander'];
+const STATISTICS_ENEMIES = ['tank', 'drone', 'artillery', 'kamikaze', 'aa', 'rocketSemi', 'rocketCarrier', 'rocketCarrierHeavy', 'warpig', 'frmFighter', 'boss', 'commander', 'otrera'];
 const CARRIER_NAMES = { rocketCarrier: 'ARM1', rocketCarrierHeavy: 'ARM2' };
 
 class StatisticsApiError extends Error {

@@ -73,7 +73,7 @@ class Credentials(BaseModel):
 
 Count = Annotated[int, Field(strict=True, ge=0, le=1_000_000_000)]
 Amount = Annotated[float, Field(ge=0, le=1_000_000_000, allow_inf_nan=False)]
-Enemy = Literal["tank", "drone", "artillery", "kamikaze", "aa", "rocketSemi", "rocketCarrier", "rocketCarrierHeavy", "warpig", "frmFighter", "boss", "commander", "a10", "f16"]
+Enemy = Literal["tank", "drone", "artillery", "kamikaze", "aa", "rocketSemi", "rocketCarrier", "rocketCarrierHeavy", "warpig", "frmFighter", "boss", "commander", "otrera", "a10", "f16"]
 LEGACY_JET_TYPES = {"a10": "warpig", "f16": "frmFighter"}
 
 

@@ -1,4 +1,4 @@
-import { wavePlan, seededRandom, earlyJetEncounter } from '../core.js';
+import { wavePlan, seededRandom, earlyJetEncounter, regionalBoss } from '../core.js';
 import { generateMissionMap, MissionMapError, MISSION_WORLD } from './mission-map.js';
 import { createMissionBlueprint, MissionBlueprintError, MISSION_ENEMY_TYPES } from './mission-blueprint.js';
 
@@ -41,7 +41,10 @@ export function createMissions(runtime) {
       if (g.plan.surpriseJet) g.plan.count++;
     }
     g.spawnRemaining = g.plan.count; g.spawnIndex = 0; g.spawnTimer = 2.4; g.waveWait = -1; g.specialBossPending = false;
-    g.mission = { seed, name: custom ? blueprint.name : null, objectives: blueprint.objectives, objectiveIndex: -1, spawnTypes, random: seededRandom(seed ^ 0x51ed270b) };
+    const objectives = blueprint.objectives.map(objective => !custom && objective.type === 'boss' && objective.enemy === 'boss'
+      ? { ...objective, enemy: regionalBoss(map) } : objective);
+    g.mission = { seed, name: custom ? blueprint.name : null, objectives, objectiveIndex: -1, spawnTypes, random: seededRandom(seed ^ 0x51ed270b) };
+    if (objectives.at(-1).enemy === 'otrera') g.mission.otreraArrival = g.kills + Math.ceil(g.plan.count * .7);
     g.map = map; g.decals = []; g.treadMarks = []; g.wreckSmoke = []; g.pickups = [];
     advanceObjective();
     g.particles = g.particles.filter(particle => !particle.smoke);
@@ -59,7 +62,7 @@ export function createMissions(runtime) {
     sound.play('wave'); sound.setMusicScene('waves',map.tiles?.biome??map.layout,g.wave);
   }
 
-  function missionSpawnPoint(radius, airborne = false) {
+  function missionSpawnPoint(radius, airborne = false, helicopter = false) {
     const p = g.player, { width: W, height: H } = g.world;
     const riverX = g.map.landmarks.bridge[0] * W, bounds = runtime.enemySpawnBounds(radius);
     const candidates = g.map.spawnPoints.map(position);
@@ -72,7 +75,7 @@ export function createMissions(runtime) {
       point.x > radius + 24 && point.x < W - radius - 24 && point.y > radius + 24 && point.y < H - radius - 24 &&
       (point.x <= bounds.left || point.x >= bounds.right || point.y <= bounds.top || point.y >= bounds.bottom) &&
       Math.hypot(point.x - p.x, point.y - p.y) >= 360 &&
-      !g.geometry.inWater(point.x, point.y, radius) && !g.geometry.inBuilding(point.x, point.y, radius + 22) &&
+      (helicopter || (!g.geometry.inWater(point.x, point.y, radius) && !g.geometry.inBuilding(point.x, point.y, radius + 22))) &&
       (airborne || !g.geometry.treeAt(point.x, point.y, radius * .5)) &&
       !g.enemies.some(enemy => enemy.health > 0 && Math.hypot(point.x - enemy.x, point.y - enemy.y) < radius + enemy.radius + 24));
     if (!points.length) return null;
@@ -94,21 +97,27 @@ export function createMissions(runtime) {
   }
 
   function updateMission(dt, areaCleared) {
-    const mission = g.mission, objective = mission.objectives[mission.objectiveIndex];
+    const mission = g.mission;
+    let objective = mission.objectives[mission.objectiveIndex];
     if (!objective) return;
+    if (objective.type === 'clear') {
+      const otreraDue = mission.otreraArrival !== undefined && g.kills >= mission.otreraArrival;
+      if (!areaCleared && !otreraDue) return;
+      advanceObjective();
+      if (mission.otreraArrival === undefined) return;
+      objective = mission.objectives[mission.objectiveIndex];
+    }
     if (objective.type === 'boss') {
       if (!mission.bossSpawned) {
         const boss = runtime.spawnEnemy(objective.enemy);
         if (!boss) return;
         mission.bossSpawned = true;
-        g.bullets = g.bullets.filter(bullet => bullet.friendly);
+        if (objective.enemy !== 'otrera') g.bullets = g.bullets.filter(bullet => bullet.friendly);
         sound.play('alert'); sound.setMusicScene('boss');
-        runtime.announce(t('wave.bossTag'), t(objective.enemy === 'commander' ? 'wave.commanderTitle' : 'wave.bossTitle'), t('sortie.boss'), 4);
+        const otrera = objective.enemy === 'otrera';
+        runtime.announce(t(otrera ? 'wave.otreraTag' : 'wave.bossTag'),
+          t(otrera ? 'wave.otreraTitle' : objective.enemy === 'commander' ? 'wave.commanderTitle' : 'wave.bossTitle'), missionObjective(), 4);
       } else if (areaCleared) advanceObjective();
-      return;
-    }
-    if (objective.type === 'clear') {
-      if (areaCleared) advanceObjective();
       return;
     }
     const target = position(mission.target), inZone = Math.hypot(g.player.x - target.x, g.player.y - target.y) <= objective.radius;
@@ -125,7 +134,8 @@ export function createMissions(runtime) {
     if (mission.stage === 'reach') return t('sortie.reach');
     if (mission.stage === 'hold') return t('sortie.secure', { seconds: Math.max(0, Math.ceil(mission.holdDuration - mission.hold)) });
     if (mission.stage === 'clear') return t('sortie.clear');
-    return t(mission.stage === 'boss' ? 'sortie.boss' : 'sortie.complete');
+    if (mission.stage === 'boss') return t(mission.objectives[mission.objectiveIndex].enemy === 'otrera' ? 'sortie.otrera' : 'sortie.boss');
+    return t('sortie.complete');
   }
 
   return { beginMission, missionSpawnPoint, updateMission, missionObjective };

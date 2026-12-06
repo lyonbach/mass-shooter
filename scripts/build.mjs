@@ -85,7 +85,7 @@ const csv = (await readFile(new URL('enemies.csv', root), 'utf8')).trim().split(
 const columns = csv.shift().split(',');
 const expected = 'type,health,healthPerWave,speed,speedMultiplier,points,radius,scale,stopDistance,contactDamage,spawnWave,spawnModulo,spawnRemainder,projectileDamage,projectileSpeed,projectileSpeedPerWave,projectileSpeedCap,projectileLife,fireInterval,fireWaveReduction,fireWaveReductionCap,fireRandom,initialCooldown,initialRandom,spread,shotCount,explosionRadius,warningDelay,warningSpread,burstInterval,rocketTurn,rocketAcceleration,rocketMaxSpeed,easyInterval,normalInterval,hardInterval,speedPerWave,speedWaveCap,strafeSpeed,turnRate,turretRate,deathExplosion';
 if (columns.join(',') !== expected) throw new Error('Invalid enemies.csv header');
-const required = ['tank', 'drone', 'artillery', 'kamikaze', 'aa', 'rocketCarrier', 'rocketCarrierHeavy', 'rocketSemi', 'boss', 'warpig', 'frmFighter'];
+const required = ['tank', 'drone', 'artillery', 'kamikaze', 'aa', 'rocketCarrier', 'rocketCarrierHeavy', 'rocketSemi', 'boss', 'otrera', 'warpig', 'frmFighter'];
 const enemies = {};
 for (const line of csv) {
   const cells = line.split(',');

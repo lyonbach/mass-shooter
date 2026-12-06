@@ -1,4 +1,4 @@
-import { TAU, enemyType, earlyJetEncounter, mapForWave, wavePlan, MAPS, ENEMIES, COMMANDER, JETS } from '../core.js';
+import { TAU, enemyType, earlyJetEncounter, mapForWave, wavePlan, regionalBoss, MAPS, ENEMIES, COMMANDER, JETS } from '../core.js';
 import { SCREEN_SMOKE_CHANCE } from './constants.js';
 import { createVehicle } from './vehicles.js';
 import { createGun } from './guns.js';
@@ -33,11 +33,21 @@ function nextWave(){
   g.decals=[];g.treadMarks=[];g.wreckSmoke=[];g.particles=g.particles.filter(particle=>!particle.smoke);renderer.setMap(g.map);runtime.buildProps();
   renderer.mapLabel=t(`map.${g.map.layout}`);$('sector-name').textContent=renderer.mapLabel;
   $('wave').innerHTML=`${t('hud.wave')} <b>${pad(g.wave,2)}</b>`;
-  const boss=g.plan.boss&&!g.plan.specialBoss;
-  announce(t(boss?'wave.bossTag':'wave.enemyTag'),t(boss?'wave.bossTitle':'wave.title',{wave:pad(g.wave,2)}),`${renderer.mapLabel} · ${t(boss?'wave.bossNote':g.wave===1?'wave.firstNote':'wave.note')}`,3.2);
-  sound.play(boss?'alert':'wave');
-  if(boss)runtime.spawnEnemy('boss');
-  sound.setMusicScene(boss?'boss':'waves',g.map.tiles?.biome??g.map.layout,g.wave);
+  const boss=g.plan.boss&&!g.plan.specialBoss?regionalBoss(g.map):null,otrera=boss==='otrera';
+  if(otrera)g.plan.otreraArrival=g.kills+Math.ceil(g.plan.count*.7);
+  const immediateBoss=boss&&!otrera;
+  announce(t(immediateBoss?'wave.bossTag':'wave.enemyTag'),t(immediateBoss?'wave.bossTitle':'wave.title',{wave:pad(g.wave,2)}),`${renderer.mapLabel} · ${t(immediateBoss?'wave.bossNote':g.wave===1?'wave.firstNote':'wave.note')}`,3.2);
+  sound.play(immediateBoss?'alert':'wave');
+  if(immediateBoss)runtime.spawnEnemy(boss);
+  sound.setMusicScene(immediateBoss?'boss':'waves',g.map.tiles?.biome??g.map.layout,g.wave);
+}
+function updateOtreraArrival(areaCleared){
+  if(!areaCleared&&g.kills<g.plan.otreraArrival)return false;
+  if(!runtime.spawnEnemy('otrera'))return true;
+  delete g.plan.otreraArrival;
+  announce(t('wave.otreraTag'),t('wave.otreraTitle'),`${renderer.mapLabel} · ${t('wave.bossNote')}`,3.2);
+  sound.play('alert');sound.setMusicScene('boss',g.map.tiles?.biome??g.map.layout,g.wave);
+  return true;
 }
 function updateWaveSpawns(dt){
   if(g.spawnRemaining<=0)return;
@@ -71,7 +81,7 @@ function spawnEnemy(forced,entrySide){
   const p=g.player,left=g.testRange?0:g.camera.x,top=g.testRange?0:g.camera.y;
   const width=g.testRange?g.world.width:g.viewport.width/g.camera.zoom,height=g.testRange?g.world.height:g.viewport.height/g.camera.zoom;let x,y;
   if(g.mission&&!JETS[type]){
-    const point=runtime.missionSpawnPoint(specialBoss?COMMANDER.radius:stats.radius,movingVehicle.airborne);
+    const point=runtime.missionSpawnPoint(specialBoss?COMMANDER.radius:stats.radius,movingVehicle.airborne,movingVehicle.helicopter);
     if(!point)return null;
     ({x,y}=point);
   }else{
@@ -84,7 +94,7 @@ function spawnEnemy(forced,entrySide){
     const side=entrySide===undefined?Math.floor(random()*4):(entrySide+Math.floor(attempt/8))%4;
     x=side===0?bounds.left:side===1?bounds.right:left+60+random()*Math.max(0,width-120);
     y=side===2?bounds.top:side===3?bounds.bottom:top+110+random()*Math.max(0,height-170);
-    if(Math.hypot(x-p.x,y-p.y)>(g.testRange?.distance??300)&&(JETS[type]||(!g.geometry?.inWater(x,y,30)&&!g.geometry?.inBuilding(x,y,(specialBoss?COMMANDER.radius:stats.radius)+22)))&&
+    if(Math.hypot(x-p.x,y-p.y)>(g.testRange?.distance??300)&&(JETS[type]||movingVehicle.helicopter||(!g.geometry?.inWater(x,y,30)&&!g.geometry?.inBuilding(x,y,(specialBoss?COMMANDER.radius:stats.radius)+22)))&&
       (movingVehicle.airborne||!g.geometry?.treeAt(x,y,(specialBoss?COMMANDER.radius:stats.radius)*.5))&&
       (!reinforcement||((JETS[type]||(x>stats.radius+24&&x<g.world.width-stats.radius-24&&y>stats.radius+24&&y<g.world.height-stats.radius-24))&&
         !g.enemies.some(enemy=>enemy.health>0&&Math.hypot(x-enemy.x,y-enemy.y)<stats.radius+enemy.radius+24)))){
@@ -119,5 +129,5 @@ function spawnEnemy(forced,entrySide){
   if(regularJet&&JETS[type])g.jetWave.appeared=true;
   if(!forced)g.spawnIndex++;return enemy;
 }
-  return {nextWave,spawnEnemy,enemySpawnBounds,updateWaveSpawns,prepareJetWave};
+  return {nextWave,spawnEnemy,enemySpawnBounds,updateWaveSpawns,updateOtreraArrival,prepareJetWave};
 }

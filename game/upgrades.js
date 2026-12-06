@@ -1,4 +1,4 @@
-import { clamp, UPGRADES, DIFFICULTY_SCORE_MULTIPLIERS } from '../core.js';
+import { clamp, isBossEnemy, UPGRADES, DIFFICULTY_SCORE_MULTIPLIERS } from '../core.js';
 import { GAME_VERSION, GAME_REVISION } from '../version-data.js';
 import { POWERUPS, canUsePowerup } from './powerups.js';
 import { FLARE_COOLDOWN } from './constants.js';
@@ -73,8 +73,8 @@ export function createUpgrades(runtime) {
     $('basic-rockets-ammo-fill').style.width = `${p.basicRockets / POWERUPS.basicRockets.ammo * 100}%`;
     $('powerup-empty').hidden = p.health > 0 && (basic || effects.some(([, , time]) => time > 0));
     $('combo').hidden = multiplier < 2; $('combo-value').textContent = `×${multiplier}`;
-    const boss = g.enemies.find(e => e.type === 'boss'); $('boss-hud').hidden = !boss || g.state === 'over';
-    if (boss) { $('boss-fill').style.width = `${clamp(boss.health / boss.maxHealth * 100, 0, 100)}%`; $('boss-label').textContent = t(boss.specialBoss ? 'hud.commander' : 'hud.boss'); }
+    const boss = g.enemies.find(isBossEnemy); $('boss-hud').hidden = !boss || g.state === 'over';
+    if (boss) { $('boss-fill').style.width = `${clamp(boss.health / boss.maxHealth * 100, 0, 100)}%`; $('boss-label').textContent = t(boss.specialBoss ? 'hud.commander' : boss.type === 'otrera' ? 'hud.otrera' : 'hud.boss'); }
   }
   function completeWave() {
     runtime.completeStatisticsWave();

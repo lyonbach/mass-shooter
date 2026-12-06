@@ -1,4 +1,4 @@
-import { TAU, seededRandom, clamp, selectRocketTarget, jetPassStage, ENEMIES, COMMANDER, ARTILLERY, WEAPONS, JETS } from './core.js';
+import { TAU, seededRandom, clamp, selectRocketTarget, jetPassStage, ENEMIES, COMMANDER, ARTILLERY, WEAPONS, JETS, OTRERA, isBossEnemy } from './core.js';
 import { environmentFor, environmentGeometry, TIME_OF_DAY, WEATHER_VISUALS, PROP_TYPES } from './environment.js';
 import { drawMissionTerrain, drawMissionRoads, drawMissionBridgeGround, drawMissionBridgeDetails, drawRoadWear, fillRiverStrip } from './terrain.js';
 import { WRECK_TRANSITION_TIME, WRECK_COAST_TIME, WRECK_FIRE_TIME, ROCKET_NOZZLE_OFFSET, AA_MUZZLE_TIME, AA_FLASH_TIME, LAUNCHER_IGNITION_TIME, WEAPON_MUZZLE_TIME, FLARE_COOLDOWN } from './game/constants.js';
@@ -56,7 +56,9 @@ const SMOKE_STOPS = {
   jetExhaust: [[0, '#9ba2a428'], [.45, '#7b85851a'], [1, '#6d777700']],
   jetVapor: [[0, '#f2f8f6a0'], [.45, '#e1eeec66'], [1, '#d3e2e000']],
   jetGray: [[0, '#8e9294cc'], [.45, '#686e70aa'], [1, '#5a606200']],
-  jetBlack: [[0, '#111315e8'], [.45, '#181b1dd0'], [1, '#20232600']]
+  jetBlack: [[0, '#111315e8'], [.45, '#181b1dd0'], [1, '#20232600']],
+  otreraLight: [[0, '#e3e3ddd9'], [.45, '#adb2b2aa'], [1, '#a0a5a800']],
+  otreraDark: [[0, '#43464be8'], [.45, '#35393ecd'], [1, '#30333800']]
 };
 const SMOKE_SHAPES = [[1, 1], [1, .78], [.78, 1]], SMOKE_PUFF_SIZE = 64;
 const WRECK_FIRE_PEAK_TRANSITION = 4;
@@ -105,6 +107,7 @@ function terrainSpatialIndex(items, type, W, H) {
 const WRECK_FIRE_POINTS = {
   warpig: [[-42, -13], [-42, 13], [-15, 0], [4, -23], [9, 24]],
   frmFighter: [[-40, 0], [-17, -3], [8, 2], [-19, -22], [-12, 24]],
+  otrera: [[-42, 0], [-13, -7], [15, 5], [-8, -24], [5, 23]],
   rocketSemi: [[-20, 0], [12, -3], [-8, -5], [2, 5], [20, 3]],
   rocketCarrier: [[-10, 0], [2, -4], [14, 4]],
   rocketCarrierHeavy: [[-8, -15], [12, -15], [-8, 15], [12, 15]],
@@ -113,7 +116,7 @@ const WRECK_FIRE_POINTS = {
   default: [[-14, 0], [0, -3], [12, 3], [-7, 7], [8, -7]]
 };
 const TARGET_VEHICLE_NAMES = {
-  rocketSemi: 'MISSILE LAUNCHER', rocketCarrier: 'ARM1', rocketCarrierHeavy: 'ARM2', boss: 'GOLIATH'
+  rocketSemi: 'MISSILE LAUNCHER', rocketCarrier: 'ARM1', rocketCarrierHeavy: 'ARM2', boss: 'GOLIATH', otrera: OTRERA.name.toUpperCase()
 };
 
 export function wreckFireState(d) {
@@ -257,14 +260,15 @@ export class Renderer {
     c.restore();
   }
   bullet(c, b, color) {
-    if (b.kind === 'enemyGun' || b.kind === 'enemyRifle' || b.kind === 'heavyShell') {
+    if (!b.cannonRoundScale && (b.kind === 'enemyGun' || b.kind === 'enemyRifle' || b.kind === 'heavyShell')) {
       const heavy = b.kind === 'heavyShell', rifle = b.kind === 'enemyRifle', length = heavy ? 26 : rifle ? 6 : 10, speed = Math.hypot(b.vx, b.vy) || 1;
       c.strokeStyle = heavy ? '#ffbb6c' : '#f4f1ab'; c.lineWidth = heavy ? 5 : 2; c.lineCap = 'round';
       c.beginPath(); c.moveTo(b.x - b.vx / speed * length, b.y - b.vy / speed * length); c.lineTo(b.x, b.y); c.stroke();
       if (heavy) ellipse(c, b.x, b.y, 5, 5, '#ffe1a5');
       return;
     }
-    c.strokeStyle = b.incendiary ? POWERUPS.incendiary.color : color || (b.friendly ? '#f4f1ab' : '#ffac77'); c.lineWidth = b.friendly ? 2 : 3; c.lineCap = 'round'; c.beginPath(); const len = b.friendly ? 20 : 13, sp = Math.hypot(b.vx, b.vy) || 1; c.moveTo(b.x - b.vx / sp * len, b.y - b.vy / sp * len); c.lineTo(b.x, b.y); c.stroke(); if (!b.friendly) ellipse(c, b.x, b.y, 3, 3, '#ffd2a5');
+    const cannon = b.friendly || b.cannonRoundScale > 0;
+    c.strokeStyle = b.incendiary ? POWERUPS.incendiary.color : color || (cannon ? '#f4f1ab' : '#ffac77'); c.lineWidth = cannon ? 2 : 3; c.lineCap = 'round'; c.beginPath(); const len = (cannon ? 20 : 13) * (b.cannonRoundScale ?? 1), sp = Math.hypot(b.vx, b.vy) || 1; c.moveTo(b.x - b.vx / sp * len, b.y - b.vy / sp * len); c.lineTo(b.x, b.y); c.stroke(); if (!cannon) ellipse(c, b.x, b.y, 3, 3, '#ffd2a5');
   }
   flareTexture() {
     if (!this.flareGlow) {
@@ -1421,14 +1425,7 @@ export class Renderer {
     c.save(); c.translate(-62, 0); const rotorPhase = reduced ? 0 : Math.abs(Math.sin(t * 42)); ellipse(c, 0, 0, 15 + 4 * rotorPhase, 2 + rotorPhase, '#d8dfb699'); c.save(); c.rotate(reduced ? 0 : Math.sin(t * 42) * .12); ellipse(c, 0, 0, 13 + 3 * rotorPhase, 1, '#aebd9a88'); c.restore();// Two foreshortened blades sweep through the edge-on disc; tips are painted for visibility.
     for (let i = 0; i < 2; i++) { const len = reduced ? 13 : 15 * Math.abs(Math.cos(t * 42 + i * Math.PI / 2)); c.fillStyle = '#eef3d9b0'; c.fillRect(-len, -.6, len * 2, 1.2); c.fillStyle = '#d9a45a'; c.fillRect(-len, -.8, 1.6, 1.6); c.fillRect(len - 1.6, -.8, 1.6, 1.6); }
     c.fillStyle = '#455240'; c.fillRect(-3, -2, 6, 4); ellipse(c, 0, 0, 2.6, 2.6, '#26382d'); ellipse(c, 0, 0, 1.2, 1.2, '#aebb94'); c.restore();
-    c.save(); c.translate(-5, 0); c.rotate(reduced ? 0 : t * 49);
-    ellipse(c, 0, 0, 44, 44, '#dce8ca0e'); ellipse(c, 0, 0, 30, 30, '#dce8ca0c');
-    c.strokeStyle = '#e7eed92c'; c.lineWidth = 2; c.beginPath(); c.arc(0, 0, 45, 0, TAU); c.stroke();
-    c.strokeStyle = '#dce8ca55'; c.lineWidth = 3; c.beginPath();
-    for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + .1; c.moveTo(42 * Math.cos(a), 42 * Math.sin(a)); c.arc(0, 0, 42, a, a + .55); }
-    c.stroke();
-    for (let i = 0; i < 4; i++) { c.rotate(Math.PI / 2); path(c, [[0, -2], [46, -3], [44, 0], [0, 2]], '#e2e7cc99'); path(c, [[6, -3.5], [16, -3], [16, 3], [6, 3.5]], '#4f6350'); c.fillStyle = '#d9a45a'; c.fillRect(39, -2.8, 6, 3); c.fillStyle = '#f3f1d8'; c.fillRect(33, -2.7, 3, 2.5); }
-    ellipse(c, 0, 0, 7.5, 7.5, '#1d3027'); for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + Math.PI / 4; ellipse(c, 5.6 * Math.cos(a), 5.6 * Math.sin(a), 1, 1, '#a9b58f'); } ellipse(c, 0, 0, 6, 6, '#233a30'); ellipse(c, 0, 0, 4, 4, '#60765a'); ellipse(c, -1, -1, 2, 2, '#d2dbb2'); c.restore();
+    this.helicopterRotor(c, -5, reduced ? 0 : t * 49);
     if (reduced || Math.sin(t * 5) > 0) ellipse(c, -51, 0, 2, 2, '#f7a26d'); ellipse(c, 1, -19, 1.5, 1.5, '#c1ed95');
     const glow = (x, y, r, color) => { ellipse(c, x, y, r * 4.2, r * 4.2, color + '18'); ellipse(c, x, y, r * 2.8, r * 2.8, color + '33'); ellipse(c, x, y, r * 1.7, r * 1.7, color + '66'); };
     if (!ghost && !reduced && t % 2 < .12) { glow(18, -18, 3, '#ffffff'); glow(18, 18, 3, '#ff5d52'); ellipse(c, 18, -18, 3, 3, '#ffffff'); ellipse(c, 18, 18, 3, 3, '#ff5d52'); }
@@ -1436,6 +1433,84 @@ export class Renderer {
       for (const [x, y, r] of [[-72, 0, 2.5], [-65, -18, 2], [-64, 17, 2]]) { glow(x, y, r, '#ffb35c'); ellipse(c, x, y, r, r, '#ffb35c'); }
     }
     c.restore();
+    c.restore();
+  }
+  helicopterRotor(c, x, angle, scale = 1, blades = 4) {
+    const spacing = TAU / blades;
+    c.save(); c.translate(x, 0); c.scale(scale, scale); c.rotate(angle);
+    ellipse(c, 0, 0, 44, 44, '#dce8ca0e'); ellipse(c, 0, 0, 30, 30, '#dce8ca0c');
+    c.strokeStyle = '#e7eed92c'; c.lineWidth = 2; c.beginPath(); c.arc(0, 0, 45, 0, TAU); c.stroke();
+    c.strokeStyle = '#dce8ca55'; c.lineWidth = 3; c.beginPath();
+    for (let i = 0; i < blades; i++) { const a = i * spacing + .1; c.moveTo(42 * Math.cos(a), 42 * Math.sin(a)); c.arc(0, 0, 42, a, a + .55); }
+    c.stroke();
+    for (let i = 0; i < blades; i++) {
+      c.rotate(spacing);
+      path(c, [[0, -2], [46, -3], [44, 0], [0, 2]], '#e2e7cc99');
+      path(c, [[6, -3.5], [16, -3], [16, 3], [6, 3.5]], '#4f6350');
+      c.fillStyle = '#d9a45a'; c.fillRect(39, -2.8, 6, 3);
+      c.fillStyle = '#f3f1d8'; c.fillRect(33, -2.7, 3, 2.5);
+    }
+    ellipse(c, 0, 0, 7.5, 7.5, '#1d3027');
+    for (let i = 0; i < blades; i++) { const a = (i + .5) * spacing; ellipse(c, 5.6 * Math.cos(a), 5.6 * Math.sin(a), 1, 1, '#a9b58f'); }
+    ellipse(c, 0, 0, 6, 6, '#233a30'); ellipse(c, 0, 0, 4, 4, '#60765a'); ellipse(c, -1, -1, 2, 2, '#d2dbb2');
+    c.restore();
+  }
+  otrera(c, e, t, reduced) {
+    const bank = reduced ? 0 : e.bank || 0, pitch = reduced ? 0 : e.pitch || 0;
+    const descent = e.jetCrash?.progress ?? 0;
+    const canCache = typeof (this.canvas.ownerDocument || (typeof document !== 'undefined' ? document : null))?.createElement === 'function';
+    const hull = [[-70, -5], [-62, -10], [14, -10], [29, -7], [36, -3], [36, 3], [29, 7], [14, 10], [-62, 10], [-70, 5]];
+    const rotorHubs = [-52, 16], rotorScale = 1.1;
+    c.save(); c.translate(11 * (1 - descent), 16 * (1 - descent)); c.rotate(e.angle);
+    path(c, hull, '#0b170c4d');
+    for (const x of rotorHubs) ellipse(c, x, 0, 29 * rotorScale, 15 * rotorScale, '#0b170c24');
+    c.restore();
+
+    c.save(); c.rotate(e.turret);
+    c.save(); c.translate(OTRERA.rackShift, 0);
+    for (const [rack, side] of OTRERA.rackSides.entries()) {
+      this.basicRocketPod(c, side, POWERUPS.basicRockets.offset, e.otreraRack[rack]);
+    }
+    if (e.launchIgnition > 0 && canCache) {
+      c.save(); c.translate(POWERUPS.basicRockets.forward - 30, e.rocketTubeOffset);
+      this.launcherIgnition(c, e.launchIgnition, reduced); c.restore();
+    }
+    c.restore();
+    c.fillStyle = this.vehicleColor('dark', '#432c3c'); c.fillRect(18, -4, 13, 8);
+    c.fillStyle = '#bd9a85'; c.fillRect(29, -1.5, 12, 3);
+    if (e.cannonHeat > .1 && !e.jetCrash) {
+      c.save(); c.globalAlpha *= e.cannonHeat * .85;
+      c.fillStyle = e.cannonOverheated ? '#ff8052' : '#e78955'; c.fillRect(29, -1.5, 12, 3);
+      c.restore();
+      if (e.cannonOverheated && !reduced && this.settings.effects && canCache)
+        this.smoke(c, { x: 43, y: 0, size: 5, life: .5, maxLife: 1, exhaust: true, smokeVariant: 2 }, e.cannonHeat * .35);
+    }
+    if (!reduced && canCache) {
+      c.save(); c.translate(20, 0); c.scale(.5, .5); this.playerMuzzle(c, e); c.restore();
+    }
+    c.restore();
+
+    c.save(); c.rotate(e.angle); c.translate(pitch * 18, bank * 18); c.rotate(bank * .35);
+    c.scale(1 - Math.abs(pitch) * .3, 1 - Math.abs(bank) * .45);
+    for (const side of [-1, 1]) {
+      c.save(); c.scale(1, side);
+      this.vehicleSurface(c, [[-58, 7], [-51, 15], [-28, 15], [-22, 8]], '#432c3c', '#a6a18b88');
+      this.vehicleSurface(c, [[-13, 8], [-8, 17], [6, 17], [10, 8]], '#53343e', '#a6a18b88');
+      c.restore();
+    }
+    this.vehicleSurface(c, hull, '#75454a', this.vehicleColor('light', '#c48772'));
+    path(c, [[-68, 0], [16, 1], [29, 3], [34, 3], [28, 7], [12, 9], [-61, 9], [-68, 5]], '#151b2840');
+    path(c, [[-38, -7], [3, -7], [9, -4], [-35, -4]], '#e6d9bb38');
+    path(c, [[19, -7], [29, -5], [34, -2], [34, 2], [29, 5], [19, 7], [22, 0]], '#172e33', '#c48772');
+    c.fillStyle = '#75aca9'; c.fillRect(24, -4, 6, 1); c.fillRect(24, 3, 6, 1);
+    c.strokeStyle = '#c48772'; c.beginPath(); c.moveTo(22, 0); c.lineTo(34, 0); c.stroke();
+    c.fillStyle = '#e0b286'; c.fillRect(-21, -8, 11, 2); c.fillRect(-21, 6, 11, 2);
+
+    const rotorTime = e.jetCrash ? t - e.jetCrash.age * descent * .35 : t;
+    for (const [i, x] of rotorHubs.entries()) {
+      ellipse(c, x, 0, 9, 8, '#432c3c');
+      this.helicopterRotor(c, x, (reduced ? .3 : rotorTime * 43) * (i ? -1 : 1), rotorScale * 33 / 46, 3);
+    }
     c.restore();
   }
   artillerySupports(c, e, char) {
@@ -1971,6 +2046,23 @@ export class Renderer {
     const vehicle = e.movingVehicle || createVehicle(e.type, e.specialBoss), gun = 'gun' in e ? e.gun : createGun(e.type, e.specialBoss), drone = vehicle.airborne;
     const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
     const descent = e.jetCrash?.progress ?? 0, scale = vehicle.scale * (1 - descent * .5);
+    if (vehicle.helicopter) {
+      const previousPaint = this.activeVehiclePaint;
+      this.activeVehiclePaint = this.env?.vehiclePaintOverrides?.[e.type];
+      c.save(); c.translate(e.x, e.y); c.scale(scale, scale);
+      this.otrera(c, e, t, reduced);
+      if (e.hit > 0) {
+        c.globalAlpha *= clamp(e.hit * 5, 0, .65);
+        ellipse(c, 0, 0, 22, 14, '#fff6c4');
+      }
+      c.restore();
+      this.activeVehiclePaint = previousPaint;
+      if (e.jetCrash) {
+        const points = WRECK_FIRE_POINTS.otrera.slice(0, 3).map(([x, y]) => ({ x, y, strength: .8 }));
+        this.objectFire(c, e, { level: .8, points }, e.jetCrash.age, scale);
+      } else if (e.incendiaryBurnTime > 0) this.objectFire(c, e, { level: .6, points: INCENDIARY_FIRE_POINTS }, t, scale);
+      return;
+    }
     if (drone) { c.save(); c.translate(e.x + 5 * (1 - descent), e.y + 8 * (1 - descent)); c.rotate(e.visualHeading ?? e.angle); c.scale(scale, scale); ellipse(c, 0, 0, vehicle.jet ? 47 : 23, vehicle.jet ? 32 : 14, '#10231638'); ellipse(c, 0, 0, 16, 9, '#10231620'); c.restore(); }
     c.save(); c.translate(e.x, e.y); c.rotate(drone ? (e.visualHeading ?? e.angle) : e.angle);
     const char = e.charred; c.scale(scale, scale);
@@ -1999,7 +2091,7 @@ export class Renderer {
     if (!e.wreck && !char && e.health > 0 && e.incendiaryBurnTime > 0) {
       this.objectFire(c, { ...e, angle: drone ? (e.visualHeading ?? e.angle) : e.angle }, { level: .6, points: INCENDIARY_FIRE_POINTS }, t, vehicle.scale);
     }
-    if (!e.wreck && e.health > 0 && e.health < e.maxHealth && e.type !== 'boss') { c.fillStyle = '#0f1b0eaa'; c.fillRect(e.x - 17, e.y - 35, 34, 3); c.fillStyle = '#e7b181'; c.fillRect(e.x - 17, e.y - 35, 34 * e.health / e.maxHealth, 3); }
+    if (!e.wreck && e.health > 0 && e.health < e.maxHealth && !isBossEnemy(e)) { c.fillStyle = '#0f1b0eaa'; c.fillRect(e.x - 17, e.y - 35, 34, 3); c.fillStyle = '#e7b181'; c.fillRect(e.x - 17, e.y - 35, 34 * e.health / e.maxHealth, 3); }
   }
   wreck(c, d) {
     if (d.jetWreck) {
@@ -2038,6 +2130,23 @@ export class Renderer {
     ellipse(c, -3, 0, d.size * .7, d.size * .4, '#080d0ba0');
     c.scale(d.wreckScale, d.wreckScale);
     const dark = '#202824', metal = '#48504a', edge = '#6b7064';
+    if (d.type === 'otrera') {
+      path(c, [[-63, -6], [-47, -10], [-12, -8], [-7, -3], [-16, 1], [-10, 7], [-54, 7]], '#392b31', metal);
+      path(c, [[2, -7], [19, -10], [35, -4], [39, 3], [26, 9], [9, 8], [14, 2]], '#403337', metal);
+      path(c, [[22, -6], [32, -4], [35, 1], [25, 4], [18, 1]], '#151e20', '#54605b');
+      for (const [x, y, angle] of [[-52, -2, -.55], [19, 3, 1.15]]) {
+        c.save(); c.translate(x, y); c.rotate(angle);
+        path(c, [[-28, -2], [13, -3], [25, 2], [-23, 3]], metal, dark);
+        ellipse(c, 0, 0, 6, 5, dark); c.restore();
+      }
+      for (const side of [-1, 1]) {
+        c.save(); c.translate(-3, side * 24); c.rotate(side * .35);
+        c.fillStyle = '#45373a'; c.fillRect(-13, -5, 29, 10);
+        c.strokeStyle = metal; c.strokeRect(-13, -5, 29, 10); c.restore();
+      }
+      c.restore();
+      return;
+    }
     path(c, [[-40, -7], [-16, -9], [-8, -4], [-13, 1], [-7, 7], [-35, 7], [-44, 2]], dark, metal);
     path(c, [[-5, -6], [19, -5], [39, 0], [21, 5], [3, 6], [7, 1]], '#303a33', metal);
     path(c, [[14, -4], [23, -3], [29, 0], [16, 1], [10, -1]], '#111a19', '#54605b');

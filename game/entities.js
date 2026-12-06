@@ -1,7 +1,13 @@
-import { TAU, COMMANDER, ENEMIES } from '../core.js';
+import { TAU, COMMANDER, ENEMIES, isBossEnemy, otreraPhase } from '../core.js';
 import { WRECK_COAST_TIME, WRECK_FIRE_TIME, WRECK_SMOKE_TIME, SCREEN_SMOKE_INTERVAL, SCREEN_SMOKE_LOW_INTERVAL, SCREEN_SMOKE_LIFETIME, SCREEN_SMOKE_DRIFT, TREAD_MARK_SPACING, TREAD_MARK_LIFETIME, TREAD_MARK_LIMIT } from './constants.js';
 import { JET_GRAY_SMOKE_HEALTH, JET_BLACK_SMOKE_HEALTH, JET_CRASH_TIME } from './constants.js';
 import { POWERUP_DROPS } from './powerups.js';
+
+const AIRCRAFT_SMOKE_OUTLETS = {
+  otrera: [[-52, -12], [-52, 12], [-9, 3]],
+  warpig: [[-44, -13], [-44, 13]],
+  frmFighter: [[-43, 0]]
+};
 export function createEntities(runtime) {
   const { g, settings, sound } = runtime;
   function burst(x, y, color, count = 10, force = 1, smoke = false) {
@@ -146,12 +152,13 @@ export function createEntities(runtime) {
   }
   function updateAmmoCookoff(e, dt, scale = 1) {
     const falling = Boolean(e.jetCrash), jet = falling || e.jetWreck, rack = e.rackBlasts !== undefined;
+    const scheduledCrashBlasts = e.jetCrash?.blastsRemaining !== undefined;
     e.ammoSparkTimer = (e.ammoSparkTimer ?? (falling ? .15 : .5)) - dt;
-    const canExplode = !rack || e.rackBlasts > 0;
+    const canExplode = !scheduledCrashBlasts && (!rack || e.rackBlasts > 0);
     if (canExplode) e.ammoExplosionTimer = (e.ammoExplosionTimer ?? (falling ? .3 + Math.random() * .25 : 1.5 + Math.random())) - dt;
     const explode = canExplode && e.ammoExplosionTimer <= 0;
     if (e.ammoSparkTimer > 0 && !explode) return;
-    const forward = (rack ? -8 + Math.random() * 22 : jet ? -36 + Math.random() * 20 : -26 + Math.random() * 12) * scale;
+    const forward = (rack ? -8 + Math.random() * 22 : e.type === 'otrera' ? -48 + Math.random() * 72 : jet ? -36 + Math.random() * 20 : -26 + Math.random() * 12) * scale;
     const side = (Math.random() < .5 ? -1 : 1) * (rack ? (e.gun?.rackOffset ?? 0) + 3 : jet ? e.type === 'warpig' ? 13 : 3 : 9 + Math.random() * 5) * scale;
     const angle = rack ? e.turret ?? e.angle : e.angle;
     const x = e.x + Math.cos(angle) * forward - Math.sin(angle) * side;
@@ -163,42 +170,52 @@ export function createEntities(runtime) {
       e.ammoSparkTimer = falling ? .2 + Math.random() * .35 : .6 + Math.random() * 1.1;
     }
     if (explode) {
-      if (!underCanopy && (!falling || settings.effects && !reduced))
+      if (!underCanopy && (!falling || e.type === 'otrera' || settings.effects && !reduced))
         explosion(x, y, ((rack ? 38 : 16) + Math.random() * 12) * scale, rack ? .5 : .35, falling ? .3 : .5);
       if (rack) e.rackBlasts--;
       e.ammoExplosionTimer = rack ? .25 + Math.random() * .2 : falling ? .45 + Math.random() * .5 : 1.8 + Math.random() * 2.2;
     }
   }
   function emitJetSmoke(e, dt, ox = e.previousX ?? e.x, oy = e.previousY ?? e.y) {
-    if (!e.movingVehicle?.jet) return;
-    const healthy = !e.jetCrash && e.health / e.maxHealth >= JET_GRAY_SMOKE_HEALTH;
-    const black = Boolean(e.jetCrash) || e.health / e.maxHealth < JET_BLACK_SMOKE_HEALTH;
+    const otrera = e.movingVehicle?.helicopter, phase = otrera ? otreraPhase(e) : null;
+    if (otrera ? !phase && !e.jetCrash : !e.movingVehicle?.jet) return;
+    const healthy = !otrera && !e.jetCrash && e.health / e.maxHealth >= JET_GRAY_SMOKE_HEALTH;
+    const black = Boolean(e.jetCrash) || (otrera ? phase === 2 : e.health / e.maxHealth < JET_BLACK_SMOKE_HEALTH);
     const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const interval = !settings.effects || reduced ? .14 : healthy ? .05 : black ? .025 : .045;
+    const interval = !settings.effects || reduced ? .14 : otrera ? (black ? .05 : .075) : healthy ? .05 : black ? .025 : .045;
     const limit = settings.effects ? 650 : 180, cos = Math.cos(e.angle), sin = Math.sin(e.angle);
     const descent = e.jetCrash?.progress ?? 0, scale = e.movingVehicle.scale * (1 - descent * .5);
-    const forward = (e.type === 'warpig' ? -44 : -43) * scale, bank = reduced || e.jetCrash ? 0 : e.visualBank || 0;
+    const bank = reduced || e.jetCrash ? 0 : (otrera ? e.bank : e.visualBank) || 0;
+    const smokeStyle = otrera ? (black ? 'otreraDark' : 'otreraLight') : healthy ? 'jetExhaust' : black ? 'jetBlack' : 'jetGray';
     e.jetSmokeTimer = (e.jetSmokeTimer ?? 0) - dt;
     while (e.jetSmokeTimer <= 0) {
       const fraction = dt > 0 ? Math.max(0, Math.min(1, 1 + e.jetSmokeTimer / dt)) : 1;
       e.jetSmokeTimer += interval;
-      for (const side of e.type === 'warpig' ? [-13, 13] : [0]) {
+      for (const [outlet, side] of AIRCRAFT_SMOKE_OUTLETS[e.type]) {
         if (g.particles.length >= limit) break;
         const n = e.jetSmokeCount = (e.jetSmokeCount || 0) + 1, life = healthy ? .65 : black ? 2.4 : 1.6;
-        const lateral = side * scale * (1 - Math.abs(bank) * .5);
+        const forward = outlet * scale, lateral = side * scale * (1 - Math.abs(bank) * .5);
         g.particles.push({
           x: ox + (e.x - ox) * fraction + cos * forward - sin * lateral,
           y: oy + (e.y - oy) * fraction + sin * forward + cos * lateral,
           vx: e.vx * .02 - cos * 14 + Math.sin(n * 4.7) * 3, vy: e.vy * .02 - sin * 14 - 4,
-          life, maxLife: life, smoke: true, jetSmoke: healthy ? 'jetExhaust' : black ? 'jetBlack' : 'jetGray', smokeVariant: n % 3,
-          size: healthy ? 3 + Math.sin(n * 2.3) * .5 : (black ? 9 : 6) + (Math.sin(n * 2.3) + 1) * 1.5
+          life, maxLife: life, smoke: true, jetSmoke: smokeStyle, smokeVariant: n % 3,
+          size: (healthy ? 3 + Math.sin(n * 2.3) * .5 : (black ? 9 : 6) + (Math.sin(n * 2.3) + 1) * 1.5) *
+            (otrera ? .9 : 1)
         });
       }
     }
   }
   function startJetCrash(e) {
     e.jetCrash = { age: 0, progress: 0 };
-    e.jetFiring = false; e.jetSpin = 0; e.jetFlareRemaining = 0; e.charge = 0; e.hit = 0;
+    e.jetFiring = false; e.jetSpin = 0; e.flareRemaining = 0; e.charge = 0; e.hit = 0;
+    if (e.movingVehicle.helicopter) {
+      e.jetCrash.spin = (Math.random() < .5 ? -1 : 1) * (4.6 + Math.random() * 1.4);
+      e.turret = e.angle; e.bank = 0; e.pitch = 0; e.muzzle = 0;
+      e.jetCrash.blastsRemaining = 4 + Math.floor(Math.random() * 2);
+      e.jetCrash.blastInterval = (JET_CRASH_TIME - .35) / (e.jetCrash.blastsRemaining - 1);
+      e.jetCrash.nextBlast = .15;
+    }
     explosion(e.x, e.y, ENEMIES[e.type].deathExplosion * .6, .35, .55);
   }
   function emitJetVapor(e, dt) {
@@ -234,9 +251,24 @@ export function createEntities(runtime) {
     const ox = e.x, oy = e.y;
     crash.age += step; crash.progress = Math.min(1, crash.age / JET_CRASH_TIME);
     e.x += e.vx * step; e.y += e.vy * step;
+    if (crash.spin) {
+      const drift = Math.exp(-2 * step);
+      e.vx *= drift; e.vy *= drift;
+      e.angle += crash.spin * (.7 + crash.progress * .6) * step;
+      e.turret = e.angle;
+    }
     e.visualHeading = e.angle;
     emitJetSmoke(e, step, ox, oy);
-    if (crash.progress < 1) updateAmmoCookoff(e, step, e.movingVehicle.scale * (1 - crash.progress * .5));
+    const scale = e.movingVehicle.scale * (1 - crash.progress * .5);
+    while (crash.blastsRemaining > 0 && crash.age >= crash.nextBlast) {
+      const forward = (-40 + Math.random() * 66) * scale, side = (Math.random() - .5) * 32 * scale;
+      const cos = Math.cos(e.angle), sin = Math.sin(e.angle);
+      explosion(e.x + cos * forward - sin * side, e.y + sin * forward + cos * side,
+        (24 + Math.random() * 19) * scale, .35, .3);
+      crash.blastsRemaining--;
+      crash.nextBlast += crash.blastInterval;
+    }
+    if (crash.progress < 1) updateAmmoCookoff(e, step, scale);
     if (crash.progress < 1) return;
     const size = ENEMIES[e.type].deathExplosion;
     if (!g.geometry?.crownsNear(e.x, e.y).length) explosion(e.x, e.y, size);
@@ -246,7 +278,7 @@ export function createEntities(runtime) {
     if (g.decals.length > 55) { const removed = g.decals.shift(); g.wreckSmoke = g.wreckSmoke.filter(source => source.wreck !== removed); }
     const smoke = { x: wreck.x, y: wreck.y, life: WRECK_SMOKE_TIME, timer: 0, wreck };
     g.wreckSmoke.push(smoke); emitWreckSmoke(smoke);
-    runtime.dropPowerup(e, POWERUP_DROPS.enemy);
+    runtime.dropPowerup(e, isBossEnemy(e) ? POWERUP_DROPS.boss : POWERUP_DROPS.enemy);
     e.jetCrash = null;
   }
   function updateEffects(dt) {

@@ -8,6 +8,24 @@ export const DIFFICULTY_SCORE_MULTIPLIERS = { easy: .75, normal: 1, hard: 1.5 };
 export const ARTILLERY = {deploymentTime:2,volleyCount:9,repositionMargin:90,turretOffset:-8,barrelTip:56};
 export const COMMANDER = {wave:15,healthMultiplier:5,speed:18,radius:112,scale:1.8,shellCount:12,shellInterval:.3,shellBarrelTip:15+49*1.3,shellSpeedMultiplier:1.8,shellDamageMultiplier:2,reloadTime:1,cannonCount:30,cannonOffset:5,advanceTime:3,turnMultiplier:.125,spotlightFlickerTime:1.2,exhaustForward:-66,exhaustOffset:24,trackOffset:72,trackLength:96,trackWidth:24};
 export const ROCKET_IGNITION_DELAY = .3;
+export const OTRERA = {
+  name: 'Otrera', rackSides: [-1, 1], rackSize: 5, rackShift: -19, rocketRange: 1350,
+  phases: [
+    { gunRange: 920, burstMultiplier: 1, healthCap: 1 },
+    { distance: 900, gunRange: 0, burstMultiplier: 0, healthCap: .66 },
+    { distance: 450, gunRange: 540, burstMultiplier: 2, healthCap: .33 }
+  ],
+  repairDelay: 6, repairRate: .01,
+  cannonHeatPerShot: .055, cannonCoolTime: 2.4, cannonCoolingDelay: .15,
+  salvoCount: 6, salvoSpeed: 480, salvoLife: 3.3, salvoDamage: 12, salvoLead: 1.65, salvoSpread: .055,
+  missileDamage: 20, missileLife: 4.2, missileLead: .55
+};
+export const otreraPhase = enemy => {
+  const health = enemy.health / enemy.maxHealth;
+  return health < OTRERA.phases[2].healthCap ? 2 : health < OTRERA.phases[1].healthCap ? 1 : 0;
+};
+export const isBossEnemy = enemy => enemy.type === 'boss' || enemy.type === 'otrera';
+export const regionalBoss = map => (map.tiles?.biome ?? map.layout) === 'valley' ? 'otrera' : 'boss';
 export const LEGACY_JET_TYPES = { a10: 'warpig', f16: 'frmFighter' };
 export const JETS = {
   warpig: { name: 'HM-AJ Warpig', stages: ['acquire', 'cannon', 'missiles'], attackRange: 1200, missileRange: 750, missileLife: 4.5, missileCount: 1, missileDamage: 18, missileInterval: .18, spinUp: .6, maxActive: 2 },

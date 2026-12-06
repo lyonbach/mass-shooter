@@ -1,5 +1,5 @@
 import { environmentFor, environmentGeometry, generateProps, PROP_TYPES } from '../environment.js';
-import { TAU, clamp, distance, turn, predictIntercept, segmentHitsCircle, segmentCircleHitTime, armorDamageMultiplier, selectRocketTarget, ENEMIES, WEAPONS, COMMANDER, ROCKET_IGNITION_DELAY } from '../core.js';
+import { TAU, clamp, distance, turn, predictIntercept, segmentHitsCircle, segmentCircleHitTime, armorDamageMultiplier, selectRocketTarget, isBossEnemy, ENEMIES, WEAPONS, COMMANDER, OTRERA, otreraPhase, ROCKET_IGNITION_DELAY } from '../core.js';
 import { FLARE_RANGE, FLARE_COOLDOWN, FLARE_DEFLECTION_CHANCE, MISSILE_ALARM_INTERVAL, PLAYER_ACCELERATION, PLAYER_BANK_RESPONSE, PLAYER_DECELERATION, PLAYER_TOUCH_TURN_RATE, PLAYER_TURN_RATE, PLAYER_CANNON_TURN_RATE, ROCKET_RAIL_FORWARD, ROCKET_RAIL_OFFSET, ROCKET_NOZZLE_OFFSET, ROCKET_TRAIL_SPACING, ROCKET_TRAIL_LOW_SPACING, ROCKET_TRAIL_STEP_LIMIT, WRECK_SMOKE_TIME, WRECK_FIRE_TIME, WRECK_STOP_SPEED } from './constants.js';
 import { MUZZLE_FUME_OFFSET, HELICOPTER_FUME_INTERVAL, HELICOPTER_FUME_OFFSET, WEAPON_MUZZLE_TIME } from './constants.js';
 import { ENEMY_FIRE_MARGIN, ENEMY_ROCKET_FIRE_MARGIN, MAX_ENEMY_SHOOTERS, MISSILE_INTERCEPT_RADIUS, JET_FLARES, JET_ATTACK_REST } from './constants.js';
@@ -93,7 +93,9 @@ export function createCombat(runtime) {
   }
   function hitEnemy(e, damage, source = 'other', origin, shot) {
     if (e.health <= 0 || e.escaped) return;
-    e.health -= damage * armorDamageMultiplier(e, origin); e.hit = .12;
+    const damageTaken = damage * armorDamageMultiplier(e, origin);
+    e.health -= damageTaken; e.hit = .12;
+    if (e.type === 'otrera' && damageTaken > 0) e.repairAt = g.time + OTRERA.repairDelay;
     const ground = !flying(e), cannonWreck = ground && source === 'cannon' && e.health <= 0;
     if (!cannonWreck) burst(e.x, e.y, '#ebd99c', 4, .5);
     if (e.specialBoss && e.health > 0) {
@@ -110,7 +112,8 @@ export function createCombat(runtime) {
       }
     }
     if (e.health <= 0) {
-      if (e.type === 'boss' || e.specialBoss) g.bossDefeated = true;
+      const boss = isBossEnemy(e);
+      if (boss) g.bossDefeated = true;
       delete e.aaMuzzle; delete e.launchIgnition; delete e.weaponMuzzle; delete e.commanderMuzzle;
       g.kills++; g.combo = g.comboTimer > 0 ? g.combo + 1 : 1; g.comboTimer = 4;
       runtime.recordStatistics('kill', e.specialBoss ? 'commander' : e.type);
@@ -120,10 +123,11 @@ export function createCombat(runtime) {
       float(`+${points}${multiplier > 1 ? ' ×' + multiplier : ''}`, e.x, e.y - 35, '#e0efa6', multiplier > 1);
       const stats = ENEMIES[e.type];
       const carrier = e.type === 'rocketCarrier' || e.type === 'rocketCarrierHeavy';
-      if (e.movingVehicle.jet) runtime.startJetCrash(e);
+      const crashes = e.movingVehicle.jet || e.movingVehicle.helicopter;
+      if (crashes) runtime.startJetCrash(e);
       else if (!carrier) {
         if (cannonWreck && !e.specialBoss) runtime.destructionSound(e.x, e.y);
-        else explosion(e.x, e.y, stats.deathExplosion, e.specialBoss ? BOSS_EXPLOSION_LIFE * 2 : e.type === 'boss' ? BOSS_EXPLOSION_LIFE : undefined);
+        else explosion(e.x, e.y, stats.deathExplosion, e.specialBoss ? BOSS_EXPLOSION_LIFE * 2 : boss ? BOSS_EXPLOSION_LIFE : undefined);
       }
       if (e.specialBoss) {
         const largeBursts = new Set([2 + Math.floor(Math.random() * 3), 7 + Math.floor(Math.random() * 3), 12 + Math.floor(Math.random() * 3)]);
@@ -138,7 +142,7 @@ export function createCombat(runtime) {
         }
       }
       if (e.type === 'kamikaze' && distance(e, g.player) < stats.explosionRadius + 17) damagePlayer(stats.projectileDamage);
-      if (e.type === 'boss') sound.setMusicScene('waves');
+      if (boss) sound.setMusicScene('waves');
       if (ground) {
         let vx = cannonWreck ? (e.vx || 0) : 0, vy = cannonWreck ? (e.vy || 0) : 0;
         const stopped = Math.hypot(vx, vy) <= WRECK_STOP_SPEED;
@@ -152,7 +156,7 @@ export function createCombat(runtime) {
         const smoke = { x: e.x, y: e.y, life: WRECK_SMOKE_TIME, timer: 0, wreck };
         g.wreckSmoke.push(smoke); runtime.emitWreckSmoke(smoke);
       }
-      if (!e.movingVehicle.jet) runtime.dropPowerup(e, e.type === 'boss' ? POWERUP_DROPS.boss : POWERUP_DROPS.enemy);
+      if (!crashes) runtime.dropPowerup(e, boss ? POWERUP_DROPS.boss : POWERUP_DROPS.enemy);
     } else sound.play('hit', { position: { x: e.x, y: e.y } });
   }
   function damagePlayer(amount, source = 'other') {
@@ -290,29 +294,32 @@ export function createCombat(runtime) {
     sound.play('flare'); runtime.updateHud();
     return true;
   }
-  function updateJetFlares(e, dt) {
-    if (e.type !== 'frmFighter' || e.jetScout) return;
-    e.jetFlareCooldown = Math.max(0, (e.jetFlareCooldown || 0) - dt);
-    e.jetFlareTimer = Math.max(0, (e.jetFlareTimer || 0) - dt);
+  function updateEnemyFlares(e, dt) {
+    const otrera = e.type === 'otrera';
+    if ((!otrera && e.type !== 'frmFighter') || e.jetScout) return;
+    e.flareCooldown = Math.max(0, (e.flareCooldown || 0) - dt);
+    e.flareTimer = Math.max(0, (e.flareTimer || 0) - dt);
     const incoming = g.bullets.filter(b => b.friendly && b.kind === 'rocket' && !b.unguided && !b.decoyed
-      && b.life > 0 && b.target === e && distance(b, e) < JET_FLARES.range);
-    if (!e.jetFlareRemaining && !e.jetFlareCooldown && incoming.length) {
-      e.jetFlareRemaining = JET_FLARES.count; e.jetFlareCooldown = JET_FLARES.cooldown; e.jetFlareTimer = 0;
+      && b.life > 0 && b.target === e && distance(b, e) < JET_FLARES.range
+      && (!otrera || (e.x - b.x) * b.vx + (e.y - b.y) * b.vy > 0));
+    if (!e.flareRemaining && !e.flareCooldown && incoming.length) {
+      e.flareRemaining = otrera ? 5 : JET_FLARES.count; e.flareCooldown = JET_FLARES.cooldown; e.flareTimer = 0;
     }
-    if (!e.jetFlareRemaining || e.jetFlareTimer > 0) return;
-    const side = e.jetFlareRemaining % 2 ? 1 : -1, angle = e.angle + Math.PI + side * .65;
+    if (!e.flareRemaining || e.flareTimer > 0) return;
+    const side = e.flareRemaining % 2 ? 1 : -1, angle = e.angle + Math.PI + side * .65;
     const point = { x: e.x - Math.cos(e.angle) * 32 - Math.sin(e.angle) * side * 12,
       y: e.y - Math.sin(e.angle) * 32 + Math.cos(e.angle) * side * 12 };
     if (g.particles.length < 650) g.particles.push({ ...point, vx: e.vx * .35 + Math.cos(angle) * 260,
       vy: e.vy * .35 + Math.sin(angle) * 260, life: JET_FLARES.life, maxLife: JET_FLARES.life,
       color: '#ffc866', size: 5, flare: true, flarePhase: e.seed + side, flareWobble: 45 });
-    const missile = incoming[0];
-    if (missile && Math.random() < JET_FLARES.chance) {
+    const missile = otrera ? incoming.reduce((closest, b) => !closest || distance(b, e) < distance(closest, e) ? b : closest, null) : incoming[0];
+    if (missile && (otrera || Math.random() < JET_FLARES.chance)) {
       missile.decoyed = true; missile.decoyTimer = JET_FLARES.life;
       missile.decoyX = point.x + Math.cos(angle) * 100; missile.decoyY = point.y + Math.sin(angle) * 100;
       missile.target = null;
+      if (otrera) e.breakUntil = Math.max(e.breakUntil, g.time + .47);
     }
-    e.jetFlareRemaining--; e.jetFlareTimer = JET_FLARES.interval;
+    e.flareRemaining--; e.flareTimer = JET_FLARES.interval;
     sound.play('flare', positionalAudio(e));
   }
   function expireMissile(b) {
@@ -485,12 +492,21 @@ export function createCombat(runtime) {
         if (e.incendiaryBurnTime === 0) delete e.incendiaryShot;
         if (e.health <= 0) continue;
       }
+      if (e.type === 'otrera' && e.repairAt !== undefined) {
+        const repairDt = Math.min(dt, g.time - e.repairAt);
+        if (repairDt > 0) {
+          const cap = OTRERA.phases[otreraPhase(e)].healthCap;
+          // Phase thresholds are exclusive; stop just short so healing cannot undo a phase.
+          const ceiling = e.maxHealth * (cap === 1 ? cap : cap - .000001);
+          if (e.health < ceiling) e.health = Math.min(ceiling, e.health + e.maxHealth * OTRERA.repairRate * repairDt);
+        }
+      }
       const stats = ENEMIES[e.type], a = Math.atan2(p.y - e.y, p.x - e.x), goal = groundGoal(e, p);
       const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
       e.previousX = e.x; e.previousY = e.y;
-      e.movingVehicle.move(e, { target: p, goal, enemies: g.enemies, time: g.time, dt, resolveMove: groundMove, world: g.world, field, firingField, treadMarks: g.treadMarks, reduced, jetTraffic });
+      e.movingVehicle.move(e, { target: p, goal, enemies: g.enemies, bullets: g.bullets, time: g.time, dt, resolveMove: groundMove, world: g.world, field, firingField, treadMarks: g.treadMarks, reduced, jetTraffic });
       if (e.escaped) continue;
-      updateJetFlares(e, dt);
+      updateEnemyFlares(e, dt);
       if (e.gun) e.gun.update(e, a, dt);
       else {
         e.turret = turn(e.turret, a, dt * stats.turretRate);
@@ -544,7 +560,8 @@ export function createCombat(runtime) {
       } else if (b.kind === 'enemyRocket') {
         const speed = Math.min(b.maxSpeed, Math.hypot(b.vx, b.vy) + b.acceleration * stepDt);
         const predictive = b.jetProjectile && !decoy;
-        const point = predictive ? predictIntercept(b, p, speed, b.life) : decoy ?? p;
+        const leadTime = predictive ? b.life : !decoy ? Math.min(b.leadTime ?? 0, b.life) : 0;
+        const point = leadTime > 0 ? predictIntercept(b, p, speed, leadTime) : decoy ?? p;
         const heading = Math.atan2(b.vy, b.vx), aim = Math.atan2(point.y - b.y, point.x - b.x);
         const delta = Math.atan2(Math.sin(aim - heading), Math.cos(aim - heading)), maxTurn = stepDt * b.turn;
         const a = predictive ? heading + clamp(delta, -maxTurn, maxTurn) : turn(heading, aim, maxTurn);
@@ -619,7 +636,8 @@ export function createCombat(runtime) {
     runtime.updatePowerups(dt, move);
     const areaCleared = !g.spawnRemaining && !g.enemies.length && !g.warnings.length;
     if (g.mission) runtime.updateMission(dt, areaCleared);
-    if (!g.testRange && (!g.mission || g.mission.stage === 'complete') && areaCleared) {
+    const otreraArriving = !g.testRange && !g.mission && g.plan.otreraArrival !== undefined && runtime.updateOtreraArrival(areaCleared);
+    if (!g.testRange && !otreraArriving && (!g.mission || g.mission.stage === 'complete') && areaCleared) {
       if (g.specialBossPending) {
         g.specialBossPending = false; g.bullets = g.bullets.filter(b => b.friendly);
         runtime.spawnEnemy('commander'); sound.play('alert'); sound.setMusicScene('boss');

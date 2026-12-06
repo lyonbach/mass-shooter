@@ -1,4 +1,4 @@
-import { clamp, distance, turn, jetPassStage, ENEMIES, ARTILLERY, COMMANDER, JETS } from '../core.js';
+import { clamp, distance, turn, jetPassStage, ENEMIES, ARTILLERY, COMMANDER, JETS, OTRERA, otreraPhase } from '../core.js';
 import { TANK_TRACK_HALF_WIDTH, GOLIATH_TRACK_HALF_WIDTH, TREAD_MARK_SPACING, TREAD_MARK_LIFETIME, TREAD_MARK_LIMIT, JET_ATTACK_REST, JET_FLYBY_OFFSET, WINGMAN_ATTACK_DELAY } from './constants.js';
 
 function insideField(e,{world,field={left:0,top:60,right:world.width,bottom:world.height}}){
@@ -18,7 +18,7 @@ export function updateDroneVisual(e,dt,reduced=false){
 }
 
 export function updateAirWingmen(enemies,target,time){
-  const aircraft=enemies.filter(e=>e.health>0&&!e.escaped&&e.movingVehicle.airborne&&!e.jetScout);
+  const aircraft=enemies.filter(e=>e.health>0&&!e.escaped&&e.movingVehicle.airborne&&!e.movingVehicle.helicopter&&!e.jetScout);
   const active=new Set(aircraft),pairs=new Set();
   const finish=(pair,stagger=false)=>{
     for(const member of [pair.leader,pair.wingman]){
@@ -333,6 +333,63 @@ export class JetVehicle extends MovingVehicle {
   draw(renderer,c,e,char,t,reduced){renderer.jet(c,e,char,t,reduced);}
 }
 
+class OtreraVehicle extends MovingVehicle {
+  constructor(stats){
+    super(stats);this.airborne=true;this.helicopter=true;this.antenna=false;this.directionalArmor=false;
+  }
+
+  initialize(e){
+    e.orbitSide=e.seed<Math.PI?-1:1;
+    e.breakUntil=0;e.breakReady=0;e.nextReversal=4;
+  }
+
+  move(e,{target,time,dt,world,field,bullets}){
+    const dx=target.x-e.x,dy=target.y-e.y,range=Math.hypot(dx,dy),heading=Math.atan2(dy,dx);
+    const phase=otreraPhase(e),critical=phase===2;
+    const fx=Math.cos(heading),fy=Math.sin(heading),margin=e.radius+20;
+    const fits=side=>e.x-fy*side*135>margin&&e.x-fy*side*135<world.width-margin&&
+      e.y+fx*side*135>margin&&e.y+fx*side*135<world.height-margin;
+    if(time>=e.breakReady){
+      const missile=bullets.find(b=>b.friendly&&b.kind==='rocket'&&!b.decoyed&&(b.unguided||b.target===e)&&b.life>0&&
+        distance(b,e)<285&&(e.x-b.x)*b.vx+(e.y-b.y)*b.vy>0);
+      if(missile){
+        const side=Math.sign((missile.x-e.x)*fy-(missile.y-e.y)*fx)||-e.orbitSide;
+        if(fits(side))e.orbitSide=side;
+        e.breakUntil=time+.47;e.breakReady=time+(critical?2.3:3.4);e.nextReversal=time+3;
+      }
+    }
+    if(!fits(e.orbitSide)&&fits(-e.orbitSide)){
+      e.orbitSide*=-1;e.nextReversal=time+3;
+    }else if(time>=e.nextReversal&&fits(-e.orbitSide)){
+      e.orbitSide*=-1;e.nextReversal=time+(critical?3:4.5);
+    }
+    const breaking=time<e.breakUntil;
+    let standOff=phase===0?this.stats.stopDistance:OTRERA.phases[phase].distance;
+    if(critical&&field){
+      const horizontal=fx>0?target.x-field.left:field.right-target.x;
+      const vertical=fy>0?target.y-field.top:field.bottom-target.y;
+      const visibleRadius=Math.min(
+        Math.abs(fx)>.01?(horizontal-95)/Math.abs(fx):Infinity,
+        Math.abs(fy)>.01?(vertical-95)/Math.abs(fy):Infinity);
+      standOff=Math.min(standOff,Math.max(145,visibleRadius));
+    }
+    const radial=clamp((range-standOff)/110,-1,1);
+    const lateral=e.orbitSide*(breaking?1.18:critical?.5:.63)*(1-Math.max(0,radial)*.65);
+    const response=1-Math.exp(-dt*(breaking?9:4));
+    const vx=(e.vx??0)+((fx*radial-fy*lateral)*e.speed-(e.vx??0))*response;
+    const vy=(e.vy??0)+((fy*radial+fx*lateral)*e.speed-(e.vy??0))*response;
+    const limit=(v,position,extent)=>dt<=0?0:position<margin?Math.max(0,v):position>extent-margin?Math.min(0,v):clamp(v,(margin-position)/dt,(extent-margin-position)/dt);
+    e.vx=limit(vx,e.x,world.width);e.vy=limit(vy,e.y,world.height);
+    e.x+=e.vx*dt;e.y+=e.vy*dt;
+    e.angle=turn(e.angle,heading,dt*this.stats.turnRate);
+    e.bank=clamp((-e.vx*fy+e.vy*fx)/e.speed,-1,1)*.19;
+    e.pitch=clamp((e.vx*fx+e.vy*fy)/e.speed,-1,1)*.09;
+    e.otreraBreaking=breaking;
+  }
+
+  canFire(e){return !e.otreraBreaking;}
+}
+
 export function createVehicle(type,specialBoss=false){
   const stats=ENEMIES[type];
   if(specialBoss)return new CommanderVehicle(stats);
@@ -342,6 +399,7 @@ export function createVehicle(type,specialBoss=false){
     case 'rocketCarrier':case 'rocketCarrierHeavy':return new RocketCarrierVehicle(stats);
     case 'artillery':return new ArtilleryVehicle(stats);
     case 'boss':return new GoliathVehicle(stats);
+    case 'otrera':return new OtreraVehicle(stats);
     case 'rocketSemi':return new RocketVehicle(stats);
     case 'drone':return new DroneVehicle(stats);
     case 'kamikaze':return new DroneVehicle(stats,{dart:true});

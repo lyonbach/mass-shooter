@@ -1,4 +1,4 @@
-import { TAU, clamp, turn, ENEMIES, WEAPONS, ARTILLERY, COMMANDER, JETS, distance, jetPassStage } from '../core.js';
+import { TAU, clamp, turn, ENEMIES, WEAPONS, ARTILLERY, COMMANDER, JETS, OTRERA, otreraPhase, distance, jetPassStage, predictIntercept } from '../core.js';
 import { AA_MUZZLE_TIME, WEAPON_MUZZLE_TIME, LAUNCHER_IGNITION_TIME, PLAYER_CANNON_TURN_RATE } from './constants.js';
 import { POWERUPS, basicRocketTubeOffset } from './powerups.js';
 
@@ -276,6 +276,93 @@ export class JetGun extends Gun {
   }
 }
 
+class OtreraGun extends Gun {
+  constructor(stats){
+    super(stats);this.projectileKind='enemyRifle';this.firingRange=OTRERA.rocketRange;
+  }
+
+  initialize(e){
+    e.turret=e.angle;e.otreraPhase=0;e.otreraSalvos=0;
+    e.cannonHeat=0;e.cannonCoolingDelay=0;e.cannonOverheated=false;
+    e.otreraRack=OTRERA.rackSides.map(()=>OTRERA.rackSize);
+    this.startCycle(e);
+  }
+
+  startCycle(e){
+    e.otreraWeapon=OTRERA.phases[e.otreraPhase].burstMultiplier?'cannon':'salvo';
+    e.otreraShots=0;e.otreraBursts=2+Math.floor(Math.random()*3);e.otreraReloading=true;
+  }
+
+  fire(e,runtime,audio){
+    const {g,sound}=runtime,p=g.player,stats=this.stats,mode=e.otreraWeapon,scale=e.movingVehicle.scale;
+    const cannon=mode==='cannon',homing=mode==='homing',phase=OTRERA.phases[e.otreraPhase];
+    if(cannon&&e.cannonOverheated)return;
+    const speed=cannon?stats.projectileSpeed:homing?250:OTRERA.salvoSpeed;
+    if(distance(e,p)>(cannon?phase.gunRange:OTRERA.rocketRange)||p.dashTime>0)return;
+    const life=cannon?stats.projectileLife:homing?OTRERA.missileLife:OTRERA.salvoLife;
+    const rackIndex=homing?e.otreraSalvos%OTRERA.rackSides.length:e.otreraShots%OTRERA.rackSides.length;
+    const offset=cannon?0:basicRocketTubeOffset(OTRERA.rackSides[rackIndex],OTRERA.rackSize-e.otreraRack[rackIndex]);
+    const point=cannon?this.position(e,41*scale):this.position(e,(POWERUPS.basicRockets.forward+OTRERA.rackShift)*scale,e.turret,offset*scale);
+    const lead=cannon?predictIntercept(point,p,speed,Math.min(life,1.7))
+      :homing?predictIntercept(point,p,stats.rocketMaxSpeed,OTRERA.missileLead)
+      :e.otreraShots>0?e.otreraSalvoAim:predictIntercept(point,p,speed,OTRERA.salvoLead);
+    const aim=Math.atan2(lead.y-point.y,lead.x-point.x);
+    const delta=Math.atan2(Math.sin(aim-e.turret),Math.cos(aim-e.turret)), continuingSalvo=mode==='salvo'&&e.otreraShots>0;
+    if(!continuingSalvo&&Math.abs(delta)>(cannon?.48:.64))return;
+    if(mode==='salvo'&&!continuingSalvo)e.otreraSalvoAim=lead;
+    const heading=continuingSalvo?e.turret+clamp(delta,-.64,.64):aim;
+    const angle=heading+(cannon?(Math.random()-.5)*stats.spread:homing?0:(e.otreraShots-(OTRERA.salvoCount-1)/2)*OTRERA.salvoSpread);
+    const kind=cannon?'enemyRifle':homing?'enemyRocket':'enemyUnguidedRocket';
+    g.bullets.push({...point,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,kind,life,friendly:false,
+      damage:cannon?stats.projectileDamage:homing?OTRERA.missileDamage:OTRERA.salvoDamage,
+      acceleration:stats.rocketAcceleration,maxSpeed:stats.rocketMaxSpeed,turn:stats.rocketTurn,leadTime:homing?OTRERA.missileLead:0,
+      cannonRoundScale:cannon?.8:undefined,trail:0});
+    if(cannon) {
+      e.muzzle=WEAPON_MUZZLE_TIME;
+      e.cannonHeat=Math.min(1,e.cannonHeat+OTRERA.cannonHeatPerShot);
+      e.cannonCoolingDelay=OTRERA.cannonCoolingDelay;
+      e.cannonOverheated=e.cannonHeat>=1;
+      runtime.burst(point.x,point.y,'#ffd28b',2,.15);
+    }else{
+      e.otreraRack[rackIndex]--;
+      e.launchIgnition=LAUNCHER_IGNITION_TIME;
+      e.rocketTubeOffset=offset;
+    }
+    sound.play(cannon?'shot':homing?'missile':'rocket',audio.pan,audio.gain*(cannon?.55:1));
+    if(++e.otreraShots<(cannon?stats.shotCount*phase.burstMultiplier:homing?1:OTRERA.salvoCount)){
+      e.cooldown=cannon?stats.burstInterval:.17;return;
+    }
+    e.otreraShots=0;
+    if(cannon){
+      if(--e.otreraBursts>0)e.cooldown=.52;
+      else {e.otreraWeapon='salvo';e.cooldown=.72;}
+    }else if(!homing&&++e.otreraSalvos%2===0){
+      e.otreraWeapon='homing';e.cooldown=.65;
+    }else{
+      this.startCycle(e);
+      e.cooldown=stats.fireInterval*(phase.burstMultiplier?1:.75);
+    }
+  }
+
+  update(e,aim,dt){
+    super.update(e,aim,dt);
+    e.muzzle=Math.max(0,(e.muzzle??0)-dt);
+    const coolingDt=e.cannonOverheated?dt:Math.max(0,dt-e.cannonCoolingDelay);
+    e.cannonCoolingDelay=Math.max(0,e.cannonCoolingDelay-dt);
+    e.cannonHeat=Math.max(0,e.cannonHeat-coolingDt/OTRERA.cannonCoolTime);
+    if(e.cannonHeat===0)e.cannonOverheated=false;
+    const phase=otreraPhase(e);
+    if(phase!==e.otreraPhase){
+      e.otreraPhase=phase;
+      this.startCycle(e);
+      e.cooldown=.65;
+    }
+    if(e.otreraReloading&&e.cooldown<=0){
+      e.otreraRack.fill(OTRERA.rackSize);e.otreraReloading=false;
+    }
+  }
+}
+
 export function createGun(type,specialBoss=false){
   const stats=ENEMIES[type];
   if(specialBoss)return new CommanderGun(stats);
@@ -284,6 +371,7 @@ export function createGun(type,specialBoss=false){
     case 'aa':return new AAGun(stats);
     case 'artillery':return new ArtilleryGun(stats);
     case 'boss':return new Gun(stats,{recoil:4,flashSize:17});
+    case 'otrera':return new OtreraGun(stats);
     case 'rocketSemi':return new RocketGun(stats);
     case 'rocketCarrier':return new RocketCarrierGun(stats);
     case 'rocketCarrierHeavy':return new RocketCarrierGun(stats,true);
