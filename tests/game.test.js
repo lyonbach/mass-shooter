@@ -702,14 +702,18 @@ test('flares decoy only the nearest incoming missile within range at the deflect
     }else assert.equal(nearest.decoyTimer,undefined);
   }
 });
-test('decoyed missiles expire after their decoy timer',async()=>{
+test('decoyed missiles keep flying until they explode harmlessly at expiry',async()=>{
   const game=createGame();await game.start();game.settings.difficulty='hard';game.g.spawnRemaining=100;game.g.spawnTimer=100;
   const p=game.g.player,rocket={x:p.x-150,y:p.y,vx:1,vy:0,life:5,kind:'enemyRocket',turn:0,acceleration:0,maxSpeed:1,trailDistance:0};
   game.g.bullets=[rocket];const random=Math.random;Math.random=()=>0;
   try{
-    assert.equal(game.deployFlares(),true);assert.equal(rocket.decoyTimer,.85);
-    game.update(.84);assert.ok(game.g.bullets.includes(rocket));assert.ok(Math.abs(rocket.decoyTimer-.01)<1e-12);
-    game.update(.02);assert.equal(rocket.life,0);assert.ok(!game.g.bullets.includes(rocket));assert.equal(p.health,100);
+    assert.equal(game.deployFlares(),true);assert.equal(game.incomingMissile(),null);
+    const startX=rocket.x;
+    game.update(.84);assert.ok(game.g.bullets.includes(rocket));assert.ok(rocket.x>startX);
+    assert.ok(!game.g.particles.some(particle=>particle.contactFlash));
+    game.update(.02);assert.ok(!game.g.bullets.includes(rocket));assert.equal(p.health,100);
+    const flashes=game.g.particles.filter(particle=>particle.contactFlash);
+    assert.equal(flashes.length,1);assert.equal(flashes[0].y,rocket.y);
   }finally{Math.random=random;}
 });
 test('critical health HUD container exists in the page',()=>{

@@ -308,6 +308,11 @@ export function createCombat(runtime) {
     e.jetFlareRemaining--; e.jetFlareTimer = JET_FLARES.interval;
     sound.play('flare', positionalAudio(e));
   }
+  function expireMissile(b) {
+    b.life = 0;
+    runtime.missileContact(b.x, b.y);
+    runtime.destructionSound(b.x, b.y, .35);
+  }
   function rocketTrail(b, ox, oy, oldAngle) {
     const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
     const enemy = !b.friendly;
@@ -514,22 +519,22 @@ export function createCombat(runtime) {
         stepDt -= ejectionDt;
         if (stepDt <= 0) continue;
       }
+      if (b.decoyed) {
+        b.decoyTimer -= stepDt;
+        if (b.decoyTimer <= 0) { expireMissile(b); continue; }
+      }
       const ox = b.x, oy = b.y, oldAngle = Math.atan2(b.vy, b.vx);
+      const decoy = b.decoyed ? { x: b.decoyX, y: b.decoyY } : null;
       if (b.kind === 'rocket' && !b.unguided) {
-        if (b.decoyed) {
-          b.decoyTimer -= stepDt;
-          if (b.decoyTimer <= 0) { b.life = 0; burst(b.x, b.y, '#ffc866', 5, .25); continue; }
-        } else if (b.target?.health <= 0 || b.target?.escaped) b.target = g.enemies.find(e => e.health > 0 && !e.escaped) || null;
-        const target = b.decoyed ? { x: b.decoyX, y: b.decoyY } : b.target;
+        if (!decoy && (b.target?.health <= 0 || b.target?.escaped)) b.target = g.enemies.find(e => e.health > 0 && !e.escaped) || null;
+        const target = decoy ?? b.target;
         const speed = Math.min(WEAPONS.rocket.maxSpeed, Math.hypot(b.vx, b.vy) + WEAPONS.rocket.acceleration * stepDt);
         const a = target ? turn(Math.atan2(b.vy, b.vx), Math.atan2(target.y - b.y, target.x - b.x), stepDt * WEAPONS.rocket.turnRate) : Math.atan2(b.vy, b.vx);
         b.vx = Math.cos(a) * speed; b.vy = Math.sin(a) * speed;
       } else if (b.kind === 'enemyRocket') {
         const speed = Math.min(b.maxSpeed, Math.hypot(b.vx, b.vy) + b.acceleration * stepDt);
-        if (b.decoyed) { b.decoyTimer -= stepDt; if (b.decoyTimer <= 0) { b.life = 0; burst(b.x, b.y, '#ffc866', 5, .25); continue; } }
-        const target = b.decoyed ? { x: b.decoyX, y: b.decoyY } : p;
-        const predictive = b.jetProjectile && !b.decoyed;
-        const point = predictive ? predictIntercept(b, target, speed, b.life) : target;
+        const predictive = b.jetProjectile && !decoy;
+        const point = predictive ? predictIntercept(b, p, speed, b.life) : decoy ?? p;
         const heading = Math.atan2(b.vy, b.vx), aim = Math.atan2(point.y - b.y, point.x - b.x);
         const delta = Math.atan2(Math.sin(aim - heading), Math.cos(aim - heading)), maxTurn = stepDt * b.turn;
         const a = predictive ? heading + clamp(delta, -maxTurn, maxTurn) : turn(heading, aim, maxTurn);
@@ -571,7 +576,10 @@ export function createCombat(runtime) {
           }
         }
         else if (prop) { b.life = 0; if (b.kind === 'rocket') detonate(b); else damageProp(prop, 1, b.shot); }
-        else if (b.kind === 'rocket' && b.life <= 0) detonate(b);
+        else if (b.kind === 'rocket' && b.life <= 0) {
+          if (b.decoyed) expireMissile(b);
+          else detonate(b);
+        }
         if (g.state !== 'playing') return;
       } else if (segmentHitsCircle(ox, oy, b.x, b.y, p.x, p.y, 17)) {
         if (b.kind === 'enemyRocket' || b.kind === 'enemyUnguidedRocket' || b.kind === 'heavyShell') {
@@ -583,6 +591,9 @@ export function createCombat(runtime) {
           else runtime.missileContact(x, y);
         }
         b.life = 0; damagePlayer(b.damage, b.kind); if (g.state !== 'playing') return;
+      } else if (b.life <= 0 && (b.kind === 'enemyRocket' || b.kind === 'enemyUnguidedRocket') &&
+        b.x >= 0 && b.x <= W && b.y >= 0 && b.y <= H) {
+        expireMissile(b);
       }
       if (!b.jetProjectile && !b.target?.movingVehicle.jet && (b.x < -90 || b.x > W + 90 || b.y < -90 || b.y > H + 90)) b.life = 0;
     }

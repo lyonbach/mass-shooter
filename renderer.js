@@ -351,7 +351,7 @@ export class Renderer {
     c.save(); c.translate(b.x, b.y); c.rotate(Math.atan2(b.vy, b.vx));
     c.scale(1, .75);
     if (!b.friendly) {
-      c.scale(1.3, 1.3);
+      c.scale(1.3, .8);
       if (this.settings.effects) { c.save(); c.globalAlpha *= .65; c.drawImage(this.playerGlowTexture(), -36, -22, 44, 44); c.restore(); }
       path(c, [[-10, -3], [3, -3], [9, 0], [3, 3], [-10, 3]], '#192624', '#ffcf9f');
     }
@@ -1855,7 +1855,7 @@ export class Renderer {
       this.vehicleSurface(c, points.map(([x, y]) => [x, y * side]), armor, '#20302b99', char);
       const tail = attacker ? [[-32, 6], [-34, 25], [-44, 25], [-46, 5]]
         : [[-26, 6], [-39, 23], [-47, 21], [-42, 4]];
-      this.vehicleSurface(c, tail.map(([x, y]) => [x, y * side]), dark, '#20302b99', char);
+      this.vehicleSurface(c, tail.map(([x, y]) => [x, y * side]), dark, '#20302b99', char, attacker ? 'armor' : 'dark');
       c.strokeStyle = light; c.lineWidth = 1;
       c.beginPath(); c.moveTo(attacker ? 2 : 8, side * 15); c.lineTo(attacker ? 0 : -20, side * (attacker ? 47 : 33)); c.stroke();
       c.fillStyle = dark; c.fillRect(attacker ? -9 : -23, side < 0 ? (attacker ? -48 : -35) : (attacker ? 46 : 33), 7, 2);
@@ -1930,7 +1930,7 @@ export class Renderer {
       c.fillStyle = '#283b32'; c.fillRect(44, -3, 10, 4);
       for (const y of [-2, 0]) { c.fillStyle = light; c.fillRect(48, y, 6, 1); }
     } else {
-      this.vehicleSurface(c, [[-40, 0], [-28, -3], [-13, 0], [-28, 3]], dark, light, char);
+      this.vehicleSurface(c, [[-40, 0], [-28, -3], [-13, 0], [-28, 3]], dark, light, char, 'dark');
       ellipse(c, -41, 0, 2, 4, '#243239');
       ellipse(c, -41, 0, 1, 2.8, char ? dark : '#101e27');
       c.strokeStyle = '#b2bdba88'; c.lineWidth = .6;

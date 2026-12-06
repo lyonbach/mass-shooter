@@ -4,3 +4,6 @@ valley,default,#7d8964,#354a38,#b8bc94,#465c40,#6d5840,true,false,,,,,
 desert,kamikaze,,,,,,true,false,#ffb23b,#fff0b5,#ffb23b99,400,2
 valley,kamikaze,,,,,,true,false,#ffb23b,#fff0b5,#ffb23b99,400,2
 canyon,kamikaze,#7c876b,#455847,#a8ad89,,,false,false,#ffb23b,#fff0b5,#ffb23b99,400,2
+desert,frmFighter,#929da5,#67747e,#c0c9cc,,,false,,,,,,
+valley,frmFighter,#929da5,#67747e,#c0c9cc,,,false,,,,,,
+canyon,frmFighter,#929da5,#67747e,#c0c9cc,,,false,,,,,,

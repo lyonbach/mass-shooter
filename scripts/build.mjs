@@ -12,6 +12,18 @@ const gitRevision = spawnSync('git', ['rev-parse', '--short=7', 'HEAD'], { cwd: 
 const revision = gitRevision.status === 0 ? gitRevision.stdout.trim() : 'unversioned';
 if (gitRevision.status !== 0) console.warn('Git revision unavailable; marking this build as unversioned.', gitRevision.error?.message ?? gitRevision.stderr.trim());
 await writeFile(new URL('version-data.js', root), `// Generated from package.json and Git by scripts/build.mjs. Do not edit.\nexport const GAME_VERSION = ${JSON.stringify(version)};\nexport const GAME_REVISION = ${JSON.stringify(revision)};\n`);
+// Check here if we have a tag in the repo with the current version
+const gitTag = spawnSync('git', ['describe', '--tags', '--exact-match'], { cwd: fileURLToPath(root), encoding: 'utf8' });
+const isTagged = gitTag.status === 0 && gitTag.stdout.trim() === `v${version}`;
+if (!isTagged) console.warn('Current commit is not tagged with the current version.');
+
+// Create the tag if it doesn't exist
+if (!isTagged) {
+  const createTag = spawnSync('git', ['tag', `v${version}`], { cwd: fileURLToPath(root), encoding: 'utf8' });
+  if (createTag.status !== 0) console.warn('Failed to create git tag for the current version.', createTag.error?.message ?? createTag.stderr.trim());
+}
+
+
 await buildSounds(root);
 const musicTracks = JSON.parse(await readFile(new URL('audio/music/tracks.json', root), 'utf8'));
 if (!musicTracks || typeof musicTracks !== 'object' || Array.isArray(musicTracks) ||
@@ -119,6 +131,8 @@ for (const line of levelCsv) {
   }
   levels.push({ name, layout, seed: Number(seed), colors: colors.slice(0, 3), accent, ...(Object.keys(environment).length ? { environment } : {}), ...(reinforcements ? { reinforcements } : {}) });
 }
+
+// Assert required level properties
 if (!levels.length) throw new Error('Missing levels');
 await writeFile(new URL('level-data.js', root), `// Generated from levels.csv by scripts/build.mjs. Do not edit.\nexport const LEVEL_DATA = ${JSON.stringify(levels, null, 2)};\n`);
 const wcsv = (await readFile(new URL('weapons.csv', root), 'utf8')).trim().split(/\r?\n/);
@@ -139,13 +153,17 @@ for (const line of wcsv) {
   }
   weapons[name] = stats;
 }
+
+// Assert required weapon properties
 if (!weapons.gun || !weapons.rocket) throw new Error('Missing weapon in weapons.csv');
 if (!weapons.gun.speed || !weapons.gun.life || !weapons.gun.cooldown || !weapons.gun.heatPerShot || !weapons.gun.coolTime ||
   !weapons.rocket.life || !weapons.rocket.maxSpeed || !weapons.rocket.rechargeTime || !weapons.rocket.rechargeUpgradeFactor || !weapons.gun.cooldownUpgradeFactor)
   throw new Error('Invalid weapon configuration');
 await writeFile(new URL('weapon-data.js', root), `// Generated from weapons.csv by scripts/build.mjs. Do not edit.\nexport const WEAPON_DATA = ${JSON.stringify(weapons, null, 2)};\n`);
+
 const data = `// Generated from enemies.csv by scripts/build.mjs. Do not edit.\nexport const ENEMY_DATA = ${JSON.stringify(enemies, null, 2)};\n`;
 await writeFile(new URL('enemy-data.js', root), data);
+
 const paintCsv = (await readFile(new URL('vehicle-paint.csv', root), 'utf8')).trim().split(/\r?\n/);
 const paintColumns = paintCsv.shift().split(',');
 if (paintColumns.join(',') !== 'biome,type,armor,dark,light,patch1,patch2,camouflage,hazard,beacon,beaconCore,beaconGlow,beaconFlashRange,beaconFlashRate')

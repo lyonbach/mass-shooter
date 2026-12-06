@@ -18,6 +18,12 @@ export const VEHICLE_PAINT_DATA = {
       "beaconGlow": "#ffb23b99",
       "beaconFlashRange": 400,
       "beaconFlashRate": 2
+    },
+    "frmFighter": {
+      "armor": "#929da5",
+      "dark": "#67747e",
+      "light": "#c0c9cc",
+      "camouflage": false
     }
   },
   "valley": {
@@ -38,6 +44,12 @@ export const VEHICLE_PAINT_DATA = {
       "beaconGlow": "#ffb23b99",
       "beaconFlashRange": 400,
       "beaconFlashRate": 2
+    },
+    "frmFighter": {
+      "armor": "#929da5",
+      "dark": "#67747e",
+      "light": "#c0c9cc",
+      "camouflage": false
     }
   },
   "canyon": {
@@ -52,6 +64,12 @@ export const VEHICLE_PAINT_DATA = {
       "beaconGlow": "#ffb23b99",
       "beaconFlashRange": 400,
       "beaconFlashRate": 2
+    },
+    "frmFighter": {
+      "armor": "#929da5",
+      "dark": "#67747e",
+      "light": "#c0c9cc",
+      "camouflage": false
     }
   }
 };
