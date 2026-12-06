@@ -11,7 +11,7 @@ export function createMissions(runtime) {
     const seed = custom?.seed ?? (g.missionSeed + Math.imul(number, 0x9e3779b9)) >>> 0;
     const blueprint = custom ?? createMissionBlueprint(seed, number);
     let map;
-    try { map = generateMissionMap(seed, number, blueprint); }
+    try { map = generateMissionMap(seed, number, custom); }
     catch (error) {
       if (!(error instanceof MissionMapError) && !(error instanceof MissionBlueprintError)) throw error;
       console.error('Unable to generate mission map', error);

@@ -147,7 +147,7 @@ function drawMissionRoadTapers(c, geometry, shoulder) {
   }
 }
 
-export function drawRoadWear(c, roads, seed, bounds) {
+export function drawRoadWear(c, roads, seed, bounds, rain = 0) {
   c.save(); c.lineCap = 'round'; c.lineJoin = 'round';
   for (const road of roads) {
     const asphalt = road.surfaceType === 'asphalt';
@@ -193,6 +193,17 @@ export function drawRoadWear(c, roads, seed, bounds) {
           c.strokeStyle = '#111a1838'; c.lineWidth = .8; c.beginPath();
           c.moveTo(x + nx * offset, y + ny * offset);
           c.lineTo(x + nx * (offset + 2) + dx / length * size, y + ny * (offset + 2) + dy / length * size); c.stroke();
+        }
+        if (rain > 0 && random() < .09 * rain) {
+          const offset = (random() < .5 ? -1 : 1) * road.width * (.18 + random() * .11);
+          const span = 5 + random() * 12, half = Math.min(2 + random() * 3, road.width * .1);
+          c.save(); c.translate(x + nx * offset, y + ny * offset); c.rotate(Math.atan2(dy, dx));
+          c.fillStyle = '#1728319c'; c.beginPath(); c.moveTo(-span, 0);
+          c.bezierCurveTo(-span * .6, -half, span * .4, -half * 1.5, span, -.3);
+          c.bezierCurveTo(span * .7, half * 1.35, -span * .4, half, -span, 0); c.fill();
+          c.strokeStyle = '#afcbd661'; c.lineWidth = .8; c.beginPath();
+          c.moveTo(-span * .65, -.5); c.quadraticCurveTo(0, -half, span * .58, -half * .45); c.stroke();
+          c.restore();
         }
       }
     }

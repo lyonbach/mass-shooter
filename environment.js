@@ -54,10 +54,38 @@ export function environmentFor(map) {
   const main = { pts: biome.mainRoad, curve: true, width: 76, shoulder: 105, surface: '#343f3288', edge: '#9a96754a', centre: true, surfaceType: 'asphalt' };
   const secondary = { pts: [[.72, -.04], [.72, .4], [.84, .48]], curve: false, width: 39, shoulder: 53, surface: '#424c3877', edge: '#9a967530', centre: false, surfaceType: 'dirt' };
   if (!own.roads) env.roads = [main, secondary];
+  if (map.layoutTurn !== undefined) varyWaveLayout(env, map.seed, map.layoutTurn);
   env.time = TIME_OF_DAY[env.time] ? env.time : 'day';
   env.weather.type = WEATHER_TYPES.includes(env.weather.type) ? env.weather.type : 'none';
   env.weather.intensity = clamp(Number(env.weather.intensity) || 0, 0, 1);
   return env;
+}
+
+function varyWaveLayout(env, seed, turn) {
+  const random = seededRandom(seed ^ 0x27d4eb2d);
+  const offsetX = (random() - .5) * .16, offsetY = (random() - .5) * .16;
+  const angle = turn * Math.PI / 2;
+  // Apply the same turn to roads, water and landmarks to keep crossings and clearances aligned.
+  const transform = ([x, y]) => {
+    x += Math.sin(Math.PI * clamp(x, 0, 1)) * offsetX;
+    y += Math.sin(Math.PI * clamp(y, 0, 1)) * offsetY;
+    if (turn === 1) return [1 - y, x];
+    if (turn === 2) return [1 - x, 1 - y];
+    if (turn === 3) return [y, 1 - x];
+    return [x, y];
+  };
+  env.roads = env.roads.map(road => ({ ...road, pts: road.pts.map(transform) }));
+  env.rivers = env.rivers.map(river => ({
+    ...river, pts: river.pts.map(transform),
+    ...(river.arms && { arms: river.arms.map(arm => ({ ...arm, controls: arm.controls.map(transform) })) })
+  }));
+  env.lakes = env.lakes.map(lake => [...transform(lake), lake[2], lake[3], lake[4] + angle]);
+  env.compounds = env.compounds.map(compound => [...transform(compound), compound[2]]);
+  env.landing = transform(env.landing);
+  if (env.dunes) env.dunes = {
+    ...env.dunes, direction: (env.dunes.direction ?? -.28) + angle,
+    density: (env.dunes.density ?? 1) * (.55 + random() * .7)
+  };
 }
 
 const bezier = (a, b, c, d, t) => {

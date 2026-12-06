@@ -3,8 +3,8 @@
 'use strict';
 // version-data.js
 // Generated from package.json and Git by scripts/build.mjs. Do not edit.
-const GAME_VERSION = "0.6.5";
-const GAME_REVISION = "db43987";
+const GAME_VERSION = "0.6.6";
+const GAME_REVISION = "9f50d69";
 
 // enemy-data.js
 // Generated from enemies.csv by scripts/build.mjs. Do not edit.
@@ -2536,7 +2536,7 @@ const UPGRADES = [
 // biomes/shared/props.js
 const SHARED_PROP_TYPES = {
   crate: {
-    health: 2, radius: 11, points: 25, debrisColor: '#4a3a26', statistic: 'cratesDestroyed',
+    health: 2, radius: 11, points: 25, debrisColor: '#4a3a26', statistic: 'cratesDestroyed', destructionEffect: 'wood',
     cluster: [{ offset: [17, 3], chance: .5 }],
     draw(c, p, { flash, damaged }) {
       const r = p.radius; c.fillStyle = flash ? '#e8d9aa' : '#7a6240'; c.fillRect(-r, -r, r * 2, r * 2); c.fillStyle = flash ? '#fff1c8' : '#95794e'; c.fillRect(-r + 2, -r + 2, r * 2 - 4, r * 2 - 4);
@@ -3388,6 +3388,8 @@ function drawValleyGround(c, { width: W, height: H, seed, geometry, bounds = { l
         const random = seededRandom((seed ^ Math.imul(row * columns + column + 1, 0x27d4eb2d)) >>> 0);
         const x = (column + random()) * cell, y = (row + random()) * cell;
         if (geometry.blocked(x, y, { margin: 35 })) continue;
+        const crown = geometry.crownsNear(x, y, 42);
+        const fringe = crown.length > 0 && !geometry.crownsNear(x, y).length;
         c.save(); c.translate(x, y); c.rotate(random() * Math.PI);
         c.fillStyle = '#53643e26'; c.beginPath(); c.ellipse(0, 0, 25 + random() * 12, 12, 0, 0, Math.PI * 2); c.fill();
         c.lineWidth = 1;
@@ -3395,6 +3397,18 @@ function drawValleyGround(c, { width: W, height: H, seed, geometry, bounds = { l
           const bx = (random() - .5) * 40, by = (random() - .5) * 16;
           c.strokeStyle = blade % 2 ? '#9ba77a40' : '#30473355';
           c.beginPath(); c.moveTo(bx, by); c.quadraticCurveTo(bx + 2, by - 4, bx - 1, by - 7 - random() * 4); c.stroke();
+        }
+        if (fringe) {
+          for (let i = 0; i < 6; i++) {
+            const bx = (random() - .5) * 40, by = (random() - .5) * 22, size = 4 + random() * 7;
+            c.fillStyle = i % 2 ? '#556d42aa' : '#354f34bb'; c.beginPath();
+            c.ellipse(bx, by, size, size * .55, random(), 0, Math.PI * 2); c.fill();
+          }
+          if (random() < .4) {
+            c.lineCap = 'round'; c.strokeStyle = '#3e3329'; c.lineWidth = 4; c.beginPath();
+            c.moveTo(-15, 5); c.lineTo(13, 9); c.moveTo(2, 8); c.lineTo(7, 2); c.stroke();
+            c.strokeStyle = '#a08a60'; c.lineWidth = 1; c.beginPath(); c.moveTo(-14, 4); c.lineTo(12, 8); c.stroke();
+          }
         }
         c.restore();
       }
@@ -3458,7 +3472,7 @@ const VALLEY_BIOME = {
     density: { rocks: .6, vegetation: 1.8, craters: .4, props: 1 }, vegetation: ['tree', 'pine', 'scrub'],
     forest: { spacing: 64, broadleafChance: .8, broadleafScale: 1.3 },
     landing: [.68, .22],
-    compounds: [[.78, .76, .84], [.38, .24, .72], [.17, .7, .5], [.57, .58, .48]],
+    compounds: [[.78, .76, .84], [.38, .24, .72], [.13, .7, .5], [.57, .58, .48]],
     rivers: [{
       pts: [[.1, -.07], [.3, .2], [.06, .54], [.32, 1.07]], width: 105,
       arms: [
@@ -3521,7 +3535,7 @@ for (const [type, definition] of Object.entries(PROP_TYPES)) {
     throw new Error(`Invalid prop shadow setting: ${type}`);
   if (definition.flammable !== undefined && typeof definition.flammable !== 'boolean')
     throw new Error(`Invalid prop flammability: ${type}`);
-  if (definition.destructionEffect !== undefined && definition.destructionEffect !== 'fuel')
+  if (definition.destructionEffect !== undefined && !['fuel', 'wood'].includes(definition.destructionEffect))
     throw new Error(`Invalid prop destruction effect: ${type}`);
   if (definition.placementRadius !== undefined && (!Number.isFinite(definition.placementRadius) || definition.placementRadius < definition.radius))
     throw new Error(`Invalid prop placement radius: ${type}`);
@@ -3602,10 +3616,38 @@ function environmentFor(map) {
   const main = { pts: biome.mainRoad, curve: true, width: 76, shoulder: 105, surface: '#343f3288', edge: '#9a96754a', centre: true, surfaceType: 'asphalt' };
   const secondary = { pts: [[.72, -.04], [.72, .4], [.84, .48]], curve: false, width: 39, shoulder: 53, surface: '#424c3877', edge: '#9a967530', centre: false, surfaceType: 'dirt' };
   if (!own.roads) env.roads = [main, secondary];
+  if (map.layoutTurn !== undefined) varyWaveLayout(env, map.seed, map.layoutTurn);
   env.time = TIME_OF_DAY[env.time] ? env.time : 'day';
   env.weather.type = WEATHER_TYPES.includes(env.weather.type) ? env.weather.type : 'none';
   env.weather.intensity = clamp(Number(env.weather.intensity) || 0, 0, 1);
   return env;
+}
+
+function varyWaveLayout(env, seed, turn) {
+  const random = seededRandom(seed ^ 0x27d4eb2d);
+  const offsetX = (random() - .5) * .16, offsetY = (random() - .5) * .16;
+  const angle = turn * Math.PI / 2;
+  // Apply the same turn to roads, water and landmarks to keep crossings and clearances aligned.
+  const transform = ([x, y]) => {
+    x += Math.sin(Math.PI * clamp(x, 0, 1)) * offsetX;
+    y += Math.sin(Math.PI * clamp(y, 0, 1)) * offsetY;
+    if (turn === 1) return [1 - y, x];
+    if (turn === 2) return [1 - x, 1 - y];
+    if (turn === 3) return [y, 1 - x];
+    return [x, y];
+  };
+  env.roads = env.roads.map(road => ({ ...road, pts: road.pts.map(transform) }));
+  env.rivers = env.rivers.map(river => ({
+    ...river, pts: river.pts.map(transform),
+    ...(river.arms && { arms: river.arms.map(arm => ({ ...arm, controls: arm.controls.map(transform) })) })
+  }));
+  env.lakes = env.lakes.map(lake => [...transform(lake), lake[2], lake[3], lake[4] + angle]);
+  env.compounds = env.compounds.map(compound => [...transform(compound), compound[2]]);
+  env.landing = transform(env.landing);
+  if (env.dunes) env.dunes = {
+    ...env.dunes, direction: (env.dunes.direction ?? -.28) + angle,
+    density: (env.dunes.density ?? 1) * (.55 + random() * .7)
+  };
 }
 
 const bezier = (a, b, c, d, t) => {
@@ -4064,7 +4106,7 @@ function drawMissionRoadTapers(c, geometry, shoulder) {
   }
 }
 
-function drawRoadWear(c, roads, seed, bounds) {
+function drawRoadWear(c, roads, seed, bounds, rain = 0) {
   c.save(); c.lineCap = 'round'; c.lineJoin = 'round';
   for (const road of roads) {
     const asphalt = road.surfaceType === 'asphalt';
@@ -4110,6 +4152,17 @@ function drawRoadWear(c, roads, seed, bounds) {
           c.strokeStyle = '#111a1838'; c.lineWidth = .8; c.beginPath();
           c.moveTo(x + nx * offset, y + ny * offset);
           c.lineTo(x + nx * (offset + 2) + dx / length * size, y + ny * (offset + 2) + dy / length * size); c.stroke();
+        }
+        if (rain > 0 && random() < .09 * rain) {
+          const offset = (random() < .5 ? -1 : 1) * road.width * (.18 + random() * .11);
+          const span = 5 + random() * 12, half = Math.min(2 + random() * 3, road.width * .1);
+          c.save(); c.translate(x + nx * offset, y + ny * offset); c.rotate(Math.atan2(dy, dx));
+          c.fillStyle = '#1728319c'; c.beginPath(); c.moveTo(-span, 0);
+          c.bezierCurveTo(-span * .6, -half, span * .4, -half * 1.5, span, -.3);
+          c.bezierCurveTo(span * .7, half * 1.35, -span * .4, half, -span, 0); c.fill();
+          c.strokeStyle = '#afcbd661'; c.lineWidth = .8; c.beginPath();
+          c.moveTo(-span * .65, -.5); c.quadraticCurveTo(0, -half, span * .58, -half * .45); c.stroke();
+          c.restore();
         }
       }
     }
@@ -6012,6 +6065,7 @@ const SMOKE_STOPS = {
   screen: SCREEN_SMOKE_RENDER.stops,
   wreck: [[0, '#202820cc'], [.45, '#171e18aa'], [1, '#11181200']],
   explosion: [[0, '#606858cc'], [.45, '#394539aa'], [1, '#28342a00']],
+  crateDust: [[0, '#ccb17eaa'], [.45, '#b6986c66'], [1, '#9d825700']],
   flak: [[0, '#30342fd9'], [.45, '#42463eb0'], [1, '#30383000']],
   exhaust: [[0, '#e4d9bccc'], [.45, '#b5aa91aa'], [1, '#938c7900']],
   enemyExhaust: [[0, '#fff0d9e0'], [.45, '#d3b498b8'], [1, '#a9958500']],
@@ -6126,7 +6180,7 @@ class Renderer {
   smoke(c, p, alpha = 1) {
     const progress = clamp(1 - p.life / p.maxLife, 0, 1), radius = p.size * (.8 + progress * 1.5) * (p.screenSmoke ? SCREEN_SMOKE_RENDER.radius : 1);
     if (!(radius > 0)) return;
-    const kind = p.jetSmoke || (p.screenSmoke ? 'screen' : p.tankFume ? 'tankFume' : p.fume ? 'fume' : p.gunFume ? 'gunFume' : p.enemyExhaust ? 'enemyExhaust' : p.exhaust ? 'exhaust' : p.persistent ? 'wreck' : p.flakSmoke ? 'flak' : 'explosion');
+    const kind = p.jetSmoke || (p.crateDust ? 'crateDust' : p.screenSmoke ? 'screen' : p.tankFume ? 'tankFume' : p.fume ? 'fume' : p.gunFume ? 'gunFume' : p.enemyExhaust ? 'enemyExhaust' : p.exhaust ? 'exhaust' : p.persistent ? 'wreck' : p.flakSmoke ? 'flak' : 'explosion');
     if (p.smokeVariant === undefined) p.smokeVariant = Math.abs(Math.floor(p.x * 13 + p.y * 7)) % SMOKE_SHAPES.length;
     const variant = ((p.smokeVariant % SMOKE_SHAPES.length) + SMOKE_SHAPES.length) % SMOKE_SHAPES.length, key = `${kind}:${variant}`;
     let puff = this.smokePuffs.get(key);
@@ -6379,10 +6433,12 @@ class Renderer {
         c.globalAlpha = .12; ellipse(c, x, y, rx, ry, this.map.accent); c.globalAlpha = 1;
       }
       if (this.map.layout === 'canyon') {
+        c.save(); c.translate(W / 2, H / 2); c.rotate((this.map.layoutTurn ?? 0) * Math.PI / 2); c.translate(-W / 2, -H / 2);
         for (let i = 0; i < 7; i++) {
           const x = W * (.06 + i * .15); c.beginPath(); c.moveTo(x, -30); c.bezierCurveTo(x + 100, H * .25, x - 100, H * .6, x + 50, H + 30);
           c.strokeStyle = i % 2 ? '#563d4b44' : '#e5a07844'; c.lineWidth = 25 + i * 5; c.stroke();
         }
+        c.restore();
       }
     }
     env.drawGround?.(c, { width: W, height: H, seed: this.map.seed, geometry: geo, environment: env });
@@ -6618,6 +6674,7 @@ class Renderer {
   }
   drawRoads(c, geo) {
     if (this.map.tiles) { drawMissionRoads(c, geo, this.map, this.world.width, this.world.height); return; }
+    const rain = this.env.weather.type === 'rain' ? this.env.weather.intensity : 0;
     c.save();
     c.lineCap = 'round'; c.lineJoin = 'round';
     for (const road of geo.roads) {
@@ -6627,9 +6684,9 @@ class Renderer {
         c.globalAlpha = 1; c.lineWidth = road.shoulder; c.stroke();
       }
       c.strokeStyle = road.surface; c.lineWidth = road.width; c.stroke();
-      if (this.env.weather.type === 'rain') { c.strokeStyle = '#0a121a40'; c.lineWidth = road.width - 6; c.stroke(); c.strokeStyle = '#9fb8c422'; c.lineWidth = 3; c.stroke(); c.lineWidth = road.width; }
+      if (rain > 0) { c.globalAlpha = rain; c.strokeStyle = '#0a121a55'; c.lineWidth = road.width; c.stroke(); c.globalAlpha = 1; }
     }
-    drawRoadWear(c, geo.roads, this.map.seed, { left: 0, top: 0, right: this.world.width, bottom: this.world.height });
+    drawRoadWear(c, geo.roads, this.map.seed, { left: 0, top: 0, right: this.world.width, bottom: this.world.height }, rain);
     c.strokeStyle = '#b4ac7733'; c.lineWidth = 2; c.setLineDash([18, 24]);
     for (const road of geo.roads) if (road.centre) { this.traceLine(c, road.points); c.stroke(); }
     c.restore();
@@ -6933,6 +6990,7 @@ class Renderer {
     }
   }
   prop(c, p, t) {
+    if (p.destroyed && p.type === 'crate') return;
     const definition = PROP_TYPES[p.type];
     c.save(); c.translate(p.x, p.y); c.rotate(p.rot);
     const shadow = this.env ? TIME_OF_DAY[this.env.time].shadow : [6, 8], flash = p.hitFlash > 0;
@@ -8779,9 +8837,10 @@ function missionInteger(value, min, max, label) {
 
 function createMissionBlueprint(seed, number = 1) {
   const random = seededRandom(seed), riverColumn = 28 + Math.floor(random() * 9), routeRow = 24 + Math.floor(random() * 17);
+  const approach = 3 + Math.floor(random() * 5);
   return {
     version: MISSION_BLUEPRINT_VERSION, kind: 'bridge-assault', name: 'Bridge assault', seed,
-    layout: { riverColumn, routeRow, insertionColumn: riverColumn - 5, crossingColumn: riverColumn + 1 },
+    layout: { riverColumn, routeRow, insertionColumn: riverColumn - approach, crossingColumn: riverColumn + 1 },
     time: number % 3 === 0 ? 'night' : 'dusk', defenders: null, enemyCounts: null,
     objectives: [
       { type: 'reach', target: 'bridge', radius: 185 },
@@ -9061,6 +9120,19 @@ function missionRoadNetwork(tiles, routeRow, point) {
   return roads;
 }
 
+function missionRiver(riverX, crossingY, seed, authored) {
+  if (authored) return { pts: [[riverX, -.05], [riverX, .32], [riverX, .68], [riverX, 1.05]], width: 130, bridgeExtension: 160 };
+  const random = seededRandom(seed ^ 0x5b8d9f1b);
+  const width = 105 + random() * 70;
+  const bend = () => riverX + (random() - .5) * .5 / MISSION_COLUMNS;
+  // Keep the crossing straight and the bends inside the reserved river column.
+  const reach = 1 / MISSION_ROWS, north = crossingY - reach, south = crossingY + reach;
+  const pts = [[bend(), -.05], [bend(), north * .35], [riverX, north - .07], [riverX, north],
+    [riverX, north + reach / 2], [riverX, south - reach / 2], [riverX, south],
+    [riverX, south + .07], [bend(), south + (1 - south) * .65], [bend(), 1.05]];
+  return { pts, width, bridgeExtension: 160 };
+}
+
 function generateMissionMap(seed, number, blueprint = null) {
   const design = validateMissionBlueprint(blueprint ?? createMissionBlueprint(seed, number));
   if (design.seed !== seed) throw new MissionMapError('Map seed must match the mission blueprint.');
@@ -9099,7 +9171,7 @@ function generateMissionMap(seed, number, blueprint = null) {
       weather: { type: 'none', intensity: 0 },
       density: { rocks: 1.5, vegetation: 1.5, craters: 1, props: 1 },
       vegetation: ['tree', 'pine', 'scrub'], landing: point(insertionColumn, routeRow), compounds, roads, lakes: [],
-      rivers: [{ pts: [[riverX, -.05], [riverX, .32], [riverX, .68], [riverX, 1.05]], width: 130, bridgeExtension: 160 }]
+      rivers: [missionRiver(riverX, point(riverColumn, routeRow)[1], seed, blueprint !== null)]
     }
   };
   const geometry = environmentGeometry(environmentFor(map), MISSION_WORLD.width, MISSION_WORLD.height, seed);
@@ -9229,6 +9301,17 @@ function createEntities(runtime) {
       const a = Math.random() * TAU, speed = (100 + Math.random() * 240) * size / 75, life = .16 + Math.random() * .28;
       g.particles.push({ x, y, vx: Math.cos(a) * speed, vy: Math.sin(a) * speed, life, maxLife: life, color: Math.random() < .45 ? '#fff0ad' : '#ff9b59', size: .8 + Math.random() * 1.7, fireSplinter: true });
     }
+  }
+  function woodBurst({ x, y, radius }) {
+    const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const full = settings.effects && !reduced, limit = settings.effects ? 650 : 180;
+    for (let i = 0; i < (full ? 6 : 2) && g.particles.length < limit; i++) {
+      const a = i * 2.4, speed = 13 + Math.random() * 18, life = .3 + Math.random() * .24;
+      g.particles.push({ x: x + Math.cos(a) * radius * .5, y: y + Math.sin(a) * radius * .5,
+        vx: Math.cos(a) * speed, vy: Math.sin(a) * speed, life, maxLife: life,
+        smoke: true, crateDust: true, size: 3 + Math.random() * 4 });
+    }
+    for (const [color, count] of [['#ba915b', 8], ['#725235', 6]]) burst(x, y, color, full ? count : 3, .46);
   }
   function destructionSound(x, y, gain = 1) { sound.play('explode', { position: { x, y }, gain }); }
   function explosion(x, y, size = 75, life = .65, gain = 1, style) {
@@ -9522,7 +9605,7 @@ function createEntities(runtime) {
     for (const e of g.explosions) e.life -= dt; g.explosions = g.explosions.filter(e => e.life > 0);
     for (const f of g.floaters) { f.y -= dt * 30; f.life -= dt; } g.floaters = g.floaters.filter(f => f.life > 0);
   }
-  return { burst, fireSplinters, destructionSound, explosion, fuelExplosion, flakBurst, missileContact, float, emitWreckSmoke, emitScreenSmoke, startJetCrash, updateEffects };
+  return { burst, woodBurst, fireSplinters, destructionSound, explosion, fuelExplosion, flakBurst, missileContact, float, emitWreckSmoke, emitScreenSmoke, startJetCrash, updateEffects };
 }
 
 // game/waves.js
@@ -9541,7 +9624,11 @@ function prepareJetWave(random=Math.random){
 }
 function nextWave(){
   if(g.mode==='missions'){runtime.beginMission();return;}
-  g.wave++;g.map={...mapForWave(g.wave),seed:Math.floor(Math.random()*4294967296)};
+  const firstWave=g.wave===0||(g.practice&&g.wave===runtime.startWave-1);
+  const previousTurn=firstWave?undefined:g.map.layoutTurn;
+  const seed=Math.floor(Math.random()*4294967296);
+  const layoutTurn=previousTurn===undefined?seed%4:(previousTurn+1+seed%3)%4;
+  g.wave++;g.map={...mapForWave(g.wave),seed,layoutTurn};
   const reinforcements=g.wave<=MAPS.length?g.map.reinforcements:null;
   g.plan=wavePlan(g.wave,settings.difficulty,reinforcements??{});
   prepareJetWave();
@@ -9653,7 +9740,7 @@ function createMissions(runtime) {
     const seed = custom?.seed ?? (g.missionSeed + Math.imul(number, 0x9e3779b9)) >>> 0;
     const blueprint = custom ?? createMissionBlueprint(seed, number);
     let map;
-    try { map = generateMissionMap(seed, number, blueprint); }
+    try { map = generateMissionMap(seed, number, custom); }
     catch (error) {
       if (!(error instanceof MissionMapError) && !(error instanceof MissionBlueprintError)) throw error;
       console.error('Unable to generate mission map', error);
@@ -9967,6 +10054,7 @@ function createCombat(runtime) {
     if (prop.hostile) { const points = awardScore(prop.points); float(`+${points}`, prop.x, prop.y - 20, '#e0efa6'); }
     const fuel = definition.destructionEffect === 'fuel';
     if (fuel) runtime.fuelExplosion(prop, definition.explosionRadius ?? prop.radius * 2);
+    if (definition.destructionEffect === 'wood') runtime.woodBurst(prop);
     if (!definition.explosive) return;
     if (!fuel) explosion(prop.x, prop.y, definition.explosionRadius);
     if (distance(g.player, prop) < definition.explosionRadius + 17) damagePlayer(definition.explosionDamage);

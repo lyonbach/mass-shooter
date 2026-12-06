@@ -16,9 +16,10 @@ function missionInteger(value, min, max, label) {
 
 export function createMissionBlueprint(seed, number = 1) {
   const random = seededRandom(seed), riverColumn = 28 + Math.floor(random() * 9), routeRow = 24 + Math.floor(random() * 17);
+  const approach = 3 + Math.floor(random() * 5);
   return {
     version: MISSION_BLUEPRINT_VERSION, kind: 'bridge-assault', name: 'Bridge assault', seed,
-    layout: { riverColumn, routeRow, insertionColumn: riverColumn - 5, crossingColumn: riverColumn + 1 },
+    layout: { riverColumn, routeRow, insertionColumn: riverColumn - approach, crossingColumn: riverColumn + 1 },
     time: number % 3 === 0 ? 'night' : 'dusk', defenders: null, enemyCounts: null,
     objectives: [
       { type: 'reach', target: 'bridge', radius: 185 },

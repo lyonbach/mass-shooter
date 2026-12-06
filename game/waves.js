@@ -17,7 +17,11 @@ function prepareJetWave(random=Math.random){
 }
 function nextWave(){
   if(g.mode==='missions'){runtime.beginMission();return;}
-  g.wave++;g.map={...mapForWave(g.wave),seed:Math.floor(Math.random()*4294967296)};
+  const firstWave=g.wave===0||(g.practice&&g.wave===runtime.startWave-1);
+  const previousTurn=firstWave?undefined:g.map.layoutTurn;
+  const seed=Math.floor(Math.random()*4294967296);
+  const layoutTurn=previousTurn===undefined?seed%4:(previousTurn+1+seed%3)%4;
+  g.wave++;g.map={...mapForWave(g.wave),seed,layoutTurn};
   const reinforcements=g.wave<=MAPS.length?g.map.reinforcements:null;
   g.plan=wavePlan(g.wave,settings.difficulty,reinforcements??{});
   prepareJetWave();

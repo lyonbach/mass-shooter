@@ -1,6 +1,6 @@
 export const SHARED_PROP_TYPES = {
   crate: {
-    health: 2, radius: 11, points: 25, debrisColor: '#4a3a26', statistic: 'cratesDestroyed',
+    health: 2, radius: 11, points: 25, debrisColor: '#4a3a26', statistic: 'cratesDestroyed', destructionEffect: 'wood',
     cluster: [{ offset: [17, 3], chance: .5 }],
     draw(c, p, { flash, damaged }) {
       const r = p.radius; c.fillStyle = flash ? '#e8d9aa' : '#7a6240'; c.fillRect(-r, -r, r * 2, r * 2); c.fillStyle = flash ? '#fff1c8' : '#95794e'; c.fillRect(-r + 2, -r + 2, r * 2 - 4, r * 2 - 4);

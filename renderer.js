@@ -46,6 +46,7 @@ const SMOKE_STOPS = {
   screen: SCREEN_SMOKE_RENDER.stops,
   wreck: [[0, '#202820cc'], [.45, '#171e18aa'], [1, '#11181200']],
   explosion: [[0, '#606858cc'], [.45, '#394539aa'], [1, '#28342a00']],
+  crateDust: [[0, '#ccb17eaa'], [.45, '#b6986c66'], [1, '#9d825700']],
   flak: [[0, '#30342fd9'], [.45, '#42463eb0'], [1, '#30383000']],
   exhaust: [[0, '#e4d9bccc'], [.45, '#b5aa91aa'], [1, '#938c7900']],
   enemyExhaust: [[0, '#fff0d9e0'], [.45, '#d3b498b8'], [1, '#a9958500']],
@@ -160,7 +161,7 @@ export class Renderer {
   smoke(c, p, alpha = 1) {
     const progress = clamp(1 - p.life / p.maxLife, 0, 1), radius = p.size * (.8 + progress * 1.5) * (p.screenSmoke ? SCREEN_SMOKE_RENDER.radius : 1);
     if (!(radius > 0)) return;
-    const kind = p.jetSmoke || (p.screenSmoke ? 'screen' : p.tankFume ? 'tankFume' : p.fume ? 'fume' : p.gunFume ? 'gunFume' : p.enemyExhaust ? 'enemyExhaust' : p.exhaust ? 'exhaust' : p.persistent ? 'wreck' : p.flakSmoke ? 'flak' : 'explosion');
+    const kind = p.jetSmoke || (p.crateDust ? 'crateDust' : p.screenSmoke ? 'screen' : p.tankFume ? 'tankFume' : p.fume ? 'fume' : p.gunFume ? 'gunFume' : p.enemyExhaust ? 'enemyExhaust' : p.exhaust ? 'exhaust' : p.persistent ? 'wreck' : p.flakSmoke ? 'flak' : 'explosion');
     if (p.smokeVariant === undefined) p.smokeVariant = Math.abs(Math.floor(p.x * 13 + p.y * 7)) % SMOKE_SHAPES.length;
     const variant = ((p.smokeVariant % SMOKE_SHAPES.length) + SMOKE_SHAPES.length) % SMOKE_SHAPES.length, key = `${kind}:${variant}`;
     let puff = this.smokePuffs.get(key);
@@ -413,10 +414,12 @@ export class Renderer {
         c.globalAlpha = .12; ellipse(c, x, y, rx, ry, this.map.accent); c.globalAlpha = 1;
       }
       if (this.map.layout === 'canyon') {
+        c.save(); c.translate(W / 2, H / 2); c.rotate((this.map.layoutTurn ?? 0) * Math.PI / 2); c.translate(-W / 2, -H / 2);
         for (let i = 0; i < 7; i++) {
           const x = W * (.06 + i * .15); c.beginPath(); c.moveTo(x, -30); c.bezierCurveTo(x + 100, H * .25, x - 100, H * .6, x + 50, H + 30);
           c.strokeStyle = i % 2 ? '#563d4b44' : '#e5a07844'; c.lineWidth = 25 + i * 5; c.stroke();
         }
+        c.restore();
       }
     }
     env.drawGround?.(c, { width: W, height: H, seed: this.map.seed, geometry: geo, environment: env });
@@ -652,6 +655,7 @@ export class Renderer {
   }
   drawRoads(c, geo) {
     if (this.map.tiles) { drawMissionRoads(c, geo, this.map, this.world.width, this.world.height); return; }
+    const rain = this.env.weather.type === 'rain' ? this.env.weather.intensity : 0;
     c.save();
     c.lineCap = 'round'; c.lineJoin = 'round';
     for (const road of geo.roads) {
@@ -661,9 +665,9 @@ export class Renderer {
         c.globalAlpha = 1; c.lineWidth = road.shoulder; c.stroke();
       }
       c.strokeStyle = road.surface; c.lineWidth = road.width; c.stroke();
-      if (this.env.weather.type === 'rain') { c.strokeStyle = '#0a121a40'; c.lineWidth = road.width - 6; c.stroke(); c.strokeStyle = '#9fb8c422'; c.lineWidth = 3; c.stroke(); c.lineWidth = road.width; }
+      if (rain > 0) { c.globalAlpha = rain; c.strokeStyle = '#0a121a55'; c.lineWidth = road.width; c.stroke(); c.globalAlpha = 1; }
     }
-    drawRoadWear(c, geo.roads, this.map.seed, { left: 0, top: 0, right: this.world.width, bottom: this.world.height });
+    drawRoadWear(c, geo.roads, this.map.seed, { left: 0, top: 0, right: this.world.width, bottom: this.world.height }, rain);
     c.strokeStyle = '#b4ac7733'; c.lineWidth = 2; c.setLineDash([18, 24]);
     for (const road of geo.roads) if (road.centre) { this.traceLine(c, road.points); c.stroke(); }
     c.restore();
@@ -967,6 +971,7 @@ export class Renderer {
     }
   }
   prop(c, p, t) {
+    if (p.destroyed && p.type === 'crate') return;
     const definition = PROP_TYPES[p.type];
     c.save(); c.translate(p.x, p.y); c.rotate(p.rot);
     const shadow = this.env ? TIME_OF_DAY[this.env.time].shadow : [6, 8], flash = p.hitFlash > 0;

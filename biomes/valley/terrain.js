@@ -73,6 +73,8 @@ export function drawValleyGround(c, { width: W, height: H, seed, geometry, bound
         const random = seededRandom((seed ^ Math.imul(row * columns + column + 1, 0x27d4eb2d)) >>> 0);
         const x = (column + random()) * cell, y = (row + random()) * cell;
         if (geometry.blocked(x, y, { margin: 35 })) continue;
+        const crown = geometry.crownsNear(x, y, 42);
+        const fringe = crown.length > 0 && !geometry.crownsNear(x, y).length;
         c.save(); c.translate(x, y); c.rotate(random() * Math.PI);
         c.fillStyle = '#53643e26'; c.beginPath(); c.ellipse(0, 0, 25 + random() * 12, 12, 0, 0, Math.PI * 2); c.fill();
         c.lineWidth = 1;
@@ -80,6 +82,18 @@ export function drawValleyGround(c, { width: W, height: H, seed, geometry, bound
           const bx = (random() - .5) * 40, by = (random() - .5) * 16;
           c.strokeStyle = blade % 2 ? '#9ba77a40' : '#30473355';
           c.beginPath(); c.moveTo(bx, by); c.quadraticCurveTo(bx + 2, by - 4, bx - 1, by - 7 - random() * 4); c.stroke();
+        }
+        if (fringe) {
+          for (let i = 0; i < 6; i++) {
+            const bx = (random() - .5) * 40, by = (random() - .5) * 22, size = 4 + random() * 7;
+            c.fillStyle = i % 2 ? '#556d42aa' : '#354f34bb'; c.beginPath();
+            c.ellipse(bx, by, size, size * .55, random(), 0, Math.PI * 2); c.fill();
+          }
+          if (random() < .4) {
+            c.lineCap = 'round'; c.strokeStyle = '#3e3329'; c.lineWidth = 4; c.beginPath();
+            c.moveTo(-15, 5); c.lineTo(13, 9); c.moveTo(2, 8); c.lineTo(7, 2); c.stroke();
+            c.strokeStyle = '#a08a60'; c.lineWidth = 1; c.beginPath(); c.moveTo(-14, 4); c.lineTo(12, 8); c.stroke();
+          }
         }
         c.restore();
       }

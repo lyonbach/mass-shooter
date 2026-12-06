@@ -28,7 +28,7 @@ for (const [type, definition] of Object.entries(PROP_TYPES)) {
     throw new Error(`Invalid prop shadow setting: ${type}`);
   if (definition.flammable !== undefined && typeof definition.flammable !== 'boolean')
     throw new Error(`Invalid prop flammability: ${type}`);
-  if (definition.destructionEffect !== undefined && definition.destructionEffect !== 'fuel')
+  if (definition.destructionEffect !== undefined && !['fuel', 'wood'].includes(definition.destructionEffect))
     throw new Error(`Invalid prop destruction effect: ${type}`);
   if (definition.placementRadius !== undefined && (!Number.isFinite(definition.placementRadius) || definition.placementRadius < definition.radius))
     throw new Error(`Invalid prop placement radius: ${type}`);

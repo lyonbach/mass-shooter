@@ -208,6 +208,19 @@ function missionRoadNetwork(tiles, routeRow, point) {
   return roads;
 }
 
+function missionRiver(riverX, crossingY, seed, authored) {
+  if (authored) return { pts: [[riverX, -.05], [riverX, .32], [riverX, .68], [riverX, 1.05]], width: 130, bridgeExtension: 160 };
+  const random = seededRandom(seed ^ 0x5b8d9f1b);
+  const width = 105 + random() * 70;
+  const bend = () => riverX + (random() - .5) * .5 / MISSION_COLUMNS;
+  // Keep the crossing straight and the bends inside the reserved river column.
+  const reach = 1 / MISSION_ROWS, north = crossingY - reach, south = crossingY + reach;
+  const pts = [[bend(), -.05], [bend(), north * .35], [riverX, north - .07], [riverX, north],
+    [riverX, north + reach / 2], [riverX, south - reach / 2], [riverX, south],
+    [riverX, south + .07], [bend(), south + (1 - south) * .65], [bend(), 1.05]];
+  return { pts, width, bridgeExtension: 160 };
+}
+
 export function generateMissionMap(seed, number, blueprint = null) {
   const design = validateMissionBlueprint(blueprint ?? createMissionBlueprint(seed, number));
   if (design.seed !== seed) throw new MissionMapError('Map seed must match the mission blueprint.');
@@ -246,7 +259,7 @@ export function generateMissionMap(seed, number, blueprint = null) {
       weather: { type: 'none', intensity: 0 },
       density: { rocks: 1.5, vegetation: 1.5, craters: 1, props: 1 },
       vegetation: ['tree', 'pine', 'scrub'], landing: point(insertionColumn, routeRow), compounds, roads, lakes: [],
-      rivers: [{ pts: [[riverX, -.05], [riverX, .32], [riverX, .68], [riverX, 1.05]], width: 130, bridgeExtension: 160 }]
+      rivers: [missionRiver(riverX, point(riverColumn, routeRow)[1], seed, blueprint !== null)]
     }
   };
   const geometry = environmentGeometry(environmentFor(map), MISSION_WORLD.width, MISSION_WORLD.height, seed);

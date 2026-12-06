@@ -182,6 +182,7 @@ export function createCombat(runtime) {
     if (prop.hostile) { const points = awardScore(prop.points); float(`+${points}`, prop.x, prop.y - 20, '#e0efa6'); }
     const fuel = definition.destructionEffect === 'fuel';
     if (fuel) runtime.fuelExplosion(prop, definition.explosionRadius ?? prop.radius * 2);
+    if (definition.destructionEffect === 'wood') runtime.woodBurst(prop);
     if (!definition.explosive) return;
     if (!fuel) explosion(prop.x, prop.y, definition.explosionRadius);
     if (distance(g.player, prop) < definition.explosionRadius + 17) damagePlayer(definition.explosionDamage);
