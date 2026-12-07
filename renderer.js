@@ -295,6 +295,8 @@ export class Renderer {
     const progress = clamp(1 - life / WEAPON_MUZZLE_TIME, 0, 1);
     if (this.settings.effects) this.smoke(c, { x: tip + size * .35, y: 0, size: size * .35, life, maxLife: WEAPON_MUZZLE_TIME, exhaust: true, smokeVariant: 0 }, .55);
     if (progress * WEAPON_MUZZLE_TIME < flashTime) {
+      if (this.settings.arcadeBloom && !glow)
+        this.arcadeGlow(c, tip, 0, size * 2.8, 1 - progress * WEAPON_MUZZLE_TIME / flashTime);
       if (glow) {
         const flash = { muzzle: flashTime - progress * WEAPON_MUZZLE_TIME, muzzleSmoke: 0 };
         c.save(); c.translate(tip - 42 * .8, 0); c.scale(.8, .8);
@@ -341,6 +343,7 @@ export class Renderer {
     const life = p.muzzleSmoke || 0;
     if (this.settings.effects && life > 0) this.smoke(c, { x: 48, y: 0, size: 5, life, maxLife: WEAPON_MUZZLE_TIME, exhaust: true, smokeVariant: 0 }, .4);
     if (!(p.muzzle > 0)) return;
+    if (this.settings.arcadeBloom) this.arcadeGlow(c, 42, 0, 60, clamp(p.muzzle / .045, 0, 1));
     // Additive halo around the barrel tip, strongest at the moment of firing.
     c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha *= .35 + .65 * clamp(p.muzzle / .045, 0, 1);
     c.drawImage(this.playerGlowTexture(), 42 - 48, -48, 96, 96); c.restore();
@@ -1106,6 +1109,36 @@ export class Renderer {
     }
     c.restore();
   }
+  rotorWash(c, g, time) {
+    const p = g.player, geo = this.geometry;
+    if (!this.settings.effects || !geo || !(p.health > 0) || (g.state !== 'playing' && g.state !== 'paused') ||
+      (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+      this.rotorWake = null;
+      return;
+    }
+    let wake = this.rotorWake;
+    if (!wake || wake.map !== g.map || time < wake.lastTime) {
+      wake = this.rotorWake = { map: g.map, next: time, bursts: [] };
+    }
+    wake.lastTime = time;
+    if (time >= wake.next && g.state === 'playing') {
+      wake.next = time + .23;
+      if (this.env.weather.type !== 'rain' && !geo.blocked(p.x, p.y, { allowMapEdge: true }))
+        wake.bursts.push({ x: p.x, y: p.y, time });
+    }
+    while (wake.bursts.length && time - wake.bursts[0].time >= .9) wake.bursts.shift();
+    if (!wake.bursts.length) return;
+    const desert = (g.map.tiles?.biome ?? g.map.layout) === 'desert';
+    for (const burst of wake.bursts) {
+      const age = (time - burst.time) / .9, radius = 24 + age * 46;
+      for (let i = 0; i < 5; i++) {
+        const angle = burst.time * 2.4 + i * TAU / 5;
+        const x = burst.x + Math.cos(angle) * radius, y = burst.y + Math.sin(angle) * radius * .7;
+        if (geo.inWater(x, y) || geo.onBridge(x, y)) continue;
+        this.smoke(c, { x, y, size: 10 + i % 3 * 2, life: 1 - age, maxLife: 1, propDust: 'sandDust', smokeVariant: i }, desert ? .44 : .22);
+      }
+    }
+  }
   fogBanks(c, g, time, sprite, colour, intensity, wind) {
     const tileSize = 2048, textureSize = 1024, scale = tileSize / textureSize, fog = WEATHER_VISUALS.fog;
     let field = this.fogField;
@@ -1132,47 +1165,66 @@ export class Renderer {
     c.restore();
   }
   // Weather overlays are skipped when effects are off; fog banks use a cached world-anchored field.
-  weather(c, g, t, dt) {
-    const env = this.env; if (!this.settings.effects || !env || env.weather.type === 'none' || !env.weather.intensity) return;
+  weather(c, g, t) {
+    const env = this.env;
+    if (!this.settings.effects || !env || !env.weather.intensity || (env.weather.type !== 'fog' && env.weather.type !== 'dust')) return;
     const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches, time = reduced ? 0 : t;
     const { type, intensity, wind } = env.weather, cam = g.camera, W = g.viewport.width, H = g.viewport.height, zoom = cam.zoom || 1;
     const left = cam.x, top = cam.y, vw = W / zoom, vh = H / zoom;
     c.save();
-    if (type === 'fog' || type === 'dust') {
-      const fog = WEATHER_VISUALS.fog;
-      const colour = type === 'fog' ? (env.time === 'night' ? '87,108,124' : '220,232,226') : '196,160,106';
-      const count = Math.round(9 * intensity + 3);
-      if (type === 'fog') {
-        c.fillStyle = `rgba(${colour},${fog.veilAlpha * intensity})`;
-        c.fillRect(left, top, vw, vh);
-      }
-      this.hazeSprite ??= {};
-      const key = colour; if (!this.hazeSprite[key]) { const h = document.createElement('canvas'); h.width = h.height = 128; const hc = h.getContext('2d'), gr = hc.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, `rgba(${colour},.5)`); gr.addColorStop(1, `rgba(${colour},0)`); hc.fillStyle = gr; hc.fillRect(0, 0, 128, 128); this.hazeSprite[key] = h; }
-      if (type === 'fog') this.fogBanks(c, g, time, this.hazeSprite[key], colour, intensity, wind);
-      else for (let i = 0; i < count; i++) {
-        const size = 240 + (i * 97 % 160), speed = (wind[0] || 8) * .6;
-        const x = ((i * 317 + time * speed + i * i * 13) % (vw + size * 2)) - size + left, y = top + ((i * 211 % 1000) / 1000) * vh + Math.sin(time * .15 + i) * 20;
-        c.globalAlpha = .22 * intensity; c.drawImage(this.hazeSprite[key], x - size, y - size * .6, size * 2, size * 1.2);
-      }
-      if (type === 'dust') {
-        c.strokeStyle = '#d8bd8a'; c.lineWidth = 1; c.globalAlpha = .26 * intensity; c.beginPath();
-        for (let i = 0; i < Math.round(60 * intensity); i++) {
-          const x = left + ((i * 173 + time * (wind[0] || 30) * (1 + i % 3 * .4)) % (vw + 60)), y = top + (i * 89 % 100) / 100 * vh, len = 14 + i % 5 * 7;
-          c.moveTo(x, y); c.lineTo(x - len, y - len * (wind[1] || 0) / (wind[0] || 1));
-        }
-        c.stroke();
-      }
-    } else if (type === 'rain') {
-      const rain = WEATHER_VISUALS.rain;
-      c.strokeStyle = '#bfd4e0'; c.lineWidth = 1.2; c.globalAlpha = rain.opacity * intensity; c.beginPath();
-      const slant = (wind[0] || 0) * .012;
-      for (let i = 0, n = Math.round(rain.density * intensity); i < n; i++) {
-        const x = left + ((i * 131 + time * (wind[0] || 0) * .5 + slant * (time * 400 + i * 37) % vh) % vw + vw) % vw, y = top + ((i * 97 + time * rain.speed * (1 + i % 4 * .15)) % vh);
-        const length = rain.length + i % 3 * 6;
-        c.moveTo(x, y); c.lineTo(x + slant * length, y + length);
+    const fog = WEATHER_VISUALS.fog;
+    const colour = type === 'fog' ? (env.time === 'night' ? '87,108,124' : '220,232,226') : '196,160,106';
+    const count = Math.round(9 * intensity + 3);
+    if (type === 'fog') {
+      c.fillStyle = `rgba(${colour},${fog.veilAlpha * intensity})`;
+      c.fillRect(left, top, vw, vh);
+    }
+    this.hazeSprite ??= {};
+    const key = colour; if (!this.hazeSprite[key]) { const h = document.createElement('canvas'); h.width = h.height = 128; const hc = h.getContext('2d'), gr = hc.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, `rgba(${colour},.5)`); gr.addColorStop(1, `rgba(${colour},0)`); hc.fillStyle = gr; hc.fillRect(0, 0, 128, 128); this.hazeSprite[key] = h; }
+    if (type === 'fog') this.fogBanks(c, g, time, this.hazeSprite[key], colour, intensity, wind);
+    else for (let i = 0; i < count; i++) {
+      const size = 240 + (i * 97 % 160), speed = (wind[0] || 8) * .6;
+      const x = ((i * 317 + time * speed + i * i * 13) % (vw + size * 2)) - size + left, y = top + ((i * 211 % 1000) / 1000) * vh + Math.sin(time * .15 + i) * 20;
+      c.globalAlpha = .22 * intensity; c.drawImage(this.hazeSprite[key], x - size, y - size * .6, size * 2, size * 1.2);
+    }
+    if (type === 'dust') {
+      c.strokeStyle = '#d8bd8a'; c.lineWidth = 1; c.globalAlpha = .26 * intensity; c.beginPath();
+      for (let i = 0; i < Math.round(60 * intensity); i++) {
+        const x = left + ((i * 173 + time * (wind[0] || 30) * (1 + i % 3 * .4)) % (vw + 60)), y = top + (i * 89 % 100) / 100 * vh, len = 14 + i % 5 * 7;
+        c.moveTo(x, y); c.lineTo(x - len, y - len * (wind[1] || 0) / (wind[0] || 1));
       }
       c.stroke();
     }
+    c.restore();
+  }
+  foregroundRain(c, { width, height }, time) {
+    const weather = this.env.weather;
+    if (!this.settings.effects || weather.type !== 'rain' || !weather.intensity || width <= 0 || height <= 0) return;
+    if (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches) time = 0;
+    const rain = WEATHER_VISUALS.rain, { intensity, wind } = weather;
+    const count = Math.round(rain.density * intensity * Math.min(1, width * height / (1280 * 720)));
+    if (!count) return;
+    if (!this.rainStreaks) {
+      const random = seededRandom(9037);
+      this.rainStreaks = Array.from({ length: rain.density }, () => [random(), random(), .7 + random() * .65]);
+    }
+    const slant = clamp(wind[0] * .012, -.65, .65), padding = rain.length * 1.4;
+    const spanX = width + padding * 2, spanY = height + padding * 2;
+    const trail = new Path2D(), core = new Path2D();
+    for (let i = 0; i < count; i++) {
+      const [u, v, depth] = this.rainStreaks[i];
+      const travel = time * rain.speed * depth;
+      const x = ((u * spanX + travel * slant) % spanX + spanX) % spanX - padding;
+      const y = (v * spanY + travel) % spanY - padding;
+      const dy = rain.length * depth, dx = dy * slant;
+      trail.moveTo(x, y); trail.lineTo(x + dx, y + dy);
+      core.moveTo(x + dx * .45, y + dy * .45); core.lineTo(x + dx, y + dy);
+    }
+    c.save();
+    c.setTransform(this.scale, 0, 0, this.scale, 0, 0);
+    c.strokeStyle = '#c9deeb'; c.lineCap = 'round';
+    c.globalAlpha = rain.opacity * intensity * .32; c.lineWidth = 2.8; c.stroke(trail);
+    c.globalAlpha = rain.opacity * intensity; c.lineWidth = 1; c.stroke(core);
     c.restore();
   }
   compound(c, x, y, s) {
@@ -1786,6 +1838,7 @@ export class Renderer {
       if (active && !reduced) {
         if (this.settings.effects) this.smoke(c, { x: tip + 4, y, size: 5, life: muzzle.life, maxLife: AA_MUZZLE_TIME, exhaust: true, smokeVariant: i }, .55);
         if (AA_MUZZLE_TIME - muzzle.life < AA_FLASH_TIME) {
+          if (this.settings.arcadeBloom) this.arcadeGlow(c, tip, y, 34, 1 - (AA_MUZZLE_TIME - muzzle.life) / AA_FLASH_TIME);
           path(c, [[tip, y - 3], [tip + 7, y - 2], [tip + 12, y], [tip + 7, y + 2], [tip, y + 3]], '#ffac58');
           path(c, [[tip, y - 1.5], [tip + 8, y], [tip, y + 1.5]], '#fff4bd');
         }
@@ -2195,6 +2248,215 @@ export class Renderer {
   screenSmoke(c, p, alpha) {
     this.smoke(c, p, alpha);
   }
+  comicOverlay(c, width, height, monochrome = false) {
+    const key = monochrome ? 'inkComicPattern' : 'comicPattern';
+    if (!this[key]) {
+      const tile = this.canvas.ownerDocument.createElement('canvas');
+      tile.width = tile.height = 8;
+      const ink = tile.getContext('2d');
+      if (!ink) throw new Error('Unable to create comic print texture context');
+      ink.fillStyle = monochrome ? '#ffffff12' : '#dbaa6614';
+      ink.fillRect(0, 0, 8, 8);
+      ink.fillStyle = monochrome ? '#08080864' : '#231e2b38';
+      const radius = monochrome ? 1.4 : 1.15;
+      ink.beginPath();
+      ink.arc(2, 2, radius, 0, TAU);
+      ink.moveTo(6 + radius, 6);
+      ink.arc(6, 6, radius, 0, TAU);
+      ink.fill();
+      const pattern = c.createPattern(tile, 'repeat');
+      if (!pattern) throw new Error('Unable to create comic print pattern');
+      this[key] = pattern;
+    }
+    c.save();
+    c.setTransform(this.scale, 0, 0, this.scale, 0, 0);
+    if (monochrome) {
+      c.globalCompositeOperation = 'saturation';
+      c.fillStyle = '#808080';
+      c.fillRect(0, 0, width, height);
+      c.globalCompositeOperation = 'source-over';
+    }
+    c.fillStyle = this[key];
+    c.fillRect(0, 0, width, height);
+    c.restore();
+  }
+  damageStatic(c, g, time) {
+    const { health, maxHealth } = g.player;
+    const { width, height } = g.viewport;
+    if (!this.settings.effects || g.state !== 'playing' || !(health > 0 && maxHealth > 0 && width > 0 && height > 0)) return;
+    const strength = clamp(1 - health / (maxHealth * .35), 0, 1);
+    if (!strength) return;
+    if (!this.damageStaticPattern) {
+      const tile = this.canvas.ownerDocument.createElement('canvas');
+      tile.width = 128; tile.height = 64;
+      const noise = tile.getContext('2d');
+      if (!noise) throw new Error('Unable to create damage static texture context');
+      const random = seededRandom(9039);
+      for (let i = 0; i < 1600; i++) {
+        noise.fillStyle = random() < .5 ? '#101520a0' : '#e5f1ff90';
+        noise.fillRect(Math.floor(random() * 128), Math.floor(random() * 64), 1 + Math.floor(random() * 6), 1);
+      }
+      this.damageStaticPattern = c.createPattern(tile, 'repeat');
+      if (!this.damageStaticPattern) throw new Error('Unable to create damage static pattern');
+    }
+    const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const frame = reduced ? 0 : Math.floor(time * 9), offset = frame * 37 % 128;
+    const band = Math.max(2, Math.round(height * (.018 + strength * .06)));
+    const drift = reduced ? 0 : Math.sin(time * 2.4) * .075;
+    c.save();
+    c.setTransform(this.scale, 0, 0, this.scale, 0, 0);
+    if (!reduced) {
+      const critical = clamp(1 - health / (maxHealth * .18), 0, 1);
+      const phase = ((time + 1.7) % 5.4) / 1.1;
+      const dropout = phase < 1 ? Math.sin(Math.PI * phase) ** 2 * critical : 0;
+      if (!this.damageVideoContext) {
+        const buffer = this.canvas.ownerDocument.createElement('canvas');
+        this.damageVideoContext = buffer.getContext('2d');
+        if (!this.damageVideoContext) throw new Error('Unable to create damage video context');
+      }
+      const video = this.damageVideoContext, buffer = video.canvas;
+      const resolution = 4 + Math.round(dropout * 24);
+      const w = Math.max(1, Math.round(width / resolution)), h = Math.max(1, Math.round(height / resolution));
+      const bufferWidth = Math.max(1, Math.round(width / 4)), bufferHeight = Math.max(1, Math.round(height / 4));
+      if (buffer.width !== bufferWidth) buffer.width = bufferWidth;
+      if (buffer.height !== bufferHeight) buffer.height = bufferHeight;
+      video.globalCompositeOperation = 'copy';
+      video.drawImage(this.canvas, 0, 0, w, h);
+      c.imageSmoothingEnabled = false;
+      if (dropout > 0) {
+        c.globalAlpha = Math.min(1, dropout * 2);
+        c.drawImage(buffer, 0, 0, w, h, 0, 0, width, height);
+        c.globalAlpha = Math.min(.82, dropout * 1.5);
+        c.fillStyle = '#090f19';
+        c.fillRect(0, 0, width, height);
+      }
+      c.globalAlpha = Math.min(1, strength * 1.6);
+      for (const [position, direction] of [[.18 + drift, -1], [.82 - drift, 1]]) {
+        const sourceY = Math.floor(position * h), rows = Math.min(h - sourceY, Math.max(1, Math.ceil(band / height * h)));
+        const shift = direction * Math.min(64, width * .09) * strength * (.55 + .45 * Math.sin(time * 13 + direction));
+        c.drawImage(buffer, 0, sourceY, w, rows, shift, sourceY / h * height, width, rows / h * height);
+      }
+    }
+    c.translate(offset, 0);
+    c.fillStyle = this.damageStaticPattern;
+    c.globalAlpha = strength * .24;
+    c.fillRect(-offset, 0, width, height);
+    c.globalAlpha = strength * .7;
+    c.fillRect(-offset, Math.round(height * (.18 + drift)), width, band);
+    c.fillRect(-offset, Math.round(height * (.82 - drift)), width, band);
+    c.restore();
+  }
+  pixelateScene(c, width, height) {
+    if (!this.pixelContext) {
+      const buffer = this.canvas.ownerDocument.createElement('canvas');
+      this.pixelContext = buffer.getContext('2d');
+      if (!this.pixelContext) throw new Error('Unable to create pixel effect context');
+    }
+    const pixel = this.pixelContext, buffer = pixel.canvas;
+    const w = Math.max(1, Math.round(width / 2)), h = Math.max(1, Math.round(height / 2));
+    if (buffer.width !== w) buffer.width = w;
+    if (buffer.height !== h) buffer.height = h;
+    pixel.globalCompositeOperation = 'copy';
+    pixel.drawImage(this.canvas, 0, 0, w, h);
+    c.save();
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.imageSmoothingEnabled = false;
+    c.globalCompositeOperation = 'copy';
+    c.drawImage(buffer, 0, 0, this.canvas.width, this.canvas.height);
+    c.restore();
+  }
+  briefingOverlay(c, width, height) {
+    if (!this.briefingPattern) {
+      const tile = this.canvas.ownerDocument.createElement('canvas');
+      tile.width = tile.height = 96;
+      const video = tile.getContext('2d');
+      if (!video) throw new Error('Unable to create briefing texture context');
+      const random = seededRandom(9038);
+      video.fillStyle = '#52737812';
+      video.fillRect(0, 0, tile.width, tile.height);
+      for (let i = 0; i < 1800; i++) {
+        video.fillStyle = random() < .5 ? '#17242b18' : '#f3e7d316';
+        video.fillRect(Math.floor(random() * tile.width), Math.floor(random() * tile.height), 1, 1);
+      }
+      video.fillStyle = '#0b152423';
+      for (let y = 2; y < tile.height; y += 3) video.fillRect(0, y, tile.width, 1);
+      this.briefingPattern = c.createPattern(tile, 'repeat');
+      if (!this.briefingPattern) throw new Error('Unable to create briefing video pattern');
+    }
+    c.save();
+    c.setTransform(this.scale, 0, 0, this.scale, 0, 0);
+    c.globalCompositeOperation = 'saturation';
+    c.fillStyle = '#80808059';
+    c.fillRect(0, 0, width, height);
+    c.globalCompositeOperation = 'source-over';
+    c.fillStyle = this.briefingPattern;
+    c.fillRect(0, 0, width, height);
+    c.restore();
+  }
+  arcadeGlow(c, x, y, radius, strength) {
+    if (!(radius > 0 && strength > 0)) return;
+    c.save();
+    c.globalCompositeOperation = 'lighter';
+    c.globalAlpha *= strength * .48;
+    c.drawImage(this.playerGlowTexture(), x - radius, y - radius, radius * 2, radius * 2);
+    c.restore();
+  }
+  thermalOverlay(c, g) {
+    const { width, height } = g.viewport;
+    c.save();
+    c.setTransform(this.scale, 0, 0, this.scale, 0, 0);
+    c.globalCompositeOperation = 'color'; c.fillStyle = '#41649c'; c.fillRect(0, 0, width, height);
+    c.globalCompositeOperation = 'source-over'; c.fillStyle = '#070e2452'; c.fillRect(0, 0, width, height);
+    c.restore();
+
+    // Heat comes from scene objects, not from bright pixels in the color pass.
+    const { x, y, zoom } = g.camera, right = x + width / zoom, bottom = y + height / zoom;
+    let remaining = width < 600 ? 60 : 120;
+    const heat = (px, py, radius, strength) => {
+      if (remaining <= 0 || !(strength > 0) || px + radius < x || px - radius > right || py + radius < y || py - radius > bottom) return;
+      const sprite = this.playerGlowTexture();
+      c.globalAlpha = Math.min(1, strength);
+      c.drawImage(sprite, px - radius, py - radius, radius * 2, radius * 2);
+      remaining--;
+    };
+    c.save(); c.globalCompositeOperation = 'screen';
+    const p = g.player;
+    if (p.health > 0) heat(p.x - Math.cos(p.angle) * 13, p.y - Math.sin(p.angle) * 13, 30, .85);
+    for (const e of g.explosions) heat(e.x, e.y, e.size * .7, e.life / e.maxLife);
+    for (const source of g.decals) if (source.burnTime > 0) heat(source.x, source.y, 36, wreckFireState(source).level);
+    for (const source of g.props || []) if (source.burnTime > 0) heat(source.x, source.y, source.radius * 1.25, wreckFireState(source).level);
+    for (const e of g.enemies) {
+      if (e.health <= 0 || e.escaped) continue;
+      heat(e.x - Math.cos(e.angle) * 8, e.y - Math.sin(e.angle) * 8, e.specialBoss ? 40 : 20, .74);
+    }
+    for (const b of g.bullets) {
+      if (b.kind !== 'enemyRocket' && ((b.kind !== 'rocket' && b.kind !== 'enemyUnguidedRocket') || b.launchDelay > 0)) continue;
+      const speed = Math.hypot(b.vx, b.vy) || 1;
+      heat(b.x - b.vx / speed * 12, b.y - b.vy / speed * 12, 14, .9);
+    }
+    c.restore();
+  }
+  stormLens(c, { width, height }, time) {
+    const { type, intensity } = this.env.weather;
+    if (!this.settings.effects || type !== 'rain' || !intensity) return;
+    if (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches) time = 0;
+    c.save(); c.setTransform(this.scale, 0, 0, this.scale, 0, 0);
+    const count = Math.round(intensity * (width < 600 ? 6 : 11));
+    for (let i = 0; i < count; i++) {
+      const age = time / (4 + i % 4) + i * .618;
+      const cycle = Math.floor(age), phase = age - cycle;
+      const side = i % 2, u = ((i * 73 + cycle * 31) % 97) / 97;
+      const x = width * (side ? .73 + u * .24 : .03 + u * .24);
+      const slide = Math.max(0, (phase - .52) / .48) ** 2;
+      const y = height * (.08 + ((i * 41 + cycle * 23) % 83) / 118) + slide * 68;
+      const r = 5 + i % 4 * 3;
+      c.globalAlpha = Math.min(1, phase * 8, (1 - phase) * 4) * .74;
+      ellipse(c, x, y, r, r * (1.18 + slide), '#162b3b40');
+      ellipse(c, x, y, r * .8, r * (.93 + slide), '#b9dfed28');
+      ellipse(c, x - r * .31, y - r * .55, r * .29, r * .14, '#e3f7ff9a');
+    }
+    c.restore();
+  }
   draw(g, dt, upgrades = {}) {
     const c = this.ctx, W = g.world.width, H = g.world.height, vw = g.viewport.width, vh = g.viewport.height, t = g.visualTime, camera = g.camera, zoom = camera.zoom;
     c.setTransform(this.scale, 0, 0, this.scale, 0, 0); c.clearRect(0, 0, vw, vh);
@@ -2226,7 +2488,8 @@ export class Renderer {
     // A very slow cloud shadow drifts over the map.
     if (this.settings.effects) { c.save(); c.translate(camera.x * .3, camera.y * .3); const x = (t * 12) % (W + 600) - 300, cloud = c.createRadialGradient(x, H * .35, 30, x, H * .35, 380); cloud.addColorStop(0, '#14231524'); cloud.addColorStop(1, '#14231500'); c.fillStyle = cloud; c.fillRect(-W, -H, W * 3, H * 3); c.restore(); }
     this.waterGlints(c, t);
-    this.weather(c, g, t, dt);
+    this.rotorWash(c, g, t);
+    this.weather(c, g, t);
     if (this.env.drawAtmosphere) this.env.drawAtmosphere(c, {
       game: g, environment: this.env, geometry: this.geometry, state: this.biomeAtmosphere ??= {},
       enabled: this.settings.effects && !matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -2258,12 +2521,32 @@ export class Renderer {
     }
     for (const p of g.particles) { if (p.screenSmoke) continue; if (p.smoke) { this.smoke(c, p, p.fume ? .15 : p.gunFume ? .4 : 1); } else if (p.flare) { this.flare(c, p); } else if (p.contactFlash) { this.missileImpact(c, p); } else if (p.flakFlash) { c.save(); c.globalAlpha = clamp(p.life / p.maxLife, 0, 1); const glow = c.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.size); glow.addColorStop(0, '#fff6d0ee'); glow.addColorStop(.4, '#ff9c4ca0'); glow.addColorStop(1, '#ff792600'); c.fillStyle = glow; c.fillRect(p.x - p.size, p.y - p.size, p.size * 2, p.size * 2); c.restore(); } else { c.globalAlpha = clamp(p.life / p.maxLife, 0, 1); c.strokeStyle = p.color; c.lineWidth = p.size; c.beginPath(); c.moveTo(p.x, p.y); c.lineTo(p.x - p.vx * .025, p.y - p.vy * .025); c.stroke(); c.globalAlpha = 1; } } c.globalAlpha = 1;
     for (const e of g.explosions) { if (e.style === 'fuel') { this.fuelExplosion(c, e); continue; } const progress = 1 - e.life / e.maxLife; c.globalAlpha = (1 - progress) * .75; c.strokeStyle = '#ffcf8b'; c.lineWidth = 3 * (1 - progress); c.beginPath(); c.arc(e.x, e.y, e.size * progress, 0, TAU); c.stroke(); if (progress < .4) { const flash = c.createRadialGradient(e.x, e.y, 0, e.x, e.y, e.size * .6); flash.addColorStop(0, '#fff6c9aa'); flash.addColorStop(1, '#ffc06b00'); c.fillStyle = flash; c.fillRect(e.x - e.size, e.y - e.size, e.size * 2, e.size * 2); } } c.globalAlpha = 1;
+    if (this.settings.arcadeBloom) {
+      for (const e of g.explosions) this.arcadeGlow(c, e.x, e.y, e.size * 1.15, (e.life / e.maxLife) ** 3);
+      for (const p of g.particles) if (p.flare) this.arcadeGlow(c, p.x, p.y, p.size * 5, p.life / p.maxLife);
+    }
     const lighting = TIME_OF_DAY[this.env.time];
     if (lighting.sceneAlpha) {
       c.save(); c.setTransform(this.scale, 0, 0, this.scale, 0, 0);
       c.globalAlpha = lighting.sceneAlpha; c.fillStyle = lighting.tint; c.fillRect(0, 0, vw, vh);
       c.restore();
     }
+    if (this.settings.pixel) this.pixelateScene(c, vw, vh);
+    else if (this.settings.inkComic) this.comicOverlay(c, vw, vh, true);
+    else if (this.settings.comic) this.comicOverlay(c, vw, vh);
+    else if (this.settings.briefing) this.briefingOverlay(c, vw, vh);
+    else if (this.settings.thermal) this.thermalOverlay(c, g);
+    else if (this.settings.chopperCam) {
+      c.save();
+      c.setTransform(this.scale, 0, 0, this.scale, 0, 0);
+      c.globalCompositeOperation = 'color';
+      c.fillStyle = '#50c96b';
+      c.fillRect(0, 0, vw, vh);
+      c.restore();
+    }
+    this.foregroundRain(c, g.viewport, t);
+    this.stormLens(c, g.viewport, t);
+    this.damageStatic(c, g, t);
     if (g.player.health > 0) this.activePowerups(c, g.player, camera, g.viewport);
     for (const f of g.floaters) { c.globalAlpha = clamp(f.life, 0, 1); c.font = `bold ${f.big ? 19 : 12}px monospace`; c.fillStyle = f.color; c.textAlign = 'center'; c.fillText(f.text, f.x, f.y); } c.globalAlpha = 1;
     // Enemy arrival indicators give the pilot time to react.

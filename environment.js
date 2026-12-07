@@ -17,7 +17,7 @@ export const TIME_OF_DAY = {
 export const WEATHER_TYPES = ['none', 'dust', 'fog', 'rain'];
 export const WEATHER_VISUALS = {
   fog: { density: 18, opacity: .48, veilAlpha: .16 },
-  rain: { density: 420, opacity: .5, speed: 760, length: 22 }
+  rain: { density: 820, opacity: .32, speed: 920, length: 46 }
 };
 // Solid footprints inside a compound, in its local units: [x, y, width, height]. Keep in step with Renderer.compound.
 export const COMPOUND_BUILDINGS = [[-100, -82, 108, 62], [25, -80, 84, 116], [-100, 0, 62, 82], [-19, 62, 94, 48]];
