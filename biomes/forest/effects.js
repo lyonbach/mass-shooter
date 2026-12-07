@@ -1,10 +1,10 @@
 import { seededRandom } from '../../core.js';
 
-export function drawValleyAtmosphere(c, { game: g, environment, geometry, state, enabled }) {
+export function drawForestAtmosphere(c, { game: g, environment, geometry, state, enabled }) {
   if (!enabled || !['playing', 'paused'].includes(g.state)) return;
   const { type, intensity, wind } = environment.weather;
   if (type !== 'fog' || !intensity) return;
-  let mist = state.valleyMist;
+  let mist = state.forestMist;
   if (!mist || mist.seed !== g.map.seed || mist.geometry !== geometry) {
     const random = seededRandom((g.map.seed ^ 0x731ab295) >>> 0), banks = [];
     for (const river of geometry.rivers) for (let i = 1; i < river.points.length; i += river.backwater ? 10 : 3) {
@@ -27,7 +27,7 @@ export function drawValleyAtmosphere(c, { game: g, environment, geometry, state,
     const gradient = pc.createRadialGradient(32, 32, 0, 32, 32, 32);
     gradient.addColorStop(0, '#c7dad066'); gradient.addColorStop(.4, '#b6cec333'); gradient.addColorStop(1, '#b6cec300');
     pc.fillStyle = gradient; pc.fillRect(0, 0, 64, 64);
-    mist = state.valleyMist = { seed: g.map.seed, geometry, banks, canvas };
+    mist = state.forestMist = { seed: g.map.seed, geometry, banks, canvas };
   }
   const { camera, viewport } = g, width = viewport.width / camera.zoom, height = viewport.height / camera.zoom;
   const time = g.time;

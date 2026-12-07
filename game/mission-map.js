@@ -251,7 +251,7 @@ export function generateMissionMap(seed, number, blueprint = null) {
   const riverX = (riverColumn + .5) / MISSION_COLUMNS, base = mapForWave(number);
   const map = {
     ...base, seed,
-    tiles: { biome: 'valley', columns: MISSION_COLUMNS, rows: MISSION_ROWS, cells: missionSurfaceCells(tiles, seed) },
+    tiles: { biome: 'forest', columns: MISSION_COLUMNS, rows: MISSION_ROWS, cells: missionSurfaceCells(tiles, seed) },
     landmarks: { insertion: point(insertionColumn, routeRow), bridge: point(riverColumn, routeRow), crossing: point(crossingColumn, routeRow), exit: point(MISSION_COLUMNS - 2, routeRow) },
     spawnPoints,
     environment: {

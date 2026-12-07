@@ -1,9 +1,9 @@
 import { SHARED_PROP_TYPES } from './shared/props.js';
 import { DESERT_BIOME } from './desert/config.js';
-import { VALLEY_BIOME } from './valley/config.js';
+import { FOREST_BIOME } from './forest/config.js';
 import { CANYON_BIOME } from './canyon/config.js';
 
-export const BIOMES = { desert: DESERT_BIOME, valley: VALLEY_BIOME, canyon: CANYON_BIOME };
+export const BIOMES = { desert: DESERT_BIOME, forest: FOREST_BIOME, canyon: CANYON_BIOME };
 export const PROP_TYPES = { ...SHARED_PROP_TYPES };
 
 for (const [biome, config] of Object.entries(BIOMES)) {

@@ -1,6 +1,6 @@
 import { SHARED_PROP_PLACEMENT } from '../shared/props.js';
 
-function drawValleyTimber(c, ellipse, broken = false) {
+function drawForestTimber(c, ellipse, broken = false) {
   for (let row = 0; row < 3; row++) {
     const y = -12 + row * 11, left = broken && row === 1 ? -12 : -30, right = broken && row === 2 ? 18 : 30;
     c.fillStyle = '#30362a'; c.fillRect(left + 3, y + 3, right - left, 10);
@@ -19,7 +19,7 @@ function drawValleyTimber(c, ellipse, broken = false) {
   }
 }
 
-function drawValleyPropRubble(c, p, ellipse, color) {
+function drawForestPropRubble(c, p, ellipse, color) {
   ellipse(c, 0, 0, p.radius * 1.1, p.radius * .7, '#13201666');
   for (let i = 0; i < 10; i++) {
     const x = Math.sin(p.id * 3.1 + i * 4.7) * p.radius * .8, y = Math.cos(p.id * 2.3 + i * 5.1) * p.radius * .6;
@@ -29,13 +29,13 @@ function drawValleyPropRubble(c, p, ellipse, color) {
   }
 }
 
-export const VALLEY_PROPS = {
+export const FOREST_PROPS = {
   types: {
-    valleyLogPile: {
+    forestLogPile: {
       health: 5, radius: 32, placementRadius: 42, points: 25, flammable: true,
       debrisColor: '#776044', hitColor: '#c5ad7f',
       draw(c, p, { flash, damaged, ellipse }) {
-        drawValleyTimber(c, ellipse, damaged);
+        drawForestTimber(c, ellipse, damaged);
         c.strokeStyle = flash ? '#efe2b8' : '#384735'; c.lineWidth = 3;
         for (const x of [-18, 18]) { c.beginPath(); c.moveTo(x, -13); c.lineTo(x, 20); c.stroke(); }
         c.strokeStyle = '#9b9e7b'; c.lineWidth = 1;
@@ -43,12 +43,12 @@ export const VALLEY_PROPS = {
         c.fillStyle = '#5c71423f'; c.fillRect(-26, -11, 43, 3);
       },
       drawDestroyed(c, p, { ellipse }) {
-        drawValleyPropRubble(c, p, ellipse, '#8e7650');
-        c.save(); c.rotate(.18); drawValleyTimber(c, ellipse, true); c.restore();
+        drawForestPropRubble(c, p, ellipse, '#8e7650');
+        c.save(); c.rotate(.18); drawForestTimber(c, ellipse, true); c.restore();
         ellipse(c, -3, 3, 19, 10, '#1b231c88');
       }
     },
-    valleyFieldTent: {
+    forestFieldTent: {
       health: 9, radius: 42, placementRadius: 70, points: 50, flammable: true, customShadow: true,
       clearsCanopy: true,
       debrisColor: '#62734e', hitColor: '#b7c391', rotateCluster: true,
@@ -79,7 +79,7 @@ export const VALLEY_PROPS = {
         }
       },
       drawDestroyed(c, p, { ellipse, path }) {
-        drawValleyPropRubble(c, p, ellipse, '#74815a');
+        drawForestPropRubble(c, p, ellipse, '#74815a');
         path(c, [[-41, -21], [-13, -30], [5, -12], [-9, 6], [-35, 24]], '#58694a', '#354531');
         path(c, [[6, -27], [35, -18], [42, 17], [19, 27], [13, 7], [-2, 0]], '#3d533c', '#293d2d');
         c.strokeStyle = '#a49f72'; c.lineWidth = 2;
@@ -87,7 +87,7 @@ export const VALLEY_PROPS = {
         ellipse(c, 3, 0, 23, 16, '#17251d88');
       }
     },
-    valleyRelayHut: {
+    forestRelayHut: {
       health: 12, radius: 46, placementRadius: 82, points: 65, flammable: true, customShadow: true,
       clearsCanopy: true,
       debrisColor: '#616c50', hitColor: '#c0c6a2', rotateCluster: true,
@@ -124,7 +124,7 @@ export const VALLEY_PROPS = {
         }
       },
       drawDestroyed(c, p, { ellipse, path }) {
-        drawValleyPropRubble(c, p, ellipse, '#7f8968');
+        drawForestPropRubble(c, p, ellipse, '#7f8968');
         c.fillStyle = '#575a42'; c.fillRect(-39, 21, 78, 10);
         path(c, [[-42, -24], [-8, -29], [3, -9], [-13, 3], [-38, 18]], '#64775b', '#354d39');
         path(c, [[7, -28], [39, -20], [44, 18], [21, 24], [12, 6]], '#3f5844', '#283e2e');
@@ -136,12 +136,12 @@ export const VALLEY_PROPS = {
   },
   placement: {
     ...SHARED_PROP_PLACEMENT,
-    compoundPool: [...SHARED_PROP_PLACEMENT.compoundPool, { type: 'valleyLogPile', weight: 2 }],
-    roadPool: [...SHARED_PROP_PLACEMENT.roadPool, { type: 'valleyLogPile', weight: 4 }],
+    compoundPool: [...SHARED_PROP_PLACEMENT.compoundPool, { type: 'forestLogPile', weight: 2 }],
+    roadPool: [...SHARED_PROP_PLACEMENT.roadPool, { type: 'forestLogPile', weight: 4 }],
     landmarks: [
-      { anchor: 'road', type: 'valleyLogPile', count: 4 },
-      { anchor: 'compound', type: 'valleyFieldTent', count: 1 },
-      { anchor: 'road', type: 'valleyRelayHut', count: 2 }
+      { anchor: 'road', type: 'forestLogPile', count: 4 },
+      { anchor: 'compound', type: 'forestFieldTent', count: 1 },
+      { anchor: 'road', type: 'forestRelayHut', count: 2 }
     ]
   }
 };

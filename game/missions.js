@@ -32,7 +32,7 @@ export function createMissions(runtime) {
     }
     g.wave = number;
     g.plan = { ...wavePlan(number, settings.difficulty), boss: false, specialBoss: false };
-    if ((map.tiles?.biome ?? map.layout) === 'valley') g.plan.count = Math.round(g.plan.count * .75);
+    if ((map.tiles?.biome ?? map.layout) === 'forest') g.plan.count = Math.round(g.plan.count * .75);
     g.plan.count = spawnTypes?.length ?? blueprint.defenders ?? g.plan.count;
     if (spawnTypes) g.jetWave = null;
     else runtime.prepareJetWave(seededRandom(seed ^ 0xbb67ae85));

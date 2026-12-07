@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { environmentFor, environmentGeometry, generateProps, TIME_OF_DAY } from '../environment.js';
 
 test('layout defaults can be overridden by a level-supplied environment', () => {
-  assert.equal(environmentFor({ layout: 'valley' }).weather.type, 'fog');
-  const custom = environmentFor({ layout: 'valley', environment: { time: 'night', weather: { type: 'rain', intensity: 2 }, compounds: [] } });
+  assert.equal(environmentFor({ layout: 'forest' }).weather.type, 'fog');
+  const custom = environmentFor({ layout: 'forest', environment: { time: 'night', weather: { type: 'rain', intensity: 2 }, compounds: [] } });
   assert.equal(custom.time, 'night');
   assert.ok(TIME_OF_DAY[custom.time]);
   assert.equal(custom.weather.type, 'rain');
@@ -14,7 +14,7 @@ test('layout defaults can be overridden by a level-supplied environment', () => 
 });
 
 test('props are deterministic per seed and avoid water, the landing pad and the world edge', () => {
-  for (const layout of ['desert', 'valley', 'canyon']) {
+  for (const layout of ['desert', 'forest', 'canyon']) {
     const env = environmentFor({ layout }), W = 1600, H = 900;
     const a = generateProps(env, W, H, 11), b = generateProps(env, W, H, 11);
     assert.deepEqual(a, b);
@@ -27,7 +27,7 @@ test('props are deterministic per seed and avoid water, the landing pad and the 
   }
 });
 
-test('valley road crosses the river on a bridge', () => {
-  const geometry = environmentGeometry(environmentFor({ layout: 'valley' }), 1600, 900);
+test('forest road crosses the river on a bridge', () => {
+  const geometry = environmentGeometry(environmentFor({ layout: 'forest' }), 1600, 900);
   assert.equal(geometry.bridges.length, 1);
 });

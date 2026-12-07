@@ -15,7 +15,7 @@ test('every UI translation key is present in every supported language',()=>{
     ...[...game.matchAll(/\bt\(['"`]([^'"`$]+)['"`]/g)].map(([,key])=>key),
     ...['status.ready','status.playing','status.paused','status.upgrade','status.over',
       'mission.ready','mission.playing','mission.paused','mission.upgrade','mission.over',
-      'map.desert','map.valley','map.canyon',
+      'map.desert','map.forest','map.canyon',
       ...['damage','fireRate','armor','engine','rockets','repair'].flatMap(id=>
         ['title','description','detail'].map(part=>`upgrade.${id}.${part}`))]
   ]);

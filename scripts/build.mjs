@@ -124,7 +124,7 @@ const levelCsv = (await readFile(new URL('levels.csv', root), 'utf8')).trim().sp
 const levelColumns = levelCsv.shift().split(',');
 const expectedLevelColumns = 'name,layout,seed,color1,color2,color3,accent,time,weather,enemyCount,spawnInterval,spawnBatch,maxActive';
 if (levelColumns.join(',') !== expectedLevelColumns) throw new Error('Invalid levels.csv header');
-const layouts = new Set(['desert', 'valley', 'canyon']), times = new Set(['day', 'dawn', 'dusk', 'night']), weathers = new Set(['none', 'dust', 'fog', 'rain']), levels = [];
+const layouts = new Set(['desert', 'forest', 'canyon']), times = new Set(['day', 'dawn', 'dusk', 'night']), weathers = new Set(['none', 'dust', 'fog', 'rain']), levels = [];
 for (const line of levelCsv) {
   const cells = line.split(',');
   if (cells.length !== levelColumns.length) throw new Error(`Invalid level row: ${line}`);
@@ -226,7 +226,7 @@ await writeFile(new URL('vehicle-paint-data.js', root), `// Generated from vehic
 const audioFiles = ['audio/sound-data.js', 'audio/core/engine.js', 'audio/core/primitives.js', 'audio/core/effect.js',
   'audio/effects/gun-shot.js', 'audio/effects/enemy-shots.js', 'audio/effects/impacts.js', 'audio/effects/explosion.js',
   'audio/effects/rocket.js', 'audio/effects/ui.js', 'audio/effects/rotor.js', 'audio/effects/minigun.js', 'audio/effects/jet-engine.js', 'audio/music/index.js', 'audio/music/track-data.js', 'audio/music/player.js', 'audio/index.js'];
-const biomeFiles = ['biomes/shared/props.js', 'biomes/desert/props.js', 'biomes/desert/terrain.js', 'biomes/desert/effects.js', 'biomes/desert/vehicles.js', 'biomes/desert/config.js', 'biomes/valley/props.js', 'biomes/valley/vehicles.js', 'biomes/valley/terrain.js', 'biomes/valley/effects.js', 'biomes/valley/config.js', 'biomes/canyon/props.js', 'biomes/canyon/config.js', 'biomes/index.js'];
+const biomeFiles = ['biomes/shared/props.js', 'biomes/desert/props.js', 'biomes/desert/terrain.js', 'biomes/desert/effects.js', 'biomes/desert/vehicles.js', 'biomes/desert/config.js', 'biomes/forest/props.js', 'biomes/forest/vehicles.js', 'biomes/forest/terrain.js', 'biomes/forest/effects.js', 'biomes/forest/config.js', 'biomes/canyon/props.js', 'biomes/canyon/config.js', 'biomes/index.js'];
 const files = ['version-data.js', 'enemy-data.js', 'level-data.js', 'weapon-data.js', 'vehicle-paint-data.js', 'badge-data.js', 'i18n.js', 'core.js', ...biomeFiles, 'environment.js', 'terrain.js', ...audioFiles, 'audio.js', 'game/powerups.js', 'renderer.js', 'game/constants.js', 'game/vehicles.js', 'game/guns.js', 'game/mission-blueprint.js', 'game/mission-map.js', 'game/state.js', 'game/entities.js', 'game/waves.js', 'game/missions.js', 'game/loop.js', 'game/combat.js', 'game/upgrades.js', 'game/input.js', 'game/badges.js', 'game/scores.js', 'game/statistics.js', 'game.js'];
 const modules = [];
 for (const file of files) {

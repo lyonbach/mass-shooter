@@ -1,7 +1,7 @@
 import { seededRandom } from '../../core.js';
 import { fillRiverStrip } from '../../terrain.js';
 
-export function drawValleyGround(c, { width: W, height: H, seed, geometry, bounds = { left: 0, top: 0, right: W, bottom: H }, overview = false }) {
+export function drawForestGround(c, { width: W, height: H, seed, geometry, bounds = { left: 0, top: 0, right: W, bottom: H }, overview = false }) {
   const visible = (x, y, radius) => x + radius >= bounds.left && x - radius <= bounds.right && y + radius >= bounds.top && y - radius <= bounds.bottom;
   c.save();
   const bankOffset = (x, y) => Math.sin(x * .017 + y * .011 + seed) * 7;

@@ -361,8 +361,8 @@ export const LEVEL_DATA = [
     }
   },
   {
-    "name": "GREEN VALLEY",
-    "layout": "valley",
+    "name": "GREEN FOREST",
+    "layout": "forest",
     "seed": 12931,
     "colors": [
       "#557c66",
@@ -379,7 +379,7 @@ export const LEVEL_DATA = [
   },
   {
     "name": "RIVER PATROL",
-    "layout": "valley",
+    "layout": "forest",
     "seed": 27767,
     "colors": [
       "#557c66",
@@ -403,7 +403,7 @@ export const LEVEL_DATA = [
   },
   {
     "name": "NIGHT WATCH",
-    "layout": "valley",
+    "layout": "forest",
     "seed": 40519,
     "colors": [
       "#3f5c52",
@@ -427,7 +427,7 @@ export const LEVEL_DATA = [
   },
   {
     "name": "MISTY CROSSING",
-    "layout": "valley",
+    "layout": "forest",
     "seed": 29009,
     "colors": [
       "#557c66",
@@ -451,7 +451,7 @@ export const LEVEL_DATA = [
   },
   {
     "name": "FOREST SHADOWS",
-    "layout": "valley",
+    "layout": "forest",
     "seed": 30313,
     "colors": [
       "#557c66",
@@ -475,7 +475,7 @@ export const LEVEL_DATA = [
   },
   {
     "name": "CANOPY RUN",
-    "layout": "valley",
+    "layout": "forest",
     "seed": 31627,
     "colors": [
       "#557c66",
@@ -499,7 +499,7 @@ export const LEVEL_DATA = [
   },
   {
     "name": "RAINY RIDGE",
-    "layout": "valley",
+    "layout": "forest",
     "seed": 32939,
     "colors": [
       "#557c66",
@@ -523,7 +523,7 @@ export const LEVEL_DATA = [
   },
   {
     "name": "DAWN CANOPY",
-    "layout": "valley",
+    "layout": "forest",
     "seed": 34253,
     "colors": [
       "#557c66",
@@ -547,7 +547,7 @@ export const LEVEL_DATA = [
   },
   {
     "name": "RIVER HAZE",
-    "layout": "valley",
+    "layout": "forest",
     "seed": 35569,
     "colors": [
       "#557c66",
@@ -571,7 +571,7 @@ export const LEVEL_DATA = [
   },
   {
     "name": "SILENT GROVE",
-    "layout": "valley",
+    "layout": "forest",
     "seed": 36877,
     "colors": [
       "#3f5c52",
@@ -595,7 +595,7 @@ export const LEVEL_DATA = [
   },
   {
     "name": "WOODLAND PATROL",
-    "layout": "valley",
+    "layout": "forest",
     "seed": 38197,
     "colors": [
       "#557c66",
@@ -618,8 +618,8 @@ export const LEVEL_DATA = [
     }
   },
   {
-    "name": "STORM VALLEY",
-    "layout": "valley",
+    "name": "STORM FOREST",
+    "layout": "forest",
     "seed": 39503,
     "colors": [
       "#557c66",
@@ -643,7 +643,7 @@ export const LEVEL_DATA = [
   },
   {
     "name": "LOW CLOUDS",
-    "layout": "valley",
+    "layout": "forest",
     "seed": 41813,
     "colors": [
       "#557c66",
@@ -667,7 +667,7 @@ export const LEVEL_DATA = [
   },
   {
     "name": "TWILIGHT WINGS",
-    "layout": "valley",
+    "layout": "forest",
     "seed": 43133,
     "colors": [
       "#557c66",
@@ -691,7 +691,7 @@ export const LEVEL_DATA = [
   },
   {
     "name": "LAST CROSSING",
-    "layout": "valley",
+    "layout": "forest",
     "seed": 44449,
     "colors": [
       "#3f5c52",

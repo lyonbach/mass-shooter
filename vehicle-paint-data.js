@@ -26,7 +26,7 @@ export const VEHICLE_PAINT_DATA = {
       "camouflage": false
     }
   },
-  "valley": {
+  "forest": {
     "default": {
       "armor": "#7d8964",
       "dark": "#354a38",

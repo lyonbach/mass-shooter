@@ -321,7 +321,7 @@ test('props are rebuilt per wave; destroyed barrels blast nearby enemies, props 
 
 test('ground enemies cross rivers only by bridge',async()=>{
   const game=createGame();await game.start();
-  game.g.map={...game.g.map,layout:'valley'};game.buildProps();
+  game.g.map={...game.g.map,layout:'forest'};game.buildProps();
   const w=game.g.geometry,bridge=w.bridges[0],p=game.g.player;
   const cos=Math.cos(bridge.angle),sin=Math.sin(bridge.angle);
   p.x=bridge.x+cos*(bridge.length/2+700);p.y=bridge.y+sin*(bridge.length/2+700);p.health=1e9;p.maxHealth=1e9;

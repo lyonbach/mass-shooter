@@ -1,4 +1,4 @@
-export const VALLEY_VEHICLE_PAINT = {
+export const FOREST_VEHICLE_PAINT = {
   patches: [
     { tone: 'patch1', points: [[-14, 4], [4, -5], [19, 3], [24, 16], [39, 19], [34, 33], [17, 35], [7, 23], [-10, 25]] },
     { tone: 'patch1', points: [[48, -12], [66, -4], [72, 10], [63, 23], [72, 37], [55, 45], [42, 33], [47, 19], [37, 6]] },

@@ -9,7 +9,7 @@ export const MUSIC_TRACKS = {
       "audio/music/Racing Towards the Light.mp3",
       "audio/music/The Desert Heat.mp3"
     ],
-    "valley": [
+    "forest": [
       "audio/music/Enemy Waves.mp3"
     ],
     "canyon": [

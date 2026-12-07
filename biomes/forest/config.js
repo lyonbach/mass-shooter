@@ -1,12 +1,12 @@
-import { VALLEY_PROPS } from './props.js';
-import { VALLEY_VEHICLE_PAINT } from './vehicles.js';
-import { drawValleyGround } from './terrain.js';
-import { drawValleyAtmosphere } from './effects.js';
+import { FOREST_PROPS } from './props.js';
+import { FOREST_VEHICLE_PAINT } from './vehicles.js';
+import { drawForestGround } from './terrain.js';
+import { drawForestAtmosphere } from './effects.js';
 
-export const VALLEY_BIOME = {
+export const FOREST_BIOME = {
   mainRoad: [[-.05, .25], [.3, .15], [.45, .65], [.72, .5], [.9, .4], [.85, .75], [1.06, .8]],
   environment: {
-    vehiclePaint: VALLEY_VEHICLE_PAINT,
+    vehiclePaint: FOREST_VEHICLE_PAINT,
     compoundPaint: { roof: '#65765c', roofLight: '#89977a', roofDark: '#4b634e', wallLight: '#8c9072', wallDark: '#5e6e55', moss: '#354f3560' },
     time: 'dawn', weather: { type: 'fog', intensity: .4, wind: [10, 3] },
     density: { rocks: .6, vegetation: 1.8, craters: .4, props: 1 }, vegetation: ['tree', 'pine', 'scrub'],
@@ -22,8 +22,8 @@ export const VALLEY_BIOME = {
     }],
     lakes: [[.5, .86, .135, .09, .2]]
   },
-  props: VALLEY_PROPS,
-  drawGround: drawValleyGround,
-  drawMissionGround: drawValleyGround,
-  drawAtmosphere: drawValleyAtmosphere
+  props: FOREST_PROPS,
+  drawGround: drawForestGround,
+  drawMissionGround: drawForestGround,
+  drawAtmosphere: drawForestAtmosphere
 };

@@ -25,7 +25,7 @@ export const otreraPhase = enemy => {
   return health < OTRERA.phases[2].healthCap ? 2 : health < OTRERA.phases[1].healthCap ? 1 : 0;
 };
 export const isBossEnemy = enemy => enemy.type === 'boss' || enemy.type === 'otrera';
-export const regionalBoss = map => (map.tiles?.biome ?? map.layout) === 'valley' ? 'otrera' : 'boss';
+export const regionalBoss = map => (map.tiles?.biome ?? map.layout) === 'forest' ? 'otrera' : 'boss';
 export const LEGACY_JET_TYPES = { a10: 'warpig', f16: 'frmFighter' };
 export const JETS = {
   warpig: { name: 'HM-AJ Warpig', stages: ['acquire', 'cannon', 'missiles'], attackRange: 1200, missileRange: 750, missileLife: 4.5, missileCount: 1, missileDamage: 18, missileInterval: .18, spinUp: .6, maxActive: 2 },
@@ -109,7 +109,7 @@ export function wavePlan(wave, difficulty = 'normal', reinforcements = null) {
   return plan;
 }
 export function enemyType(wave, index, biome) {
-  if (biome === 'valley') {
+  if (biome === 'forest') {
     const types = ['drone','kamikaze','warpig','aa','drone','frmFighter','rocketCarrier','warpig','artillery','rocketCarrierHeavy','warpig','kamikaze','frmFighter','rocketSemi'];
     const type = types[index % types.length];
     if (JETS[type] && wave < 22) return 'drone';
