@@ -162,8 +162,8 @@
                 </div>
                 <div class="bottom-hud" id="bottom-hud">
                     <div class="location"><span class="crosshair-symbol">⌖</span>
-                        <div><span data-i18n="hud.base">FORWARD OPERATING BASE</span> <small><span
-                                    data-i18n="mission.sector">SECTOR
+                        <div><span id="location-base" data-i18n="hud.base">FORWARD OPERATING BASE</span> <small><span
+                                    id="location-sector" data-i18n="mission.sector">SECTOR
                                     07</span> · <span id="sector-name">DESERT FRONT</span></small></div>
                     </div>
                     <div class="abilities" id="abilities" hidden>
@@ -183,6 +183,11 @@
                             <b id="flare-status">READY</b><i id="flare-fill"></i>
                         </div>
                     </div>
+                </div>
+                <div class="selin-radio" id="selin-radio" hidden>
+                    <span id="selin-tag">SELIN · LINK</span>
+                    <strong id="selin-line"></strong>
+                    <button type="button" id="selin-answer" hidden>HOLD TO ANSWER</button>
                 </div>
                 <div class="overlay" id="overlay">
                     <div class="intro" id="intro-panel">
@@ -206,6 +211,8 @@
                                 data-difficulty="normal" class="selected" aria-pressed="true">PILOT</button><button
                                 data-difficulty="hard" aria-pressed="false">ACE</button>
                         </div>
+                        <button class="primary-button" id="cold-start" type="button">COLD START</button>
+                        <button class="text-button" id="tutorial-skip" type="button" data-i18n="tutorial.skip" hidden>I'VE FLOWN THIS BEFORE</button>
                         <button class="primary-button" id="start" data-i18n="intro.start">START</button>
                         <button class="text-button" id="start-checkpoint" hidden disabled>START FROM LAST CHECKPOINT</button>
                         <button class="text-button" id="hall-open" data-i18n="scores.hall">HALL OF FAME</button>

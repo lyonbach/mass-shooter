@@ -38,9 +38,10 @@ export function createState(){
     g.touch=matchMedia('(pointer:coarse), (max-width:600px)').matches;
     g.viewport.width=clamp(rect.width*1.3,680,1700);
     g.viewport.height=g.viewport.width*rect.height/rect.width;
+    const tutorialWorld=g.mode==='tutorial'&&g.map.world;
     const missionWorld=g.mode==='missions'&&g.map.tiles;
-    g.world.width=missionWorld?MISSION_WORLD.width:g.testRange?g.viewport.width:WAVE_WORLD.width;
-    g.world.height=missionWorld?MISSION_WORLD.height:g.testRange?g.viewport.height:WAVE_WORLD.height;
+    g.world.width=tutorialWorld?g.map.world.width:missionWorld?MISSION_WORLD.width:g.testRange?g.viewport.width:WAVE_WORLD.width;
+    g.world.height=tutorialWorld?g.map.world.height:missionWorld?MISSION_WORLD.height:g.testRange?g.viewport.height:WAVE_WORLD.height;
     if(old.width&&old.height){
       for(const obj of [g.player,...g.enemies,...g.pickups,...g.decals,...g.props,...g.treadMarks,...g.bullets,...g.particles,...g.floaters,...g.explosions,...g.deathBursts,...g.warnings,...g.wreckSmoke]){
         obj.x=obj.x/old.width*g.world.width;obj.y=obj.y/old.height*g.world.height;
@@ -55,7 +56,7 @@ export function createState(){
   }
   function clearInput(){keys.clear();pointer.down=false;runtime.gamePointer=null;runtime.firePointer=null;runtime.joystick={x:0,y:0,id:null};$('joystick-knob').style.transform='';}
   function updateStateText(){$('feed-status').textContent=t(`status.${g.state}`);$('mission-status').textContent=t(`mission.${g.state}`);}
-  function setState(state,panel){g.state=state;canvas.classList.toggle('game-over',state==='over');if(state==='over')g.shake=0;clearInput();overlay.hidden=!panel;panels.forEach(id=>$(id).hidden=id!==panel);$('pause').hidden=state!=='playing';$('touch-controls').hidden=state!=='playing';$('mission-objective').hidden=!g.mission||state!=='playing';$('bottom-hud').hidden=!['playing','ready'].includes(state);arena.classList.toggle('playing',state==='playing');sound.setActive(state==='playing');updateStateText();if(state==='ready'||state==='over')sound.setMusicScene('menu');}
+  function setState(state,panel){g.state=state;canvas.classList.toggle('game-over',state==='over');if(state==='over')g.shake=0;clearInput();overlay.hidden=!panel;panels.forEach(id=>$(id).hidden=id!==panel);$('pause').hidden=state!=='playing';$('touch-controls').hidden=state!=='playing';$('mission-objective').hidden=state!=='playing'||(!g.mission&&g.mode!=='tutorial');$('selin-radio').hidden=g.mode!=='tutorial'||state!=='playing';$('bottom-hud').hidden=!['playing','ready'].includes(state);arena.classList.toggle('playing',state==='playing');arena.classList.toggle('tutorial',g.mode==='tutorial'&&state==='playing');sound.setActive(state==='playing');updateStateText();if(state==='ready'||state==='over')sound.setMusicScene('menu');}
   function focusPanel(id){requestAnimationFrame(()=>$(id).focus({preventScroll:true}));}
   function announce(tag,title,note='',duration=2.5){$('announcement-tag').textContent=tag;$('announcement-title').textContent=title;$('announcement-note').textContent=note;g.bannerTime=duration;$('announcement').classList.add('visible');}
   function activateMenuMusic(){if(g.state==='ready'||g.state==='over')void sound.init();}
@@ -138,18 +139,18 @@ export function createState(){
       $('mission-generation-error').hidden=true;
       await sound.init();runtime.endStatisticsRun();
       g.waveCheckpoint=null;
-      const previousMode=g.mode;g.mode=mode;g.practice=practice;g.testRange=mode==='test'?readTestRange():null;g.mission=null;
-      if(previousMode!==mode&&mode!=='missions')resize();
+      const previousMode=g.mode;g.mode=mode;g.practice=practice;g.testRange=mode==='test'?readTestRange():null;g.mission=null;g.tutorial=null;
+      if(previousMode!==mode&&mode!=='missions'&&mode!=='tutorial')resize();
       const best=read(mode==='missions'?'blackout.missions.best':'blackout.best',0);
       g.best=typeof best==='number'&&Number.isFinite(best)?Math.max(0,best):0;
       if(mode==='missions')g.missionSeed=Math.floor(Math.random()*4294967296);
       g.jetTraffic={attacker:null,readyAt:0};
       g.jetWave=null;
-      g.player=newPlayer();runtime.upgrades=g.testRange?{...g.testRange.upgrades}:{};applyStartingUpgrades();for(const key of ['enemies','bullets','particles','pickups','explosions','deathBursts','warnings','floaters','decals','props','treadMarks','wreckSmoke'])g[key]=[];g.time=0;g.wave=practice?runtime.startWave-1:0;g.score=0;g.kills=0;g.combo=0;g.comboTimer=0;g.shake=0;g.waveWait=-1;g.specialBossPending=false;g.bossDefeated=false;pointer.x=g.player.x;pointer.y=g.player.y-150;pointer.screenX=null;pointer.screenY=null;runtime.updateCamera(0,true);runtime.startStatisticsRun();setState('playing');if(g.testRange){g.wave=1;g.plan=wavePlan(1,settings.difficulty);g.spawnRemaining=0;g.spawnTimer=0;g.map=mapForWave(1);renderer.setMap(g.map);runtime.buildProps();renderer.mapLabel=t(`map.${g.map.layout}`);$('sector-name').textContent=renderer.mapLabel;$('wave').innerHTML='TEST RANGE';sound.setMusicScene('waves',g.map.tiles?.biome??g.map.layout,g.wave);}else runtime.nextWave();runtime.updateHud();canvas.focus({preventScroll:true});
+      g.player=newPlayer();runtime.upgrades=g.testRange?{...g.testRange.upgrades}:{};applyStartingUpgrades();for(const key of ['enemies','bullets','particles','pickups','explosions','deathBursts','warnings','floaters','decals','props','treadMarks','wreckSmoke'])g[key]=[];g.time=0;g.wave=practice?runtime.startWave-1:0;g.score=0;g.kills=0;g.combo=0;g.comboTimer=0;g.shake=0;g.waveWait=-1;g.specialBossPending=false;g.bossDefeated=false;pointer.x=g.player.x;pointer.y=g.player.y-150;pointer.screenX=null;pointer.screenY=null;runtime.updateCamera(0,true);runtime.startStatisticsRun();setState('playing');if(mode==='tutorial')runtime.beginTutorial();else if(g.testRange){g.wave=1;g.plan=wavePlan(1,settings.difficulty);g.spawnRemaining=0;g.spawnTimer=0;g.map=mapForWave(1);renderer.setMap(g.map);runtime.buildProps();renderer.mapLabel=t(`map.${g.map.layout}`);$('sector-name').textContent=renderer.mapLabel;$('wave').innerHTML='TEST RANGE';sound.setMusicScene('waves',g.map.tiles?.biome??g.map.layout,g.wave);}else runtime.nextWave();runtime.updateHud();canvas.focus({preventScroll:true});
       if(g.testRange?.powerup)g.pickups.push({type:g.testRange.powerup,x:clamp(g.player.x+60,40,g.world.width-40),y:g.player.y,life:25});
     }finally{runtime.starting=false;}
   }
-  function applyLanguage(){setLocale(settings.language);document.documentElement.lang=settings.language;document.querySelectorAll('[data-i18n]').forEach(element=>{element.innerHTML=t(element.dataset.i18n);});document.querySelectorAll('[data-i18n-aria]').forEach(element=>element.setAttribute('aria-label',t(element.dataset.i18nAria)));document.querySelectorAll('[data-difficulty]').forEach(button=>{button.textContent=t(`difficulty.${button.dataset.difficulty}`);});$('language').value=settings.language;$('language').setAttribute('aria-label',t('nav.language'));$('settings-open').setAttribute('aria-label',t('settings.label'));$('settings-open').title=t('settings.label');$('fullscreen').setAttribute('aria-label',t('settings.fullscreen'));$('fullscreen').title=t('settings.fullscreen');$('fullscreen-exit').textContent=t('frame.exit');$('sound-toggle').title=`${t(settings.muted?'nav.soundOn':'nav.soundOff')} (M)`;renderer.mapLabel=g.mission?.name??t(g.mode==='missions'?'sortie.bridge':`map.${g.map.layout}`);$('sector-name').textContent=renderer.mapLabel;updateStateText();runtime.updateSettingsUI();runtime.updateHud();}
+  function applyLanguage(){setLocale(settings.language);document.documentElement.lang=settings.language;document.querySelectorAll('[data-i18n]').forEach(element=>{element.innerHTML=t(element.dataset.i18n);});document.querySelectorAll('[data-i18n-aria]').forEach(element=>element.setAttribute('aria-label',t(element.dataset.i18nAria)));document.querySelectorAll('[data-difficulty]').forEach(button=>{button.textContent=t(`difficulty.${button.dataset.difficulty}`);});$('language').value=settings.language;$('language').setAttribute('aria-label',t('nav.language'));$('settings-open').setAttribute('aria-label',t('settings.label'));$('settings-open').title=t('settings.label');$('fullscreen').setAttribute('aria-label',t('settings.fullscreen'));$('fullscreen').title=t('settings.fullscreen');$('fullscreen-exit').textContent=t('frame.exit');$('sound-toggle').title=`${t(settings.muted?'nav.soundOn':'nav.soundOff')} (M)`;renderer.mapLabel=g.mode==='tutorial'?t('tutorial.sector'):g.mission?.name??t(g.mode==='missions'?'sortie.bridge':`map.${g.map.layout}`);$('sector-name').textContent=renderer.mapLabel;updateStateText();runtime.updateSettingsUI();runtime.updateTutorialMenu?.();runtime.updateHud();}
   function initialize(){
     for(const type of Object.keys(POWERUPS)){
       const option=document.createElement('option');

@@ -341,7 +341,7 @@ export function createStatistics(runtime) {
         endStatisticsRun();
         cannonStreak = rocketStreak = elapsed = 0;
         runtime.resetWaveBadges();
-        if (g.testRange || g.practice || g.mode === 'missions') return;
+        if (g.testRange || g.practice || g.mode === 'missions' || g.mode === 'tutorial') return;
         earned = new Set(BADGE_RULES.filter(({ id, metric, threshold }) =>
             runtime.hasBadge(id) || profile().runs.some(run => run[metric] >= threshold)).map(rule => rule.id));
         active = { id: crypto.randomUUID(), sequence: 0, difficulty: settings.difficulty, finished: false, deaths: 0, kills: {}, lowestHealthPercent: 100 };

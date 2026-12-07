@@ -23,12 +23,19 @@ export function createUpgrades(runtime) {
   function updateHud() {
     const p = g.player, percent = Math.ceil(p.health / p.maxHealth * 100), multiplier = Math.min(5, 1 + Math.floor(g.combo / 3));
     $('wave').innerHTML = `${t(g.mode === 'missions' ? 'sortie.label' : 'hud.wave')} <b>${pad(g.wave, 2)}</b>`;
-    $('mission-objective').hidden = !g.mission || g.state !== 'playing';
+    $('mission-objective').hidden = g.state !== 'playing' || (!g.mission && g.mode !== 'tutorial');
     if (g.mission) {
       const objective = runtime.missionObjective();
       if ($('mission-objective-text').textContent !== objective) $('mission-objective-text').textContent = objective;
       $('mission-seed').textContent = t('sortie.seed', { seed: g.mission.seed });
       if (g.state === 'playing') $('mission-status').textContent = objective;
+    } else if (g.mode === 'tutorial' && g.tutorial) {
+      const objective = t(g.tutorial.objectiveKey);
+      if ($('mission-objective-text').textContent !== objective) $('mission-objective-text').textContent = objective;
+      $('mission-seed').textContent = '';
+      $('location-base').textContent = t('tutorial.base');
+      $('location-sector').textContent = t('tutorial.grid');
+      runtime.paintRadio?.();
     }
     $('health').textContent = percent; $('health-fill').style.width = `${percent}%`; $('health-fill').style.background = percent <= 25 ? '#ff3b3b' : '#dbea9b';
     $('hull').classList.toggle('critical', percent <= 25);

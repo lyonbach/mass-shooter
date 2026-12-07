@@ -44,7 +44,7 @@ export function createInput(runtime) {
     if (code === 'KeyM') { runtime.toggleMute(); return; }
     if (g.state === 'upgrade' && /^Digit[123]$/.test(code)) { const choice = runtime.choices[Number(code.slice(-1)) - 1]; if (choice) runtime.selectUpgrade(choice.id); return; }
     if (g.state !== 'playing') return;
-    if (code === 'KeyN' && waveSkipEnabled && !g.testRange) {
+    if (code === 'KeyN' && waveSkipEnabled && !g.testRange && g.mode !== 'tutorial') {
       event.preventDefault(); runtime.clearInput(); sound.stopEnemyAircraft();
       for (const key of ['enemies', 'bullets', 'warnings', 'particles', 'explosions', 'deathBursts', 'pickups']) g[key] = [];
       g.bossDefeated = false; g.combo = 0; g.comboTimer = 0; g.shake = 0;

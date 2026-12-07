@@ -29,7 +29,7 @@ export function canUsePowerup(item, player) {
 export function createPowerups(runtime) {
   const { g, sound, t } = runtime;
   function dropPowerup(source, chance) {
-    if (g.testRange || g.state !== 'playing' || Math.random() >= chance) return;
+    if (g.testRange || g.mode === 'tutorial' || g.state !== 'playing' || Math.random() >= chance) return;
     const types = Object.keys(POWERUPS), others = types.filter(type => type !== 'repair');
     const health = g.player.health / g.player.maxHealth, bias = POWERUP_REPAIR_BIAS;
     const urgency = clamp((bias.healthThreshold - health) / (bias.healthThreshold - bias.criticalHealth), 0, 1);

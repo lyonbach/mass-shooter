@@ -2010,6 +2010,18 @@ const translations = {
     'difficulty.label': 'Difficulty', 'difficulty.easy': 'ROOKIE', 'difficulty.normal': 'PILOT', 'difficulty.hard': 'ACE',
     'difficulty.scoreMultiplier': 'Score multiplier: ×{multiplier}',
     'intro.start': 'START', 'intro.objective': 'OBJECTIVE: SURVIVE / COMMANDER EVERY 5 WAVES',
+    'tutorial.start': 'COLD START', 'tutorial.replay': 'FLY COLD START AGAIN', 'tutorial.skip': 'I\'VE FLOWN THIS BEFORE',
+    'tutorial.sector': 'DRY RIVERBED', 'tutorial.base': 'HANGAR PAD', 'tutorial.grid': 'CORRIDOR 0',
+    'tutorial.answer': 'HOLD TO ANSWER', 'tutorial.selin.tag': 'SELIN · LINK',
+    'tutorial.objective.liftoff': 'LIFT OFF. LET HER DRIFT.', 'tutorial.objective.targets': 'CLEAR THE PLATES. MIND THE HEAT.',
+    'tutorial.objective.rockets': 'WRECKS ANSWER ONLY TO A ROCKET.', 'tutorial.objective.dash': 'THE GAP IS TIGHT. DASH THROUGH.',
+    'tutorial.objective.supply': 'HOVER OVER THE GREEN SUPPLY.', 'tutorial.objective.relay': 'CLEAR THE RELAY.',
+    'tutorial.objective.promise': 'HOLD THE LINE. ANSWER HER.', 'tutorial.objective.done': 'LINK OPEN. COME BACK.',
+    'tutorial.selin.intro': 'Selin. The link is dirty. Give it a minute.', 'tutorial.selin.liftoff': 'Your hands remember this. Let her drift.',
+    'tutorial.selin.targets': 'They named her Nighthawk. She hunts where you cannot see.', 'tutorial.selin.rockets': 'The last pilot never left this bed. Do not settle in.',
+    'tutorial.selin.dash': 'The walls close here. Do not fly it straight.', 'tutorial.selin.supply': 'Hull is nicked. Forget the numbers. There is green ahead.',
+    'tutorial.selin.relay': 'The war started for me at this tower. It is still talking.', 'tutorial.selin.promise': 'Promise you will come back. I will keep this line open.',
+    'tutorial.selin.done': 'Copy. I will be waiting.', 'tutorial.selin.restart': 'Still with you. From the pad.',
     'intro.startBeginning': 'START FROM THE BEGINNING', 'intro.startCheckpoint': 'START FROM LAST CHECKPOINT',
     'intro.confirmStartBeginning': 'This will replace your Wave {wave} checkpoint.',
     'intro.startOverTitle': 'ARE YOU SURE?', 'intro.startOverCancel': 'CANCEL', 'intro.startOverConfirm': 'START OVER',
@@ -2144,6 +2156,18 @@ const translations = {
     'difficulty.label': 'Zorluk', 'difficulty.easy': 'ÇAYLAK', 'difficulty.normal': 'PİLOT', 'difficulty.hard': 'AS',
     'difficulty.scoreMultiplier': 'Puan çarpanı: ×{multiplier}',
     'intro.start': 'BAŞLA', 'intro.objective': 'HEDEF: HAYATTA KAL / HER 5. DALGADA KOMUTAN',
+    'tutorial.start': 'SOĞUK BAŞLANGIÇ', 'tutorial.replay': 'SOĞUK BAŞLANGICI TEKRARLA', 'tutorial.skip': 'BUNU DAHA ÖNCE UÇTUM',
+    'tutorial.sector': 'KURU YATAK', 'tutorial.base': 'HANGAR PİSTİ', 'tutorial.grid': 'KORİDOR 0',
+    'tutorial.answer': 'CEVAP İÇİN BASILI TUT', 'tutorial.selin.tag': 'SELIN · LINK',
+    'tutorial.objective.liftoff': 'HAVALAN. BIRAK SÜRÜKLENSİN.', 'tutorial.objective.targets': 'LEVHALARI TEMİZLE. ISIYA DİKKAT.',
+    'tutorial.objective.rockets': 'ENKAZLAR YALNIZCA ROKETE YANIT VERİR.', 'tutorial.objective.dash': 'ARALIK DAR. İÇİNDEN KAÇ.',
+    'tutorial.objective.supply': 'YEŞİL İKMALİN ÜSTÜNDE ASILI KAL.', 'tutorial.objective.relay': 'RÖLEYİ TEMİZLE.',
+    'tutorial.objective.promise': 'HATTA KAL. ONA CEVAP VER.', 'tutorial.objective.done': 'HAT AÇIK. GERİ DÖN.',
+    'tutorial.selin.intro': 'Selin. Hat kirli. Bir dakika otursun.', 'tutorial.selin.liftoff': 'Ellerin hatırlıyor. Bırak sürüklensin.',
+    'tutorial.selin.targets': 'Adı Nighthawk. Göremediğin yerde avlanır.', 'tutorial.selin.rockets': 'Son pilot bu yataktan çıkamadı. Sen kalma.',
+    'tutorial.selin.dash': 'Duvarlar burada kapanıyor. Düz uçma.', 'tutorial.selin.supply': 'Gövde çizildi. Sayıları unut. İleride yeşil var.',
+    'tutorial.selin.relay': 'Savaş benim için bu kulede başladı. Hâlâ konuşuyor.', 'tutorial.selin.promise': 'Geri döneceğine söz ver. Hattı açık tutacağım.',
+    'tutorial.selin.done': 'Anlaşıldı. Bekliyor olacağım.', 'tutorial.selin.restart': 'Hâlâ buradayım. Pistten.',
     'intro.startBeginning': 'BAŞTAN BAŞLA', 'intro.startCheckpoint': 'SON KONTROL NOKTASINDAN BAŞLA',
     'intro.confirmStartBeginning': '{wave}. dalgadaki kontrol noktanın üzerine yazılacak.',
     'intro.startOverTitle': 'EMİN MİSİN?', 'intro.startOverCancel': 'İPTAL', 'intro.startOverConfirm': 'BAŞTAN BAŞLA',
@@ -2278,6 +2302,18 @@ const translations = {
     'difficulty.label': 'Schwierigkeit', 'difficulty.easy': 'NEULING', 'difficulty.normal': 'PILOT', 'difficulty.hard': 'ASS',
     'difficulty.scoreMultiplier': 'Punktemultiplikator: ×{multiplier}',
     'intro.start': 'START', 'intro.objective': 'ZIEL: ÜBERLEBEN / KOMMANDANT ALLE 5 WELLEN',
+    'tutorial.start': 'KALTSTART', 'tutorial.replay': 'KALTSTART WIEDERHOLEN', 'tutorial.skip': 'ICH BIN DAS SCHON GELOGEN',
+    'tutorial.sector': 'TROCKENES FLUSSBETT', 'tutorial.base': 'HANGARPLATTFORM', 'tutorial.grid': 'KORRIDOR 0',
+    'tutorial.answer': 'ZUM ANTWORTEN HALTEN', 'tutorial.selin.tag': 'SELIN · LINK',
+    'tutorial.objective.liftoff': 'ABHEBEN. SIE TREIBEN LASSEN.', 'tutorial.objective.targets': 'PLATTEN RÄUMEN. AUF DIE HITZE ACHTEN.',
+    'tutorial.objective.rockets': 'WRACKS REAGIEREN NUR AUF EINE RAKETE.', 'tutorial.objective.dash': 'DIE LÜCKE IST ENG. DURCHSTOSSEN.',
+    'tutorial.objective.supply': 'ÜBER DER GRÜNEN VERSORGUNG SCHWEBEN.', 'tutorial.objective.relay': 'DAS RELAIS SÄUBERN.',
+    'tutorial.objective.promise': 'AUF DER LEITUNG BLEIBEN. IHR ANTWORTEN.', 'tutorial.objective.done': 'LEITUNG OFFEN. KOMM ZURÜCK.',
+    'tutorial.selin.intro': 'Selin. Die Leitung ist dreckig. Gib ihr eine Minute.', 'tutorial.selin.liftoff': 'Deine Hände erinnern sich. Lass sie treiben.',
+    'tutorial.selin.targets': 'Sie nannten sie Nighthawk. Sie jagt, wo du nichts siehst.', 'tutorial.selin.rockets': 'Der letzte Pilot kam nicht aus diesem Bett. Bleib nicht liegen.',
+    'tutorial.selin.dash': 'Die Wände schließen sich. Flieg nicht gerade durch.', 'tutorial.selin.supply': 'Der Rumpf ist angekratzt. Vergiss die Zahlen. Voraus ist Grün.',
+    'tutorial.selin.relay': 'Für mich begann der Krieg an diesem Turm. Er funkt noch.', 'tutorial.selin.promise': 'Versprich, dass du zurückkommst. Ich halte die Leitung offen.',
+    'tutorial.selin.done': 'Verstanden. Ich warte.', 'tutorial.selin.restart': 'Ich bin noch da. Ab der Plattform.',
     'intro.startBeginning': 'VON VORN BEGINNEN', 'intro.startCheckpoint': 'AB LETZTEM KONTROLLPUNKT STARTEN',
     'intro.confirmStartBeginning': 'Dein Kontrollpunkt in Welle {wave} wird überschrieben.',
     'intro.startOverTitle': 'BIST DU SICHER?', 'intro.startOverCancel': 'ABBRECHEN', 'intro.startOverConfirm': 'NEU STARTEN',
@@ -2412,6 +2448,18 @@ const translations = {
     'difficulty.label': 'Dificultad', 'difficulty.easy': 'NOVATO', 'difficulty.normal': 'PILOTO', 'difficulty.hard': 'AS',
     'difficulty.scoreMultiplier': 'Multiplicador de puntuación: ×{multiplier}',
     'intro.start': 'INICIAR', 'intro.objective': 'OBJETIVO: SOBREVIVE / COMANDANTE CADA 5 OLEADAS',
+    'tutorial.start': 'ARRANQUE EN FRÍO', 'tutorial.replay': 'REPETIR EL ARRANQUE', 'tutorial.skip': 'YA HE VOLADO ESTO',
+    'tutorial.sector': 'CAUCE SECO', 'tutorial.base': 'PLATAFORMA DEL HANGAR', 'tutorial.grid': 'CORREDOR 0',
+    'tutorial.answer': 'MANTÉN PARA RESPONDER', 'tutorial.selin.tag': 'SELIN · LINK',
+    'tutorial.objective.liftoff': 'DESPEGA. DÉJALA DERIVAR.', 'tutorial.objective.targets': 'LIMPIA LAS PLACAS. CUIDA EL CALOR.',
+    'tutorial.objective.rockets': 'LOS RESTOS SOLO CEDEN A UN COHETE.', 'tutorial.objective.dash': 'EL HUECO ES ESTRECHO. ATRAVIÉSALO.',
+    'tutorial.objective.supply': 'MANTENTE SOBRE EL SUMINISTRO VERDE.', 'tutorial.objective.relay': 'LIMPIA EL RELEVADOR.',
+    'tutorial.objective.promise': 'MANTÉN LA LÍNEA. RESPÓNDELE.', 'tutorial.objective.done': 'ENLACE ABIERTO. VUELVE.',
+    'tutorial.selin.intro': 'Selin. El enlace está sucio. Dale un minuto.', 'tutorial.selin.liftoff': 'Tus manos lo recuerdan. Déjala derivar.',
+    'tutorial.selin.targets': 'La llamaron Nighthawk. Caza donde no ves.', 'tutorial.selin.rockets': 'El último piloto no salió de este cauce. No te quedes.',
+    'tutorial.selin.dash': 'Las paredes se cierran. No lo vueles recto.', 'tutorial.selin.supply': 'El casco está marcado. Olvida los números. Hay verde adelante.',
+    'tutorial.selin.relay': 'Para mí la guerra empezó en esta torre. Sigue hablando.', 'tutorial.selin.promise': 'Promete que volverás. Mantendré la línea abierta.',
+    'tutorial.selin.done': 'Recibido. Estaré esperando.', 'tutorial.selin.restart': 'Sigo contigo. Desde la plataforma.',
     'intro.startBeginning': 'EMPEZAR DESDE EL PRINCIPIO', 'intro.startCheckpoint': 'EMPEZAR DESDE EL ÚLTIMO PUNTO DE CONTROL',
     'intro.confirmStartBeginning': 'Se reemplazará tu punto de control de la oleada {wave}.',
     'intro.startOverTitle': '¿ESTÁS SEGURO?', 'intro.startOverCancel': 'CANCELAR', 'intro.startOverConfirm': 'EMPEZAR DE NUEVO',
@@ -2546,6 +2594,18 @@ const translations = {
     'difficulty.label': 'Difficulté', 'difficulty.easy': 'DÉBUTANT', 'difficulty.normal': 'PILOTE', 'difficulty.hard': 'AS',
     'difficulty.scoreMultiplier': 'Multiplicateur de score : ×{multiplier}',
     'intro.start': 'DÉMARRER', 'intro.objective': 'OBJECTIF : SURVIVRE / COMMANDANT TOUS LES 5 ASSAUTS',
+    'tutorial.start': 'DÉPART À FROID', 'tutorial.replay': 'REFAIRE LE DÉPART À FROID', 'tutorial.skip': 'J’AI DÉJÀ VOLÉ ÇA',
+    'tutorial.sector': 'LIT ASSÉCHÉ', 'tutorial.base': 'AIRE DU HANGAR', 'tutorial.grid': 'COULOIR 0',
+    'tutorial.answer': 'MAINTENIR POUR RÉPONDRE', 'tutorial.selin.tag': 'SELIN · LINK',
+    'tutorial.objective.liftoff': 'DÉCOLLE. LAISSE-LA DÉRIVER.', 'tutorial.objective.targets': 'NETTOIE LES PLAQUES. SURVEILLE LA CHALEUR.',
+    'tutorial.objective.rockets': 'LES ÉPAVES NE CÈDENT QU’À UNE ROQUETTE.', 'tutorial.objective.dash': 'LE PASSAGE EST ÉTROIT. TRAVERSE-LE.',
+    'tutorial.objective.supply': 'RESTE EN SURPLACE SUR LE RAVITAILLEMENT VERT.', 'tutorial.objective.relay': 'NETTOIE LE RELAIS.',
+    'tutorial.objective.promise': 'RESTE EN LIGNE. RÉPONDS-LUI.', 'tutorial.objective.done': 'LIAISON OUVERTE. REVIENS.',
+    'tutorial.selin.intro': 'Selin. La liaison est sale. Laisse-la se poser.', 'tutorial.selin.liftoff': 'Tes mains s’en souviennent. Laisse-la dériver.',
+    'tutorial.selin.targets': 'Ils l’ont nommée Nighthawk. Elle chasse où tu ne vois pas.', 'tutorial.selin.rockets': 'Le dernier pilote n’est pas sorti de ce lit. N’y reste pas.',
+    'tutorial.selin.dash': 'Les parois se referment. Ne le vole pas droit.', 'tutorial.selin.supply': 'La carlingue est marquée. Oublie les chiffres. Du vert devant.',
+    'tutorial.selin.relay': 'Pour moi la guerre a commencé à cette tour. Elle parle encore.', 'tutorial.selin.promise': 'Promets de revenir. Je garderai la ligne ouverte.',
+    'tutorial.selin.done': 'Bien reçu. J’attendrai.', 'tutorial.selin.restart': 'Toujours là. Depuis l’aire.',
     'intro.startBeginning': 'REPARTIR DU DÉBUT', 'intro.startCheckpoint': 'REPRENDRE AU DERNIER POINT DE CONTRÔLE',
     'intro.confirmStartBeginning': 'Ton point de contrôle de la vague {wave} sera remplacé.',
     'intro.startOverTitle': 'ES-TU SÛR?', 'intro.startOverCancel': 'ANNULER', 'intro.startOverConfirm': 'REPARTIR DU DÉBUT',
@@ -6256,7 +6316,7 @@ function canUsePowerup(item, player) {
 function createPowerups(runtime) {
   const { g, sound, t } = runtime;
   function dropPowerup(source, chance) {
-    if (g.testRange || g.state !== 'playing' || Math.random() >= chance) return;
+    if (g.testRange || g.mode === 'tutorial' || g.state !== 'playing' || Math.random() >= chance) return;
     const types = Object.keys(POWERUPS), others = types.filter(type => type !== 'repair');
     const health = g.player.health / g.player.maxHealth, bias = POWERUP_REPAIR_BIAS;
     const urgency = clamp((bias.healthThreshold - health) / (bias.healthThreshold - bias.criticalHealth), 0, 1);
@@ -10218,9 +10278,10 @@ function createState(){
     g.touch=matchMedia('(pointer:coarse), (max-width:600px)').matches;
     g.viewport.width=clamp(rect.width*1.3,680,1700);
     g.viewport.height=g.viewport.width*rect.height/rect.width;
+    const tutorialWorld=g.mode==='tutorial'&&g.map.world;
     const missionWorld=g.mode==='missions'&&g.map.tiles;
-    g.world.width=missionWorld?MISSION_WORLD.width:g.testRange?g.viewport.width:WAVE_WORLD.width;
-    g.world.height=missionWorld?MISSION_WORLD.height:g.testRange?g.viewport.height:WAVE_WORLD.height;
+    g.world.width=tutorialWorld?g.map.world.width:missionWorld?MISSION_WORLD.width:g.testRange?g.viewport.width:WAVE_WORLD.width;
+    g.world.height=tutorialWorld?g.map.world.height:missionWorld?MISSION_WORLD.height:g.testRange?g.viewport.height:WAVE_WORLD.height;
     if(old.width&&old.height){
       for(const obj of [g.player,...g.enemies,...g.pickups,...g.decals,...g.props,...g.treadMarks,...g.bullets,...g.particles,...g.floaters,...g.explosions,...g.deathBursts,...g.warnings,...g.wreckSmoke]){
         obj.x=obj.x/old.width*g.world.width;obj.y=obj.y/old.height*g.world.height;
@@ -10235,7 +10296,7 @@ function createState(){
   }
   function clearInput(){keys.clear();pointer.down=false;runtime.gamePointer=null;runtime.firePointer=null;runtime.joystick={x:0,y:0,id:null};$('joystick-knob').style.transform='';}
   function updateStateText(){$('feed-status').textContent=t(`status.${g.state}`);$('mission-status').textContent=t(`mission.${g.state}`);}
-  function setState(state,panel){g.state=state;canvas.classList.toggle('game-over',state==='over');if(state==='over')g.shake=0;clearInput();overlay.hidden=!panel;panels.forEach(id=>$(id).hidden=id!==panel);$('pause').hidden=state!=='playing';$('touch-controls').hidden=state!=='playing';$('mission-objective').hidden=!g.mission||state!=='playing';$('bottom-hud').hidden=!['playing','ready'].includes(state);arena.classList.toggle('playing',state==='playing');sound.setActive(state==='playing');updateStateText();if(state==='ready'||state==='over')sound.setMusicScene('menu');}
+  function setState(state,panel){g.state=state;canvas.classList.toggle('game-over',state==='over');if(state==='over')g.shake=0;clearInput();overlay.hidden=!panel;panels.forEach(id=>$(id).hidden=id!==panel);$('pause').hidden=state!=='playing';$('touch-controls').hidden=state!=='playing';$('mission-objective').hidden=state!=='playing'||(!g.mission&&g.mode!=='tutorial');$('selin-radio').hidden=g.mode!=='tutorial'||state!=='playing';$('bottom-hud').hidden=!['playing','ready'].includes(state);arena.classList.toggle('playing',state==='playing');arena.classList.toggle('tutorial',g.mode==='tutorial'&&state==='playing');sound.setActive(state==='playing');updateStateText();if(state==='ready'||state==='over')sound.setMusicScene('menu');}
   function focusPanel(id){requestAnimationFrame(()=>$(id).focus({preventScroll:true}));}
   function announce(tag,title,note='',duration=2.5){$('announcement-tag').textContent=tag;$('announcement-title').textContent=title;$('announcement-note').textContent=note;g.bannerTime=duration;$('announcement').classList.add('visible');}
   function activateMenuMusic(){if(g.state==='ready'||g.state==='over')void sound.init();}
@@ -10318,18 +10379,18 @@ function createState(){
       $('mission-generation-error').hidden=true;
       await sound.init();runtime.endStatisticsRun();
       g.waveCheckpoint=null;
-      const previousMode=g.mode;g.mode=mode;g.practice=practice;g.testRange=mode==='test'?readTestRange():null;g.mission=null;
-      if(previousMode!==mode&&mode!=='missions')resize();
+      const previousMode=g.mode;g.mode=mode;g.practice=practice;g.testRange=mode==='test'?readTestRange():null;g.mission=null;g.tutorial=null;
+      if(previousMode!==mode&&mode!=='missions'&&mode!=='tutorial')resize();
       const best=read(mode==='missions'?'blackout.missions.best':'blackout.best',0);
       g.best=typeof best==='number'&&Number.isFinite(best)?Math.max(0,best):0;
       if(mode==='missions')g.missionSeed=Math.floor(Math.random()*4294967296);
       g.jetTraffic={attacker:null,readyAt:0};
       g.jetWave=null;
-      g.player=newPlayer();runtime.upgrades=g.testRange?{...g.testRange.upgrades}:{};applyStartingUpgrades();for(const key of ['enemies','bullets','particles','pickups','explosions','deathBursts','warnings','floaters','decals','props','treadMarks','wreckSmoke'])g[key]=[];g.time=0;g.wave=practice?runtime.startWave-1:0;g.score=0;g.kills=0;g.combo=0;g.comboTimer=0;g.shake=0;g.waveWait=-1;g.specialBossPending=false;g.bossDefeated=false;pointer.x=g.player.x;pointer.y=g.player.y-150;pointer.screenX=null;pointer.screenY=null;runtime.updateCamera(0,true);runtime.startStatisticsRun();setState('playing');if(g.testRange){g.wave=1;g.plan=wavePlan(1,settings.difficulty);g.spawnRemaining=0;g.spawnTimer=0;g.map=mapForWave(1);renderer.setMap(g.map);runtime.buildProps();renderer.mapLabel=t(`map.${g.map.layout}`);$('sector-name').textContent=renderer.mapLabel;$('wave').innerHTML='TEST RANGE';sound.setMusicScene('waves',g.map.tiles?.biome??g.map.layout,g.wave);}else runtime.nextWave();runtime.updateHud();canvas.focus({preventScroll:true});
+      g.player=newPlayer();runtime.upgrades=g.testRange?{...g.testRange.upgrades}:{};applyStartingUpgrades();for(const key of ['enemies','bullets','particles','pickups','explosions','deathBursts','warnings','floaters','decals','props','treadMarks','wreckSmoke'])g[key]=[];g.time=0;g.wave=practice?runtime.startWave-1:0;g.score=0;g.kills=0;g.combo=0;g.comboTimer=0;g.shake=0;g.waveWait=-1;g.specialBossPending=false;g.bossDefeated=false;pointer.x=g.player.x;pointer.y=g.player.y-150;pointer.screenX=null;pointer.screenY=null;runtime.updateCamera(0,true);runtime.startStatisticsRun();setState('playing');if(mode==='tutorial')runtime.beginTutorial();else if(g.testRange){g.wave=1;g.plan=wavePlan(1,settings.difficulty);g.spawnRemaining=0;g.spawnTimer=0;g.map=mapForWave(1);renderer.setMap(g.map);runtime.buildProps();renderer.mapLabel=t(`map.${g.map.layout}`);$('sector-name').textContent=renderer.mapLabel;$('wave').innerHTML='TEST RANGE';sound.setMusicScene('waves',g.map.tiles?.biome??g.map.layout,g.wave);}else runtime.nextWave();runtime.updateHud();canvas.focus({preventScroll:true});
       if(g.testRange?.powerup)g.pickups.push({type:g.testRange.powerup,x:clamp(g.player.x+60,40,g.world.width-40),y:g.player.y,life:25});
     }finally{runtime.starting=false;}
   }
-  function applyLanguage(){setLocale(settings.language);document.documentElement.lang=settings.language;document.querySelectorAll('[data-i18n]').forEach(element=>{element.innerHTML=t(element.dataset.i18n);});document.querySelectorAll('[data-i18n-aria]').forEach(element=>element.setAttribute('aria-label',t(element.dataset.i18nAria)));document.querySelectorAll('[data-difficulty]').forEach(button=>{button.textContent=t(`difficulty.${button.dataset.difficulty}`);});$('language').value=settings.language;$('language').setAttribute('aria-label',t('nav.language'));$('settings-open').setAttribute('aria-label',t('settings.label'));$('settings-open').title=t('settings.label');$('fullscreen').setAttribute('aria-label',t('settings.fullscreen'));$('fullscreen').title=t('settings.fullscreen');$('fullscreen-exit').textContent=t('frame.exit');$('sound-toggle').title=`${t(settings.muted?'nav.soundOn':'nav.soundOff')} (M)`;renderer.mapLabel=g.mission?.name??t(g.mode==='missions'?'sortie.bridge':`map.${g.map.layout}`);$('sector-name').textContent=renderer.mapLabel;updateStateText();runtime.updateSettingsUI();runtime.updateHud();}
+  function applyLanguage(){setLocale(settings.language);document.documentElement.lang=settings.language;document.querySelectorAll('[data-i18n]').forEach(element=>{element.innerHTML=t(element.dataset.i18n);});document.querySelectorAll('[data-i18n-aria]').forEach(element=>element.setAttribute('aria-label',t(element.dataset.i18nAria)));document.querySelectorAll('[data-difficulty]').forEach(button=>{button.textContent=t(`difficulty.${button.dataset.difficulty}`);});$('language').value=settings.language;$('language').setAttribute('aria-label',t('nav.language'));$('settings-open').setAttribute('aria-label',t('settings.label'));$('settings-open').title=t('settings.label');$('fullscreen').setAttribute('aria-label',t('settings.fullscreen'));$('fullscreen').title=t('settings.fullscreen');$('fullscreen-exit').textContent=t('frame.exit');$('sound-toggle').title=`${t(settings.muted?'nav.soundOn':'nav.soundOff')} (M)`;renderer.mapLabel=g.mode==='tutorial'?t('tutorial.sector'):g.mission?.name??t(g.mode==='missions'?'sortie.bridge':`map.${g.map.layout}`);$('sector-name').textContent=renderer.mapLabel;updateStateText();runtime.updateSettingsUI();runtime.updateTutorialMenu?.();runtime.updateHud();}
   function initialize(){
     for(const type of Object.keys(POWERUPS)){
       const option=document.createElement('option');
@@ -11119,6 +11180,7 @@ function createCombat(runtime) {
   }
   function hitEnemy(e, damage, source = 'other', origin, shot) {
     if (e.health <= 0 || e.escaped) return;
+    if (e.tutorialWreck && source !== 'rocket') { e.hit = .12; burst(e.x, e.y, '#ebd99c', 3, .3); return; }
     const damageTaken = damage * armorDamageMultiplier(e, origin);
     e.health -= damageTaken; e.hit = .12;
     if (e.type === 'otrera' && damageTaken > 0) e.repairAt = g.time + OTRERA.repairDelay;
@@ -11195,6 +11257,10 @@ function createCombat(runtime) {
     if (p.health <= 25 && p.health > 0) runtime.announce(t('hull.repairing'), t('supply.collect'), t('supply.note'), 1.8);
     if (p.health <= 0) {
       if (g.testRange) { p.health = p.maxHealth; p.invulnerable = 1; p.x = g.world.width * .43; p.y = g.world.height * .52; }
+      else if (g.mode === 'tutorial') {
+        if (g.tutorial?.stage === 'done') p.health = p.maxHealth;
+        else runtime.restartTutorial();
+      }
       else runtime.endGame();
     } runtime.updateHud();
   }
@@ -11526,6 +11592,7 @@ function createCombat(runtime) {
     updateAirWingmen(g.enemies,p,g.time);
     for (const e of g.enemies) {
       if (e.health <= 0) continue; e.hit = Math.max(0, e.hit - dt);
+      if (e.tutorialDummy || e.tutorialWreck) { e.previousX = e.x; e.previousY = e.y; continue; }
       if (e.incendiaryBurnTime > 0) {
         const burnDt = Math.min(dt, e.incendiaryBurnTime);
         e.incendiaryBurnTime = Math.max(0, e.incendiaryBurnTime - burnDt);
@@ -11690,10 +11757,11 @@ function createCombat(runtime) {
     }
     g.warnings = g.warnings.filter(warning => warning.life > 0);
     runtime.updatePowerups(dt, move);
+    if (g.mode === 'tutorial') runtime.updateTutorial(dt);
     const areaCleared = !g.spawnRemaining && !g.enemies.length && !g.warnings.length;
     if (g.mission) runtime.updateMission(dt, areaCleared);
     const otreraArriving = !g.testRange && !g.mission && g.plan.otreraArrival !== undefined && runtime.updateOtreraArrival(areaCleared);
-    if (!g.testRange && !otreraArriving && (!g.mission || g.mission.stage === 'complete') && areaCleared) {
+    if (!g.testRange && g.mode !== 'tutorial' && !otreraArriving && (!g.mission || g.mission.stage === 'complete') && areaCleared) {
       if (g.specialBossPending) {
         g.specialBossPending = false; g.bullets = g.bullets.filter(b => b.friendly);
         runtime.spawnEnemy('commander'); sound.play('alert'); sound.setMusicScene('boss');
@@ -11730,12 +11798,19 @@ function createUpgrades(runtime) {
   function updateHud() {
     const p = g.player, percent = Math.ceil(p.health / p.maxHealth * 100), multiplier = Math.min(5, 1 + Math.floor(g.combo / 3));
     $('wave').innerHTML = `${t(g.mode === 'missions' ? 'sortie.label' : 'hud.wave')} <b>${pad(g.wave, 2)}</b>`;
-    $('mission-objective').hidden = !g.mission || g.state !== 'playing';
+    $('mission-objective').hidden = g.state !== 'playing' || (!g.mission && g.mode !== 'tutorial');
     if (g.mission) {
       const objective = runtime.missionObjective();
       if ($('mission-objective-text').textContent !== objective) $('mission-objective-text').textContent = objective;
       $('mission-seed').textContent = t('sortie.seed', { seed: g.mission.seed });
       if (g.state === 'playing') $('mission-status').textContent = objective;
+    } else if (g.mode === 'tutorial' && g.tutorial) {
+      const objective = t(g.tutorial.objectiveKey);
+      if ($('mission-objective-text').textContent !== objective) $('mission-objective-text').textContent = objective;
+      $('mission-seed').textContent = '';
+      $('location-base').textContent = t('tutorial.base');
+      $('location-sector').textContent = t('tutorial.grid');
+      runtime.paintRadio?.();
     }
     $('health').textContent = percent; $('health-fill').style.width = `${percent}%`; $('health-fill').style.background = percent <= 25 ? '#ff3b3b' : '#dbea9b';
     $('hull').classList.toggle('critical', percent <= 25);
@@ -11941,7 +12016,7 @@ function createInput(runtime) {
     if (code === 'KeyM') { runtime.toggleMute(); return; }
     if (g.state === 'upgrade' && /^Digit[123]$/.test(code)) { const choice = runtime.choices[Number(code.slice(-1)) - 1]; if (choice) runtime.selectUpgrade(choice.id); return; }
     if (g.state !== 'playing') return;
-    if (code === 'KeyN' && waveSkipEnabled && !g.testRange) {
+    if (code === 'KeyN' && waveSkipEnabled && !g.testRange && g.mode !== 'tutorial') {
       event.preventDefault(); runtime.clearInput(); sound.stopEnemyAircraft();
       for (const key of ['enemies', 'bullets', 'warnings', 'particles', 'explosions', 'deathBursts', 'pickups']) g[key] = [];
       g.bossDefeated = false; g.combo = 0; g.comboTimer = 0; g.shake = 0;
@@ -12688,7 +12763,7 @@ function createStatistics(runtime) {
         endStatisticsRun();
         cannonStreak = rocketStreak = elapsed = 0;
         runtime.resetWaveBadges();
-        if (g.testRange || g.practice || g.mode === 'missions') return;
+        if (g.testRange || g.practice || g.mode === 'missions' || g.mode === 'tutorial') return;
         earned = new Set(BADGE_RULES.filter(({ id, metric, threshold }) =>
             runtime.hasBadge(id) || profile().runs.some(run => run[metric] >= threshold)).map(rule => rule.id));
         active = { id: crypto.randomUUID(), sequence: 0, difficulty: settings.difficulty, finished: false, deaths: 0, kills: {}, lowestHealthPercent: 100 };
@@ -12832,6 +12907,267 @@ function createStatistics(runtime) {
     return { statisticsApiUrl: api, syncStatistics, statisticsProfileId, saveWaveStatistics, restoreWaveStatistics, startStatisticsRun, endStatisticsRun, startStatisticsWave, rollbackStatisticsWave, completeStatisticsWave, recordStatistics, recordStatisticsDamage, updateStatistics, renderStatistics, renderRunStatistics, ensurePlayerIdentity, initializePlayerSession };
 }
 
+// game/tutorial.js
+
+const MISSION_ZERO_KEY = 'blackout.missionZero';
+const COLUMNS = 12, ROWS = 72, TILE = 400;
+const INTRO_DELAY = 2.4, SETTLE_TIME = 3.6, PROMISE_HOLD = 1.6, EXIT_DELAY = 2.6;
+
+function createTutorialMap() {
+  const seed = 67;
+  const cells = Array.from({ length: COLUMNS * ROWS }, (_, index) => {
+    const column = index % COLUMNS, row = Math.floor(index / COLUMNS);
+    const gap = row >= 27 && row <= 33;
+    const edge = column <= 1 || column >= COLUMNS - 2 || (gap && (column <= 3 || column >= COLUMNS - 4));
+    const bed = column >= 5 && column <= 6;
+    const cellSeed = (seed ^ Math.imul(index + 1, 0x85ebca6b)) >>> 0;
+    return {
+      kind: edge ? 'scrub' : 'road', mask: 0,
+      material: edge ? 'gravel' : bed ? 'mud' : row % 5 === 0 ? 'soil' : 'dryGrass',
+      variant: column % 4, surfaceRotation: row % 4, seed: cellSeed
+    };
+  });
+  return {
+    layout: 'canyon', seed, colors: ['#b87559', '#885552', '#51485a'], accent: '#f1a984',
+    world: { width: COLUMNS * TILE, height: ROWS * TILE },
+    tiles: { biome: 'canyon', columns: COLUMNS, rows: ROWS, cells },
+    environment: {
+      time: 'dawn', weather: { type: 'dust', intensity: .18, wind: [18, -6] },
+      density: { rocks: .55, vegetation: .28, craters: .3, props: .45 },
+      landing: [.5, .955],
+      compounds: [[.78, .07, .62]],
+      rivers: [], lakes: [],
+      roads: [{
+        pts: [[.5, 1.04], [.5, .86], [.48, .7], [.52, .54], [.47, .4], [.53, .26], [.5, .12], [.5, -.04]],
+        curve: false, width: 168, shoulder: 230, surface: '#6d5b42', edge: '#8d7352', centre: false, surfaceType: 'dirt'
+      }]
+    }
+  };
+}
+
+function createTutorial(runtime) {
+  const { g, renderer, sound, $, t, read, write } = runtime;
+  const point = (x, y) => ({ x: x * g.world.width, y: y * g.world.height });
+  const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+  const completed = () => read(MISSION_ZERO_KEY, false) === true;
+
+  function fresh(restart = false) {
+    return {
+      stage: 'liftoff', objectiveKey: 'tutorial.objective.liftoff', lineKey: restart ? 'tutorial.selin.restart' : null,
+      introAt: restart ? 0 : INTRO_DELAY, settlingUntil: restart ? 0 : INTRO_DELAY + SETTLE_TIME,
+      moved: false, drifted: false, spawned: false, dashed: false,
+      hold: 0, pointerHold: false, exitAt: 0, restarting: false
+    };
+  }
+
+  function paintRadio() {
+    const tutorial = g.tutorial;
+    if (!tutorial || g.mode !== 'tutorial') return;
+    $('selin-tag').textContent = t('tutorial.selin.tag');
+    const line = tutorial.lineKey ? t(tutorial.lineKey) : '';
+    if ($('selin-line').textContent !== line) $('selin-line').textContent = line;
+    $('selin-radio').classList.toggle('settling', tutorial.lineKey ? g.time < tutorial.settlingUntil : g.time < tutorial.introAt);
+    const promise = tutorial.stage === 'promise';
+    $('selin-answer').hidden = !promise;
+    if (promise) $('selin-answer').textContent = t('tutorial.answer');
+  }
+
+  function setLine(key, settle = false) {
+    const tutorial = g.tutorial;
+    tutorial.lineKey = key;
+    if (settle) tutorial.settlingUntil = g.time + SETTLE_TIME;
+    paintRadio();
+  }
+
+  function showObjective(key) {
+    g.tutorial.objectiveKey = key;
+    runtime.updateHud();
+  }
+
+  function placeEnemy(type, x, y, extra = {}) {
+    const enemy = runtime.spawnEnemy(type);
+    if (!enemy) return null;
+    Object.assign(enemy, { x, y, vx: 0, vy: 0, angle: Math.PI / 2, turret: Math.PI / 2, smokeScreen: false, ...extra });
+    if (extra.health) enemy.maxHealth = extra.health;
+    return enemy;
+  }
+
+  function enter(stage, objective, line) {
+    const tutorial = g.tutorial;
+    tutorial.stage = stage;
+    tutorial.spawned = false;
+    tutorial.dashed = false;
+    showObjective(objective);
+    setLine(line);
+  }
+
+  function resetStrip(restart = false) {
+    for (const key of ['enemies', 'bullets', 'pickups', 'explosions', 'deathBursts', 'warnings', 'floaters', 'decals', 'wreckSmoke']) g[key] = [];
+    g.particles = g.particles.filter(particle => !particle.smoke);
+    g.spawnRemaining = 0; g.waveWait = -1; g.shake = 0;
+    const pad = point(.5, .955);
+    Object.assign(g.player, pad, {
+      vx: 0, vy: 0, angle: -Math.PI / 2, cannonAngle: -Math.PI / 2, bank: 0, pitch: 0,
+      health: g.player.maxHealth, heat: 0, overheated: false, invulnerable: 1.4,
+      rockets: 3, rocketTimer: 0, rocketCooldown: 0, dashTime: 0, dashCooldown: 0,
+      basicRockets: 0, pickupTargets: []
+    });
+    g.pointer.x = pad.x; g.pointer.y = pad.y - 180; g.pointer.screenX = g.pointer.screenY = null;
+    g.tutorial = fresh(restart);
+    runtime.updateCamera(0, true);
+    paintRadio();
+    runtime.updateHud();
+  }
+
+  function beginTutorial() {
+    g.map = createTutorialMap();
+    g.plan = { ...wavePlan(1, 'easy'), boss: false, specialBoss: false, count: 0, damage: .55, scoreMultiplier: 1 };
+    g.spawnRemaining = 0; g.spawnTimer = 0; g.waveWait = -1; g.wave = 0; g.kills = 0; g.score = 0;
+    runtime.resize();
+    resetStrip(false);
+    renderer.setMap(g.map);
+    runtime.buildProps();
+    renderer.mapLabel = t('tutorial.sector');
+    $('sector-name').textContent = renderer.mapLabel;
+    runtime.setState('playing');
+    sound.play('wave');
+    sound.setMusicScene('waves', 'canyon', 1);
+  }
+
+  function restartTutorial() {
+    if (g.mode !== 'tutorial' || !g.tutorial || g.tutorial.restarting || g.tutorial.stage === 'done') return;
+    g.tutorial.restarting = true;
+    resetStrip(true);
+    g.tutorial.restarting = false;
+  }
+
+  function finishTutorial() {
+    write(MISSION_ZERO_KEY, true);
+    g.tutorial = null;
+    g.mode = runtime.selectedMode === 'missions' ? 'missions' : 'operation';
+    runtime.setState('ready', 'intro-panel');
+    runtime.updateTutorialMenu();
+    runtime.applyLanguage();
+  }
+
+  function spawnGroup(flag, spawns) {
+    const enemies = spawns.map(spawn => placeEnemy(...spawn));
+    if (enemies.every(Boolean)) return true;
+    g.enemies = g.enemies.filter(enemy => !enemy[flag] && !enemies.includes(enemy));
+    return false;
+  }
+
+  function spawnTargets() {
+    const origin = point(.5, .74);
+    return spawnGroup('tutorialDummy', [-210, -70, 70, 210].map(offset => ['tank', origin.x + offset, origin.y, { health: 8, tutorialDummy: true }]));
+  }
+
+  function spawnWrecks() {
+    const origin = point(.5, .58);
+    g.player.rockets = 1; g.player.rocketTimer = 0;
+    return spawnGroup('tutorialWreck', [-120, 120].map(offset => ['tank', origin.x + offset, origin.y, { health: 12, tutorialWreck: true }]));
+  }
+
+  function spawnRelay() {
+    const tank = point(.42, .11), drone = point(.58, .07);
+    return spawnGroup('tutorialRelay', [
+      ['tank', tank.x, tank.y, { health: 28, tutorialRelay: true }],
+      ['drone', drone.x, drone.y, { health: 16, tutorialRelay: true }]
+    ]);
+  }
+
+  function alive(flag) {
+    return g.enemies.some(enemy => enemy[flag] && enemy.health > 0);
+  }
+
+  function updateTutorial(dt) {
+    const tutorial = g.tutorial;
+    if (g.mode !== 'tutorial' || !tutorial || g.state !== 'playing' || tutorial.restarting) return;
+    if (!tutorial.lineKey && g.time >= tutorial.introAt) setLine('tutorial.selin.intro', true);
+    if (tutorial.stage === 'done') {
+      if (g.time >= tutorial.exitAt) finishTutorial();
+      return;
+    }
+    const pad = point(.5, .955), speed = Math.hypot(g.player.vx, g.player.vy);
+    if (tutorial.stage === 'liftoff') {
+      const stick = inputMoving();
+      if (stick) tutorial.moved = true;
+      if (tutorial.moved && !stick && speed > 36) tutorial.drifted = true;
+      if (tutorial.moved && tutorial.lineKey === 'tutorial.selin.intro') setLine('tutorial.selin.liftoff');
+      if (tutorial.drifted && g.player.y < pad.y - 900) enter('targets', 'tutorial.objective.targets', 'tutorial.selin.targets');
+    } else if (tutorial.stage === 'targets') {
+      if (!tutorial.spawned) tutorial.spawned = spawnTargets();
+      else if (!alive('tutorialDummy')) enter('rockets', 'tutorial.objective.rockets', 'tutorial.selin.rockets');
+    } else if (tutorial.stage === 'rockets') {
+      if (!tutorial.spawned) tutorial.spawned = spawnWrecks();
+      else if (!alive('tutorialWreck')) enter('dash', 'tutorial.objective.dash', 'tutorial.selin.dash');
+    } else if (tutorial.stage === 'dash') {
+      const gap = point(.5, .42);
+      if (g.player.dashTime > 0 && distance(g.player, gap) < 760) tutorial.dashed = true;
+      if (tutorial.dashed) enter('supply', 'tutorial.objective.supply', 'tutorial.selin.supply');
+    } else if (tutorial.stage === 'supply') {
+      if (!tutorial.spawned) {
+        g.player.health = Math.min(g.player.health, g.player.maxHealth - 30);
+        const drop = point(.5, .26);
+        g.pickups.push({ type: 'repair', x: drop.x, y: drop.y, life: 1e6, tutorialSupply: true });
+        tutorial.spawned = true;
+        runtime.updateHud();
+      } else if (!g.pickups.some(item => item.tutorialSupply)) enter('relay', 'tutorial.objective.relay', 'tutorial.selin.relay');
+    } else if (tutorial.stage === 'relay') {
+      const relay = point(.5, .1);
+      if (!tutorial.spawned && distance(g.player, relay) < 1200) tutorial.spawned = spawnRelay();
+      else if (tutorial.spawned && !alive('tutorialRelay')) {
+        tutorial.stage = 'promise';
+        tutorial.hold = 0;
+        showObjective('tutorial.objective.promise');
+        setLine('tutorial.selin.promise');
+      }
+    } else if (tutorial.stage === 'promise') {
+      const holding = tutorial.pointerHold || runtime.keys.has('Enter');
+      tutorial.hold = holding ? tutorial.hold + dt : 0;
+      if (tutorial.hold >= PROMISE_HOLD) {
+        tutorial.stage = 'done';
+        tutorial.exitAt = g.time + EXIT_DELAY;
+        tutorial.pointerHold = false;
+        showObjective('tutorial.objective.done');
+        setLine('tutorial.selin.done');
+      }
+    }
+    paintRadio();
+  }
+
+  function inputMoving() {
+    const keys = runtime.keys, stick = runtime.joystick;
+    return keys.has('KeyW') || keys.has('KeyA') || keys.has('KeyS') || keys.has('KeyD') ||
+      keys.has('ArrowUp') || keys.has('ArrowLeft') || keys.has('ArrowDown') || keys.has('ArrowRight') ||
+      Math.hypot(stick?.x || 0, stick?.y || 0) > .05;
+  }
+
+  function updateTutorialMenu() {
+    const done = completed(), start = $('cold-start'), skip = $('tutorial-skip');
+    if (!start || !skip) return;
+    start.hidden = false;
+    start.className = done ? 'text-button' : 'primary-button';
+    start.textContent = t(done ? 'tutorial.replay' : 'tutorial.start');
+    skip.hidden = done;
+  }
+
+  function skipTutorial() {
+    write(MISSION_ZERO_KEY, true);
+    updateTutorialMenu();
+  }
+
+  const answer = $('selin-answer');
+  const hold = down => { if (g.tutorial) g.tutorial.pointerHold = down; };
+  answer?.addEventListener('pointerdown', event => { event.preventDefault(); hold(true); });
+  window.addEventListener('pointerup', () => hold(false));
+  window.addEventListener('pointercancel', () => hold(false));
+  $('cold-start')?.addEventListener('click', () => runtime.start('tutorial'));
+  $('tutorial-skip')?.addEventListener('click', skipTutorial);
+
+  return { beginTutorial, restartTutorial, updateTutorial, updateTutorialMenu, paintRadio, createTutorialMap };
+}
+
 // game.js
 
 const runtime=createState();
@@ -12845,6 +13181,7 @@ Object.assign(runtime, createUpgrades(runtime));
 Object.assign(runtime, createBadges(runtime));
 Object.assign(runtime, createScores(runtime));
 Object.assign(runtime, createStatistics(runtime));
+Object.assign(runtime, createTutorial(runtime));
 Object.assign(runtime, createInput(runtime));
 runtime.initialize();
 void runtime.initializePlayerSession();

@@ -1160,6 +1160,82 @@ kbd {
     color: #a6b48f
 }
 
+.selin-radio {
+    position: absolute;
+    left: 28px;
+    bottom: 78px;
+    z-index: 5;
+    width: min(440px, 48%);
+    text-align: left;
+    pointer-events: none
+}
+
+.selin-radio>span {
+    display: block;
+    font-size: 8px;
+    letter-spacing: .16em;
+    color: var(--lime);
+    text-shadow: 0 1px 8px #000
+}
+
+.selin-radio strong {
+    display: block;
+    min-height: 1.4em;
+    margin-top: 6px;
+    font: 500 14px/1.45 var(--sans);
+    letter-spacing: -.01em;
+    color: #e7eed8;
+    text-shadow: 0 1px 8px #000
+}
+
+.selin-radio.settling>span,
+.selin-radio.settling strong {
+    animation: selin-static .7s steps(2, end) infinite
+}
+
+.selin-radio button {
+    pointer-events: auto;
+    margin-top: 10px;
+    border: 1px solid var(--lime);
+    background: #101c13e6;
+    color: var(--lime);
+    padding: 8px 12px;
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: .12em
+}
+
+.selin-radio button[hidden] {
+    display: none
+}
+
+#cold-start {
+    display: flex;
+    width: fit-content;
+    margin-inline: auto
+}
+
+.arena.tutorial .wave-hud,
+.arena.tutorial .score-hud,
+.arena.tutorial .combo,
+.arena.tutorial .abilities {
+    display: none
+}
+
+@keyframes selin-static {
+    0% { opacity: .35; transform: translateX(0) }
+    45% { opacity: .95; transform: translateX(1px) }
+    100% { opacity: .5; transform: translateX(-1px) }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .selin-radio.settling>span,
+    .selin-radio.settling strong {
+        animation: none;
+        opacity: .8
+    }
+}
+
 .damage-flash {
     position: absolute;
     inset: 0;
@@ -2125,6 +2201,12 @@ dialog .primary-button {
 
     .arena.playing .bottom-hud {
         bottom: 155px
+    }
+
+    .arena.playing .selin-radio {
+        left: 16px;
+        bottom: 168px;
+        width: min(280px, 72%)
     }
 
     .arena.playing .abilities {

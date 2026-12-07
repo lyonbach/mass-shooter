@@ -9,6 +9,7 @@ import { createUpgrades } from './game/upgrades.js';
 import { createLoop } from './game/loop.js';
 import { createScores } from './game/scores.js';
 import { createStatistics } from './game/statistics.js';
+import { createTutorial } from './game/tutorial.js';
 import { createBadges } from './game/badges.js';
 
 const runtime=createState();
@@ -22,6 +23,7 @@ Object.assign(runtime, createUpgrades(runtime));
 Object.assign(runtime, createBadges(runtime));
 Object.assign(runtime, createScores(runtime));
 Object.assign(runtime, createStatistics(runtime));
+Object.assign(runtime, createTutorial(runtime));
 Object.assign(runtime, createInput(runtime));
 runtime.initialize();
 void runtime.initializePlayerSession();

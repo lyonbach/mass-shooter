@@ -93,6 +93,7 @@ export function createCombat(runtime) {
   }
   function hitEnemy(e, damage, source = 'other', origin, shot) {
     if (e.health <= 0 || e.escaped) return;
+    if (e.tutorialWreck && source !== 'rocket') { e.hit = .12; burst(e.x, e.y, '#ebd99c', 3, .3); return; }
     const damageTaken = damage * armorDamageMultiplier(e, origin);
     e.health -= damageTaken; e.hit = .12;
     if (e.type === 'otrera' && damageTaken > 0) e.repairAt = g.time + OTRERA.repairDelay;
@@ -169,6 +170,10 @@ export function createCombat(runtime) {
     if (p.health <= 25 && p.health > 0) runtime.announce(t('hull.repairing'), t('supply.collect'), t('supply.note'), 1.8);
     if (p.health <= 0) {
       if (g.testRange) { p.health = p.maxHealth; p.invulnerable = 1; p.x = g.world.width * .43; p.y = g.world.height * .52; }
+      else if (g.mode === 'tutorial') {
+        if (g.tutorial?.stage === 'done') p.health = p.maxHealth;
+        else runtime.restartTutorial();
+      }
       else runtime.endGame();
     } runtime.updateHud();
   }
@@ -500,6 +505,7 @@ export function createCombat(runtime) {
     updateAirWingmen(g.enemies,p,g.time);
     for (const e of g.enemies) {
       if (e.health <= 0) continue; e.hit = Math.max(0, e.hit - dt);
+      if (e.tutorialDummy || e.tutorialWreck) { e.previousX = e.x; e.previousY = e.y; continue; }
       if (e.incendiaryBurnTime > 0) {
         const burnDt = Math.min(dt, e.incendiaryBurnTime);
         e.incendiaryBurnTime = Math.max(0, e.incendiaryBurnTime - burnDt);
@@ -664,10 +670,11 @@ export function createCombat(runtime) {
     }
     g.warnings = g.warnings.filter(warning => warning.life > 0);
     runtime.updatePowerups(dt, move);
+    if (g.mode === 'tutorial') runtime.updateTutorial(dt);
     const areaCleared = !g.spawnRemaining && !g.enemies.length && !g.warnings.length;
     if (g.mission) runtime.updateMission(dt, areaCleared);
     const otreraArriving = !g.testRange && !g.mission && g.plan.otreraArrival !== undefined && runtime.updateOtreraArrival(areaCleared);
-    if (!g.testRange && !otreraArriving && (!g.mission || g.mission.stage === 'complete') && areaCleared) {
+    if (!g.testRange && g.mode !== 'tutorial' && !otreraArriving && (!g.mission || g.mission.stage === 'complete') && areaCleared) {
       if (g.specialBossPending) {
         g.specialBossPending = false; g.bullets = g.bullets.filter(b => b.friendly);
         runtime.spawnEnemy('commander'); sound.play('alert'); sound.setMusicScene('boss');
