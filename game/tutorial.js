@@ -19,9 +19,9 @@ export function createTutorialMap() {
     };
   });
   return {
-    layout: 'canyon', seed, colors: ['#b87559', '#885552', '#51485a'], accent: '#f1a984',
+    layout: 'desert', seed, colors: ['#d3b77d', '#a88f62', '#756648'], accent: '#f2d59a',
     world: { width: COLUMNS * TILE, height: ROWS * TILE },
-    tiles: { biome: 'canyon', columns: COLUMNS, rows: ROWS, cells },
+    tiles: { biome: 'desert', columns: COLUMNS, rows: ROWS, cells },
     environment: {
       time: 'dawn', weather: { type: 'dust', intensity: .18, wind: [18, -6] },
       density: { rocks: .55, vegetation: .28, craters: .3, props: .45 },
@@ -122,7 +122,7 @@ export function createTutorial(runtime) {
     $('sector-name').textContent = renderer.mapLabel;
     runtime.setState('playing');
     sound.play('wave');
-    sound.setMusicScene('waves', 'canyon', 1);
+    sound.setMusicScene('waves', 'desert', 1);
   }
 
   function restartTutorial() {
