@@ -136,7 +136,9 @@ export function createState(){
         if(saved?.wave>1&&!await confirmStartOver(saved.wave))return;
       }
       $('mission-generation-error').hidden=true;
-      await sound.init();runtime.endStatisticsRun();
+      await sound.init();
+      const runId=mode==='operation'&&!practice?await runtime.prepareStatisticsRun():undefined;
+      runtime.endStatisticsRun();
       g.waveCheckpoint=null;
       const previousMode=g.mode;g.mode=mode;g.practice=practice;g.testRange=mode==='test'?readTestRange():null;g.mission=null;
       if(previousMode!==mode&&mode!=='missions')resize();
@@ -145,7 +147,8 @@ export function createState(){
       if(mode==='missions')g.missionSeed=Math.floor(Math.random()*4294967296);
       g.jetTraffic={attacker:null,readyAt:0};
       g.jetWave=null;
-      g.player=newPlayer();runtime.upgrades=g.testRange?{...g.testRange.upgrades}:{};applyStartingUpgrades();for(const key of ['enemies','bullets','particles','pickups','explosions','deathBursts','warnings','floaters','decals','props','treadMarks','wreckSmoke'])g[key]=[];g.time=0;g.wave=practice?runtime.startWave-1:0;g.score=0;g.kills=0;g.combo=0;g.comboTimer=0;g.shake=0;g.waveWait=-1;g.specialBossPending=false;g.bossDefeated=false;pointer.x=g.player.x;pointer.y=g.player.y-150;pointer.screenX=null;pointer.screenY=null;runtime.updateCamera(0,true);runtime.startStatisticsRun();setState('playing');if(g.testRange){g.wave=1;g.plan=wavePlan(1,settings.difficulty);g.spawnRemaining=0;g.spawnTimer=0;g.map=mapForWave(1);renderer.setMap(g.map);runtime.buildProps();renderer.mapLabel=t(`map.${g.map.layout}`);$('sector-name').textContent=renderer.mapLabel;$('wave').innerHTML='TEST RANGE';sound.setMusicScene('waves',g.map.tiles?.biome??g.map.layout,g.wave);}else runtime.nextWave();runtime.updateHud();canvas.focus({preventScroll:true});
+      g.player=newPlayer();runtime.upgrades=g.testRange?{...g.testRange.upgrades}:{};applyStartingUpgrades();for(const key of ['enemies','bullets','particles','pickups','explosions','deathBursts','warnings','floaters','decals','props','treadMarks','wreckSmoke'])g[key]=[];g.time=0;g.wave=practice?runtime.startWave-1:0;g.score=0;g.kills=0;g.combo=0;g.comboTimer=0;g.shake=0;g.waveWait=-1;g.specialBossPending=false;g.bossDefeated=false;pointer.x=g.player.x;pointer.y=g.player.y-150;pointer.screenX=null;pointer.screenY=null;runtime.updateCamera(0,true);runtime.startStatisticsRun(runId);setState('playing');if(g.testRange){g.wave=1;g.plan=wavePlan(1,settings.difficulty);g.spawnRemaining=0;g.spawnTimer=0;g.map=mapForWave(1);renderer.setMap(g.map);runtime.buildProps();renderer.mapLabel=t(`map.${g.map.layout}`);$('sector-name').textContent=renderer.mapLabel;$('wave').innerHTML='TEST RANGE';sound.setMusicScene('waves',g.map.tiles?.biome??g.map.layout,g.wave);}else runtime.nextWave();runtime.updateHud();canvas.focus({preventScroll:true});
+      if(runId===null)runtime.announce(t('statistics.title'),t('statistics.unranked'),'',6);
       if(g.testRange?.powerup)g.pickups.push({type:g.testRange.powerup,x:clamp(g.player.x+60,40,g.world.width-40),y:g.player.y,life:25});
     }finally{runtime.starting=false;}
   }

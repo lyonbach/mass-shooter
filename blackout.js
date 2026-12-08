@@ -1958,7 +1958,7 @@ const translations = {
     'sortie.secure': 'HOLD THE FAR BANK: {seconds}s / CLEAR ALL DEFENDERS', 'sortie.boss': 'DESTROY THE COMMAND VEHICLE',
     'sortie.complete': 'BRIDGE SECURED', 'sortie.cleared': 'MISSION CLEARED +{score}',
     'sortie.upgrade': 'Mission {wave} complete. Choose an upgrade for the next mission.', 'sortie.seed': 'MAP SEED {seed}',
-    'scores.title': 'GLOBAL TOP 10', 'scores.notice': 'Signed-in players’ best finished-run scores, callsigns and earned badges are published automatically when statistics sync. Anonymous runs stay local.', 'scores.refresh': 'REFRESH SCORES',
+    'scores.title': 'GLOBAL TOP 10', 'scores.notice': 'Leaderboard scores and badges are unverified. New scores require an online start while signed in; anonymous and offline starts do not rank.', 'scores.refresh': 'REFRESH SCORES',
     'scores.loading': 'Loading scores...', 'scores.empty': 'No scores yet.', 'scores.unavailable': 'Scores unavailable. Try refreshing later.', 'scores.sending': 'Submitting score...',
     'scores.saved': 'Score submitted.', 'scores.limited': 'Server busy. Score not submitted; submissions are limited.', 'scores.uncertain': 'Submission could not be confirmed. Refresh the list to check; no automatic retry was made.',
     'callsign.sessionOnly': 'Browser storage unavailable. Callsign kept for this session only.',
@@ -1989,7 +1989,7 @@ const translations = {
     'statistics.login': 'SIGN IN', 'statistics.register': 'CREATE ACCOUNT', 'statistics.signout': 'SIGN OUT', 'statistics.sync': 'SYNC STATISTICS',
     'statistics.syncing': 'Connecting…', 'statistics.synced': 'Statistics synchronized.', 'statistics.syncError': 'Sync failed. Statistics remain saved locally; use Sync to retry.',
     'statistics.authError': 'Sign-in failed. Check credentials, username availability and the local mock server.',
-    'statistics.storage': 'Browser storage unavailable. Statistics are kept in this session only.', 'statistics.invalid': 'Saved statistics are invalid and could not be loaded.',
+    'statistics.storage': 'Browser storage unavailable. Statistics are kept in this session only.', 'statistics.invalid': 'Saved statistics are invalid and could not be loaded.', 'statistics.unranked': 'Run registration failed. This run cannot enter the leaderboard.',
     'statistics.runs': 'Runs started', 'statistics.deaths': 'Deaths', 'statistics.kills': 'Kills', 'statistics.flightTime': 'Flight time',
     'statistics.score': 'Best score', 'statistics.highestWave': 'Highest wave', 'statistics.barrelsDestroyed': 'Barrels destroyed', 'statistics.cratesDestroyed': 'Crates destroyed',
     'statistics.powerupsCollected': 'Power-ups collected', 'statistics.cannonShots': 'Cannon shots', 'statistics.rocketsFired': 'Rockets fired',
@@ -2092,7 +2092,7 @@ const translations = {
     'sortie.secure': 'KARŞI KIYIYI TUT: {seconds}sn / TÜM SAVUNMACILARI TEMİZLE', 'sortie.boss': 'KOMUTA ARACINI YOK ET',
     'sortie.complete': 'KÖPRÜ GÜVENDE', 'sortie.cleared': 'GÖREV TAMAMLANDI +{score}',
     'sortie.upgrade': 'Görev {wave} tamamlandı. Sonraki görev için bir yükseltme seç.', 'sortie.seed': 'HARİTA TOHUMU {seed}',
-    'scores.title': 'DÜNYA İLK 10', 'scores.notice': 'Giriş yapan oyuncuların tamamlanan uçuşlardaki en iyi puanı, çağrı adı ve kazanılan rozetleri istatistikler eşitlendiğinde otomatik yayınlanır. Anonim uçuşlar yerel kalır.', 'scores.refresh': 'PUANLARI YENİLE',
+    'scores.title': 'DÜNYA İLK 10', 'scores.notice': 'Liderlik tablosundaki puanlar ve rozetler doğrulanmamıştır. Yeni puanlar için giriş yapıp çevrimiçi başlamak gerekir; anonim ve çevrimdışı başlangıçlar sıralanmaz.', 'scores.refresh': 'PUANLARI YENİLE',
     'scores.loading': 'Puanlar yükleniyor...', 'scores.empty': 'Henüz puan yok.', 'scores.unavailable': 'Puanlara ulaşılamıyor. Daha sonra yenile.', 'scores.sending': 'Puan gönderiliyor...',
     'scores.saved': 'Puan gönderildi.', 'scores.limited': 'Sunucu meşgul. Gönderim sınırı nedeniyle puan gönderilemedi.', 'scores.uncertain': 'Gönderim doğrulanamadı. Kontrol etmek için listeyi yenile; otomatik tekrar yapılmadı.',
     'callsign.sessionOnly': 'Tarayıcı depolaması kullanılamıyor. Çağrı adı yalnızca bu oturum için saklandı.',
@@ -2123,7 +2123,7 @@ const translations = {
     'statistics.login': 'GİRİŞ YAP', 'statistics.register': 'HESAP OLUŞTUR', 'statistics.signout': 'ÇIKIŞ YAP', 'statistics.sync': 'İSTATİSTİKLERİ EŞİTLE',
     'statistics.syncing': 'Bağlanılıyor…', 'statistics.synced': 'İstatistikler eşitlendi.', 'statistics.syncError': 'Eşitleme başarısız. İstatistikler yerel kayıtta; tekrar eşitlemeyi dene.',
     'statistics.authError': 'Giriş başarısız. Bilgilerini, kullanıcı adını ve yerel sunucuyu kontrol et.',
-    'statistics.storage': 'Tarayıcı depolaması kullanılamıyor. İstatistikler yalnızca bu oturumda tutulur.', 'statistics.invalid': 'Kayıtlı istatistikler geçersiz; yüklenemedi.',
+    'statistics.storage': 'Tarayıcı depolaması kullanılamıyor. İstatistikler yalnızca bu oturumda tutulur.', 'statistics.invalid': 'Kayıtlı istatistikler geçersiz; yüklenemedi.', 'statistics.unranked': 'Uçuş kaydı başarısız. Bu uçuş liderlik tablosuna giremez.',
     'statistics.runs': 'Başlatılan uçuşlar', 'statistics.deaths': 'Ölümler', 'statistics.kills': 'İmhalar', 'statistics.flightTime': 'Uçuş süresi',
     'statistics.score': 'En iyi puan', 'statistics.highestWave': 'En yüksek dalga', 'statistics.barrelsDestroyed': 'İmha edilen fıçılar', 'statistics.cratesDestroyed': 'İmha edilen kasalar',
     'statistics.powerupsCollected': 'Toplanan güçlendirmeler', 'statistics.cannonShots': 'Top atışları', 'statistics.rocketsFired': 'Atılan roketler',
@@ -2226,7 +2226,7 @@ const translations = {
     'sortie.secure': 'HALTE DAS ANDERE UFER: {seconds}s / BESIEGE ALLE VERTEIDIGER', 'sortie.boss': 'ZERSTÖRE DAS KOMMANDOFAHRZEUG',
     'sortie.complete': 'BRÜCKE GESICHERT', 'sortie.cleared': 'MISSION ABGESCHLOSSEN +{score}',
     'sortie.upgrade': 'Mission {wave} abgeschlossen. Wähle eine Verbesserung für die nächste Mission.', 'sortie.seed': 'KARTEN-SEED {seed}',
-    'scores.title': 'WELTWEITE TOP 10', 'scores.notice': 'Beste Punkte abgeschlossener Einsätze, Rufnamen und verdiente Abzeichen angemeldeter Spieler werden bei der Synchronisierung automatisch veröffentlicht. Anonyme Einsätze bleiben lokal.', 'scores.refresh': 'BESTENLISTE AKTUALISIEREN',
+    'scores.title': 'WELTWEITE TOP 10', 'scores.notice': 'Punkte und Abzeichen sind ungeprüft. Neue Bestenlisteneinträge erfordern einen angemeldeten Online-Start; anonyme und offline gestartete Einsätze zählen nicht.', 'scores.refresh': 'BESTENLISTE AKTUALISIEREN',
     'scores.loading': 'Punkte werden geladen...', 'scores.empty': 'Noch keine Punkte.', 'scores.unavailable': 'Bestenliste nicht verfügbar. Später erneut laden.', 'scores.sending': 'Punkte werden gesendet...',
     'scores.saved': 'Punkte gesendet.', 'scores.limited': 'Server ausgelastet. Punkte wegen Anfragelimit nicht gesendet.', 'scores.uncertain': 'Übermittlung nicht bestätigt. Liste zur Prüfung aktualisieren; kein automatischer Neuversuch.',
     'callsign.sessionOnly': 'Browserspeicher nicht verfügbar. Rufname nur für diese Sitzung gespeichert.',
@@ -2257,7 +2257,7 @@ const translations = {
     'statistics.login': 'ANMELDEN', 'statistics.register': 'KONTO ERSTELLEN', 'statistics.signout': 'ABMELDEN', 'statistics.sync': 'STATISTIK SYNCHRONISIEREN',
     'statistics.syncing': 'Verbindung wird hergestellt…', 'statistics.synced': 'Statistiken synchronisiert.', 'statistics.syncError': 'Synchronisierung fehlgeschlagen. Statistiken bleiben lokal gespeichert; erneut synchronisieren.',
     'statistics.authError': 'Anmeldung fehlgeschlagen. Zugangsdaten, Benutzername und lokalen Server prüfen.',
-    'statistics.storage': 'Browserspeicher nicht verfügbar. Statistiken bleiben nur in dieser Sitzung.', 'statistics.invalid': 'Gespeicherte Statistiken sind ungültig und konnten nicht geladen werden.',
+    'statistics.storage': 'Browserspeicher nicht verfügbar. Statistiken bleiben nur in dieser Sitzung.', 'statistics.invalid': 'Gespeicherte Statistiken sind ungültig und konnten nicht geladen werden.', 'statistics.unranked': 'Einsatzregistrierung fehlgeschlagen. Dieser Einsatz zählt nicht für die Bestenliste.',
     'statistics.runs': 'Gestartete Einsätze', 'statistics.deaths': 'Tode', 'statistics.kills': 'Abschüsse', 'statistics.flightTime': 'Flugzeit',
     'statistics.score': 'Beste Punktzahl', 'statistics.highestWave': 'Höchste Welle', 'statistics.barrelsDestroyed': 'Zerstörte Fässer', 'statistics.cratesDestroyed': 'Zerstörte Kisten',
     'statistics.powerupsCollected': 'Gesammelte Power-ups', 'statistics.cannonShots': 'Kanonenschüsse', 'statistics.rocketsFired': 'Abgefeuerte Raketen',
@@ -2360,7 +2360,7 @@ const translations = {
     'sortie.secure': 'MANTÉN LA OTRA ORILLA: {seconds}s / ELIMINA A LOS DEFENSORES', 'sortie.boss': 'DESTRUYE EL VEHÍCULO DE MANDO',
     'sortie.complete': 'PUENTE ASEGURADO', 'sortie.cleared': 'MISIÓN COMPLETADA +{score}',
     'sortie.upgrade': 'Misión {wave} completada. Elige una mejora para la siguiente misión.', 'sortie.seed': 'SEMILLA DEL MAPA {seed}',
-    'scores.title': 'TOP 10 GLOBAL', 'scores.notice': 'Al sincronizar, se publican automáticamente el indicativo, la mejor puntuación de partidas terminadas y las insignias ganadas de jugadores conectados. Las partidas anónimas quedan locales.', 'scores.refresh': 'ACTUALIZAR PUNTUACIONES',
+    'scores.title': 'TOP 10 GLOBAL', 'scores.notice': 'Las puntuaciones e insignias no están verificadas. Para entrar en la clasificación hay que iniciar sesión y comenzar en línea; las partidas anónimas o sin conexión no cuentan.', 'scores.refresh': 'ACTUALIZAR PUNTUACIONES',
     'scores.loading': 'Cargando puntuaciones...', 'scores.empty': 'Todavía no hay puntuaciones.', 'scores.unavailable': 'Puntuaciones no disponibles. Actualiza más tarde.', 'scores.sending': 'Enviando puntuación...',
     'scores.saved': 'Puntuación enviada.', 'scores.limited': 'Servidor ocupado. No se envió la puntuación por el límite de solicitudes.', 'scores.uncertain': 'No se pudo confirmar el envío. Actualiza la lista para comprobarlo; no se reintentó automáticamente.',
     'callsign.sessionOnly': 'Almacenamiento no disponible. El indicativo se conserva solo durante esta sesión.',
@@ -2391,7 +2391,7 @@ const translations = {
     'statistics.login': 'INICIAR SESIÓN', 'statistics.register': 'CREAR CUENTA', 'statistics.signout': 'CERRAR SESIÓN', 'statistics.sync': 'SINCRONIZAR ESTADÍSTICAS',
     'statistics.syncing': 'Conectando…', 'statistics.synced': 'Estadísticas sincronizadas.', 'statistics.syncError': 'Falló la sincronización. Los datos siguen guardados localmente; vuelve a sincronizar.',
     'statistics.authError': 'Falló el inicio de sesión. Comprueba los datos, el usuario y el servidor local.',
-    'statistics.storage': 'Almacenamiento no disponible. Las estadísticas se conservan solo en esta sesión.', 'statistics.invalid': 'Las estadísticas guardadas no son válidas y no pudieron cargarse.',
+    'statistics.storage': 'Almacenamiento no disponible. Las estadísticas se conservan solo en esta sesión.', 'statistics.invalid': 'Las estadísticas guardadas no son válidas y no pudieron cargarse.', 'statistics.unranked': 'No se pudo registrar la partida. No entrará en la clasificación.',
     'statistics.runs': 'Partidas iniciadas', 'statistics.deaths': 'Muertes', 'statistics.kills': 'Bajas', 'statistics.flightTime': 'Tiempo de vuelo',
     'statistics.score': 'Mejor puntuación', 'statistics.highestWave': 'Oleada más alta', 'statistics.barrelsDestroyed': 'Barriles destruidos', 'statistics.cratesDestroyed': 'Cajas destruidas',
     'statistics.powerupsCollected': 'Mejoras recogidas', 'statistics.cannonShots': 'Disparos de cañón', 'statistics.rocketsFired': 'Cohetes disparados',
@@ -2494,7 +2494,7 @@ const translations = {
     'sortie.secure': 'TENEZ L’AUTRE RIVE : {seconds}s / ÉLIMINEZ LES DÉFENSEURS', 'sortie.boss': 'DÉTRUISEZ LE VÉHICULE DE COMMANDEMENT',
     'sortie.complete': 'PONT SÉCURISÉ', 'sortie.cleared': 'MISSION ACCOMPLIE +{score}',
     'sortie.upgrade': 'Mission {wave} terminée. Choisissez une amélioration pour la mission suivante.', 'sortie.seed': 'GRAINE DE CARTE {seed}',
-    'scores.title': 'TOP 10 MONDIAL', 'scores.notice': 'Le meilleur score des parties terminées, l’indicatif et les insignes gagnés des joueurs connectés sont publiés automatiquement lors de la synchronisation. Les parties anonymes restent locales.', 'scores.refresh': 'ACTUALISER LES SCORES',
+    'scores.title': 'TOP 10 MONDIAL', 'scores.notice': 'Les scores et badges ne sont pas vérifiés. Pour être classé, il faut être connecté et démarrer en ligne ; les parties anonymes ou hors ligne ne comptent pas.', 'scores.refresh': 'ACTUALISER LES SCORES',
     'scores.loading': 'Chargement des scores...', 'scores.empty': 'Aucun score pour le moment.', 'scores.unavailable': 'Scores indisponibles. Réessayez plus tard.', 'scores.sending': 'Envoi du score...',
     'scores.saved': 'Score envoyé.', 'scores.limited': 'Serveur occupé. Score non envoyé en raison de la limite de requêtes.', 'scores.uncertain': 'Envoi non confirmé. Actualisez la liste pour vérifier ; aucune nouvelle tentative automatique.',
     'callsign.sessionOnly': 'Stockage indisponible. Indicatif conservé uniquement pour cette session.',
@@ -2525,7 +2525,7 @@ const translations = {
     'statistics.login': 'SE CONNECTER', 'statistics.register': 'CRÉER UN COMPTE', 'statistics.signout': 'SE DÉCONNECTER', 'statistics.sync': 'SYNCHRONISER',
     'statistics.syncing': 'Connexion…', 'statistics.synced': 'Statistiques synchronisées.', 'statistics.syncError': 'Échec de synchronisation. Les données restent enregistrées localement ; réessayez.',
     'statistics.authError': 'Connexion impossible. Vérifiez les identifiants, le nom et le serveur local.',
-    'statistics.storage': 'Stockage indisponible. Les statistiques restent uniquement dans cette session.', 'statistics.invalid': 'Les statistiques enregistrées sont invalides et n’ont pas pu être chargées.',
+    'statistics.storage': 'Stockage indisponible. Les statistiques restent uniquement dans cette session.', 'statistics.invalid': 'Les statistiques enregistrées sont invalides et n’ont pas pu être chargées.', 'statistics.unranked': 'Échec de l’enregistrement de la partie. Elle ne pourra pas être classée.',
     'statistics.runs': 'Parties commencées', 'statistics.deaths': 'Morts', 'statistics.kills': 'Éliminations', 'statistics.flightTime': 'Temps de vol',
     'statistics.score': 'Meilleur score', 'statistics.highestWave': 'Vague maximale', 'statistics.barrelsDestroyed': 'Barils détruits', 'statistics.cratesDestroyed': 'Caisses détruites',
     'statistics.powerupsCollected': 'Bonus collectés', 'statistics.cannonShots': 'Tirs de canon', 'statistics.rocketsFired': 'Roquettes tirées',
@@ -10316,7 +10316,9 @@ function createState(){
         if(saved?.wave>1&&!await confirmStartOver(saved.wave))return;
       }
       $('mission-generation-error').hidden=true;
-      await sound.init();runtime.endStatisticsRun();
+      await sound.init();
+      const runId=mode==='operation'&&!practice?await runtime.prepareStatisticsRun():undefined;
+      runtime.endStatisticsRun();
       g.waveCheckpoint=null;
       const previousMode=g.mode;g.mode=mode;g.practice=practice;g.testRange=mode==='test'?readTestRange():null;g.mission=null;
       if(previousMode!==mode&&mode!=='missions')resize();
@@ -10325,7 +10327,8 @@ function createState(){
       if(mode==='missions')g.missionSeed=Math.floor(Math.random()*4294967296);
       g.jetTraffic={attacker:null,readyAt:0};
       g.jetWave=null;
-      g.player=newPlayer();runtime.upgrades=g.testRange?{...g.testRange.upgrades}:{};applyStartingUpgrades();for(const key of ['enemies','bullets','particles','pickups','explosions','deathBursts','warnings','floaters','decals','props','treadMarks','wreckSmoke'])g[key]=[];g.time=0;g.wave=practice?runtime.startWave-1:0;g.score=0;g.kills=0;g.combo=0;g.comboTimer=0;g.shake=0;g.waveWait=-1;g.specialBossPending=false;g.bossDefeated=false;pointer.x=g.player.x;pointer.y=g.player.y-150;pointer.screenX=null;pointer.screenY=null;runtime.updateCamera(0,true);runtime.startStatisticsRun();setState('playing');if(g.testRange){g.wave=1;g.plan=wavePlan(1,settings.difficulty);g.spawnRemaining=0;g.spawnTimer=0;g.map=mapForWave(1);renderer.setMap(g.map);runtime.buildProps();renderer.mapLabel=t(`map.${g.map.layout}`);$('sector-name').textContent=renderer.mapLabel;$('wave').innerHTML='TEST RANGE';sound.setMusicScene('waves',g.map.tiles?.biome??g.map.layout,g.wave);}else runtime.nextWave();runtime.updateHud();canvas.focus({preventScroll:true});
+      g.player=newPlayer();runtime.upgrades=g.testRange?{...g.testRange.upgrades}:{};applyStartingUpgrades();for(const key of ['enemies','bullets','particles','pickups','explosions','deathBursts','warnings','floaters','decals','props','treadMarks','wreckSmoke'])g[key]=[];g.time=0;g.wave=practice?runtime.startWave-1:0;g.score=0;g.kills=0;g.combo=0;g.comboTimer=0;g.shake=0;g.waveWait=-1;g.specialBossPending=false;g.bossDefeated=false;pointer.x=g.player.x;pointer.y=g.player.y-150;pointer.screenX=null;pointer.screenY=null;runtime.updateCamera(0,true);runtime.startStatisticsRun(runId);setState('playing');if(g.testRange){g.wave=1;g.plan=wavePlan(1,settings.difficulty);g.spawnRemaining=0;g.spawnTimer=0;g.map=mapForWave(1);renderer.setMap(g.map);runtime.buildProps();renderer.mapLabel=t(`map.${g.map.layout}`);$('sector-name').textContent=renderer.mapLabel;$('wave').innerHTML='TEST RANGE';sound.setMusicScene('waves',g.map.tiles?.biome??g.map.layout,g.wave);}else runtime.nextWave();runtime.updateHud();canvas.focus({preventScroll:true});
+      if(runId===null)runtime.announce(t('statistics.title'),t('statistics.unranked'),'',6);
       if(g.testRange?.powerup)g.pickups.push({type:g.testRange.powerup,x:clamp(g.player.x+60,40,g.world.width-40),y:g.player.y,life:25});
     }finally{runtime.starting=false;}
   }
@@ -12684,14 +12687,29 @@ function createStatistics(runtime) {
         active.kills = { ...waveStart.enemyKills };
         wave = null; elapsed = 0; awaitingRetry = true; checkpoint();
     }
-    function startStatisticsRun() {
+    async function prepareStatisticsRun() {
+        if (!account) return undefined;
+        const runAccount = account;
+        try {
+            const result = await request('/statistics/runs', { method: 'POST' });
+            if (account !== runAccount || typeof result.id !== 'string'
+                || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(result.id)) {
+                throw new Error('Invalid run registration response');
+            }
+            return result.id;
+        } catch (error) {
+            console.warn('Unable to register leaderboard run', error);
+            return null;
+        }
+    }
+    function startStatisticsRun(runId) {
         endStatisticsRun();
         cannonStreak = rocketStreak = elapsed = 0;
         runtime.resetWaveBadges();
         if (g.testRange || g.practice || g.mode === 'missions') return;
         earned = new Set(BADGE_RULES.filter(({ id, metric, threshold }) =>
             runtime.hasBadge(id) || profile().runs.some(run => run[metric] >= threshold)).map(rule => rule.id));
-        active = { id: crypto.randomUUID(), sequence: 0, difficulty: settings.difficulty, finished: false, deaths: 0, kills: {}, lowestHealthPercent: 100 };
+        active = { id: runId ?? crypto.randomUUID(), sequence: 0, difficulty: settings.difficulty, finished: false, deaths: 0, kills: {}, lowestHealthPercent: 100 };
         for (const key of [...STATISTICS_METRICS, ...STATISTICS_MAXIMA]) active[key] = 0;
         active.clearedWaveScore = 0;
         checkpoint();
@@ -12829,7 +12847,7 @@ function createStatistics(runtime) {
         else checkpoint();
     });
     window.addEventListener('online', () => void syncStatistics());
-    return { statisticsApiUrl: api, syncStatistics, statisticsProfileId, saveWaveStatistics, restoreWaveStatistics, startStatisticsRun, endStatisticsRun, startStatisticsWave, rollbackStatisticsWave, completeStatisticsWave, recordStatistics, recordStatisticsDamage, updateStatistics, renderStatistics, renderRunStatistics, ensurePlayerIdentity, initializePlayerSession };
+    return { statisticsApiUrl: api, syncStatistics, statisticsProfileId, saveWaveStatistics, restoreWaveStatistics, prepareStatisticsRun, startStatisticsRun, endStatisticsRun, startStatisticsWave, rollbackStatisticsWave, completeStatisticsWave, recordStatistics, recordStatisticsDamage, updateStatistics, renderStatistics, renderRunStatistics, ensurePlayerIdentity, initializePlayerSession };
 }
 
 // game.js

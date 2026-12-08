@@ -25,6 +25,7 @@ serializer = TypeSerializer()
 
 MAX_SCORE = 10_000_000
 SESSION_LIFETIME = 86400
+RUN_STARTS_PER_HOUR = 60
 PASSWORD_ITERATIONS = 600_000
 STATISTICS_COUNTS = {
     "sequence", "score", "highestWave", "barrelsDestroyed", "cratesDestroyed",
@@ -69,6 +70,7 @@ SIGNUP_ENDPOINT = "/auth/register"
 LOGIN_ENDPOINT = "/auth/login"
 LOGOUT_ENDPOINT = "/auth/logout"
 STATISTICS_ENDPOINT = "/statistics"
+STATISTICS_START_RUN_ENDPOINT = "/statistics/runs"
 STATISTICS_RUNS_ENDPOINT = "/statistics/runs/"
 TEST_ACCESS_ENDPOINT = "/test-access"
 
@@ -422,6 +424,67 @@ def _publish_best_score(session, data):
             raise
 
 
+def start_statistics_run(event):
+    session = _get_session(event)
+    if session is None:
+        return _response(401, {"error": "Unauthorized"})
+    now = int(time.time())
+    run_id = str(uuid.uuid4())
+    hour = now // 3600
+    try:
+        dynamodb.transact_write_items(TransactItems=[
+            {"Update": {
+                "TableName": table.name,
+                "Key": {
+                    "pk": {"S": f"user#{session['user_id']}"},
+                    "sk": {"S": f"run-starts#{hour}"},
+                },
+                "UpdateExpression": "SET #expires = :expires ADD #count :one",
+                "ConditionExpression": "attribute_not_exists(#count) OR #count < :limit",
+                "ExpressionAttributeNames": {"#expires": "expires", "#count": "count"},
+                "ExpressionAttributeValues": {
+                    ":expires": {"N": str((hour + 1) * 3600)},
+                    ":one": {"N": "1"}, ":limit": {"N": str(RUN_STARTS_PER_HOUR)},
+                },
+            }},
+            {"Put": {
+                "TableName": table.name,
+                "Item": {key: serializer.serialize(value) for key, value in {
+                    "pk": f"user#{session['user_id']}", "sk": f"run-permit#{run_id}",
+                    "created_at": now,
+                }.items()},
+                "ConditionExpression": "attribute_not_exists(#pk)",
+                "ExpressionAttributeNames": {"#pk": "pk"},
+            }},
+        ])
+    except ClientError as error:
+        reasons = error.response.get("CancellationReasons", [])
+        if reasons and reasons[0].get("Code") == "ConditionalCheckFailed":
+            return _response(429, {"error": "Too many run starts; try again later"})
+        raise
+    return _response(200, {"id": run_id})
+
+
+def _plausible_ranked_run(data, permit):
+    if "clearedWaveScore" not in data:
+        return False
+    waves = data["completedWaves"]
+    if not waves <= data["highestWave"] <= waves + 1:
+        return False
+    if data["flightTime"] > max(0, time.time() - int(permit["created_at"])) + 5:
+        return False
+    if 2 * waves > data["flightTime"] + 5:
+        return False
+    highest = data["highestWave"]
+    kills = sum(data["kills"].values())
+    # Allow more spawns than any current wave, including surprise jets and bosses.
+    if kills > 20 * highest + 3 * highest * (highest + 1):
+        return False
+    # Max combo and commander points, plus all wave bonuses.
+    max_score = 100_000 * kills + 151 * waves * (waves + 1) // 2
+    return data["score"] <= max_score
+
+
 def put_statistics(event, run_id):
     session = _get_session(event)
     if session is None:
@@ -482,6 +545,13 @@ def put_statistics(event, run_id):
         if data[key] > data["completedWaves"]:
             return _response(422, {"error": f"{key} exceeds completedWaves"})
 
+    permit = table.get_item(
+        Key={"pk": f"user#{session['user_id']}", "sk": f"run-permit#{canonical_id}"},
+        ConsistentRead=True,
+    ).get("Item")
+    if permit and not _plausible_ranked_run(data, permit):
+        return _response(422, {"error": "Implausible ranked run statistics"})
+
     snapshot = json.dumps(data, sort_keys=True, separators=(",", ":"), allow_nan=False)
     key = {"pk": f"user#{session['user_id']}", "sk": f"run#{canonical_id}"}
     # Compare-and-swap prevents concurrent requests from replacing a newer snapshot.
@@ -493,7 +563,8 @@ def put_statistics(event, run_id):
                 return _response(409, {"error": "Conflicting snapshot sequence"})
             if previous["sequence"] >= data["sequence"]:
                 _award_badges(session, previous_data)
-                _publish_best_score(session, previous_data)
+                if permit:
+                    _publish_best_score(session, previous_data)
                 return _response(200, {"saved": True, "sequence": int(previous["sequence"])})
             if previous_data["finished"]:
                 return _response(409, {"error": "Run already finished"})
@@ -513,7 +584,8 @@ def put_statistics(event, run_id):
                 raise
             continue
         _award_badges(session, data)
-        _publish_best_score(session, data)
+        if permit:
+            _publish_best_score(session, data)
         return _response(200, {"saved": True, "sequence": data["sequence"]})
     return _response(503, {"error": "Concurrent statistics update; retry the snapshot"})
 
@@ -615,6 +687,10 @@ def lambda_handler(event, context):
         if path == STATISTICS_ENDPOINT:
             if method == "GET":
                 return _get_statistics(event)
+            return _response(405, {"error": "Method not allowed"})
+        if path == STATISTICS_START_RUN_ENDPOINT:
+            if method == "POST":
+                return start_statistics_run(event)
             return _response(405, {"error": "Method not allowed"})
         if path.startswith(STATISTICS_RUNS_ENDPOINT):
             if method == "PUT":

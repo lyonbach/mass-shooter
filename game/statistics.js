@@ -337,14 +337,29 @@ export function createStatistics(runtime) {
         active.kills = { ...waveStart.enemyKills };
         wave = null; elapsed = 0; awaitingRetry = true; checkpoint();
     }
-    function startStatisticsRun() {
+    async function prepareStatisticsRun() {
+        if (!account) return undefined;
+        const runAccount = account;
+        try {
+            const result = await request('/statistics/runs', { method: 'POST' });
+            if (account !== runAccount || typeof result.id !== 'string'
+                || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(result.id)) {
+                throw new Error('Invalid run registration response');
+            }
+            return result.id;
+        } catch (error) {
+            console.warn('Unable to register leaderboard run', error);
+            return null;
+        }
+    }
+    function startStatisticsRun(runId) {
         endStatisticsRun();
         cannonStreak = rocketStreak = elapsed = 0;
         runtime.resetWaveBadges();
         if (g.testRange || g.practice || g.mode === 'missions') return;
         earned = new Set(BADGE_RULES.filter(({ id, metric, threshold }) =>
             runtime.hasBadge(id) || profile().runs.some(run => run[metric] >= threshold)).map(rule => rule.id));
-        active = { id: crypto.randomUUID(), sequence: 0, difficulty: settings.difficulty, finished: false, deaths: 0, kills: {}, lowestHealthPercent: 100 };
+        active = { id: runId ?? crypto.randomUUID(), sequence: 0, difficulty: settings.difficulty, finished: false, deaths: 0, kills: {}, lowestHealthPercent: 100 };
         for (const key of [...STATISTICS_METRICS, ...STATISTICS_MAXIMA]) active[key] = 0;
         active.clearedWaveScore = 0;
         checkpoint();
@@ -482,5 +497,5 @@ export function createStatistics(runtime) {
         else checkpoint();
     });
     window.addEventListener('online', () => void syncStatistics());
-    return { statisticsApiUrl: api, syncStatistics, statisticsProfileId, saveWaveStatistics, restoreWaveStatistics, startStatisticsRun, endStatisticsRun, startStatisticsWave, rollbackStatisticsWave, completeStatisticsWave, recordStatistics, recordStatisticsDamage, updateStatistics, renderStatistics, renderRunStatistics, ensurePlayerIdentity, initializePlayerSession };
+    return { statisticsApiUrl: api, syncStatistics, statisticsProfileId, saveWaveStatistics, restoreWaveStatistics, prepareStatisticsRun, startStatisticsRun, endStatisticsRun, startStatisticsWave, rollbackStatisticsWave, completeStatisticsWave, recordStatistics, recordStatisticsDamage, updateStatistics, renderStatistics, renderRunStatistics, ensurePlayerIdentity, initializePlayerSession };
 }

@@ -388,6 +388,8 @@ Use `?wave=N` to start Wave mode at any positive safe-integer wave number, or ap
 
 On `localhost`, `127.0.0.1` and `[::1]`, account features default to the mock API at `http://127.0.0.1:8765`; it must be running to use those features. Adding `api=aws` selects the existing AWS backend while the game itself still runs locally. **AWS is the live backend:** ordinary Wave runs can update real account statistics, badges and rankings. Missions and Test Range do not submit run statistics or scores; mission scores stay local.
 
+Leaderboard scores and badges are **unverified**: the server checks run ownership, timing and generous score plausibility, but a modified client can still forge gameplay. A signed-in Wave run must register online at the start to publish a score; if registration fails, the game warns the player and the run remains unranked. Old clients, pre-existing checkpoints and offline starts can still sync statistics but cannot publish new scores. Existing leaderboard entries remain visible. Run starts are limited to 60 per account per hour. Deploy the updated Lambda before the updated game; no DynamoDB schema change is required, and TTL on the existing `expires` attribute can clean up rate-limit records.
+
 Statistics include direct cannon hits, cannon accuracy (enemy hits divided by cannon rounds fired), and the most enemy kills caused by one cannon round or rocket. Each Double Cannon round counts separately. Prop hits do not increase cannon accuracy, but kills from resulting barrel chains count toward that shot's kill record. Incendiary kills belong to the most recent round that applied or refreshed the burn; burn ticks do not add cannon hits. Lifetime accuracy uses total hits divided by total shots, not an average of run percentages. Older runs retain their recorded shots with zero hits and zero single-shot kill records because these were not previously tracked.
 
 Add `&debug` to a URL that already has query parameters to enable the QA snapshot and tracer hooks. For example:
@@ -409,6 +411,10 @@ npm test
 npm run check
 npm run build
 ```
+
+For the statistics API tests, install `boto3` and the packages in
+`scripts/statistics-mock-requirements.txt`, then run
+`python -m unittest discover -s tests -p test_statistics_api.py`.
 
 Rebuild `blackout.js` after editing `enemies.csv`, `weapons.csv`, `core.js`, `audio.js`, `renderer.js`, or `game.js`. The dependency-free build script combines the sheet and source modules into a browser script.
 

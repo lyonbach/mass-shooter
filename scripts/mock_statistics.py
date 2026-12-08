@@ -62,7 +62,31 @@ with connect() as db:
             earned_at INTEGER NOT NULL, run_id TEXT NOT NULL, rule_version INTEGER NOT NULL,
             PRIMARY KEY (user_id, id)
         );
+        CREATE TABLE IF NOT EXISTS run_permits (
+            user_id TEXT NOT NULL REFERENCES users(id), id TEXT NOT NULL,
+            created_at INTEGER NOT NULL, PRIMARY KEY (user_id, id)
+        );
+        CREATE TABLE IF NOT EXISTS run_starts (
+            user_id TEXT NOT NULL REFERENCES users(id), hour INTEGER NOT NULL,
+            count INTEGER NOT NULL, PRIMARY KEY (user_id, hour)
+        );
+        CREATE TABLE IF NOT EXISTS leaderboard (
+            user_id TEXT PRIMARY KEY REFERENCES users(id), score INTEGER NOT NULL
+        );
+        CREATE TABLE IF NOT EXISTS migrations (name TEXT PRIMARY KEY);
     """)
+    if not db.execute("SELECT 1 FROM migrations WHERE name = 'leaderboard'").fetchone():
+        for user_id, snapshot in db.execute("SELECT user_id, snapshot FROM runs").fetchall():
+            run = json.loads(snapshot)
+            score = run.get("clearedWaveScore")
+            if score is None and run.get("finished"):
+                score = run["score"]
+            if score is not None and (score or "clearedWaveScore" not in run):
+                db.execute(
+                    """INSERT INTO leaderboard VALUES (?, ?) ON CONFLICT(user_id)
+                       DO UPDATE SET score = MAX(score, excluded.score)""", (user_id, score)
+                )
+        db.execute("INSERT INTO migrations VALUES ('leaderboard')")
 
 
 class Credentials(BaseModel):
@@ -224,21 +248,13 @@ def award_badges(db, user_id, run):
 def scores(limit: Annotated[int, Query(ge=1, le=100)] = 10):
     with connect() as db:
         rows = db.execute(
-            "SELECT users.id, users.username, runs.snapshot FROM runs JOIN users ON users.id = runs.user_id"
+            """SELECT users.id, users.username, leaderboard.score
+               FROM leaderboard JOIN users ON users.id = leaderboard.user_id"""
         ).fetchall()
-        best = {}
-        for user_id, username, snapshot in rows:
-            run = Run.model_validate_json(snapshot)
-            score = run.clearedWaveScore
-            if score is None and run.finished:
-                score = run.score
-            if score is None or run.clearedWaveScore == 0:
-                continue
-            if user_id not in best or score > best[user_id]["score"]:
-                best[user_id] = {"name": username, "score": score}
-        ranked = sorted(best.items(), key=lambda entry: (-entry[1]["score"], entry[1]["name"], entry[0]))
+        ranked = sorted(rows, key=lambda row: (-row[2], row[1].casefold(), row[0]))
         return {"scores": [
-            {**entry, "badges": get_badges(db, user_id)} for user_id, entry in ranked[:limit]
+            {"name": username, "score": score, "badges": get_badges(db, user_id)}
+            for user_id, username, score in ranked[:limit]
         ]}
 
 
@@ -262,6 +278,41 @@ def logout(
     return {"signedOut": True}
 
 
+@app.post("/statistics/runs")
+def start_run(user_id: str = Depends(current_user)):
+    now = int(time.time())
+    run_id = str(uuid4())
+    with connect() as db:
+        db.execute("BEGIN IMMEDIATE")
+        db.execute("DELETE FROM run_starts WHERE hour < ?", (now // 3600,))
+        row = db.execute(
+            "SELECT count FROM run_starts WHERE user_id = ? AND hour = ?",
+            (user_id, now // 3600),
+        ).fetchone()
+        if row and row[0] >= 60:
+            raise HTTPException(429, "Too many run starts; try again later")
+        db.execute(
+            """INSERT INTO run_starts VALUES (?, ?, 1) ON CONFLICT(user_id, hour)
+               DO UPDATE SET count = count + 1""", (user_id, now // 3600)
+        )
+        db.execute("INSERT INTO run_permits VALUES (?, ?, ?)", (user_id, run_id, now))
+    return {"id": run_id}
+
+
+def plausible_ranked_run(run, created_at):
+    waves = run.completedWaves
+    highest = run.highestWave
+    kills = sum(run.kills.values())
+    return (
+        run.clearedWaveScore is not None
+        and waves <= highest <= waves + 1
+        and run.flightTime <= max(0, time.time() - created_at) + 5
+        and 2 * waves <= run.flightTime + 5
+        and kills <= 20 * highest + 3 * highest * (highest + 1)
+        and run.score <= 100_000 * kills + 151 * waves * (waves + 1) // 2
+    )
+
+
 @app.put("/statistics/runs/{run_id}")
 def save_run(run_id: UUID, run: Run, user_id: str = Depends(current_user)):
     if run_id != run.id:
@@ -269,6 +320,12 @@ def save_run(run_id: UUID, run: Run, user_id: str = Depends(current_user)):
     snapshot = json.dumps(run.model_dump(mode="json", exclude_none=True), sort_keys=True)
     with connect() as db:
         db.execute("BEGIN IMMEDIATE")
+        permit = db.execute(
+            "SELECT created_at FROM run_permits WHERE user_id = ? AND id = ?",
+            (user_id, str(run_id)),
+        ).fetchone()
+        if permit and not plausible_ranked_run(run, permit[0]):
+            raise HTTPException(422, "Implausible ranked run statistics")
         previous = db.execute(
             "SELECT sequence, snapshot FROM runs WHERE user_id = ? AND id = ?",
             (user_id, str(run_id)),
@@ -290,4 +347,10 @@ def save_run(run_id: UUID, run: Run, user_id: str = Depends(current_user)):
             (user_id, str(run_id), run.sequence, snapshot),
         )
         award_badges(db, user_id, run)
+        if permit and run.clearedWaveScore:
+            db.execute(
+                """INSERT INTO leaderboard VALUES (?, ?) ON CONFLICT(user_id)
+                   DO UPDATE SET score = MAX(score, excluded.score)""",
+                (user_id, run.clearedWaveScore),
+            )
     return {"saved": True, "sequence": run.sequence}
