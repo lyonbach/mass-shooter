@@ -1,9 +1,13 @@
 import { BADGE_MAPPING, BADGE_RULES } from '../badge-data.js';
 
+const achievementIds = new Set(BADGE_RULES.map(rule => rule.id));
+const awardableIds = new Set([...achievementIds,
+    ...Object.keys(BADGE_MAPPING).filter(id => BADGE_MAPPING[id].awardOn === 'moderation')]);
+
 export function validBadgeAwards(awards) {
-    return Array.isArray(awards) && awards.length <= BADGE_RULES.length
+    return Array.isArray(awards) && awards.length <= awardableIds.size
         && new Set(awards.map(award => award?.id)).size === awards.length
-        && awards.every(award => award && BADGE_RULES.some(rule => rule.id === award.id)
+        && awards.every(award => award && awardableIds.has(award.id)
             && Number.isSafeInteger(award.earnedAt) && award.earnedAt >= 0 && award.earnedAt <= 8_640_000_000_000);
 }
 
@@ -168,7 +172,7 @@ export function createBadges(runtime) {
         $('badges-note').textContent = t(accountId ? 'badges.note' : 'badges.signIn');
         $('badges-status').textContent = accountId ? t(syncState === 'error' ? 'badges.syncError'
             : syncState === 'loading' || awards === null ? 'badges.loading' : 'badges.collected', {
-                count: awards?.length ?? 0, total: BADGE_RULES.length
+                count: awards?.filter(award => achievementIds.has(award.id)).length ?? 0, total: BADGE_RULES.length
             }) : '';
         if (!force && signature === rendered) return;
         rendered = signature;
@@ -176,7 +180,9 @@ export function createBadges(runtime) {
         list.replaceChildren();
         if (accountId && awards !== null) {
             const acquired = new Map(awards.map(award => [award.id, award]));
-            for (const id of Object.keys(BADGE_MAPPING)) list.append(badgeCard(id, acquired.get(id)));
+            for (const id of Object.keys(BADGE_MAPPING)) {
+                if (!BADGE_MAPPING[id].awardOn || acquired.has(id)) list.append(badgeCard(id, acquired.get(id)));
+            }
         }
         pruneThumbnails();
     }

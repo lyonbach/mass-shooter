@@ -422,6 +422,28 @@
             "scale": 1.05
         }
     },
+    "badge_of_shame": {
+        "awardOn": "moderation",
+        "name": {
+            "en": "Badge of Shame",
+            "de": "Schandabzeichen",
+            "tr": "Utanç Rozeti",
+            "es": "Insignia de la Vergüenza",
+            "fr": "Badge de Honte"
+        },
+        "description": {
+            "en": "Private badge for confirmed scoreboard tampering.",
+            "de": "Privates Abzeichen für bestätigte Manipulation der Bestenliste.",
+            "tr": "Doğrulanmış skor tablosu manipülasyonu için özel rozet.",
+            "es": "Insignia privada por manipulación confirmada de la clasificación.",
+            "fr": "Insigne privé pour manipulation confirmée du classement."
+        },
+        "media": {
+            "icon": "badge_of_shame.png",
+            "coordinates": "-30, -85",
+            "scale": 1.3
+        }
+    },
     "untouchable": {
         "name": {
             "en": "Untouchable",

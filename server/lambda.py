@@ -51,6 +51,8 @@ RANKED_ENEMY_POINTS = {
     "boss": 2500, "commander": 2500, "otrera": 2500, "warpig": 450, "frmFighter": 550,
 }
 
+PRIVATE_BADGE_IDS = {"badge_of_shame"}
+
 BADGE_RULES = [
     {"id": "barrel_buster", "metric": "barrelsDestroyed", "threshold": 10},
     {"id": "keg_crusher", "metric": "barrelsDestroyed", "threshold": 50},
@@ -368,33 +370,37 @@ def _get_statistics(event):
     })
 
 
-def _get_badges(user_id):
+def _get_badges(user_id, *, public=False):
     return [
         {"id": item["badge_id"], "earnedAt": int(item["earned_at"])}
         for item in _query_items(f"user#{user_id}", "badge#")
+        if not public or item["badge_id"] not in PRIVATE_BADGE_IDS
     ]
+
+
+def _award_badge(user_id, badge_id, run_id):
+    try:
+        table.put_item(
+            Item={
+                "pk": f"user#{user_id}",
+                "sk": f"badge#{badge_id}",
+                "badge_id": badge_id,
+                "earned_at": int(time.time()),
+                "rule_version": 1,
+                "run_id": run_id,
+            },
+            ConditionExpression="attribute_not_exists(#pk)",
+            ExpressionAttributeNames={"#pk": "pk"},
+        )
+    except ClientError as error:
+        if error.response["Error"]["Code"] != "ConditionalCheckFailedException":
+            raise
 
 
 def _award_badges(session, data):
     for rule in BADGE_RULES:
-        if data[rule["metric"]] < rule["threshold"]:
-            continue
-        try:
-            table.put_item(
-                Item={
-                    "pk": f"user#{session['user_id']}",
-                    "sk": f"badge#{rule['id']}",
-                    "badge_id": rule["id"],
-                    "earned_at": int(time.time()),
-                    "rule_version": 1,
-                    "run_id": data["id"],
-                },
-                ConditionExpression="attribute_not_exists(#pk)",
-                ExpressionAttributeNames={"#pk": "pk"},
-            )
-        except ClientError as error:
-            if error.response["Error"]["Code"] != "ConditionalCheckFailedException":
-                raise
+        if data[rule["metric"]] >= rule["threshold"]:
+            _award_badge(session["user_id"], rule["id"], data["id"])
 
 
 def _get_scores(event):
@@ -410,7 +416,7 @@ def _get_scores(event):
     return _response(200, {"scores": [
         {
             "name": item["name"], "score": int(item["score"]),
-            "badges": _get_badges(item["sk"].removeprefix("player#")),
+            "badges": _get_badges(item["sk"].removeprefix("player#"), public=True),
         } for item in items[:limit]
     ]})
 
@@ -512,7 +518,7 @@ def _sync_ranked_statistics(session, data, permit, received_at):
         return {}
     if received_at is None or not _plausible_ranked_run(data, permit, received_at):
         logger.info("Ranked statistics failed plausibility checks for run %s", data["id"])
-        return {"rankingRejected": True, "fuckYourMom": True}
+        return {"rankingRejected": True, "fuckoff": True}
     _award_badges(session, data)
     _publish_best_score(session, data)
     return {}
