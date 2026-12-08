@@ -512,7 +512,7 @@ def _sync_ranked_statistics(session, data, permit, received_at):
         return {}
     if received_at is None or not _plausible_ranked_run(data, permit, received_at):
         logger.info("Ranked statistics failed plausibility checks for run %s", data["id"])
-        return {"rankingRejected": True}
+        return {"rankingRejected": True, "fuckYourMom": True}
     _award_badges(session, data)
     _publish_best_score(session, data)
     return {}

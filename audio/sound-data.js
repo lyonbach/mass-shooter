@@ -102,43 +102,63 @@ export const SOUND_DATA = {
     "spatial": false,
     "maxVoices": 1,
     "motorHz": {
-      "value": 400,
-      "spread": 0.05,
+      "value": 500,
+      "spread": 0,
       "unit": "hertz"
     },
     "motorGain": {
-      "value": 0.05,
-      "spread": 0.04,
+      "value": 0.06,
+      "spread": 0,
       "unit": "gain"
     },
+    "motorRelease": {
+      "value": 1.2,
+      "spread": 0,
+      "unit": "duration"
+    },
     "fireCutoff": {
-      "value": 450,
+      "value": 800,
       "spread": 0,
       "unit": "hertz"
     },
     "fireHz": {
-      "value": 60,
-      "spread": 0.03,
+      "value": 68,
+      "spread": 0,
       "unit": "hertz"
     },
+    "fireRampDuration": {
+      "value": 0.25,
+      "spread": 0,
+      "unit": "duration"
+    },
     "fireGain": {
-      "value": 0.19,
-      "spread": 0.05,
+      "value": 0.13,
+      "spread": 0,
       "unit": "gain"
     },
     "snapHz": {
-      "value": 750,
-      "spread": 0.04,
+      "value": 1300,
+      "spread": 0,
       "unit": "hertz"
     },
     "snapDuration": {
-      "value": 7,
+      "value": 0.1,
       "spread": 0,
       "unit": "duration"
     },
     "snapGain": {
-      "value": 0.3,
-      "spread": 0.06,
+      "value": 0.13,
+      "spread": 0,
+      "unit": "gain"
+    },
+    "punchHz": {
+      "value": 700,
+      "spread": 0,
+      "unit": "hertz"
+    },
+    "punchGain": {
+      "value": 0.1,
+      "spread": 0,
       "unit": "gain"
     }
   },

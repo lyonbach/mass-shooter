@@ -29,7 +29,7 @@ const catalog = {
 const $ = id => document.getElementById(id);
 const { engine, rotor } = createAudioEngine();
 let selected = 'shot', epoch = 0, burstTimer = null, analyser = null, samples = null;
-let readiness = null, frame = null, peak = 0, minigunStartedAt = 0;
+let readiness = null, frame = null, peak = 0, minigunStartedAt = null;
 const pans = new Map();
 // Invalid text is retained per effect, but never sent to the audio engine/exporter.
 const invalidDrafts = new Map();
@@ -47,12 +47,14 @@ function stopAll(announce = true) {
     epoch++;
     clearTimeout(burstTimer);
     burstTimer = null;
+    minigunStartedAt = null;
     for (const effect of engine.effects.values()) effect.stop();
     syncTransport();
     if (announce) status('All sounds stopped.');
 }
 function syncTransport() {
-    $('play').textContent = current() instanceof LoopingSound ? (current().running ? 'Stop loop' : 'Start loop') : 'Play sound';
+    const playing = selected === 'minigun' ? minigunStartedAt !== null : current().running;
+    $('play').textContent = current() instanceof LoopingSound ? (playing ? 'Stop loop' : 'Start loop') : 'Play sound';
     $('play').disabled = invalidDrafts.size > 0;
     $('burst').disabled = current() instanceof LoopingSound || invalidDrafts.size > 0;
 }
@@ -169,7 +171,16 @@ async function play() {
         await ready();
         if (ticket !== epoch) return;
         const effect = engine.effect(key);
-        if (effect instanceof LoopingSound && effect.running) { effect.stop(); syncTransport(); status(`${label(key)} stopped.`); return; }
+        if (key === 'minigun' && minigunStartedAt !== null) {
+            minigunStartedAt = null;
+            effect.update();
+            syncTransport(); status('Minigun spinning down.');
+            return;
+        }
+        if (effect instanceof LoopingSound && effect.running) {
+            effect.stop();
+            if (key !== 'minigun') { syncTransport(); status(`${label(key)} stopped.`); return; }
+        }
         const voice = playOne(key);
         status(voice ? `${label(key)} playing${effect instanceof LoopingSound ? ' continuously' : ''}.` : 'Voice limit reached. Existing sounds are allowed to finish.');
     } catch (error) { status(error.message, true); }
@@ -276,8 +287,8 @@ function draw() {
     }
     const minigun = engine.effect('minigun');
     if (minigun.running) {
-        const spin = Math.min(1, (engine.ctx.currentTime - minigunStartedAt) / .6);
-        minigun.update({ spin: Math.max(.001, spin), firing: spin >= 1 });
+        const spin = minigunStartedAt === null ? 0 : Math.max(.001, Math.min(1, (engine.ctx.currentTime - minigunStartedAt) / .6));
+        minigun.update({ spin, firing: spin >= 1 });
     }
     frame = requestAnimationFrame(draw);
 }

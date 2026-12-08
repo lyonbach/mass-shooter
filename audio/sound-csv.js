@@ -19,7 +19,7 @@ export const SOUND_PARAMETERS = {
     missileAlert: buzzerParams, pickup: 'noteGain', upgrade: 'noteGain',
     wave: 'noteGain', ui: 'toneGain',
     rotor: 'bladePulseHz bladeAirHz noiseCutoff bodyGain pulseGain airQ airGain airPulseGain motorHz motorGain',
-    minigun: 'motorHz motorGain fireCutoff fireHz fireGain snapHz snapDuration snapGain',
+    minigun: 'motorHz motorGain motorRelease fireCutoff fireHz fireRampDuration fireGain snapHz snapDuration snapGain punchHz punchGain',
     warpigEngine: jetEngineParams,
     frmFighterEngine: jetEngineParams
 };
