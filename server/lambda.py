@@ -23,8 +23,8 @@ table = boto3.resource("dynamodb").Table(os.environ["TABLE_NAME"])
 dynamodb = boto3.client("dynamodb")
 serializer = TypeSerializer()
 
-MAX_SCORE = 10_000_000
 SESSION_LIFETIME = 86400
+RUN_STARTS_PER_HOUR = 60
 PASSWORD_ITERATIONS = 600_000
 STATISTICS_COUNTS = {
     "sequence", "score", "highestWave", "barrelsDestroyed", "cratesDestroyed",
@@ -37,6 +37,19 @@ STATISTICS_ENEMIES = {
     "tank", "drone", "artillery", "kamikaze", "aa", "rocketSemi", "rocketCarrier", "rocketCarrierHeavy", "warpig", "frmFighter", "boss", "commander", "otrera",
 }
 LEGACY_JET_TYPES = {"a10": "warpig", "f16": "frmFighter"}
+RANKED_SCORE_MULTIPLIERS = {"easy": 3, "normal": 4, "hard": 6}
+RANKED_SPAWN_FACTORS = {"easy": 8, "normal": 10, "hard": 12}
+# Configured reinforcement counts from levels.csv, before difficulty scaling.
+RANKED_MAP_REINFORCEMENTS = [
+    12, 16, 20, 24, 14, 30, 34, 38, 42, 22, 48, 52, 56, 60, 60, 30,
+    30, 30, 30, 34, 38, 42, 22, 48, 52, 56, 60, 60, 64, 64, 64
+]
+# Base points from enemies.csv; the commander uses the boss's base points.
+RANKED_ENEMY_POINTS = {
+    "tank": 110, "drone": 140, "artillery": 200, "kamikaze": 160, "aa": 250,
+    "rocketCarrier": 275, "rocketCarrierHeavy": 400, "rocketSemi": 300,
+    "boss": 2500, "commander": 2500, "otrera": 2500, "warpig": 450, "frmFighter": 550,
+}
 
 BADGE_RULES = [
     {"id": "barrel_buster", "metric": "barrelsDestroyed", "threshold": 10},
@@ -69,6 +82,7 @@ SIGNUP_ENDPOINT = "/auth/register"
 LOGIN_ENDPOINT = "/auth/login"
 LOGOUT_ENDPOINT = "/auth/logout"
 STATISTICS_ENDPOINT = "/statistics"
+STATISTICS_START_RUN_ENDPOINT = "/statistics/runs"
 STATISTICS_RUNS_ENDPOINT = "/statistics/runs/"
 TEST_ACCESS_ENDPOINT = "/test-access"
 
@@ -402,12 +416,8 @@ def _get_scores(event):
 
 
 def _publish_best_score(session, data):
-    score = data.get("clearedWaveScore")
-    if score is None:
-        if not data["finished"]:
-            return
-        score = data["score"]
-    elif not score:
+    score = data["clearedWaveScore"]
+    if not score:
         return
     try:
         table.update_item(
@@ -422,6 +432,92 @@ def _publish_best_score(session, data):
             raise
 
 
+def start_statistics_run(event):
+    session = _get_session(event)
+    if session is None:
+        return _response(401, {"error": "Unauthorized"})
+    data, error = _read_request_body(event)
+    if error is not None:
+        return error
+    difficulty = data.get("difficulty")
+    if difficulty not in ("easy", "normal", "hard"):
+        return _response(422, {"error": "Invalid difficulty"})
+
+    now = int(time.time())
+    hour = now // 3600
+    run_id = str(uuid.uuid4())
+    player = f"user#{session['user_id']}"
+    try:
+        dynamodb.transact_write_items(TransactItems=[
+            {"Update": {
+                "TableName": table.name,
+                "Key": {"pk": {"S": player}, "sk": {"S": f"run-starts#{hour}"}},
+                "UpdateExpression": "SET #expires = :until ADD #count :one",
+                "ConditionExpression": "attribute_not_exists(#count) OR #count < :limit",
+                "ExpressionAttributeNames": {"#expires": "expires", "#count": "count"},
+                "ExpressionAttributeValues": {
+                    ":until": {"N": str((hour + 1) * 3600)}, ":one": {"N": "1"},
+                    ":limit": {"N": str(RUN_STARTS_PER_HOUR)},
+                },
+            }},
+            {"Put": {
+                "TableName": table.name,
+                "Item": {key: serializer.serialize(value) for key, value in {
+                    "pk": player, "sk": f"run-permit#{run_id}",
+                    "created_at": now, "difficulty": difficulty,
+                }.items()},
+                "ConditionExpression": "attribute_not_exists(pk)",
+            }},
+        ])
+    except ClientError as error:
+        reasons = error.response.get("CancellationReasons", [])
+        if (error.response["Error"]["Code"] == "TransactionCanceledException"
+                and reasons and reasons[0].get("Code") == "ConditionalCheckFailed"):
+            return _response(429, {"error": "Too many run starts; try again later"})
+        raise
+    return _response(200, {"id": run_id})
+
+
+def _plausible_ranked_run(data, permit, received_at):
+    if "clearedWaveScore" not in data or data["difficulty"] != permit.get("difficulty"):
+        return False
+    waves, highest = data["completedWaves"], data["highestWave"]
+    if not waves <= highest <= waves + 1:
+        return False
+    # Each cleared wave has a 2.4s spawn delay and at least a 1.4s clear delay.
+    if data["flightTime"] < 3.5 * waves or data["flightTime"] > received_at - int(permit["created_at"]) + 5:
+        return False
+    kills = data["kills"]
+    commander = kills.get("commander", 0)
+    if commander > int(highest >= 15) or commander + kills.get("boss", 0) + kills.get("otrera", 0) > highest // 5:
+        return False
+    maps = min(highest, len(RANKED_MAP_REINFORCEMENTS))
+    factor = RANKED_SPAWN_FACTORS[data["difficulty"]]
+    reinforcements = sum((count * factor + 5) // 10 for count in RANKED_MAP_REINFORCEMENTS[:maps])
+    # Later waves use at most ceil((4 + 4 * wave) * 1.2) reinforcements.
+    reinforcements += 6 * (highest - maps) + 5 * (highest * (highest + 1) - maps * (maps + 1)) // 2
+    if sum(kills.values()) > reinforcements + highest // 5 + max(0, highest - 2):
+        return False
+    multiplier = RANKED_SCORE_MULTIPLIERS[data["difficulty"]]
+    kill_points = sum(count * ((RANKED_ENEMY_POINTS[enemy] * 5 * multiplier + 2) // 4)
+                      for enemy, count in kills.items())
+    # The current wave's bonus can be earned before it is marked cleared.
+    wave_points = 25 * multiplier
+    return (data["score"] <= kill_points + wave_points * highest * (highest + 1) // 2
+            and data["clearedWaveScore"] <= kill_points + wave_points * waves * (waves + 1) // 2)
+
+
+def _sync_ranked_statistics(session, data, permit, received_at):
+    if not permit:
+        return {}
+    if received_at is None or not _plausible_ranked_run(data, permit, received_at):
+        logger.info("Ranked statistics failed plausibility checks for run %s", data["id"])
+        return {"rankingRejected": True}
+    _award_badges(session, data)
+    _publish_best_score(session, data)
+    return {}
+
+
 def put_statistics(event, run_id):
     session = _get_session(event)
     if session is None:
@@ -430,11 +526,13 @@ def put_statistics(event, run_id):
     data, error = _read_request_body(event)
     if error is not None:
         return error
+
     try:
         canonical_id = str(uuid.UUID(run_id))
         body_id = str(uuid.UUID(data.get("id", "")))
     except (ValueError, TypeError, AttributeError):
         return _response(422, {"error": "Invalid run ID"})
+
     if body_id != canonical_id:
         return _response(422, {"error": "Run ID mismatch"})
     data = {**data, "id": canonical_id}
@@ -443,25 +541,32 @@ def put_statistics(event, run_id):
     fields = STATISTICS_COUNTS | STATISTICS_AMOUNTS | {
         "id", "difficulty", "finished", "deaths", "kills",
     }
+
     if set(data) - {"clearedWaveScore"} != fields:
         return _response(422, {"error": "Missing or unknown statistics fields"})
+
     for key in STATISTICS_COUNTS:
         if type(data[key]) is not int or not 0 <= data[key] <= 1_000_000_000:
             return _response(422, {"error": f"{key} must be a non-negative integer up to 1000000000"})
+
     if "clearedWaveScore" in data:
         score = data["clearedWaveScore"]
         if type(score) is not int or not 0 <= score <= data["score"] or (score and not data["completedWaves"]):
             return _response(422, {"error": "Invalid cleared wave score"})
+
     for key in STATISTICS_AMOUNTS:
         value = data[key]
         maximum = 100 if key == "lowestHealthPercent" else 1_000_000_000
         if type(value) not in (int, float) or not 0 <= value <= maximum or not math.isfinite(value):
             return _response(422, {"error": f"Invalid {key}"})
         data[key] = float(value)
+
     if data["difficulty"] not in ("easy", "normal", "hard") or type(data["finished"]) is not bool:
         return _response(422, {"error": "Invalid difficulty or finished flag"})
+
     if type(data["deaths"]) is not int or data["deaths"] not in (0, 1) or (data["deaths"] and not data["finished"]):
         return _response(422, {"error": "Invalid death count or unfinished fatal run"})
+
     kills = data["kills"]
     if not isinstance(kills, dict) or any(
         key not in STATISTICS_ENEMIES | LEGACY_JET_TYPES.keys() or type(value) is not int or not 0 <= value <= 1_000_000_000
@@ -469,12 +574,16 @@ def put_statistics(event, run_id):
     ):
         return _response(422, {"error": "Invalid kills by enemy type"})
     kills = data["kills"] = _canonical_kills(kills)
+
     if any(value > 1_000_000_000 for value in kills.values()):
         return _response(422, {"error": "Invalid kills by enemy type"})
+
     if data["cannonHits"] > data["cannonShots"]:
         return _response(422, {"error": "cannonHits exceeds cannonShots"})
+
     if data["mostKillsWithOneShot"] > sum(kills.values()):
         return _response(422, {"error": "mostKillsWithOneShot exceeds total kills"})
+
     for key in (
         "damageFreeWaves", "lowHealthWaves", "cannonOnlyWaves", "rocketOnlyWaves",
         "bestCannonStreak", "bestRocketStreak",
@@ -484,6 +593,10 @@ def put_statistics(event, run_id):
 
     snapshot = json.dumps(data, sort_keys=True, separators=(",", ":"), allow_nan=False)
     key = {"pk": f"user#{session['user_id']}", "sk": f"run#{canonical_id}"}
+    permit = table.get_item(
+        Key={**key, "sk": f"run-permit#{canonical_id}"}, ConsistentRead=True,
+    ).get("Item")
+    received_at = int(time.time())
     # Compare-and-swap prevents concurrent requests from replacing a newer snapshot.
     for _ in range(3):
         previous = table.get_item(Key=key, ConsistentRead=True).get("Item")
@@ -492,13 +605,12 @@ def put_statistics(event, run_id):
             if previous["sequence"] == data["sequence"] and previous_data != data:
                 return _response(409, {"error": "Conflicting snapshot sequence"})
             if previous["sequence"] >= data["sequence"]:
-                _award_badges(session, previous_data)
-                _publish_best_score(session, previous_data)
-                return _response(200, {"saved": True, "sequence": int(previous["sequence"])})
+                ranking = _sync_ranked_statistics(session, previous_data, permit, previous.get("received_at"))
+                return _response(200, {"saved": True, "sequence": int(previous["sequence"]), **ranking})
             if previous_data["finished"]:
                 return _response(409, {"error": "Run already finished"})
         parameters = {
-            "Item": {**key, "sequence": data["sequence"], "snapshot": snapshot},
+            "Item": {**key, "sequence": data["sequence"], "snapshot": snapshot, "received_at": received_at},
             "ExpressionAttributeNames": {"#pk": "pk"},
             "ConditionExpression": "attribute_not_exists(#pk)",
         }
@@ -512,10 +624,10 @@ def put_statistics(event, run_id):
             if error.response["Error"]["Code"] != "ConditionalCheckFailedException":
                 raise
             continue
-        _award_badges(session, data)
-        _publish_best_score(session, data)
-        return _response(200, {"saved": True, "sequence": data["sequence"]})
+        ranking = _sync_ranked_statistics(session, data, permit, received_at)
+        return _response(200, {"saved": True, "sequence": data["sequence"], **ranking})
     return _response(503, {"error": "Concurrent statistics update; retry the snapshot"})
+
 
 def request_test_access(event):
     if _get_session(event) is not None:
@@ -615,6 +727,10 @@ def lambda_handler(event, context):
         if path == STATISTICS_ENDPOINT:
             if method == "GET":
                 return _get_statistics(event)
+            return _response(405, {"error": "Method not allowed"})
+        if path == STATISTICS_START_RUN_ENDPOINT:
+            if method == "POST":
+                return start_statistics_run(event)
             return _response(405, {"error": "Method not allowed"})
         if path.startswith(STATISTICS_RUNS_ENDPOINT):
             if method == "PUT":

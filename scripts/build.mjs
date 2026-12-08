@@ -104,6 +104,11 @@ for (const line of csv) {
   enemies[type] = stats;
 }
 if (required.some(type => !enemies[type])) throw new Error('Missing enemy type in enemies.csv');
+const rankedEnemyPoints = lambdaSource.match(/^RANKED_ENEMY_POINTS = (\{[\s\S]*?^\})/m)?.[1];
+const rankedPoints = rankedEnemyPoints && JSON.parse(rankedEnemyPoints.replace(/,\s*}/, '}'));
+if (!rankedPoints || required.some(type => rankedPoints[type] !== enemies[type].points) ||
+  rankedPoints.commander !== enemies.boss.points)
+  throw new Error('Lambda RANKED_ENEMY_POINTS must match enemies.csv');
 if (!enemies.aa.warningDelay || !enemies.aa.explosionRadius || !enemies.aa.burstInterval ||
   !enemies.kamikaze.explosionRadius ||
   !enemies.rocketSemi.projectileLife || !enemies.rocketSemi.rocketMaxSpeed ||
@@ -149,6 +154,10 @@ for (const line of levelCsv) {
 
 // Assert required level properties
 if (!levels.length) throw new Error('Missing levels');
+const rankedReinforcements = lambdaSource.match(/^RANKED_MAP_REINFORCEMENTS = (\[[\s\S]*?^\])/m)?.[1];
+if (!rankedReinforcements || JSON.stringify(JSON.parse(rankedReinforcements)) !==
+  JSON.stringify(levels.map(({ reinforcements }) => reinforcements?.count)))
+  throw new Error('Lambda RANKED_MAP_REINFORCEMENTS must match levels.csv');
 await writeFile(new URL('level-data.js', root), `// Generated from levels.csv by scripts/build.mjs. Do not edit.\nexport const LEVEL_DATA = ${JSON.stringify(levels, null, 2)};\n`);
 const wcsv = (await readFile(new URL('weapons.csv', root), 'utf8')).trim().split(/\r?\n/);
 const wcolumns = wcsv.shift().split(',');

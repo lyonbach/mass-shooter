@@ -1958,7 +1958,7 @@ const translations = {
     'sortie.secure': 'HOLD THE FAR BANK: {seconds}s / CLEAR ALL DEFENDERS', 'sortie.boss': 'DESTROY THE COMMAND VEHICLE',
     'sortie.complete': 'BRIDGE SECURED', 'sortie.cleared': 'MISSION CLEARED +{score}',
     'sortie.upgrade': 'Mission {wave} complete. Choose an upgrade for the next mission.', 'sortie.seed': 'MAP SEED {seed}',
-    'scores.title': 'GLOBAL TOP 10', 'scores.notice': 'Signed-in players’ best finished-run scores, callsigns and earned badges are published automatically when statistics sync. Anonymous runs stay local.', 'scores.refresh': 'REFRESH SCORES',
+    'scores.title': 'GLOBAL TOP 10', 'scores.notice': 'Ranked wave-clear scores, callsigns and badges are published after server checks. Anonymous runs stay local.', 'scores.refresh': 'REFRESH SCORES',
     'scores.loading': 'Loading scores...', 'scores.empty': 'No scores yet.', 'scores.unavailable': 'Scores unavailable. Try refreshing later.', 'scores.sending': 'Submitting score...',
     'scores.saved': 'Score submitted.', 'scores.limited': 'Server busy. Score not submitted; submissions are limited.', 'scores.uncertain': 'Submission could not be confirmed. Refresh the list to check; no automatic retry was made.',
     'callsign.sessionOnly': 'Browser storage unavailable. Callsign kept for this session only.',
@@ -1972,12 +1972,13 @@ const translations = {
     'badges.collected': '{count} / {total} available badges earned', 'badges.view': 'VIEW BADGES ({count})',
     'badges.earned': 'Earned {date}', 'badges.locked': 'NOT YET EARNED', 'badges.unavailable': 'UNAVAILABLE — crate power-ups are coming later',
     'statistics.title': 'STATISTICS / ACCOUNT', 'statistics.anonymous': 'Anonymous profile — this browser only', 'statistics.signedIn': 'Signed in as {name}',
-    'statistics.note': 'Test Range is excluded. Anonymous statistics stay in this browser; account statistics are separate. Sign in before starting a run.',
+    'statistics.note': 'Test Range is excluded. Anonymous statistics stay in this browser; account statistics are separate.',
     'statistics.mock': 'Local development mock only. Use a test password, never a real password.',
     'testAccess.title': 'REQUEST TEST ACCESS', 'testAccess.name': 'Your name', 'testAccess.email': 'Your email', 'testAccess.send': 'SEND REQUEST',
     'testAccess.invalid': 'Enter your name.', 'testAccess.sending': 'Sending request…', 'testAccess.sent': 'Request sent.',
     'testAccess.limited': 'Too many requests. Try again later.', 'testAccess.unavailable': 'Unable to send the request. Try again later.',
-    'account.title': 'PILOT SIGN-IN', 'account.callsign': 'Callsign (3–32 letters, numbers, _ or -)', 'account.required': 'Sign in to play Blackout Protocol.',
+    'account.title': 'PILOT SIGN-IN', 'account.callsign': 'Callsign (3–32 letters, numbers, _ or -)', 'account.anonymous': 'PLAY ANONYMOUSLY',
+    'account.playOptions': 'Sign in to appear on the leaderboard, or play anonymously.',
     'account.note': 'Your callsign is your account username. The game saves a session token for automatic sign-in, not your password.',
     'account.sessionOnly': 'The session could not be saved. You will need to sign in again after reloading.',
     'account.restoreError': 'Automatic sign-in failed. Sign in again or play anonymously.',
@@ -1988,6 +1989,8 @@ const translations = {
     'statistics.username': 'Username (3–32 letters, numbers, _ or -)', 'statistics.password': 'Password (10–128 characters)',
     'statistics.login': 'SIGN IN', 'statistics.register': 'CREATE ACCOUNT', 'statistics.signout': 'SIGN OUT', 'statistics.sync': 'SYNC STATISTICS',
     'statistics.syncing': 'Connecting…', 'statistics.synced': 'Statistics synchronized.', 'statistics.syncError': 'Sync failed. Statistics remain saved locally; use Sync to retry.',
+    'statistics.unranked': 'Run registration failed. This run cannot enter the leaderboard.',
+    'statistics.rankingRejected': 'Nice try, pilot. That score doesn’t add up. Stats saved privately; leaderboard unchanged.',
     'statistics.authError': 'Sign-in failed. Check credentials, username availability and the local mock server.',
     'statistics.storage': 'Browser storage unavailable. Statistics are kept in this session only.', 'statistics.invalid': 'Saved statistics are invalid and could not be loaded.',
     'statistics.runs': 'Runs started', 'statistics.deaths': 'Deaths', 'statistics.kills': 'Kills', 'statistics.flightTime': 'Flight time',
@@ -2092,7 +2095,7 @@ const translations = {
     'sortie.secure': 'KARŞI KIYIYI TUT: {seconds}sn / TÜM SAVUNMACILARI TEMİZLE', 'sortie.boss': 'KOMUTA ARACINI YOK ET',
     'sortie.complete': 'KÖPRÜ GÜVENDE', 'sortie.cleared': 'GÖREV TAMAMLANDI +{score}',
     'sortie.upgrade': 'Görev {wave} tamamlandı. Sonraki görev için bir yükseltme seç.', 'sortie.seed': 'HARİTA TOHUMU {seed}',
-    'scores.title': 'DÜNYA İLK 10', 'scores.notice': 'Giriş yapan oyuncuların tamamlanan uçuşlardaki en iyi puanı, çağrı adı ve kazanılan rozetleri istatistikler eşitlendiğinde otomatik yayınlanır. Anonim uçuşlar yerel kalır.', 'scores.refresh': 'PUANLARI YENİLE',
+    'scores.title': 'DÜNYA İLK 10', 'scores.notice': 'Dereceli uçuşlarda tamamlanan dalgaların puanları, çağrı adları ve rozetler sunucu kontrolünden sonra yayınlanır. Anonim uçuşlar yerel kalır.', 'scores.refresh': 'PUANLARI YENİLE',
     'scores.loading': 'Puanlar yükleniyor...', 'scores.empty': 'Henüz puan yok.', 'scores.unavailable': 'Puanlara ulaşılamıyor. Daha sonra yenile.', 'scores.sending': 'Puan gönderiliyor...',
     'scores.saved': 'Puan gönderildi.', 'scores.limited': 'Sunucu meşgul. Gönderim sınırı nedeniyle puan gönderilemedi.', 'scores.uncertain': 'Gönderim doğrulanamadı. Kontrol etmek için listeyi yenile; otomatik tekrar yapılmadı.',
     'callsign.sessionOnly': 'Tarayıcı depolaması kullanılamıyor. Çağrı adı yalnızca bu oturum için saklandı.',
@@ -2106,12 +2109,13 @@ const translations = {
     'badges.collected': '{count} / {total} mevcut rozet kazanıldı', 'badges.view': 'ROZETLERİ GÖR ({count})',
     'badges.earned': 'Kazanılma: {date}', 'badges.locked': 'HENÜZ KAZANILMADI', 'badges.unavailable': 'KULLANILAMIYOR — sandık güçlendirmeleri daha sonra gelecek',
     'statistics.title': 'İSTATİSTİK / HESAP', 'statistics.anonymous': 'Anonim profil — yalnızca bu tarayıcı', 'statistics.signedIn': 'Giriş yapılan hesap: {name}',
-    'statistics.note': 'Test alanı sayılmaz. Anonim istatistikler bu tarayıcıda kalır; hesap istatistikleri ayrıdır. Uçuşa başlamadan giriş yap.',
+    'statistics.note': 'Test alanı sayılmaz. Anonim istatistikler bu tarayıcıda kalır; hesap istatistikleri ayrıdır.',
     'statistics.mock': 'Yalnızca yerel geliştirme sunucusu. Gerçek şifreni kullanma.',
     'testAccess.title': 'TEST ERİŞİMİ İSTE', 'testAccess.name': 'Adın', 'testAccess.email': 'E-posta adresin', 'testAccess.send': 'İSTEK GÖNDER',
     'testAccess.invalid': 'Adını gir.', 'testAccess.sending': 'İstek gönderiliyor…', 'testAccess.sent': 'İstek gönderildi.',
     'testAccess.limited': 'Çok fazla istek. Daha sonra tekrar dene.', 'testAccess.unavailable': 'İstek gönderilemedi. Daha sonra tekrar dene.',
-    'account.title': 'PİLOT GİRİŞİ', 'account.callsign': 'Çağrı adı (3–32 harf, rakam, _ veya -)', 'account.required': 'Blackout Protocol oynamak için giriş yap.',
+    'account.title': 'PİLOT GİRİŞİ', 'account.callsign': 'Çağrı adı (3–32 harf, rakam, _ veya -)', 'account.anonymous': 'ANONİM OYNA',
+    'account.playOptions': 'Skor tablosunda yer almak için giriş yap veya anonim oyna.',
     'account.note': 'Çağrı adın hesabının kullanıcı adıdır. Oyun otomatik giriş için oturum anahtarını kaydeder, şifreni değil.',
     'account.sessionOnly': 'Oturum kaydedilemedi. Sayfa yenilenince tekrar giriş yapmalısın.',
     'account.restoreError': 'Otomatik giriş başarısız. Tekrar giriş yap veya anonim oyna.',
@@ -2122,6 +2126,8 @@ const translations = {
     'statistics.username': 'Kullanıcı adı (3–32 harf, rakam, _ veya -)', 'statistics.password': 'Şifre (10–128 karakter)',
     'statistics.login': 'GİRİŞ YAP', 'statistics.register': 'HESAP OLUŞTUR', 'statistics.signout': 'ÇIKIŞ YAP', 'statistics.sync': 'İSTATİSTİKLERİ EŞİTLE',
     'statistics.syncing': 'Bağlanılıyor…', 'statistics.synced': 'İstatistikler eşitlendi.', 'statistics.syncError': 'Eşitleme başarısız. İstatistikler yerel kayıtta; tekrar eşitlemeyi dene.',
+    'statistics.unranked': 'Uçuş kaydı başarısız. Bu uçuş skor tablosuna giremez.',
+    'statistics.rankingRejected': 'İyi denemeydi, pilot. Bu skorda bir terslik var. İstatistikler özel olarak kaydedildi; skor tablosu değişmedi.',
     'statistics.authError': 'Giriş başarısız. Bilgilerini, kullanıcı adını ve yerel sunucuyu kontrol et.',
     'statistics.storage': 'Tarayıcı depolaması kullanılamıyor. İstatistikler yalnızca bu oturumda tutulur.', 'statistics.invalid': 'Kayıtlı istatistikler geçersiz; yüklenemedi.',
     'statistics.runs': 'Başlatılan uçuşlar', 'statistics.deaths': 'Ölümler', 'statistics.kills': 'İmhalar', 'statistics.flightTime': 'Uçuş süresi',
@@ -2226,7 +2232,7 @@ const translations = {
     'sortie.secure': 'HALTE DAS ANDERE UFER: {seconds}s / BESIEGE ALLE VERTEIDIGER', 'sortie.boss': 'ZERSTÖRE DAS KOMMANDOFAHRZEUG',
     'sortie.complete': 'BRÜCKE GESICHERT', 'sortie.cleared': 'MISSION ABGESCHLOSSEN +{score}',
     'sortie.upgrade': 'Mission {wave} abgeschlossen. Wähle eine Verbesserung für die nächste Mission.', 'sortie.seed': 'KARTEN-SEED {seed}',
-    'scores.title': 'WELTWEITE TOP 10', 'scores.notice': 'Beste Punkte abgeschlossener Einsätze, Rufnamen und verdiente Abzeichen angemeldeter Spieler werden bei der Synchronisierung automatisch veröffentlicht. Anonyme Einsätze bleiben lokal.', 'scores.refresh': 'BESTENLISTE AKTUALISIEREN',
+    'scores.title': 'WELTWEITE TOP 10', 'scores.notice': 'Punkte für abgeschlossene Wellen in Ranglisteneinsätzen, Rufnamen und Abzeichen werden nach der Serverprüfung veröffentlicht. Anonyme Einsätze bleiben lokal.', 'scores.refresh': 'BESTENLISTE AKTUALISIEREN',
     'scores.loading': 'Punkte werden geladen...', 'scores.empty': 'Noch keine Punkte.', 'scores.unavailable': 'Bestenliste nicht verfügbar. Später erneut laden.', 'scores.sending': 'Punkte werden gesendet...',
     'scores.saved': 'Punkte gesendet.', 'scores.limited': 'Server ausgelastet. Punkte wegen Anfragelimit nicht gesendet.', 'scores.uncertain': 'Übermittlung nicht bestätigt. Liste zur Prüfung aktualisieren; kein automatischer Neuversuch.',
     'callsign.sessionOnly': 'Browserspeicher nicht verfügbar. Rufname nur für diese Sitzung gespeichert.',
@@ -2240,12 +2246,13 @@ const translations = {
     'badges.collected': '{count} / {total} verfügbare Abzeichen verdient', 'badges.view': 'ABZEICHEN ANSEHEN ({count})',
     'badges.earned': 'Verdient am {date}', 'badges.locked': 'NOCH NICHT VERDIENT', 'badges.unavailable': 'NICHT VERFÜGBAR — Kisten-Power-ups kommen später',
     'statistics.title': 'STATISTIK / KONTO', 'statistics.anonymous': 'Anonymes Profil — nur dieser Browser', 'statistics.signedIn': 'Angemeldet als {name}',
-    'statistics.note': 'Der Testbereich zählt nicht. Anonyme Statistiken bleiben im Browser; Kontostatistiken sind getrennt. Vor dem Start anmelden.',
+    'statistics.note': 'Der Testbereich zählt nicht. Anonyme Statistiken bleiben im Browser; Kontostatistiken sind getrennt.',
     'statistics.mock': 'Nur lokaler Entwicklungsserver. Kein echtes Passwort verwenden.',
     'testAccess.title': 'TESTZUGANG ANFRAGEN', 'testAccess.name': 'Dein Name', 'testAccess.email': 'Deine E-Mail-Adresse', 'testAccess.send': 'ANFRAGE SENDEN',
     'testAccess.invalid': 'Gib deinen Namen ein.', 'testAccess.sending': 'Anfrage wird gesendet…', 'testAccess.sent': 'Anfrage gesendet.',
     'testAccess.limited': 'Zu viele Anfragen. Versuche es später erneut.', 'testAccess.unavailable': 'Anfrage konnte nicht gesendet werden. Versuche es später erneut.',
-    'account.title': 'PILOTENANMELDUNG', 'account.callsign': 'Rufname (3–32 Buchstaben, Zahlen, _ oder -)', 'account.required': 'Melde dich an, um Blackout Protocol zu spielen.',
+    'account.title': 'PILOTENANMELDUNG', 'account.callsign': 'Rufname (3–32 Buchstaben, Zahlen, _ oder -)', 'account.anonymous': 'ANONYM SPIELEN',
+    'account.playOptions': 'Melde dich für die Bestenliste an oder spiele anonym.',
     'account.note': 'Dein Rufname ist dein Benutzername. Das Spiel speichert ein Sitzungstoken für die automatische Anmeldung, nicht dein Passwort.',
     'account.sessionOnly': 'Die Sitzung konnte nicht gespeichert werden. Nach dem Neuladen erneut anmelden.',
     'account.restoreError': 'Automatische Anmeldung fehlgeschlagen. Erneut anmelden oder anonym spielen.',
@@ -2256,6 +2263,8 @@ const translations = {
     'statistics.username': 'Benutzername (3–32 Buchstaben, Zahlen, _ oder -)', 'statistics.password': 'Passwort (10–128 Zeichen)',
     'statistics.login': 'ANMELDEN', 'statistics.register': 'KONTO ERSTELLEN', 'statistics.signout': 'ABMELDEN', 'statistics.sync': 'STATISTIK SYNCHRONISIEREN',
     'statistics.syncing': 'Verbindung wird hergestellt…', 'statistics.synced': 'Statistiken synchronisiert.', 'statistics.syncError': 'Synchronisierung fehlgeschlagen. Statistiken bleiben lokal gespeichert; erneut synchronisieren.',
+    'statistics.unranked': 'Einsatzregistrierung fehlgeschlagen. Dieser Einsatz zählt nicht für die Bestenliste.',
+    'statistics.rankingRejected': 'Netter Versuch, Pilot. Bei dieser Punktzahl stimmt was nicht. Statistik privat gespeichert; Bestenliste unverändert.',
     'statistics.authError': 'Anmeldung fehlgeschlagen. Zugangsdaten, Benutzername und lokalen Server prüfen.',
     'statistics.storage': 'Browserspeicher nicht verfügbar. Statistiken bleiben nur in dieser Sitzung.', 'statistics.invalid': 'Gespeicherte Statistiken sind ungültig und konnten nicht geladen werden.',
     'statistics.runs': 'Gestartete Einsätze', 'statistics.deaths': 'Tode', 'statistics.kills': 'Abschüsse', 'statistics.flightTime': 'Flugzeit',
@@ -2360,7 +2369,7 @@ const translations = {
     'sortie.secure': 'MANTÉN LA OTRA ORILLA: {seconds}s / ELIMINA A LOS DEFENSORES', 'sortie.boss': 'DESTRUYE EL VEHÍCULO DE MANDO',
     'sortie.complete': 'PUENTE ASEGURADO', 'sortie.cleared': 'MISIÓN COMPLETADA +{score}',
     'sortie.upgrade': 'Misión {wave} completada. Elige una mejora para la siguiente misión.', 'sortie.seed': 'SEMILLA DEL MAPA {seed}',
-    'scores.title': 'TOP 10 GLOBAL', 'scores.notice': 'Al sincronizar, se publican automáticamente el indicativo, la mejor puntuación de partidas terminadas y las insignias ganadas de jugadores conectados. Las partidas anónimas quedan locales.', 'scores.refresh': 'ACTUALIZAR PUNTUACIONES',
+    'scores.title': 'TOP 10 GLOBAL', 'scores.notice': 'Las puntuaciones de oleadas superadas en partidas clasificatorias, los indicativos y las insignias se publican tras la validación del servidor. Las partidas anónimas quedan locales.', 'scores.refresh': 'ACTUALIZAR PUNTUACIONES',
     'scores.loading': 'Cargando puntuaciones...', 'scores.empty': 'Todavía no hay puntuaciones.', 'scores.unavailable': 'Puntuaciones no disponibles. Actualiza más tarde.', 'scores.sending': 'Enviando puntuación...',
     'scores.saved': 'Puntuación enviada.', 'scores.limited': 'Servidor ocupado. No se envió la puntuación por el límite de solicitudes.', 'scores.uncertain': 'No se pudo confirmar el envío. Actualiza la lista para comprobarlo; no se reintentó automáticamente.',
     'callsign.sessionOnly': 'Almacenamiento no disponible. El indicativo se conserva solo durante esta sesión.',
@@ -2374,12 +2383,13 @@ const translations = {
     'badges.collected': '{count} / {total} insignias disponibles ganadas', 'badges.view': 'VER INSIGNIAS ({count})',
     'badges.earned': 'Ganada el {date}', 'badges.locked': 'AÚN NO GANADA', 'badges.unavailable': 'NO DISPONIBLE — los potenciadores de cajas llegarán después',
     'statistics.title': 'ESTADÍSTICAS / CUENTA', 'statistics.anonymous': 'Perfil anónimo — solo este navegador', 'statistics.signedIn': 'Sesión iniciada como {name}',
-    'statistics.note': 'El campo de pruebas no cuenta. Las estadísticas anónimas quedan en el navegador; las de cuenta son independientes. Inicia sesión antes de jugar.',
+    'statistics.note': 'El campo de pruebas no cuenta. Las estadísticas anónimas quedan en el navegador; las de cuenta son independientes.',
     'statistics.mock': 'Solo servidor local de desarrollo. No uses una contraseña real.',
     'testAccess.title': 'SOLICITAR ACCESO DE PRUEBA', 'testAccess.name': 'Tu nombre', 'testAccess.email': 'Tu correo electrónico', 'testAccess.send': 'ENVIAR SOLICITUD',
     'testAccess.invalid': 'Introduce tu nombre.', 'testAccess.sending': 'Enviando solicitud…', 'testAccess.sent': 'Solicitud enviada.',
     'testAccess.limited': 'Demasiadas solicitudes. Inténtalo más tarde.', 'testAccess.unavailable': 'No se pudo enviar la solicitud. Inténtalo más tarde.',
-    'account.title': 'ACCESO DEL PILOTO', 'account.callsign': 'Indicativo (3–32 letras, números, _ o -)', 'account.required': 'Inicia sesión para jugar a Blackout Protocol.',
+    'account.title': 'ACCESO DEL PILOTO', 'account.callsign': 'Indicativo (3–32 letras, números, _ o -)', 'account.anonymous': 'JUGAR ANÓNIMAMENTE',
+    'account.playOptions': 'Inicia sesión para aparecer en la clasificación o juega anónimamente.',
     'account.note': 'Tu indicativo es tu nombre de usuario. El juego guarda un token de sesión para el acceso automático, no tu contraseña.',
     'account.sessionOnly': 'No se pudo guardar la sesión. Inicia sesión otra vez tras recargar.',
     'account.restoreError': 'Falló el acceso automático. Inicia sesión otra vez o juega anónimamente.',
@@ -2390,6 +2400,8 @@ const translations = {
     'statistics.username': 'Usuario (3–32 letras, números, _ o -)', 'statistics.password': 'Contraseña (10–128 caracteres)',
     'statistics.login': 'INICIAR SESIÓN', 'statistics.register': 'CREAR CUENTA', 'statistics.signout': 'CERRAR SESIÓN', 'statistics.sync': 'SINCRONIZAR ESTADÍSTICAS',
     'statistics.syncing': 'Conectando…', 'statistics.synced': 'Estadísticas sincronizadas.', 'statistics.syncError': 'Falló la sincronización. Los datos siguen guardados localmente; vuelve a sincronizar.',
+    'statistics.unranked': 'No se pudo registrar la partida. No entrará en la clasificación.',
+    'statistics.rankingRejected': 'Buen intento, piloto. Esa puntuación no cuadra. Estadísticas guardadas en privado; la clasificación no cambia.',
     'statistics.authError': 'Falló el inicio de sesión. Comprueba los datos, el usuario y el servidor local.',
     'statistics.storage': 'Almacenamiento no disponible. Las estadísticas se conservan solo en esta sesión.', 'statistics.invalid': 'Las estadísticas guardadas no son válidas y no pudieron cargarse.',
     'statistics.runs': 'Partidas iniciadas', 'statistics.deaths': 'Muertes', 'statistics.kills': 'Bajas', 'statistics.flightTime': 'Tiempo de vuelo',
@@ -2494,7 +2506,7 @@ const translations = {
     'sortie.secure': 'TENEZ L’AUTRE RIVE : {seconds}s / ÉLIMINEZ LES DÉFENSEURS', 'sortie.boss': 'DÉTRUISEZ LE VÉHICULE DE COMMANDEMENT',
     'sortie.complete': 'PONT SÉCURISÉ', 'sortie.cleared': 'MISSION ACCOMPLIE +{score}',
     'sortie.upgrade': 'Mission {wave} terminée. Choisissez une amélioration pour la mission suivante.', 'sortie.seed': 'GRAINE DE CARTE {seed}',
-    'scores.title': 'TOP 10 MONDIAL', 'scores.notice': 'Le meilleur score des parties terminées, l’indicatif et les insignes gagnés des joueurs connectés sont publiés automatiquement lors de la synchronisation. Les parties anonymes restent locales.', 'scores.refresh': 'ACTUALISER LES SCORES',
+    'scores.title': 'TOP 10 MONDIAL', 'scores.notice': 'Les scores des vagues terminées en partie classée, les indicatifs et les insignes sont publiés après les contrôles du serveur. Les parties anonymes restent locales.', 'scores.refresh': 'ACTUALISER LES SCORES',
     'scores.loading': 'Chargement des scores...', 'scores.empty': 'Aucun score pour le moment.', 'scores.unavailable': 'Scores indisponibles. Réessayez plus tard.', 'scores.sending': 'Envoi du score...',
     'scores.saved': 'Score envoyé.', 'scores.limited': 'Serveur occupé. Score non envoyé en raison de la limite de requêtes.', 'scores.uncertain': 'Envoi non confirmé. Actualisez la liste pour vérifier ; aucune nouvelle tentative automatique.',
     'callsign.sessionOnly': 'Stockage indisponible. Indicatif conservé uniquement pour cette session.',
@@ -2508,12 +2520,13 @@ const translations = {
     'badges.collected': '{count} / {total} insignes disponibles gagnés', 'badges.view': 'VOIR LES INSIGNES ({count})',
     'badges.earned': 'Gagné le {date}', 'badges.locked': 'PAS ENCORE GAGNÉ', 'badges.unavailable': 'INDISPONIBLE — les bonus des caisses arriveront plus tard',
     'statistics.title': 'STATISTIQUES / COMPTE', 'statistics.anonymous': 'Profil anonyme — ce navigateur uniquement', 'statistics.signedIn': 'Connecté en tant que {name}',
-    'statistics.note': 'Le terrain de test est exclu. Les statistiques anonymes restent dans le navigateur ; celles du compte sont séparées. Connectez-vous avant de jouer.',
+    'statistics.note': 'Le terrain de test est exclu. Les statistiques anonymes restent dans le navigateur ; celles du compte sont séparées.',
     'statistics.mock': 'Serveur local de développement uniquement. N’utilisez pas de vrai mot de passe.',
     'testAccess.title': 'DEMANDER UN ACCÈS AU TEST', 'testAccess.name': 'Ton nom', 'testAccess.email': 'Ton adresse e-mail', 'testAccess.send': 'ENVOYER LA DEMANDE',
     'testAccess.invalid': 'Saisis ton nom.', 'testAccess.sending': 'Envoi de la demande…', 'testAccess.sent': 'Demande envoyée.',
     'testAccess.limited': 'Trop de demandes. Réessaie plus tard.', 'testAccess.unavailable': 'Impossible d’envoyer la demande. Réessaie plus tard.',
-    'account.title': 'CONNEXION DU PILOTE', 'account.callsign': 'Indicatif (3–32 lettres, chiffres, _ ou -)', 'account.required': 'Connecte-toi pour jouer à Blackout Protocol.',
+    'account.title': 'CONNEXION DU PILOTE', 'account.callsign': 'Indicatif (3–32 lettres, chiffres, _ ou -)', 'account.anonymous': 'JOUER ANONYMEMENT',
+    'account.playOptions': 'Connecte-toi pour figurer au classement ou joue anonymement.',
     'account.note': 'Votre indicatif est votre nom de compte. Le jeu enregistre un jeton de session pour la connexion automatique, pas votre mot de passe.',
     'account.sessionOnly': 'La session n’a pas pu être enregistrée. Reconnectez-vous après rechargement.',
     'account.restoreError': 'Échec de connexion automatique. Reconnectez-vous ou jouez anonymement.',
@@ -2524,6 +2537,8 @@ const translations = {
     'statistics.username': 'Utilisateur (3–32 lettres, chiffres, _ ou -)', 'statistics.password': 'Mot de passe (10–128 caractères)',
     'statistics.login': 'SE CONNECTER', 'statistics.register': 'CRÉER UN COMPTE', 'statistics.signout': 'SE DÉCONNECTER', 'statistics.sync': 'SYNCHRONISER',
     'statistics.syncing': 'Connexion…', 'statistics.synced': 'Statistiques synchronisées.', 'statistics.syncError': 'Échec de synchronisation. Les données restent enregistrées localement ; réessayez.',
+    'statistics.unranked': 'Échec de l’enregistrement de la partie. Elle ne pourra pas être classée.',
+    'statistics.rankingRejected': 'Bien essayé, pilote. Ce score ne tient pas la route. Statistiques enregistrées en privé ; classement inchangé.',
     'statistics.authError': 'Connexion impossible. Vérifiez les identifiants, le nom et le serveur local.',
     'statistics.storage': 'Stockage indisponible. Les statistiques restent uniquement dans cette session.', 'statistics.invalid': 'Les statistiques enregistrées sont invalides et n’ont pas pu être chargées.',
     'statistics.runs': 'Parties commencées', 'statistics.deaths': 'Morts', 'statistics.kills': 'Éliminations', 'statistics.flightTime': 'Temps de vol',
@@ -10187,173 +10202,185 @@ function generateMissionMap(seed, number, blueprint = null) {
 
 // game/state.js
 
-function createState(){
-  const $=id=>document.getElementById(id);
-  const canvas=$('game'),arena=$('arena'),overlay=$('overlay'),dialog=$('settings-dialog');
-  const panels=['intro-panel','pause-panel','over-panel','boss-debrief-panel','upgrade-panel'];
-  const defaults={volume:.6,musicVolume:.35,abilityHud:'helicopter',muted:false,music:true,shake:!matchMedia('(prefers-reduced-motion: reduce)').matches,effects:true,difficulty:'normal',language:'en'};
-  const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback;}catch{return fallback;}};
-  const stored=read('blackout.settings',{}),settings={...defaults};
-  for(const key of ['muted','music','shake','effects'])if(typeof stored?.[key]==='boolean')settings[key]=stored[key];
-  if(typeof stored?.volume==='number')settings.volume=clamp(stored.volume,0,1);
-  if(Number.isFinite(stored?.musicVolume))settings.musicVolume=clamp(stored.musicVolume,0,1);
-  if(['helicopter','classic'].includes(stored?.abilityHud))settings.abilityHud=stored.abilityHud;
-  if(['easy','normal','hard'].includes(stored?.difficulty))settings.difficulty=stored.difficulty;
-  if(languages[stored?.language])settings.language=stored.language;
-  setLocale(settings.language);
-  const write=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value));return true;}catch{return false;}};
-  const sound=new SoundEngine(settings),renderer=new Renderer(canvas,settings),keys=new Set();
-  const pointer={x:600,y:230,screenX:null,screenY:null,down:false};
-  const bestValue=read('blackout.best',0);
-  const g={world:{width:1600,height:900},viewport:{width:1600,height:900},state:'ready',mode:'operation',mission:null,pointer,touch:matchMedia('(pointer:coarse)').matches,enemies:[],bullets:[],particles:[],pickups:[],explosions:[],deathBursts:[],warnings:[],floaters:[],decals:[],props:[],treadMarks:[],wreckSmoke:[],cannonTracersEnabled:true,time:0,visualTime:0,shake:0,wave:1,score:0,kills:0,best:typeof bestValue==='number'&&Number.isFinite(bestValue)?Math.max(0,bestValue):0,combo:0,comboTimer:0,spawnRemaining:0,spawnTimer:0,waveWait:-1,bannerTime:0,hudTimer:0,testRange:null,camera:{x:0,y:0,zoom:1},map:mapForWave(1)};
-  g.practice=false;
-  const runtime={$,canvas,arena,overlay,dialog,panels,settings,read,write,saveSettings:()=>write('blackout.settings',settings),sound,renderer,keys,pointer,g,selectedMode:'operation',startWave:null,pad:(n,length=6)=>String(Math.floor(n)).padStart(length,'0'),clock:value=>`${String(Math.floor(value/60)).padStart(2,'0')}:${String(Math.floor(value%60)).padStart(2,'0')}`,t,upgrades:{},choices:[],joystick:{x:0,y:0,id:null},firePointer:null,gamePointer:null,lastTime:0,settingsPaused:false,starting:false};
-  function newPlayer(){return{x:g.world.width*.43,y:g.world.height*.52,vx:0,vy:0,angle:-Math.PI/2,cannonAngle:-Math.PI/2,bank:0,pitch:0,health:100,maxHealth:100,cooldown:0,heat:0,overheated:false,invulnerable:0,shieldTime:0,rapidFireTime:0,doubleCannonTime:0,incendiaryTime:0,minigunTime:0,minigunSpin:0,minigunCooldown:0,minigunFiring:false,basicRockets:0,basicRocketSide:-1,pickupTargets:[],dashTime:0,dashCooldown:0,flareCooldown:0,lowHealthAlarm:false,missileAlarm:0,rockets:3,maxRockets:3,rocketTimer:0,rocketCooldown:0,rocketSide:-1,muzzle:0,cannonShotIndex:0};}
-  function readTestRange(){const enemy=$('test-enemy').value,validEnemy=Object.hasOwn(ENEMIES,enemy)||enemy==='commander'?enemy:'tank',powerup=$('test-powerup').value;const number=(id,fallback,min,max)=>clamp(Number($(`test-${id}`).value)||fallback,min,max);return {enemy:validEnemy,powerup:Object.hasOwn(POWERUPS,powerup)?powerup:null,interval:number('interval',1,.2,5),maxActive:number('max-active',3,1,20),health:number('health',1,.25,5),distance:number('distance',350,120,700),upgrades:{damage:number('damage',0,0,4),fireRate:number('fire-rate',0,0,4),armor:number('armor',0,0,4),engine:number('engine',0,0,3),rockets:number('rockets',0,0,3)}};}
-  function applyStartingUpgrades(){const p=g.player;p.maxHealth+=25*(runtime.upgrades.armor||0);p.health=p.maxHealth;p.maxRockets+=runtime.upgrades.rockets||0;p.rockets=p.maxRockets;}
-  g.player=newPlayer();
-  function resize(){
-    const rect=arena.getBoundingClientRect(),old={...g.world},oldViewport={...g.viewport};
-    if(rect.width<=0||rect.height<=0)return;
-    g.touch=matchMedia('(pointer:coarse), (max-width:600px)').matches;
-    g.viewport.width=clamp(rect.width*1.3,680,1700);
-    g.viewport.height=g.viewport.width*rect.height/rect.width;
-    const missionWorld=g.mode==='missions'&&g.map.tiles;
-    g.world.width=missionWorld?MISSION_WORLD.width:g.testRange?g.viewport.width:WAVE_WORLD.width;
-    g.world.height=missionWorld?MISSION_WORLD.height:g.testRange?g.viewport.height:WAVE_WORLD.height;
-    if(old.width&&old.height){
-      for(const obj of [g.player,...g.enemies,...g.pickups,...g.decals,...g.props,...g.treadMarks,...g.bullets,...g.particles,...g.floaters,...g.explosions,...g.deathBursts,...g.warnings,...g.wreckSmoke]){
-        obj.x=obj.x/old.width*g.world.width;obj.y=obj.y/old.height*g.world.height;
-      }
-      pointer.x=pointer.x/old.width*g.world.width;pointer.y=pointer.y/old.height*g.world.height;
-      if(pointer.screenX!==null){
-        pointer.screenX=pointer.screenX/oldViewport.width*g.viewport.width;
-        pointer.screenY=pointer.screenY/oldViewport.height*g.viewport.height;
-      }
+function createState() {
+    const $ = id => document.getElementById(id);
+    const canvas = $('game'), arena = $('arena'), overlay = $('overlay'), dialog = $('settings-dialog');
+    const panels = ['intro-panel', 'pause-panel', 'over-panel', 'boss-debrief-panel', 'upgrade-panel'];
+    const defaults = { volume: .6, musicVolume: .35, abilityHud: 'helicopter', muted: false, music: true, shake: !matchMedia('(prefers-reduced-motion: reduce)').matches, effects: true, difficulty: 'normal', language: 'en' };
+    const read = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } };
+    const stored = read('blackout.settings', {}), settings = { ...defaults };
+    for (const key of ['muted', 'music', 'shake', 'effects']) if (typeof stored?.[key] === 'boolean') settings[key] = stored[key];
+    if (typeof stored?.volume === 'number') settings.volume = clamp(stored.volume, 0, 1);
+    if (Number.isFinite(stored?.musicVolume)) settings.musicVolume = clamp(stored.musicVolume, 0, 1);
+    if (['helicopter', 'classic'].includes(stored?.abilityHud)) settings.abilityHud = stored.abilityHud;
+    if (['easy', 'normal', 'hard'].includes(stored?.difficulty)) settings.difficulty = stored.difficulty;
+    if (languages[stored?.language]) settings.language = stored.language;
+    setLocale(settings.language);
+    const write = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch { return false; } };
+    const sound = new SoundEngine(settings), renderer = new Renderer(canvas, settings), keys = new Set();
+    const pointer = { x: 600, y: 230, screenX: null, screenY: null, down: false };
+    const bestValue = read('blackout.best', 0);
+    const game = { world: { width: 1600, height: 900 }, viewport: { width: 1600, height: 900 }, state: 'ready', mode: 'operation', mission: null, pointer, touch: matchMedia('(pointer:coarse)').matches, enemies: [], bullets: [], particles: [], pickups: [], explosions: [], deathBursts: [], warnings: [], floaters: [], decals: [], props: [], treadMarks: [], wreckSmoke: [], cannonTracersEnabled: true, time: 0, visualTime: 0, shake: 0, wave: 1, score: 0, kills: 0, best: typeof bestValue === 'number' && Number.isFinite(bestValue) ? Math.max(0, bestValue) : 0, combo: 0, comboTimer: 0, spawnRemaining: 0, spawnTimer: 0, waveWait: -1, bannerTime: 0, hudTimer: 0, testRange: null, camera: { x: 0, y: 0, zoom: 1 }, map: mapForWave(1) };
+    game.practice = false;
+    const runtime = { $, canvas, arena, overlay, dialog, panels, settings, read, write, saveSettings: () => write('blackout.settings', settings), sound, renderer, keys, pointer, g: game, selectedMode: 'operation', startWave: null, pad: (n, length = 6) => String(Math.floor(n)).padStart(length, '0'), clock: value => `${String(Math.floor(value / 60)).padStart(2, '0')}:${String(Math.floor(value % 60)).padStart(2, '0')}`, t, upgrades: {}, choices: [], joystick: { x: 0, y: 0, id: null }, firePointer: null, gamePointer: null, lastTime: 0, settingsPaused: false, starting: false };
+    function newPlayer() { return { x: game.world.width * .43, y: game.world.height * .52, vx: 0, vy: 0, angle: -Math.PI / 2, cannonAngle: -Math.PI / 2, bank: 0, pitch: 0, health: 100, maxHealth: 100, cooldown: 0, heat: 0, overheated: false, invulnerable: 0, shieldTime: 0, rapidFireTime: 0, doubleCannonTime: 0, incendiaryTime: 0, minigunTime: 0, minigunSpin: 0, minigunCooldown: 0, minigunFiring: false, basicRockets: 0, basicRocketSide: -1, pickupTargets: [], dashTime: 0, dashCooldown: 0, flareCooldown: 0, lowHealthAlarm: false, missileAlarm: 0, rockets: 3, maxRockets: 3, rocketTimer: 0, rocketCooldown: 0, rocketSide: -1, muzzle: 0, cannonShotIndex: 0 }; }
+    function readTestRange() { const enemy = $('test-enemy').value, validEnemy = Object.hasOwn(ENEMIES, enemy) || enemy === 'commander' ? enemy : 'tank', powerup = $('test-powerup').value; const number = (id, fallback, min, max) => clamp(Number($(`test-${id}`).value) || fallback, min, max); return { enemy: validEnemy, powerup: Object.hasOwn(POWERUPS, powerup) ? powerup : null, interval: number('interval', 1, .2, 5), maxActive: number('max-active', 3, 1, 20), health: number('health', 1, .25, 5), distance: number('distance', 350, 120, 700), upgrades: { damage: number('damage', 0, 0, 4), fireRate: number('fire-rate', 0, 0, 4), armor: number('armor', 0, 0, 4), engine: number('engine', 0, 0, 3), rockets: number('rockets', 0, 0, 3) } }; }
+    function applyStartingUpgrades() { const p = game.player; p.maxHealth += 25 * (runtime.upgrades.armor || 0); p.health = p.maxHealth; p.maxRockets += runtime.upgrades.rockets || 0; p.rockets = p.maxRockets; }
+    game.player = newPlayer();
+    function resize() {
+        const rect = arena.getBoundingClientRect(), old = { ...game.world }, oldViewport = { ...game.viewport };
+        if (rect.width <= 0 || rect.height <= 0) return;
+        game.touch = matchMedia('(pointer:coarse), (max-width:600px)').matches;
+        game.viewport.width = clamp(rect.width * 1.3, 680, 1700);
+        game.viewport.height = game.viewport.width * rect.height / rect.width;
+        const missionWorld = game.mode === 'missions' && game.map.tiles;
+        game.world.width = missionWorld ? MISSION_WORLD.width : game.testRange ? game.viewport.width : WAVE_WORLD.width;
+        game.world.height = missionWorld ? MISSION_WORLD.height : game.testRange ? game.viewport.height : WAVE_WORLD.height;
+        if (old.width && old.height) {
+            for (const obj of [game.player, ...game.enemies, ...game.pickups, ...game.decals, ...game.props, ...game.treadMarks, ...game.bullets, ...game.particles, ...game.floaters, ...game.explosions, ...game.deathBursts, ...game.warnings, ...game.wreckSmoke]) {
+                obj.x = obj.x / old.width * game.world.width; obj.y = obj.y / old.height * game.world.height;
+            }
+            pointer.x = pointer.x / old.width * game.world.width; pointer.y = pointer.y / old.height * game.world.height;
+            if (pointer.screenX !== null) {
+                pointer.screenX = pointer.screenX / oldViewport.width * game.viewport.width;
+                pointer.screenY = pointer.screenY / oldViewport.height * game.viewport.height;
+            }
+        }
+        renderer.resize(game.world, rect, game.map, game.viewport); runtime.refreshGeometry?.(); runtime.updateCamera(0, true);
     }
-    renderer.resize(g.world,rect,g.map,g.viewport);runtime.refreshGeometry?.();runtime.updateCamera(0,true);
-  }
-  function clearInput(){keys.clear();pointer.down=false;runtime.gamePointer=null;runtime.firePointer=null;runtime.joystick={x:0,y:0,id:null};$('joystick-knob').style.transform='';}
-  function updateStateText(){$('feed-status').textContent=t(`status.${g.state}`);$('mission-status').textContent=t(`mission.${g.state}`);}
-  function setState(state,panel){g.state=state;canvas.classList.toggle('game-over',state==='over');if(state==='over')g.shake=0;clearInput();overlay.hidden=!panel;panels.forEach(id=>$(id).hidden=id!==panel);$('pause').hidden=state!=='playing';$('touch-controls').hidden=state!=='playing';$('mission-objective').hidden=!g.mission||state!=='playing';$('bottom-hud').hidden=!['playing','ready'].includes(state);arena.classList.toggle('playing',state==='playing');sound.setActive(state==='playing');updateStateText();if(state==='ready'||state==='over')sound.setMusicScene('menu');}
-  function focusPanel(id){requestAnimationFrame(()=>$(id).focus({preventScroll:true}));}
-  function announce(tag,title,note='',duration=2.5){$('announcement-tag').textContent=tag;$('announcement-title').textContent=title;$('announcement-note').textContent=note;g.bannerTime=duration;$('announcement').classList.add('visible');}
-  function activateMenuMusic(){if(g.state==='ready'||g.state==='over')void sound.init();}
-  const checkpointKey=()=>`blackout.wave-checkpoint.v1.${runtime.statisticsProfileId()}`;
-  function readWaveCheckpoint(){
-    const saved=read(checkpointKey(),null), snapshot=saved?.snapshot;
-    return Number.isSafeInteger(saved?.wave)&&saved.wave>0&&['easy','normal','hard'].includes(saved.difficulty)&&
-      snapshot?.map&&snapshot.plan&&snapshot.player?.health>0&&Array.isArray(snapshot.player.pickupTargets)&&Array.isArray(snapshot.pickups)&&snapshot.upgrades&&
-      Number.isFinite(snapshot.score)&&Number.isSafeInteger(snapshot.kills)&&Number.isFinite(snapshot.time)&&saved.statistics?saved:null;
-  }
-  function saveWaveCheckpoint(){
-    const snapshot=g.waveCheckpoint;
-    const saved={wave:g.wave,difficulty:settings.difficulty,
-      snapshot:{...snapshot,player:{...snapshot.player,pickupTargets:snapshot.player.pickupTargets.map(item=>snapshot.pickups.indexOf(item))}},
-      statistics:runtime.saveWaveStatistics()};
-    if(!write(checkpointKey(),saved))console.warn('Unable to save the Wave checkpoint');
-  }
-  function updateCheckpointMenu(){
-    const waves=runtime.selectedMode==='operation'&&runtime.startWave===null;
-    const saved=waves&&runtime.statisticsProfileId()!=='anonymous'?readWaveCheckpoint():null;
-    $('start').textContent=t(saved?'intro.startBeginning':'intro.start');
-    const button=$('start-checkpoint');
-    button.hidden=button.disabled=!saved;
-    button.textContent = saved
-      ? `${t('intro.startCheckpoint')}\n${t('hud.wave')} ${runtime.pad(saved.wave,2)}`
-      : t('intro.startCheckpoint');
-  }
-  async function startCheckpoint(){
-    if(g.state!=='ready'||dialog.open||runtime.starting)return;
-    runtime.starting=true;
-    try{
-      if(!await runtime.ensurePlayerIdentity())return;
-      const saved=readWaveCheckpoint();
-      if(!saved){updateCheckpointMenu();return;}
-      await sound.init();
-      const {snapshot}=saved;
-      snapshot.player.pickupTargets=snapshot.player.pickupTargets.map(index=>snapshot.pickups[index]).filter(Boolean);
-      if(!runtime.restoreWaveStatistics(saved.statistics)){
-        console.warn('Unable to resume statistics for the saved Wave checkpoint');
-        write(checkpointKey(),null);updateCheckpointMenu();return;
-      }
-      const previousMode=g.mode;
-      Object.assign(g,{mode:'operation',mission:null,testRange:null,practice:false,wave:saved.wave,waveCheckpoint:snapshot});
-      settings.difficulty=saved.difficulty;
-      const best=read('blackout.best',0);
-      g.best=Number.isFinite(best)?Math.max(0,best):0;
-      if(previousMode!=='operation')resize();
-      runtime.retryWave();
-      setState('playing');runtime.updateSettingsUI();runtime.updateHud();canvas.focus({preventScroll:true});
-    }finally{runtime.starting=false;}
-  }
-  async function retry(){
-    if(g.state!=='over'||dialog.open||runtime.starting)return;
-    if(g.mode!=='operation'||!g.waveCheckpoint)return start(g.mode);
-    runtime.starting=true;
-    try{
-      await sound.init();
-      runtime.retryWave();
-      setState('playing');runtime.updateHud();canvas.focus({preventScroll:true});
-    }finally{runtime.starting=false;}
-  }
-  function confirmStartOver(wave){
-    const confirmation=$('start-over-dialog');
-    $('start-over-message').textContent=t('intro.confirmStartBeginning',{wave});
-    confirmation.returnValue='cancel';
-    confirmation.showModal();
-    return new Promise(resolve=>confirmation.addEventListener('close',()=>resolve(confirmation.returnValue==='restart'),{once:true}));
-  }
-  async function start(mode='operation'){
-    if(dialog.open||runtime.starting)return;
-    if(mode==='missions'&&runtime.editorLoadError)return;
-    const practice=mode==='operation'&&runtime.startWave!==null;
-    runtime.starting=true;
-    try{
-      if(!await runtime.ensurePlayerIdentity())return;
-      if(mode==='operation'&&!practice){
-        const saved=readWaveCheckpoint();
-        if(saved?.wave>1&&!await confirmStartOver(saved.wave))return;
-      }
-      $('mission-generation-error').hidden=true;
-      await sound.init();runtime.endStatisticsRun();
-      g.waveCheckpoint=null;
-      const previousMode=g.mode;g.mode=mode;g.practice=practice;g.testRange=mode==='test'?readTestRange():null;g.mission=null;
-      if(previousMode!==mode&&mode!=='missions')resize();
-      const best=read(mode==='missions'?'blackout.missions.best':'blackout.best',0);
-      g.best=typeof best==='number'&&Number.isFinite(best)?Math.max(0,best):0;
-      if(mode==='missions')g.missionSeed=Math.floor(Math.random()*4294967296);
-      g.jetTraffic={attacker:null,readyAt:0};
-      g.jetWave=null;
-      g.player=newPlayer();runtime.upgrades=g.testRange?{...g.testRange.upgrades}:{};applyStartingUpgrades();for(const key of ['enemies','bullets','particles','pickups','explosions','deathBursts','warnings','floaters','decals','props','treadMarks','wreckSmoke'])g[key]=[];g.time=0;g.wave=practice?runtime.startWave-1:0;g.score=0;g.kills=0;g.combo=0;g.comboTimer=0;g.shake=0;g.waveWait=-1;g.specialBossPending=false;g.bossDefeated=false;pointer.x=g.player.x;pointer.y=g.player.y-150;pointer.screenX=null;pointer.screenY=null;runtime.updateCamera(0,true);runtime.startStatisticsRun();setState('playing');if(g.testRange){g.wave=1;g.plan=wavePlan(1,settings.difficulty);g.spawnRemaining=0;g.spawnTimer=0;g.map=mapForWave(1);renderer.setMap(g.map);runtime.buildProps();renderer.mapLabel=t(`map.${g.map.layout}`);$('sector-name').textContent=renderer.mapLabel;$('wave').innerHTML='TEST RANGE';sound.setMusicScene('waves',g.map.tiles?.biome??g.map.layout,g.wave);}else runtime.nextWave();runtime.updateHud();canvas.focus({preventScroll:true});
-      if(g.testRange?.powerup)g.pickups.push({type:g.testRange.powerup,x:clamp(g.player.x+60,40,g.world.width-40),y:g.player.y,life:25});
-    }finally{runtime.starting=false;}
-  }
-  function applyLanguage(){setLocale(settings.language);document.documentElement.lang=settings.language;document.querySelectorAll('[data-i18n]').forEach(element=>{element.innerHTML=t(element.dataset.i18n);});document.querySelectorAll('[data-i18n-aria]').forEach(element=>element.setAttribute('aria-label',t(element.dataset.i18nAria)));document.querySelectorAll('[data-difficulty]').forEach(button=>{button.textContent=t(`difficulty.${button.dataset.difficulty}`);});$('language').value=settings.language;$('language').setAttribute('aria-label',t('nav.language'));$('settings-open').setAttribute('aria-label',t('settings.label'));$('settings-open').title=t('settings.label');$('fullscreen').setAttribute('aria-label',t('settings.fullscreen'));$('fullscreen').title=t('settings.fullscreen');$('fullscreen-exit').textContent=t('frame.exit');$('sound-toggle').title=`${t(settings.muted?'nav.soundOn':'nav.soundOff')} (M)`;renderer.mapLabel=g.mission?.name??t(g.mode==='missions'?'sortie.bridge':`map.${g.map.layout}`);$('sector-name').textContent=renderer.mapLabel;updateStateText();runtime.updateSettingsUI();runtime.updateHud();}
-  function initialize(){
-    for(const type of Object.keys(POWERUPS)){
-      const option=document.createElement('option');
-      option.value=type;option.dataset.i18n=`powerup.${type}`;option.textContent=t(`powerup.${type}`);
-      $('test-powerup').append(option);
+    function clearInput() { keys.clear(); pointer.down = false; runtime.gamePointer = null; runtime.firePointer = null; runtime.joystick = { x: 0, y: 0, id: null }; $('joystick-knob').style.transform = ''; }
+    function updateStateText() { $('feed-status').textContent = t(`status.${game.state}`); $('mission-status').textContent = t(`mission.${game.state}`); }
+    function setState(state, panel) { game.state = state; canvas.classList.toggle('game-over', state === 'over'); if (state === 'over') game.shake = 0; clearInput(); overlay.hidden = !panel; panels.forEach(id => $(id).hidden = id !== panel); $('pause').hidden = state !== 'playing'; $('touch-controls').hidden = state !== 'playing'; $('mission-objective').hidden = !game.mission || state !== 'playing'; $('bottom-hud').hidden = !['playing', 'ready'].includes(state); arena.classList.toggle('playing', state === 'playing'); sound.setActive(state === 'playing'); updateStateText(); if (state === 'ready' || state === 'over') sound.setMusicScene('menu'); }
+    function focusPanel(id) { requestAnimationFrame(() => $(id).focus({ preventScroll: true })); }
+    function announce(tag, title, note = '', duration = 2.5) { $('announcement-tag').textContent = tag; $('announcement-title').textContent = title; $('announcement-note').textContent = note; game.bannerTime = duration; $('announcement').classList.add('visible'); }
+    function activateMenuMusic() { if (game.state === 'ready' || game.state === 'over') void sound.init(); }
+    const checkpointKey = () => `blackout.wave-checkpoint.v1.${runtime.statisticsProfileId()}`;
+    function readWaveCheckpoint() {
+        const saved = read(checkpointKey(), null), snapshot = saved?.snapshot;
+        return Number.isSafeInteger(saved?.wave) && saved.wave > 0 && ['easy', 'normal', 'hard'].includes(saved.difficulty) &&
+            snapshot?.map && snapshot.plan && snapshot.player?.health > 0 && Array.isArray(snapshot.player.pickupTargets) && Array.isArray(snapshot.pickups) && snapshot.upgrades &&
+            Number.isFinite(snapshot.score) && Number.isSafeInteger(snapshot.kills) && Number.isFinite(snapshot.time) && saved.statistics ? saved : null;
     }
-    const params=new URLSearchParams(location.search);
-    if(params.has('wave')){
-      const value=params.get('wave'),wave=Number(value);
-      if(/^[1-9]\d*$/.test(value)&&Number.isSafeInteger(wave))runtime.startWave=wave;
-      else console.warn('Invalid wave URL parameter: use a positive safe integer.',value);
+    function saveWaveCheckpoint() {
+        const snapshot = game.waveCheckpoint;
+        const saved = {
+            wave: game.wave, difficulty: settings.difficulty,
+            snapshot: { ...snapshot, player: { ...snapshot.player, pickupTargets: snapshot.player.pickupTargets.map(item => snapshot.pickups.indexOf(item)) } },
+            statistics: runtime.saveWaveStatistics()
+        };
+        if (!write(checkpointKey(), saved)) console.warn('Unable to save the Wave checkpoint');
     }
-    if(params.get('mode')==='missions')runtime.selectedMode='missions';
-    if(params.get('mission')==='editor'){
-      runtime.selectedMode='missions';
-      try{
-        const blueprint=sessionStorage.getItem(MISSION_EDITOR_PLAY_KEY);
-        if(!blueprint)throw new MissionBlueprintError('No editor mission was supplied.');
-        runtime.editorBlueprint=validateMissionBlueprint(JSON.parse(blueprint));
-      }catch(error){console.error('Unable to load editor mission',error);runtime.editorLoadError=true;}
+    function updateCheckpointMenu() {
+        const waves = runtime.selectedMode === 'operation' && runtime.startWave === null;
+        const saved = waves && runtime.statisticsProfileId() !== 'anonymous' ? readWaveCheckpoint() : null;
+        $('start').textContent = t(saved ? 'intro.startBeginning' : 'intro.start');
+        const button = $('start-checkpoint');
+        button.hidden = button.disabled = !saved;
+        button.textContent = saved
+            ? `${t('intro.startCheckpoint')}\n${t('hud.wave')} ${runtime.pad(saved.wave, 2)}`
+            : t('intro.startCheckpoint');
     }
-    new ResizeObserver(resize).observe(arena);resize();applyLanguage();requestAnimationFrame(runtime.frame);
-  }
-  return Object.assign(runtime,{newPlayer,readTestRange,applyStartingUpgrades,resize,clearInput,updateStateText,setState,focusPanel,announce,activateMenuMusic,start,retry,readWaveCheckpoint,saveWaveCheckpoint,updateCheckpointMenu,startCheckpoint,applyLanguage,initialize});
+    async function startCheckpoint() {
+        if (game.state !== 'ready' || dialog.open || runtime.starting) return;
+        runtime.starting = true;
+        try {
+            if (!await runtime.ensurePlayerIdentity()) return;
+            const saved = readWaveCheckpoint();
+            if (!saved) { updateCheckpointMenu(); return; }
+            await sound.init();
+            const { snapshot } = saved;
+            snapshot.player.pickupTargets = snapshot.player.pickupTargets.map(index => snapshot.pickups[index]).filter(Boolean);
+            if (!runtime.restoreWaveStatistics(saved.statistics)) {
+                console.warn('Unable to resume statistics for the saved Wave checkpoint');
+                write(checkpointKey(), null); updateCheckpointMenu(); return;
+            }
+            const previousMode = game.mode;
+            Object.assign(game, { mode: 'operation', mission: null, testRange: null, practice: false, wave: saved.wave, waveCheckpoint: snapshot });
+            settings.difficulty = saved.difficulty;
+            const best = read('blackout.best', 0);
+            game.best = Number.isFinite(best) ? Math.max(0, best) : 0;
+            if (previousMode !== 'operation') resize();
+            runtime.retryWave();
+            setState('playing'); runtime.updateSettingsUI(); runtime.updateHud(); canvas.focus({ preventScroll: true });
+        } finally { runtime.starting = false; }
+    }
+    async function retry() {
+        if (game.state !== 'over' || dialog.open || runtime.starting) return;
+        if (game.mode !== 'operation' || !game.waveCheckpoint) return start(game.mode);
+        runtime.starting = true;
+        try {
+            await sound.init();
+            runtime.retryWave();
+            setState('playing'); runtime.updateHud(); canvas.focus({ preventScroll: true });
+        } finally { runtime.starting = false; }
+    }
+    function confirmStartOver(wave) {
+        const confirmation = $('start-over-dialog');
+        $('start-over-message').textContent = t('intro.confirmStartBeginning', { wave });
+        confirmation.returnValue = 'cancel';
+        confirmation.showModal();
+        return new Promise(resolve => confirmation.addEventListener('close', () => resolve(confirmation.returnValue === 'restart'), { once: true }));
+    }
+    async function start(mode = 'operation') {
+        if (dialog.open || runtime.starting) return;
+        if (mode === 'missions' && runtime.editorLoadError) return;
+        const practice = mode === 'operation' && runtime.startWave !== null;
+        runtime.starting = true;
+        try {
+            if (!await runtime.ensurePlayerIdentity()) return;
+            if (mode === 'operation' && !practice) {
+                const saved = readWaveCheckpoint();
+                if (saved?.wave > 1 && !await confirmStartOver(saved.wave)) return;
+            }
+            $('mission-generation-error').hidden = true;
+            await sound.init();
+            const difficulty = settings.difficulty;
+            const rankedMode = mode === 'operation' && !practice && !runtime.waveSkipEnabled;
+            const runId = rankedMode ? await runtime.prepareStatisticsRun(difficulty) : undefined;
+            if (rankedMode && settings.difficulty !== difficulty) {
+                settings.difficulty = difficulty;
+                runtime.saveSettings();
+                runtime.updateSettingsUI();
+            }
+            runtime.endStatisticsRun();
+            game.waveCheckpoint = null;
+            const previousMode = game.mode; game.mode = mode; game.practice = practice; game.testRange = mode === 'test' ? readTestRange() : null; game.mission = null;
+            if (previousMode !== mode && mode !== 'missions') resize();
+            const best = read(mode === 'missions' ? 'blackout.missions.best' : 'blackout.best', 0);
+            game.best = typeof best === 'number' && Number.isFinite(best) ? Math.max(0, best) : 0;
+            if (mode === 'missions') game.missionSeed = Math.floor(Math.random() * 4294967296);
+            game.jetTraffic = { attacker: null, readyAt: 0 };
+            game.jetWave = null;
+            game.player = newPlayer(); runtime.upgrades = game.testRange ? { ...game.testRange.upgrades } : {}; applyStartingUpgrades(); for (const key of ['enemies', 'bullets', 'particles', 'pickups', 'explosions', 'deathBursts', 'warnings', 'floaters', 'decals', 'props', 'treadMarks', 'wreckSmoke']) game[key] = []; game.time = 0; game.wave = practice ? runtime.startWave - 1 : 0; game.score = 0; game.kills = 0; game.combo = 0; game.comboTimer = 0; game.shake = 0; game.waveWait = -1; game.specialBossPending = false; game.bossDefeated = false; pointer.x = game.player.x; pointer.y = game.player.y - 150; pointer.screenX = null; pointer.screenY = null; runtime.updateCamera(0, true); runtime.startStatisticsRun(runId); setState('playing'); if (game.testRange) { game.wave = 1; game.plan = wavePlan(1, settings.difficulty); game.spawnRemaining = 0; game.spawnTimer = 0; game.map = mapForWave(1); renderer.setMap(game.map); runtime.buildProps(); renderer.mapLabel = t(`map.${game.map.layout}`); $('sector-name').textContent = renderer.mapLabel; $('wave').innerHTML = 'TEST RANGE'; sound.setMusicScene('waves', game.map.tiles?.biome ?? game.map.layout, game.wave); } else runtime.nextWave(); runtime.updateHud(); canvas.focus({ preventScroll: true });
+            if (runId === null) runtime.announce(t('statistics.title'), t('statistics.unranked'), '', 6);
+            if (game.testRange?.powerup) game.pickups.push({ type: game.testRange.powerup, x: clamp(game.player.x + 60, 40, game.world.width - 40), y: game.player.y, life: 25 });
+        } finally { runtime.starting = false; }
+    }
+    function applyLanguage() { setLocale(settings.language); document.documentElement.lang = settings.language; document.querySelectorAll('[data-i18n]').forEach(element => { element.innerHTML = t(element.dataset.i18n); }); document.querySelectorAll('[data-i18n-aria]').forEach(element => element.setAttribute('aria-label', t(element.dataset.i18nAria))); document.querySelectorAll('[data-difficulty]').forEach(button => { button.textContent = t(`difficulty.${button.dataset.difficulty}`); }); $('language').value = settings.language; $('language').setAttribute('aria-label', t('nav.language')); $('settings-open').setAttribute('aria-label', t('settings.label')); $('settings-open').title = t('settings.label'); $('fullscreen').setAttribute('aria-label', t('settings.fullscreen')); $('fullscreen').title = t('settings.fullscreen'); $('fullscreen-exit').textContent = t('frame.exit'); $('sound-toggle').title = `${t(settings.muted ? 'nav.soundOn' : 'nav.soundOff')} (M)`; renderer.mapLabel = game.mission?.name ?? t(game.mode === 'missions' ? 'sortie.bridge' : `map.${game.map.layout}`); $('sector-name').textContent = renderer.mapLabel; updateStateText(); runtime.updateSettingsUI(); runtime.updateHud(); }
+    function initialize() {
+        for (const type of Object.keys(POWERUPS)) {
+            const option = document.createElement('option');
+            option.value = type; option.dataset.i18n = `powerup.${type}`; option.textContent = t(`powerup.${type}`);
+            $('test-powerup').append(option);
+        }
+        const params = new URLSearchParams(location.search);
+        if (params.has('wave')) {
+            const value = params.get('wave'), wave = Number(value);
+            if (/^[1-9]\d*$/.test(value) && Number.isSafeInteger(wave)) runtime.startWave = wave;
+            else console.warn('Invalid wave URL parameter: use a positive safe integer.', value);
+        }
+        if (params.get('mode') === 'missions') runtime.selectedMode = 'missions';
+        if (params.get('mission') === 'editor') {
+            runtime.selectedMode = 'missions';
+            try {
+                const blueprint = sessionStorage.getItem(MISSION_EDITOR_PLAY_KEY);
+                if (!blueprint) throw new MissionBlueprintError('No editor mission was supplied.');
+                runtime.editorBlueprint = validateMissionBlueprint(JSON.parse(blueprint));
+            } catch (error) { console.error('Unable to load editor mission', error); runtime.editorLoadError = true; }
+        }
+        new ResizeObserver(resize).observe(arena); resize(); applyLanguage(); requestAnimationFrame(runtime.frame);
+    }
+    return Object.assign(runtime, { newPlayer, readTestRange, applyStartingUpgrades, resize, clearInput, updateStateText, setState, focusPanel, announce, activateMenuMusic, start, retry, readWaveCheckpoint, saveWaveCheckpoint, updateCheckpointMenu, startCheckpoint, applyLanguage, initialize });
 }
 
 // game/entities.js
@@ -11032,680 +11059,714 @@ function createLoop(runtime){
 }
 
 // game/combat.js
+
 function createCombat(runtime) {
-  const { g, settings, sound, keys, pointer, $, t } = runtime;
-  const burst = (...args) => runtime.burst(...args), explosion = (...args) => runtime.explosion(...args), float = (...args) => runtime.float(...args);
-  const positionalAudio = source => { const p = g.player, distanceToSource = distance(source, p), width = g.viewport.width; return { pan: clamp((source.x - p.x) / (width * .35), -1, 1), gain: clamp(1 - distanceToSource / (width * .7), .15, 1) }; };
-  // Dark gunpowder fume is left in the world at the barrel tip, drifting forward then lingering.
-  function emitMuzzleFume(offset = 0) {
-    const p = g.player, reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!settings.effects || reduced) return;
-    const cos = Math.cos(p.cannonAngle), sin = Math.sin(p.cannonAngle);
-    for (let i = 0; i < 2 && g.particles.length < 650; i++) {
-      const n = p.muzzleFumeCount = (p.muzzleFumeCount || 0) + 1, life = .65 + (Math.sin(n * 5.7) + 1) * .2;
-      g.particles.push({
-        x: p.x + cos * MUZZLE_FUME_OFFSET - sin * offset, y: p.y + sin * MUZZLE_FUME_OFFSET + cos * offset, vx: cos * (22 + i * 10) + Math.sin(n * 12.9898) * 7, vy: sin * (22 + i * 10) + Math.sin(n * 78.233) * 7,
-        life, maxLife: life, smoke: true, gunFume: true, smokeVariant: n % 3, size: 3.2 + (Math.sin(n * 2.3) + 1) * .9
-      });
-    }
-  }
-  function gun() {
-    const p = g.player, w = WEAPONS.gun, minigun = p.minigunTime > 0, offsets = !minigun && p.doubleCannonTime > 0 ? [-POWERUPS.doubleCannon.offset, POWERUPS.doubleCannon.offset] : [0];
-    p.cannonShotIndex = ((p.cannonShotIndex || 0) + 1) % 5;
-    for (const offset of offsets) {
-      const a = p.cannonAngle + (Math.random() - .5) * w.spread * (minigun ? POWERUPS.minigun.spread : 1);
-      runtime.recordStatistics('cannon');
-      g.bullets.push({ x: p.x + Math.cos(a) * 39 - Math.sin(p.cannonAngle) * offset, y: p.y + Math.sin(a) * 39 + Math.cos(p.cannonAngle) * offset, vx: Math.cos(a) * w.speed, vy: Math.sin(a) * w.speed, life: w.life, friendly: true, damage: (w.damage + (runtime.upgrades.damage || 0) * w.damagePerUpgrade) * (minigun ? POWERUPS.minigun.damage : 1), kind: 'gun', shot: { kills: 0 }, incendiary: p.incendiaryTime > 0, tracer: g.cannonTracersEnabled !== false && p.cannonShotIndex === 0 });
-      emitMuzzleFume(offset);
-    }
-    p.muzzle = w.muzzleTime; p.muzzleSmoke = WEAPON_MUZZLE_TIME;
-    if (minigun) return;
-    p.cooldown = w.cooldown * Math.pow(w.cooldownUpgradeFactor, runtime.upgrades.fireRate || 0) / (p.rapidFireTime > 0 ? POWERUPS.rapidFire.fireRate : 1);
-    p.heat = Math.min(1, p.heat + w.heatPerShot * (p.rapidFireTime > 0 ? POWERUPS.rapidFire.heat : 1));
-    if (p.heat >= 1) { p.overheated = true; float(t('heat.cooling'), p.x, p.y - 55, '#ff998b', true); }
-    sound.play('shot', (p.x - g.camera.x) * g.camera.zoom / g.viewport.width * 1.4 - .7);
-  }
-  const rocketRecharge = () => WEAPONS.rocket.rechargeTime * Math.pow(WEAPONS.rocket.rechargeUpgradeFactor, runtime.upgrades.rockets || 0);
-  function launchRocket() {
-    const p = g.player, w = WEAPONS.rocket, basic = p.basicRockets > 0;
-    if (g.state !== 'playing' || (!basic && !p.rockets) || p.rocketCooldown > 0) return;
-    runtime.recordStatistics('rocket');
-    if (basic) {
-      const definition = POWERUPS.basicRockets, a = p.cannonAngle, side = p.basicRocketSide;
-      const tube = Math.floor((definition.ammo - p.basicRockets) / 2);
-      const offset = basicRocketTubeOffset(side, tube);
-      g.bullets.push({
-        x: p.x + Math.cos(a) * definition.forward - Math.sin(a) * offset,
-        y: p.y + Math.sin(a) * definition.forward + Math.cos(a) * offset,
-        vx: Math.cos(a) * definition.speed, vy: Math.sin(a) * definition.speed,
-        life: w.life, friendly: true, damage: w.damage + (runtime.upgrades.damage || 0) * w.damagePerUpgrade,
-        kind: 'rocket', shot: { kills: 0 }, unguided: true, trail: 0, launchAngle: a, launchDelay: 0
-      });
-      p.basicRockets--; p.basicRocketSide *= -1; p.rocketCooldown = w.launchCooldown;
-      sound.play('rocket'); runtime.updateHud(); return;
-    }
-    const target = selectRocketTarget(g.enemies, g.touch ? p : pointer);
-    const a = p.angle;
-    const railAngle = a + Math.PI / 2, side = p.rocketSide;
-    p.rocketSide *= -1;
-    g.bullets.push({ x: p.x + Math.cos(a) * ROCKET_RAIL_FORWARD + Math.cos(railAngle) * ROCKET_RAIL_OFFSET * side, y: p.y + Math.sin(a) * ROCKET_RAIL_FORWARD + Math.sin(railAngle) * ROCKET_RAIL_OFFSET * side, vx: Math.cos(a) * w.launchSpeed, vy: Math.sin(a) * w.launchSpeed, life: w.life, friendly: true, damage: w.damage + (runtime.upgrades.damage || 0) * w.damagePerUpgrade, kind: 'rocket', shot: { kills: 0 }, target, trail: 0, launchAngle: a, launchDelay: ROCKET_IGNITION_DELAY });
-    p.rockets--; p.rocketCooldown = w.launchCooldown; sound.play('rocket'); runtime.updateHud();
-  }
-  function dash() {
-    const p = g.player; if (g.state !== 'playing' || p.dashCooldown > 0) return;
-    const move = movement(), len = Math.hypot(move.x, move.y), a = len > .1 ? Math.atan2(move.y, move.x) : p.angle;
-    p.vx = Math.cos(a) * 850; p.vy = Math.sin(a) * 850; p.dashTime = .22; p.invulnerable = .55; p.dashCooldown = 3.5 * Math.pow(.87, runtime.upgrades.engine || 0);
-    burst(p.x, p.y, '#b2c382', 12, .6); sound.play('dash');
-  }
-  function movement() {
-    let x = Number(keys.has('KeyD') || keys.has('ArrowRight')) - Number(keys.has('KeyA') || keys.has('ArrowLeft')) + runtime.joystick.x;
-    let y = Number(keys.has('KeyS') || keys.has('ArrowDown')) - Number(keys.has('KeyW') || keys.has('ArrowUp')) + runtime.joystick.y;
-    const length = Math.hypot(x, y); if (length > 1) { x /= length; y /= length; } return { x, y };
-  }
-  function updateCamera(dt, instant = false) {
-    const { width: W, height: H } = g.world, camera = g.camera, p = g.player;
-    camera.zoom = matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 1.08;
-    const width = g.viewport.width / camera.zoom, height = g.viewport.height / camera.zoom;
-    const x = clamp(p.x - width / 2, 0, W - width), y = clamp(p.y - height / 2, 0, H - height);
-    const response = instant ? 1 : 1 - Math.exp(-3 * dt);
-    camera.x = clamp(camera.x + (x - camera.x) * response, 0, W - width);
-    camera.y = clamp(camera.y + (y - camera.y) * response, 0, H - height);
-    if (pointer.screenX !== null) { pointer.x = camera.x + pointer.screenX / camera.zoom; pointer.y = camera.y + pointer.screenY / camera.zoom; }
-  }
-  function awardScore(base) {
-    const points = Math.round(base * g.plan.scoreMultiplier);
-    g.score += points;
-    return points;
-  }
-  function hitEnemy(e, damage, source = 'other', origin, shot) {
-    if (e.health <= 0 || e.escaped) return;
-    const damageTaken = damage * armorDamageMultiplier(e, origin);
-    e.health -= damageTaken; e.hit = .12;
-    if (e.type === 'otrera' && damageTaken > 0) e.repairAt = g.time + OTRERA.repairDelay;
-    const ground = !flying(e), cannonWreck = ground && source === 'cannon' && e.health <= 0;
-    if (!cannonWreck) burst(e.x, e.y, '#ebd99c', 4, .5);
-    if (e.specialBoss && e.health > 0) {
-      const stage = e.health <= e.maxHealth / 3 ? 2 : e.health <= e.maxHealth * 2 / 3 ? 1 : 0;
-      while ((e.damageStage || 0) < stage) {
-        e.damageStage = (e.damageStage || 0) + 1; e.damageFires ??= [];
-        e.spotlightFlicker = COMMANDER.spotlightFlickerTime; e.damageSparkTimer = .4;
-        for (let i = 0; i < 3; i++) {
-          const x = (e.damageStage === 1 ? -42 : 14) + (i - 1) * 14 + (Math.random() - .5) * 6, y = (i % 2 ? 1 : -1) * (19 + Math.random() * 5);
-          e.damageFires.push({ x, y, strength: .55 });
-          const sx = x * COMMANDER.scale, sy = y * COMMANDER.scale;
-          explosion(e.x + sx * Math.cos(e.angle) - sy * Math.sin(e.angle), e.y + sx * Math.sin(e.angle) + sy * Math.cos(e.angle), 28 + Math.random() * 14, .6);
+    const { g: game, settings, sound, keys, pointer, $, t } = runtime;
+    const burst = (...args) => runtime.burst(...args), explosion = (...args) => runtime.explosion(...args), float = (...args) => runtime.float(...args);
+    const positionalAudio = source => {
+        const p = game.player, distanceToSource = distance(source, p), width = game.viewport.width; return { pan: clamp((source.x - p.x) / (width * .35), -1, 1), gain: clamp(1 - distanceToSource / (width * .7), .15, 1) }; };
+
+    // Dark gunpowder fume is left in the world at the barrel tip, drifting forward then lingering.
+    function emitMuzzleFume(offset = 0) {
+        const p = game.player, reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        if (!settings.effects || reduced) return;
+        const cos = Math.cos(p.cannonAngle), sin = Math.sin(p.cannonAngle);
+
+        for (let i = 0; i < 2 && game.particles.length < 650; i++) {
+            const n = p.muzzleFumeCount = (p.muzzleFumeCount || 0) + 1, life = .65 + (Math.sin(n * 5.7) + 1) * .2;
+            game.particles.push({
+                x: p.x + cos * MUZZLE_FUME_OFFSET - sin * offset, y: p.y + sin * MUZZLE_FUME_OFFSET + cos * offset, vx: cos * (22 + i * 10) + Math.sin(n * 12.9898) * 7, vy: sin * (22 + i * 10) + Math.sin(n * 78.233) * 7,
+                life, maxLife: life, smoke: true, gunFume: true, smokeVariant: n % 3, size: 3.2 + (Math.sin(n * 2.3) + 1) * .9
+            });
         }
-      }
     }
-    if (e.health <= 0) {
-      const boss = isBossEnemy(e);
-      if (boss) g.bossDefeated = true;
-      delete e.aaMuzzle; delete e.launchIgnition; delete e.weaponMuzzle; delete e.commanderMuzzle;
-      g.kills++; g.combo = g.comboTimer > 0 ? g.combo + 1 : 1; g.comboTimer = 4;
-      runtime.recordStatistics('kill', e.specialBoss ? 'commander' : e.type);
-      if (shot) runtime.recordStatistics('mostKillsWithOneShot', ++shot.kills);
-      delete e.incendiaryShot;
-      const multiplier = Math.min(5, 1 + Math.floor(g.combo / 3)), points = awardScore(e.points * multiplier);
-      float(`+${points}${multiplier > 1 ? ' ×' + multiplier : ''}`, e.x, e.y - 35, '#e0efa6', multiplier > 1);
-      const stats = ENEMIES[e.type];
-      const carrier = e.type === 'rocketCarrier' || e.type === 'rocketCarrierHeavy';
-      const crashes = e.movingVehicle.jet || e.movingVehicle.helicopter;
-      if (crashes) runtime.startJetCrash(e);
-      else if (!carrier) {
-        if (cannonWreck && !e.specialBoss) runtime.destructionSound(e.x, e.y);
-        else explosion(e.x, e.y, stats.deathExplosion, e.specialBoss ? BOSS_EXPLOSION_LIFE * 2 : boss ? BOSS_EXPLOSION_LIFE : undefined);
-      }
-      if (e.specialBoss) {
-        const largeBursts = new Set([2 + Math.floor(Math.random() * 3), 7 + Math.floor(Math.random() * 3), 12 + Math.floor(Math.random() * 3)]);
-        for (let i = 0; i < 15; i++) {
-          const x = ((i % 5 - 2) * 24 + (Math.random() - .5) * 8) * COMMANDER.scale, y = ((Math.floor(i / 5) - 1) * 24 + (Math.random() - .5) * 8) * COMMANDER.scale;
-          g.deathBursts.push({ x: e.x + x * Math.cos(e.angle) - y * Math.sin(e.angle), y: e.y + x * Math.sin(e.angle) + y * Math.cos(e.angle), size: largeBursts.has(i) ? 72 + Math.random() * 28 : 24 + Math.random() * 18, life: 1.3, delay: .16 + i * .13 });
+
+    function gun() {
+        const p = game.player, w = WEAPONS.gun, minigun = p.minigunTime > 0, offsets = !minigun && p.doubleCannonTime > 0 ? [-POWERUPS.doubleCannon.offset, POWERUPS.doubleCannon.offset] : [0];
+        p.cannonShotIndex = ((p.cannonShotIndex || 0) + 1) % 5;
+        for (const offset of offsets) {
+            const a = p.cannonAngle + (Math.random() - .5) * w.spread * (minigun ? POWERUPS.minigun.spread : 1);
+            runtime.recordStatistics('cannon');
+            game.bullets.push({ x: p.x + Math.cos(a) * 39 - Math.sin(p.cannonAngle) * offset, y: p.y + Math.sin(a) * 39 + Math.cos(p.cannonAngle) * offset, vx: Math.cos(a) * w.speed, vy: Math.sin(a) * w.speed, life: w.life, friendly: true, damage: (w.damage + (runtime.upgrades.damage || 0) * w.damagePerUpgrade) * (minigun ? POWERUPS.minigun.damage : 1), kind: 'gun', shot: { kills: 0 }, incendiary: p.incendiaryTime > 0, tracer: game.cannonTracersEnabled !== false && p.cannonShotIndex === 0 });
+            emitMuzzleFume(offset);
         }
-      } else if (e.type === 'boss' && !cannonWreck) {
-        for (let i = 0; i < 5; i++) {
-          const a = Math.random() * TAU, distance = 10 + Math.random() * 38;
-          g.deathBursts.push({ x: e.x + Math.cos(a) * distance, y: e.y + Math.sin(a) * distance, size: 58 + Math.random() * 28, life: BOSS_EXPLOSION_LIFE, delay: (.1 + i * .12 + Math.random() * .05) * 2 });
+        p.muzzle = w.muzzleTime; p.muzzleSmoke = WEAPON_MUZZLE_TIME;
+        if (minigun) return;
+        p.cooldown = w.cooldown * Math.pow(w.cooldownUpgradeFactor, runtime.upgrades.fireRate || 0) / (p.rapidFireTime > 0 ? POWERUPS.rapidFire.fireRate : 1);
+        p.heat = Math.min(1, p.heat + w.heatPerShot * (p.rapidFireTime > 0 ? POWERUPS.rapidFire.heat : 1));
+        if (p.heat >= 1) { p.overheated = true; float(t('heat.cooling'), p.x, p.y - 55, '#ff998b', true); }
+        sound.play('shot', (p.x - game.camera.x) * game.camera.zoom / game.viewport.width * 1.4 - .7);
+    }
+
+    function rocketRecharge() {
+        return WEAPONS.rocket.rechargeTime * Math.pow(WEAPONS.rocket.rechargeUpgradeFactor, runtime.upgrades.rockets || 0);
+    }
+    function launchRocket() {
+        const p = game.player, w = WEAPONS.rocket, basic = p.basicRockets > 0;
+        if (game.state !== 'playing' || (!basic && !p.rockets) || p.rocketCooldown > 0) return;
+        runtime.recordStatistics('rocket');
+        if (basic) {
+            const definition = POWERUPS.basicRockets, a = p.cannonAngle, side = p.basicRocketSide;
+            const tube = Math.floor((definition.ammo - p.basicRockets) / 2);
+            const offset = basicRocketTubeOffset(side, tube);
+            game.bullets.push({
+                x: p.x + Math.cos(a) * definition.forward - Math.sin(a) * offset,
+                y: p.y + Math.sin(a) * definition.forward + Math.cos(a) * offset,
+                vx: Math.cos(a) * definition.speed, vy: Math.sin(a) * definition.speed,
+                life: w.life, friendly: true, damage: w.damage + (runtime.upgrades.damage || 0) * w.damagePerUpgrade,
+                kind: 'rocket', shot: { kills: 0 }, unguided: true, trail: 0, launchAngle: a, launchDelay: 0
+            });
+            p.basicRockets--; p.basicRocketSide *= -1; p.rocketCooldown = w.launchCooldown;
+            sound.play('rocket'); runtime.updateHud(); return;
         }
-      }
-      if (e.type === 'kamikaze' && distance(e, g.player) < stats.explosionRadius + 17) damagePlayer(stats.projectileDamage);
-      if (boss) sound.setMusicScene('waves');
-      if (ground) {
-        let vx = cannonWreck ? (e.vx || 0) : 0, vy = cannonWreck ? (e.vy || 0) : 0;
-        const stopped = Math.hypot(vx, vy) <= WRECK_STOP_SPEED;
-        if (stopped) vx = vy = 0;
-        const wreck = { ...e, wreck: true, age: 0, burnTime: WRECK_FIRE_TIME, transition: cannonWreck, stopped, transitionAge: 0, vx, vy, initialVx: vx, initialVy: vy };
-        if (carrier) {
-          wreck.rackBlasts = 1 + Math.floor(Math.random() * 3);
-          wreck.ammoExplosionTimer = .05;
-        }
-        g.decals.push(wreck); if (g.decals.length > 55) { const removed = g.decals.shift(); g.wreckSmoke = g.wreckSmoke.filter(source => source.wreck !== removed); }
-        const smoke = { x: e.x, y: e.y, life: WRECK_SMOKE_TIME, timer: 0, wreck };
-        g.wreckSmoke.push(smoke); runtime.emitWreckSmoke(smoke);
-      }
-      if (!crashes) runtime.dropPowerup(e, boss ? POWERUP_DROPS.boss : POWERUP_DROPS.enemy);
-    } else sound.play('hit', { position: { x: e.x, y: e.y } });
-  }
-  function damagePlayer(amount, source = 'other') {
-    const p = g.player; if (p.invulnerable > 0 || p.shieldTime > 0 || g.state !== 'playing') return;
-    const previousHealth = p.health;
-    p.health = Math.max(0, p.health - amount * g.plan.damage); p.invulnerable = .65; g.shake = 10; g.combo = 0; g.comboTimer = 0;
-    runtime.recordStatisticsDamage(previousHealth - p.health);
-    burst(p.x, p.y, '#f5c78d', 14); sound.play(source === 'enemyRifle' || source === 'enemyGun' ? 'shot' : 'damage');
-    $('damage-flash').classList.remove('hit'); void $('damage-flash').offsetWidth; $('damage-flash').classList.add('hit');
-    if (p.health <= 25 && p.health > 0) runtime.announce(t('hull.repairing'), t('supply.collect'), t('supply.note'), 1.8);
-    if (p.health <= 0) {
-      if (g.testRange) { p.health = p.maxHealth; p.invulnerable = 1; p.x = g.world.width * .43; p.y = g.world.height * .52; }
-      else runtime.endGame();
-    } runtime.updateHud();
-  }
-  // Props are plain data from environment.js so missions and generated levels can rebuild them for any map.
-  const BOSS_EXPLOSION_LIFE = 1.3;
-  function refreshGeometry() { g.geometry = environmentGeometry(environmentFor(g.map), g.world.width, g.world.height, g.map.seed); }
-  function buildProps() { refreshGeometry(); g.props = generateProps(environmentFor(g.map), g.world.width, g.world.height, g.map.seed, g.geometry); }
-  function damageProp(prop, damage, shot) {
-    if (prop.destroyed) return;
-    const definition = PROP_TYPES[prop.type];
-    prop.health -= damage; prop.hitFlash = .12;
-    burst(prop.x, prop.y, definition.hitColor ?? '#c9b27c', 3, .2);
-    if (prop.health > 0) return;
-    prop.destroyed = true; prop.scorch = !!(definition.explosive || definition.flammable);
-    if (prop.scorch) {
-      prop.age = 0; prop.burnTime = WRECK_FIRE_TIME;
-      const smoke = { x: prop.x, y: prop.y, life: WRECK_SMOKE_TIME, timer: 0, prop };
-      g.wreckSmoke.push(smoke); runtime.emitWreckSmoke(smoke);
+        const target = selectRocketTarget(game.enemies, game.touch ? p : pointer);
+        const a = p.angle;
+        const railAngle = a + Math.PI / 2, side = p.rocketSide;
+        p.rocketSide *= -1;
+        game.bullets.push({ x: p.x + Math.cos(a) * ROCKET_RAIL_FORWARD + Math.cos(railAngle) * ROCKET_RAIL_OFFSET * side, y: p.y + Math.sin(a) * ROCKET_RAIL_FORWARD + Math.sin(railAngle) * ROCKET_RAIL_OFFSET * side, vx: Math.cos(a) * w.launchSpeed, vy: Math.sin(a) * w.launchSpeed, life: w.life, friendly: true, damage: w.damage + (runtime.upgrades.damage || 0) * w.damagePerUpgrade, kind: 'rocket', shot: { kills: 0 }, target, trail: 0, launchAngle: a, launchDelay: ROCKET_IGNITION_DELAY });
+        p.rockets--; p.rocketCooldown = w.launchCooldown; sound.play('rocket'); runtime.updateHud();
     }
-    if (definition.statistic) runtime.recordStatistics(definition.statistic);
-    if (definition.statistic === 'cratesDestroyed') runtime.dropPowerup(prop, POWERUP_DROPS.crate);
-    if (prop.hostile) { const points = awardScore(prop.points); float(`+${points}`, prop.x, prop.y - 20, '#e0efa6'); }
-    const fuel = definition.destructionEffect === 'fuel';
-    if (fuel) runtime.fuelExplosion(prop, definition.explosionRadius ?? prop.radius * 2);
-    else if (definition.destructionEffect) runtime.propDebrisBurst(prop, definition.destructionEffect);
-    if (!definition.explosive) return;
-    if (!fuel) explosion(prop.x, prop.y, definition.explosionRadius);
-    if (distance(g.player, prop) < definition.explosionRadius + 17) damagePlayer(definition.explosionDamage);
-    if (g.state !== 'playing') return;
-    for (const e of g.enemies) if (e.health > 0 && distance(e, prop) < definition.explosionRadius + e.radius) {
-      hitEnemy(e, definition.explosionDamage, 'other', undefined, shot);
-      if (g.state !== 'playing') return;
+    function dash() {
+        const p = game.player; if (game.state !== 'playing' || p.dashCooldown > 0) return;
+        const move = movement(), len = Math.hypot(move.x, move.y), a = len > .1 ? Math.atan2(move.y, move.x) : p.angle;
+        p.vx = Math.cos(a) * 850; p.vy = Math.sin(a) * 850; p.dashTime = .22; p.invulnerable = .55; p.dashCooldown = 3.5 * Math.pow(.87, runtime.upgrades.engine || 0);
+        burst(p.x, p.y, '#b2c382', 12, .6); sound.play('dash');
     }
-    for (const other of g.props) if (!other.destroyed && distance(other, prop) < definition.explosionRadius) {
-      damageProp(other, definition.chainDamage, shot);
-      if (g.state !== 'playing') return;
+    function movement() {
+        let x = Number(keys.has('KeyD') || keys.has('ArrowRight')) - Number(keys.has('KeyA') || keys.has('ArrowLeft')) + runtime.joystick.x;
+        let y = Number(keys.has('KeyS') || keys.has('ArrowDown')) - Number(keys.has('KeyW') || keys.has('ArrowUp')) + runtime.joystick.y;
+        const length = Math.hypot(x, y); if (length > 1) { x /= length; y /= length; } return { x, y };
     }
-  }
-  // Ground units cannot wade through rivers or lakes: they steer to a bridge when water blocks the way
-  // and are stopped at the shore otherwise. Air units ignore water.
-  const flying = e => e.movingVehicle.airborne;
-  function crossesWater(e, target) {
-    const w = g.geometry;
-    for (let i = 1; i <= 12; i++) { const f = i / 12; if (w.inWater(e.x + (target.x - e.x) * f, e.y + (target.y - e.y) * f, e.radius * .5)) return true; }
-    return false;
-  }
-  function groundGoal(e, target) {
-    const w = g.geometry;
-    if (!w || flying(e) || !w.bridges.length || !crossesWater(e, target)) return target;
-    let best = null, bestCost = Infinity;
-    for (const b of w.bridges) { const cost = distance(e, b) + distance(b, target); if (cost < bestCost) { best = b; bestCost = cost; } }
-    const half = best.length / 2, ends = [-1, 1].map(k => ({ x: best.x + Math.cos(best.angle) * half * k, y: best.y + Math.sin(best.angle) * half * k }));
-    const [near, far] = distance(e, ends[0]) < distance(e, ends[1]) ? ends : [ends[1], ends[0]];
-    return w.onBridge(e.x, e.y) || distance(e, near) < 18 ? far : near;
-  }
-  // Water, trees and buildings are solid for ground units; a unit already inside one may still walk out of it.
-  function groundMove(e, vx, vy, dt, coverProps) {
-    const w = g.geometry, r = e.radius * .5, bm = e.radius + 22, { width: W, height: H } = g.world;
-    if (!w || flying(e)) return [vx, vy];
-    const treeAt = (x, y) => w.treeAt(x, y, r);
-    // Clearance zones around obstacles: full margin, 60% and the bare footprint. A unit already inside a
-    // zone may only move without entering the next, deeper one, so it can slide along walls and back out.
-    const at = (x, y, k) => w.inWater(x, y, r * k) || w.treeAt(x, y, r * k) || w.inBuilding(x, y, bm * k);
-    const zone = at(e.x, e.y, 1) ? (at(e.x, e.y, .6) ? (at(e.x, e.y, 0) ? 3 : 2) : 1) : 0;
-    // Distance outside the nearest building footprint; used so a unit pressed into a wall may only back away or slide.
-    const gap = (x, y) => w.buildings.reduce((best, b) => { const cos = Math.cos(-b.angle), sin = Math.sin(-b.angle), dx = x - b.x, dy = y - b.y; return Math.min(best, Math.max(Math.abs(dx * cos - dy * sin) - b.hw, Math.abs(dx * sin + dy * cos) - b.hh)); }, Infinity);
-    const wallOnly = zone === 2 && !w.inWater(e.x, e.y, r * .6) && !w.treeAt(e.x, e.y, r * .6), here = wallOnly ? gap(e.x, e.y) : 0;
-    const coverAt = (x, y) => coverProps.find(prop => {
-      const radius = prop.radius + r, dx = e.x - prop.x, dy = e.y - prop.y;
-      if (dx * dx + dy * dy <= radius * radius) return dx * (x - e.x) + dy * (y - e.y) < 0;
-      return segmentCircleHitTime(e.x, e.y, x, y, prop.x, prop.y, radius) !== null;
-    });
-    const solid = (x, y) => coverAt(x, y) || (x > 0 && x < W && y > 0 && y < H && (zone === 3 ? false : wallOnly ? at(x, y, 0) || (at(x, y, .6) && gap(x, y) < here - .01) : at(x, y, [1, .6, 0][zone])));
-    if (!solid(e.x + vx * dt, e.y + vy * dt)) { e.detour = 0; return [vx, vy]; }
-    if (Math.abs(vx) > .01 && !solid(e.x + vx * dt, e.y)) return [vx, 0];
-    if (Math.abs(vy) > .01 && !solid(e.x, e.y + vy * dt)) return [0, vy];
-    // Wedged against an obstacle: slide around a tree trunk, or along a wall in a remembered direction.
-    const obstacle = treeAt(e.x + vx * dt, e.y + vy * dt) || coverAt(e.x + vx * dt, e.y + vy * dt), speed = Math.hypot(vx, vy);
-    if (obstacle) {
-      const side = Math.sign((e.x - obstacle.x) * vy - (e.y - obstacle.y) * vx) || 1, nx = -(e.y - obstacle.y), ny = e.x - obstacle.x, len = Math.hypot(nx, ny) || 1;
-      const sx = nx / len * side * speed, sy = ny / len * side * speed;
-      if (!solid(e.x + sx * dt, e.y + sy * dt)) return [sx, sy];
+    function updateCamera(dt, instant = false) {
+        const { width: W, height: H } = game.world, camera = game.camera, p = game.player;
+        camera.zoom = matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 1.08;
+        const width = game.viewport.width / camera.zoom, height = game.viewport.height / camera.zoom;
+        const x = clamp(p.x - width / 2, 0, W - width), y = clamp(p.y - height / 2, 0, H - height);
+        const response = instant ? 1 : 1 - Math.exp(-3 * dt);
+        camera.x = clamp(camera.x + (x - camera.x) * response, 0, W - width);
+        camera.y = clamp(camera.y + (y - camera.y) * response, 0, H - height);
+        if (pointer.screenX !== null) { pointer.x = camera.x + pointer.screenX / camera.zoom; pointer.y = camera.y + pointer.screenY / camera.zoom; }
     }
-    if (!e.detour) e.detour = Math.sign(vx * (g.player.y - e.y) - vy * (g.player.x - e.x)) || 1;
-    for (const side of [e.detour, -e.detour]) {
-      const px = -vy * side, py = vx * side;
-      if (!solid(e.x + px * dt, e.y + py * dt)) { e.detour = side; return [px, py]; }
+    function awardScore(base) {
+        const points = Math.round(base * game.plan.scoreMultiplier);
+        game.score += points;
+        return points;
     }
-    return [0, 0];
-  }
-  function detonate(b) {
-    explosion(b.x, b.y, 135);
-    for (const prop of g.props) if (!prop.destroyed && distance(prop, b) < 135) {
-      damageProp(prop, 4, b.shot);
-      if (g.state !== 'playing') return;
-    }
-    for (const e of g.enemies) { const d = distance(e, b); if (d < 135 + e.radius) hitEnemy(e, b.damage * (1 - clamp(d / 230, 0, .65)), 'rocket', b, b.shot); }
-    g.bullets.forEach(other => { if (!other.friendly && distance(other, b) < 135) other.life = 0; });
-  }
-  function fireEnemy(e) {
-    if (e.health <= 0 || !e.movingVehicle.canFire(e)) return;
-    if (e.gun) e.gun.fire(e, runtime, positionalAudio(e));
-  }
-  function incomingMissile() {
-    const p = g.player; let threat = null, nearest = FLARE_RANGE;
-    for (const bullet of g.bullets) {
-      if (bullet.kind !== 'enemyRocket' || bullet.life <= 0 || bullet.decoyed) continue;
-      const d = distance(bullet, p), closing = bullet.vx * (p.x - bullet.x) + bullet.vy * (p.y - bullet.y) > 0;
-      if (closing && d < nearest) { threat = bullet; nearest = d; }
-    }
-    return threat;
-  }
-  function deployFlares() {
-    const p = g.player;
-    if (g.state !== 'playing' || p.flareCooldown > 0) return false;
-    p.flareCooldown = FLARE_COOLDOWN;
-    for (const spread of [-.3, 0, .3]) {
-      const angle = p.angle + Math.PI + spread + (Math.random() - .5) * .24, life = .85;
-      const speed = (130 + Math.random() * 70) * 3;
-      g.particles.push({ x: p.x + Math.cos(angle) * 25, y: p.y + Math.sin(angle) * 25, vx: p.vx + Math.cos(angle) * speed, vy: p.vy + Math.sin(angle) * speed, life, maxLife: life, color: '#ffc866', size: 5, flare: true, flarePhase: Math.random() * TAU, flareWobble: 35 + Math.random() * 40 });
-    }
-    const missile = incomingMissile();
-    if (missile && Math.random() < FLARE_DEFLECTION_CHANCE) {
-      missile.decoyed = true; missile.decoyTimer = .85;
-      runtime.recordStatistics('missilesAvoided');
-      missile.decoyX = p.x - Math.cos(p.angle) * 48; missile.decoyY = p.y - Math.sin(p.angle) * 48;
-    }
-    sound.play('flare'); runtime.updateHud();
-    return true;
-  }
-  function updateEnemyFlares(e, dt) {
-    const otrera = e.type === 'otrera';
-    if ((!otrera && e.type !== 'frmFighter') || e.jetScout) return;
-    e.flareCooldown = Math.max(0, (e.flareCooldown || 0) - dt);
-    e.flareTimer = Math.max(0, (e.flareTimer || 0) - dt);
-    const incoming = g.bullets.filter(b => b.friendly && b.kind === 'rocket' && !b.unguided && !b.decoyed
-      && b.life > 0 && b.target === e && distance(b, e) < JET_FLARES.range
-      && (!otrera || (e.x - b.x) * b.vx + (e.y - b.y) * b.vy > 0));
-    if (!e.flareRemaining && !e.flareCooldown && incoming.length) {
-      e.flareRemaining = otrera ? 5 : JET_FLARES.count; e.flareCooldown = JET_FLARES.cooldown; e.flareTimer = 0;
-    }
-    if (!e.flareRemaining || e.flareTimer > 0) return;
-    const side = e.flareRemaining % 2 ? 1 : -1, angle = e.angle + Math.PI + side * .65;
-    const point = { x: e.x - Math.cos(e.angle) * 32 - Math.sin(e.angle) * side * 12,
-      y: e.y - Math.sin(e.angle) * 32 + Math.cos(e.angle) * side * 12 };
-    if (g.particles.length < 650) g.particles.push({ ...point, vx: e.vx * .35 + Math.cos(angle) * 260,
-      vy: e.vy * .35 + Math.sin(angle) * 260, life: JET_FLARES.life, maxLife: JET_FLARES.life,
-      color: '#ffc866', size: 5, flare: true, flarePhase: e.seed + side, flareWobble: 45 });
-    const missile = otrera ? incoming.reduce((closest, b) => !closest || distance(b, e) < distance(closest, e) ? b : closest, null) : incoming[0];
-    if (missile && (otrera || Math.random() < JET_FLARES.chance)) {
-      missile.decoyed = true; missile.decoyTimer = JET_FLARES.life;
-      missile.decoyX = point.x + Math.cos(angle) * 100; missile.decoyY = point.y + Math.sin(angle) * 100;
-      missile.target = null;
-      if (otrera) e.breakUntil = Math.max(e.breakUntil, g.time + .47);
-    }
-    e.flareRemaining--; e.flareTimer = JET_FLARES.interval;
-    sound.play('flare', positionalAudio(e));
-  }
-  function expireMissile(b) {
-    b.life = 0;
-    runtime.missileContact(b.x, b.y);
-    runtime.destructionSound(b.x, b.y, .35);
-  }
-  function rocketTrail(b, ox, oy, oldAngle) {
-    const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const enemy = !b.friendly;
-    const spacing = settings.effects && !reduced ? ROCKET_TRAIL_SPACING : ROCKET_TRAIL_LOW_SPACING;
-    const angle = Math.atan2(b.vy, b.vx), x0 = ox - Math.cos(oldAngle) * ROCKET_NOZZLE_OFFSET, y0 = oy - Math.sin(oldAngle) * ROCKET_NOZZLE_OFFSET;
-    const x1 = b.x - Math.cos(angle) * ROCKET_NOZZLE_OFFSET, y1 = b.y - Math.sin(angle) * ROCKET_NOZZLE_OFFSET;
-    const length = Math.hypot(x1 - x0, y1 - y0), previous = (b.trailDistance || 0) % spacing, limit = settings.effects ? 650 : 180;
-    let emitted = 0;
-    for (let at = spacing - previous; at <= length && emitted < ROCKET_TRAIL_STEP_LIMIT && g.particles.length < limit; at += spacing) {
-      const fraction = at / length, life = (enemy ? 1.2 : .8) + Math.random() * .4;
-      g.particles.push({ x: x0 + (x1 - x0) * fraction, y: y0 + (y1 - y0) * fraction, vx: (Math.random() - .5) * 8, vy: (Math.random() - .5) * 8, life, maxLife: life, smoke: true, exhaust: true, enemyExhaust: enemy, color: '#c1b89b', size: (enemy ? 7 : 5) + Math.random() * 3 });
-      emitted++;
-    }
-    b.trailDistance = (previous + length) % spacing;
-  }
-  function enemyShotCover(ox, oy, b, coverProps) {
-    let prop = null, time = Infinity;
-    for (const candidate of coverProps) {
-      if (candidate.destroyed) continue;
-      const hit = segmentCircleHitTime(ox, oy, b.x, b.y, candidate.x, candidate.y, candidate.radius + 2);
-      if (hit !== null && hit < time) { prop = candidate; time = hit; }
-    }
-    return { prop, time };
-  }
-  function interceptEnemyMissiles(steps, dt, coverProps) {
-    const events = [];
-    const missiles = steps.filter(({ b }) => !b.friendly && (b.kind === 'enemyRocket' || b.kind === 'enemyUnguidedRocket'));
-    if (!missiles.length) return;
-    for (const missile of missiles) {
-      const { ox, oy, b } = missile;
-      missile.blockedAt = Math.min(segmentCircleHitTime(ox, oy, b.x, b.y, g.player.x, g.player.y, 17) ?? Infinity,
-        enemyShotCover(ox, oy, b, coverProps).time);
-    }
-    for (const round of steps) {
-      const { b, ox, oy, stepDt } = round;
-      if (!b.friendly || b.kind !== 'gun') continue;
-      const candidates = [];
-      for (const missile of missiles) {
-        const time = segmentCircleHitTime(ox - missile.ox, oy - missile.oy, b.x - missile.b.x, b.y - missile.b.y, 0, 0, MISSILE_INTERCEPT_RADIUS);
-        if (time === null || time * stepDt > b.life || time * missile.stepDt > missile.b.life) continue;
-        if (time >= missile.blockedAt) continue;
-        candidates.push({ round, missile, time });
-      }
-      if (!candidates.length) continue;
-      let blockedAt = Infinity;
-      for (const enemy of g.enemies) {
-        if (enemy.health <= 0 || enemy.escaped) continue;
-        const fraction = dt > 0 ? stepDt / dt : 0;
-        const dx = enemy.movingVehicle.jet ? (enemy.x - enemy.previousX) * fraction : 0;
-        const dy = enemy.movingVehicle.jet ? (enemy.y - enemy.previousY) * fraction : 0;
-        const time = segmentCircleHitTime(ox + dx, oy + dy, b.x, b.y, enemy.x, enemy.y, enemy.radius + 2);
-        if (time !== null) blockedAt = Math.min(blockedAt, time);
-      }
-      for (const prop of g.props) {
-        if (prop.destroyed) continue;
-        const time = segmentCircleHitTime(ox, oy, b.x, b.y, prop.x, prop.y, prop.radius + 2);
-        if (time !== null) blockedAt = Math.min(blockedAt, time);
-      }
-      for (const event of candidates) if (event.time < blockedAt) events.push(event);
-    }
-    // Resolve moving-projectile contacts before player hits, independent of bullet array order.
-    events.sort((a, b) => a.time - b.time);
-    for (const { round, missile, time } of events) {
-      if (round.b.life <= 0 || missile.b.life <= 0) continue;
-      const x = missile.ox + (missile.b.x - missile.ox) * time, y = missile.oy + (missile.b.y - missile.oy) * time;
-      missile.b.x = x; missile.b.y = y;
-      rocketTrail(missile.b, missile.ox, missile.oy, missile.oldAngle);
-      round.b.life = 0; missile.b.life = 0;
-      runtime.recordStatistics('cannonHits');
-      runtime.missileContact(x, y);
-      sound.play('hit', { position: { x, y }, gain: .7 });
-    }
-  }
-  // Dark fume is left in the world at both engine outlets, so it trails the helicopter like missile smoke.
-  function emitHelicopterFume(dt) {
-    const p = g.player, reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!settings.effects || reduced) return;
-    p.fumeTimer = (p.fumeTimer || 0) - dt;
-    if (p.fumeTimer > 0) return;
-    p.fumeTimer = HELICOPTER_FUME_INTERVAL;
-    const cos = Math.cos(p.angle), sin = Math.sin(p.angle), speed = Math.hypot(p.vx, p.vy) / 270;
-    for (const side of [-1, 1]) {
-      if (g.particles.length >= 650) return;
-      // Deterministic jitter keeps cosmetic smoke from consuming gameplay random numbers.
-      const n = p.fumeCount = (p.fumeCount || 0) + 1, jx = Math.sin(n * 12.9898) * 4, jy = Math.sin(n * 78.233) * 4, life = .3 + (Math.sin(n * 4.1) + 1) * .08, lx = HELICOPTER_FUME_OFFSET, ly = side * 8;
-      g.particles.push({
-        x: p.x + lx * cos - ly * sin, y: p.y + lx * sin + ly * cos, vx: -cos * (10 + speed * 10) + jx, vy: -sin * (10 + speed * 10) + jy,
-        life, maxLife: life, smoke: true, fume: true, smokeVariant: n % 3, size: 3.6 + speed * 1.4 + (Math.sin(n * 2.3) + 1) * .6
-      });
-    }
-  }
-  function update(dt) {
-    const p = g.player, W = g.world.width, H = g.world.height; g.time += dt; g.shake = Math.max(0, g.shake - dt * 35);
-    runtime.updateStatistics(dt);
-    p.shieldTime = Math.max(0, p.shieldTime - dt); p.rapidFireTime = Math.max(0, p.rapidFireTime - dt);
-    p.doubleCannonTime = Math.max(0, p.doubleCannonTime - dt);
-    p.incendiaryTime = Math.max(0, p.incendiaryTime - dt);
-    const minigunDt = Math.min(dt, p.minigunTime || 0);
-    p.cooldown -= dt; p.invulnerable -= dt; p.dashTime -= dt; p.dashCooldown = Math.max(0, p.dashCooldown - dt); p.flareCooldown = Math.max(0, p.flareCooldown - dt); p.missileAlarm -= dt; p.rocketCooldown -= dt; p.muzzle -= dt; p.muzzleSmoke = Math.max(0, (p.muzzleSmoke || 0) - dt);
-    const move = movement(), speed = 270 * Math.pow(1.12, runtime.upgrades.engine || 0), response = 1 - Math.exp(-(Math.hypot(move.x, move.y) > .01 ? PLAYER_ACCELERATION : PLAYER_DECELERATION) * dt);
-    if (p.dashTime <= 0) { p.vx += (move.x * speed - p.vx) * response; p.vy += (move.y * speed - p.vy) * response; }
-    p.x = clamp(p.x + p.vx * dt, 34, W - 34); p.y = clamp(p.y + p.vy * dt, 104, H - 42);
-    if ((p.x === 34 && p.vx < 0) || (p.x === W - 34 && p.vx > 0)) p.vx = 0;
-    if ((p.y === 104 && p.vy < 0) || (p.y === H - 42 && p.vy > 0)) p.vy = 0;
-    updateCamera(dt);
-    let aimAngle;
-    if (g.touch) { let nearest = null, near = Infinity; for (const e of g.enemies) { if (e.health <= 0) continue; const d = distance(p, e); if (d < near) { nearest = e; near = d; } } aimAngle = nearest ? Math.atan2(nearest.y - p.y, nearest.x - p.x) : Math.hypot(move.x, move.y) > .2 ? Math.atan2(move.y, move.x) : p.angle; }
-    else aimAngle = Math.atan2(pointer.y - p.y, pointer.x - p.x);
-    p.angle = turn(p.angle, aimAngle, dt * (g.touch ? PLAYER_TOUCH_TURN_RATE : PLAYER_TURN_RATE));
-    p.cannonAngle = turn(p.cannonAngle, aimAngle, dt * PLAYER_CANNON_TURN_RATE);
-    const forward = p.vx * Math.cos(p.angle) + p.vy * Math.sin(p.angle);
-    const lateral = -p.vx * Math.sin(p.angle) + p.vy * Math.cos(p.angle);
-    const tiltResponse = 1 - Math.exp(-PLAYER_BANK_RESPONSE * dt);
-    p.bank += (clamp(lateral / 270, -1, 1) * .3 - p.bank) * tiltResponse;
-    p.pitch += (clamp(forward / 270, -1, 1) * .2 - p.pitch) * tiltResponse;
-    emitHelicopterFume(dt);
-    const firing = pointer.down || keys.has('Space');
-    if (p.overheated || !firing || p.minigunTime > 0) { p.heat = Math.max(0, p.heat - dt / WEAPONS.gun.coolTime); if (p.overheated && p.heat === 0) p.overheated = false; }
-    p.minigunFiring = false;
-    if (p.minigunTime > 0) {
-      const definition = POWERUPS.minigun, spin = p.minigunSpin;
-      p.minigunSpin = clamp(spin + (firing ? minigunDt / definition.spinUp : -minigunDt / definition.spinDown), 0, 1);
-      if (p.minigunSpin > 1 - 1e-9) p.minigunSpin = 1;
-      const firingDt = firing ? Math.max(0, minigunDt - (1 - spin) * definition.spinUp) : 0;
-      p.minigunFiring = firing && p.minigunSpin >= 1;
-      if (p.minigunFiring) {
-        p.minigunCooldown -= firingDt;
-        while (p.minigunCooldown <= 1e-9) {
-          gun();
-          p.minigunCooldown += 1 / definition.fireRate;
-        }
-      } else p.minigunCooldown = 0;
-      p.minigunTime = Math.max(0, p.minigunTime - dt);
-      if (p.minigunTime === 0) {
-        p.minigunSpin = 0; p.minigunCooldown = 0; p.minigunFiring = false;
-        p.cooldown = WEAPONS.gun.cooldown;
-      }
-    } else {
-      p.minigunSpin = 0; p.minigunCooldown = 0;
-      if (firing && !p.overheated && p.cooldown <= 0) gun();
-    }
-    sound.updateMinigun?.(p.minigunSpin, p.minigunFiring);
-    if (p.rockets < p.maxRockets) { p.rocketTimer += dt; const delay = rocketRecharge(); if (p.rocketTimer >= delay) { p.rockets++; p.rocketTimer = 0; } } else p.rocketTimer = 0;
-    if (g.testRange) {
-      if (g.enemies.filter(e => e.health > 0 && !e.escaped).length < g.testRange.maxActive) { g.spawnTimer -= dt; if (g.spawnTimer <= 0) { runtime.spawnEnemy(g.testRange.enemy); g.spawnTimer = g.testRange.interval; } }
-    } else if (g.mode === 'operation') runtime.updateWaveSpawns(dt);
-    else if (g.spawnRemaining > 0) { g.spawnTimer -= dt; if (g.spawnTimer <= 0) { if (runtime.spawnEnemy()) g.spawnRemaining--; g.spawnTimer = g.plan.interval; } }
-    const field = g.testRange ? { left: 0, top: 60, right: W, bottom: H } : { left: g.camera.x, top: g.camera.y + 60, right: g.camera.x + g.viewport.width / g.camera.zoom, bottom: g.camera.y + g.viewport.height / g.camera.zoom };
-    const firingField = g.testRange ? field : {
-      left: Math.max(0, field.left - ENEMY_FIRE_MARGIN), top: Math.max(0, field.top - ENEMY_FIRE_MARGIN),
-      right: Math.min(W, field.right + ENEMY_FIRE_MARGIN), bottom: Math.min(H, field.bottom + ENEMY_FIRE_MARGIN)
-    };
-    const rocketFiringField = g.testRange ? field : {
-      left: Math.max(0, field.left - ENEMY_ROCKET_FIRE_MARGIN), top: Math.max(0, field.top - ENEMY_ROCKET_FIRE_MARGIN),
-      right: Math.min(W, field.right + ENEMY_ROCKET_FIRE_MARGIN), bottom: Math.min(H, field.bottom + ENEMY_ROCKET_FIRE_MARGIN)
-    };
-    const jetFiringField = { left: field.left - ENEMY_FIRE_MARGIN, top: field.top - ENEMY_FIRE_MARGIN,
-      right: field.right + ENEMY_FIRE_MARGIN, bottom: field.bottom + ENEMY_FIRE_MARGIN };
-    const jetTraffic = g.jetTraffic;
-    if (jetTraffic.attacker && (jetTraffic.attacker.health <= 0 || jetTraffic.attacker.escaped || !g.enemies.includes(jetTraffic.attacker))) {
-      jetTraffic.attacker = null; jetTraffic.readyAt = g.time + JET_ATTACK_REST;
-    }
-    const shooters = [];
-    const coverProps = g.props.filter(prop => !prop.destroyed && PROP_TYPES[prop.type].cover);
-    const resolveMove = (e, vx, vy, dt) => groundMove(e, vx, vy, dt, coverProps);
-    updateAirWingmen(g.enemies,p,g.time);
-    for (const e of g.enemies) {
-      if (e.health <= 0) continue; e.hit = Math.max(0, e.hit - dt);
-      if (e.incendiaryBurnTime > 0) {
-        const burnDt = Math.min(dt, e.incendiaryBurnTime);
-        e.incendiaryBurnTime = Math.max(0, e.incendiaryBurnTime - burnDt);
-        e.incendiaryBurnTick += burnDt;
-        while (e.incendiaryBurnTick >= 1 - 1e-9 && e.health > 0) {
-          e.incendiaryBurnTick = Math.max(0, e.incendiaryBurnTick - 1);
-          hitEnemy(e, POWERUPS.incendiary.burnDamage, 'burn', undefined, e.incendiaryShot);
-          if (g.state !== 'playing') return;
-        }
-        if (e.incendiaryBurnTime === 0) delete e.incendiaryShot;
-        if (e.health <= 0) continue;
-      }
-      if (e.type === 'otrera' && e.repairAt !== undefined) {
-        const repairDt = Math.min(dt, g.time - e.repairAt);
-        if (repairDt > 0) {
-          const cap = OTRERA.phases[otreraPhase(e)].healthCap;
-          // Phase thresholds are exclusive; stop just short so healing cannot undo a phase.
-          const ceiling = e.maxHealth * (cap === 1 ? cap : cap - .000001);
-          if (e.health < ceiling) e.health = Math.min(ceiling, e.health + e.maxHealth * OTRERA.repairRate * repairDt);
-        }
-      }
-      const stats = ENEMIES[e.type], a = Math.atan2(p.y - e.y, p.x - e.x), goal = groundGoal(e, p);
-      const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-      e.previousX = e.x; e.previousY = e.y;
-      e.movingVehicle.move(e, { target: p, goal, enemies: g.enemies, bullets: g.bullets, time: g.time, dt, resolveMove, world: g.world, field, firingField, treadMarks: g.treadMarks, reduced, jetTraffic });
-      if (e.escaped) continue;
-      updateEnemyFlares(e, dt);
-      if (e.gun) e.gun.update(e, a, dt);
-      else {
-        e.turret = turn(e.turret, a, dt * stats.turretRate);
-        e.cooldown -= dt; e.charge = clamp(1 - e.cooldown / .7, 0, 1);
-      }
-      const weaponField = e.movingVehicle.jet ? jetFiringField : e.type === 'rocketSemi' ? rocketFiringField : firingField;
-      const inFiringRange = e.gun?.firingRange
-        ? distance(e, p) <= e.gun.firingRange
-        : e.x > weaponField.left && e.x < weaponField.right && e.y > weaponField.top && e.y < weaponField.bottom;
-      if (e.gun && e.movingVehicle.canFire(e) && inFiringRange) shooters.push(e);
-      if (!e.jetScout && distance(e, p) < e.radius + 22) { if (e.movingVehicle.contactDetonation) hitEnemy(e, e.health); else damagePlayer(stats.contactDamage); }
-      if (g.state !== 'playing') return;
-    }
-    shooters.sort((a, b) => distance(a, p) - distance(b, p));
-    for (const e of shooters.slice(0, g.testRange ? shooters.length : MAX_ENEMY_SHOOTERS)) {
-      if (e.cooldown <= 0) fireEnemy(e);
-    }
-    sound.updateEnemyAircraft?.(g.enemies, p, g.viewport.width);
-    if (p.health <= p.maxHealth * .25) {
-      if (!p.lowHealthAlarm) { sound.play('lowHealth'); p.lowHealthAlarm = true; }
-    } else p.lowHealthAlarm = false;
-    const missileThreat = incomingMissile();
-    if (missileThreat) {
-      if (p.missileAlarm <= 0) { sound.play('missileAlert'); p.missileAlarm = MISSILE_ALARM_INTERVAL; }
-      if (settings.difficulty !== 'hard' && p.flareCooldown <= 0) deployFlares();
-    } else p.missileAlarm = 0;
-    const projectileSteps = [];
-    for (const b of g.bullets) {
-      if (b.life <= 0) continue;
-      let stepDt = dt;
-      if (b.kind === 'rocket' && b.launchDelay > 0) {
-        const ejectionDt = Math.min(dt, b.launchDelay);
-        b.launchDelay -= ejectionDt;
-        b.x += b.vx * ejectionDt; b.y += b.vy * ejectionDt; b.life -= ejectionDt;
-        if (b.launchDelay > 0) continue;
-        stepDt -= ejectionDt;
-        if (stepDt <= 0) continue;
-      }
-      if (b.decoyed) {
-        b.decoyTimer -= stepDt;
-        if (b.decoyTimer <= 0) { expireMissile(b); continue; }
-      }
-      const ox = b.x, oy = b.y, oldAngle = Math.atan2(b.vy, b.vx);
-      const decoy = b.decoyed ? { x: b.decoyX, y: b.decoyY } : null;
-      if (b.kind === 'rocket' && !b.unguided) {
-        if (!decoy && (b.target?.health <= 0 || b.target?.escaped)) b.target = g.enemies.find(e => e.health > 0 && !e.escaped) || null;
-        const target = decoy ?? b.target;
-        const speed = Math.min(WEAPONS.rocket.maxSpeed, Math.hypot(b.vx, b.vy) + WEAPONS.rocket.acceleration * stepDt);
-        const a = target ? turn(Math.atan2(b.vy, b.vx), Math.atan2(target.y - b.y, target.x - b.x), stepDt * WEAPONS.rocket.turnRate) : Math.atan2(b.vy, b.vx);
-        b.vx = Math.cos(a) * speed; b.vy = Math.sin(a) * speed;
-      } else if (b.kind === 'enemyRocket') {
-        const speed = Math.min(b.maxSpeed, Math.hypot(b.vx, b.vy) + b.acceleration * stepDt);
-        const predictive = b.jetProjectile && !decoy;
-        const leadTime = predictive ? b.life : !decoy ? Math.min(b.leadTime ?? 0, b.life) : 0;
-        const point = leadTime > 0 ? predictIntercept(b, p, speed, leadTime) : decoy ?? p;
-        const heading = Math.atan2(b.vy, b.vx), aim = Math.atan2(point.y - b.y, point.x - b.x);
-        const delta = Math.atan2(Math.sin(aim - heading), Math.cos(aim - heading)), maxTurn = stepDt * b.turn;
-        const a = predictive ? heading + clamp(delta, -maxTurn, maxTurn) : turn(heading, aim, maxTurn);
-        b.vx = Math.cos(a) * speed; b.vy = Math.sin(a) * speed;
-      }
-      b.x += b.vx * stepDt; b.y += b.vy * stepDt;
-      projectileSteps.push({ b, ox, oy, stepDt, oldAngle, life: b.life - stepDt });
-    }
-    interceptEnemyMissiles(projectileSteps, dt, coverProps);
-    for (const { b, ox, oy, stepDt, oldAngle, life } of projectileSteps) {
-      if (b.life <= 0) continue;
-      b.life = life;
-      const playerHit = b.friendly ? null : segmentCircleHitTime(ox, oy, b.x, b.y, p.x, p.y, 17);
-      const cover = b.friendly ? null : enemyShotCover(ox, oy, b, coverProps);
-      const blocked = cover?.prop && cover.time <= (playerHit ?? Infinity);
-      if (blocked) {
-        b.x = ox + (b.x - ox) * cover.time;
-        b.y = oy + (b.y - oy) * cover.time;
-      }
-      if (b.kind === 'rocket' || b.kind === 'enemyRocket' || b.kind === 'enemyUnguidedRocket') rocketTrail(b, ox, oy, oldAngle);
-      if (b.friendly) {
-        let target = null, nearest = Infinity;
-        // Sweep against jet motion too, so fast passes cannot skip through cannon rounds.
-        for (const e of g.enemies) {
-          if (e.health <= 0 || e.escaped) continue;
-          const fraction = dt > 0 ? stepDt / dt : 0;
-          const dx = e.movingVehicle.jet ? (e.x - e.previousX) * fraction : 0;
-          const dy = e.movingVehicle.jet ? (e.y - e.previousY) * fraction : 0;
-          if (segmentHitsCircle(ox + dx, oy + dy, b.x, b.y, e.x, e.y, e.radius + (b.kind === 'rocket' ? 8 : 2))) {
-            const d = Math.hypot(e.x - ox, e.y - oy);
-            if (d < nearest) { target = e; nearest = d; }
-          }
-        }
-        const prop = target ? null : g.props.find(q => !q.destroyed && segmentHitsCircle(ox, oy, b.x, b.y, q.x, q.y, q.radius + 2));
-        if (target) {
-          b.life = 0;
-          if (b.kind === 'rocket') detonate(b);
-          else {
-            if (b.kind === 'gun') runtime.recordStatistics('cannonHits');
-            hitEnemy(target, b.damage, b.kind === 'gun' ? 'cannon' : 'other', { x: target.x - b.vx, y: target.y - b.vy }, b.shot);
-            if (b.incendiary && target.health > 0) {
-              if (!(target.incendiaryBurnTime > 0)) target.incendiaryBurnTick = 0;
-              target.incendiaryBurnTime = POWERUPS.incendiary.burnDuration;
-              target.incendiaryShot = b.shot;
+    function hitEnemy(e, damage, source = 'other', origin, shot) {
+        if (e.health <= 0 || e.escaped) return;
+        const damageTaken = damage * armorDamageMultiplier(e, origin);
+        e.health -= damageTaken; e.hit = .12;
+        if (e.type === 'otrera' && damageTaken > 0) e.repairAt = game.time + OTRERA.repairDelay;
+        const ground = !flying(e), cannonWreck = ground && source === 'cannon' && e.health <= 0;
+        if (!cannonWreck) burst(e.x, e.y, '#ebd99c', 4, .5);
+        if (e.specialBoss && e.health > 0) {
+            const stage = e.health <= e.maxHealth / 3 ? 2 : e.health <= e.maxHealth * 2 / 3 ? 1 : 0;
+            while ((e.damageStage || 0) < stage) {
+                e.damageStage = (e.damageStage || 0) + 1; e.damageFires ??= [];
+                e.spotlightFlicker = COMMANDER.spotlightFlickerTime; e.damageSparkTimer = .4;
+                for (let i = 0; i < 3; i++) {
+                    const x = (e.damageStage === 1 ? -42 : 14) + (i - 1) * 14 + (Math.random() - .5) * 6, y = (i % 2 ? 1 : -1) * (19 + Math.random() * 5);
+                    e.damageFires.push({ x, y, strength: .55 });
+                    const sx = x * COMMANDER.scale, sy = y * COMMANDER.scale;
+                    explosion(e.x + sx * Math.cos(e.angle) - sy * Math.sin(e.angle), e.y + sx * Math.sin(e.angle) + sy * Math.cos(e.angle), 28 + Math.random() * 14, .6);
+                }
             }
-          }
         }
-        else if (prop) { b.life = 0; if (b.kind === 'rocket') detonate(b); else damageProp(prop, 1, b.shot); }
-        else if (b.kind === 'rocket' && b.life <= 0) {
-          if (b.decoyed) expireMissile(b);
-          else detonate(b);
+        if (e.health <= 0) {
+            const boss = isBossEnemy(e);
+            if (boss) game.bossDefeated = true;
+            delete e.aaMuzzle; delete e.launchIgnition; delete e.weaponMuzzle; delete e.commanderMuzzle;
+            game.kills++; game.combo = game.comboTimer > 0 ? game.combo + 1 : 1; game.comboTimer = 4;
+            runtime.recordStatistics('kill', e.specialBoss ? 'commander' : e.type);
+            if (shot) runtime.recordStatistics('mostKillsWithOneShot', ++shot.kills);
+            delete e.incendiaryShot;
+            const multiplier = Math.min(5, 1 + Math.floor(game.combo / 3)), points = awardScore(e.points * multiplier);
+            float(`+${points}${multiplier > 1 ? ' ×' + multiplier : ''}`, e.x, e.y - 35, '#e0efa6', multiplier > 1);
+            const stats = ENEMIES[e.type];
+            const carrier = e.type === 'rocketCarrier' || e.type === 'rocketCarrierHeavy';
+            const crashes = e.movingVehicle.jet || e.movingVehicle.helicopter;
+            if (crashes) runtime.startJetCrash(e);
+            else if (!carrier) {
+                if (cannonWreck && !e.specialBoss) runtime.destructionSound(e.x, e.y);
+                else explosion(e.x, e.y, stats.deathExplosion, e.specialBoss ? BOSS_EXPLOSION_LIFE * 2 : boss ? BOSS_EXPLOSION_LIFE : undefined);
+            }
+            if (e.specialBoss) {
+                const largeBursts = new Set([2 + Math.floor(Math.random() * 3), 7 + Math.floor(Math.random() * 3), 12 + Math.floor(Math.random() * 3)]);
+                for (let i = 0; i < 15; i++) {
+                    const x = ((i % 5 - 2) * 24 + (Math.random() - .5) * 8) * COMMANDER.scale, y = ((Math.floor(i / 5) - 1) * 24 + (Math.random() - .5) * 8) * COMMANDER.scale;
+                    game.deathBursts.push({ x: e.x + x * Math.cos(e.angle) - y * Math.sin(e.angle), y: e.y + x * Math.sin(e.angle) + y * Math.cos(e.angle), size: largeBursts.has(i) ? 72 + Math.random() * 28 : 24 + Math.random() * 18, life: 1.3, delay: .16 + i * .13 });
+                }
+            } else if (e.type === 'boss' && !cannonWreck) {
+                for (let i = 0; i < 5; i++) {
+                    const a = Math.random() * TAU, distance = 10 + Math.random() * 38;
+                    game.deathBursts.push({ x: e.x + Math.cos(a) * distance, y: e.y + Math.sin(a) * distance, size: 58 + Math.random() * 28, life: BOSS_EXPLOSION_LIFE, delay: (.1 + i * .12 + Math.random() * .05) * 2 });
+                }
+            }
+            if (e.type === 'kamikaze' && distance(e, game.player) < stats.explosionRadius + 17) damagePlayer(stats.projectileDamage);
+            if (boss) sound.setMusicScene('waves');
+            if (ground) {
+                let vx = cannonWreck ? (e.vx || 0) : 0, vy = cannonWreck ? (e.vy || 0) : 0;
+                const stopped = Math.hypot(vx, vy) <= WRECK_STOP_SPEED;
+                if (stopped) vx = vy = 0;
+                const wreck = { ...e, wreck: true, age: 0, burnTime: WRECK_FIRE_TIME, transition: cannonWreck, stopped, transitionAge: 0, vx, vy, initialVx: vx, initialVy: vy };
+                if (carrier) {
+                    wreck.rackBlasts = 1 + Math.floor(Math.random() * 3);
+                    wreck.ammoExplosionTimer = .05;
+                }
+                game.decals.push(wreck); if (game.decals.length > 55) { const removed = game.decals.shift(); game.wreckSmoke = game.wreckSmoke.filter(source => source.wreck !== removed); }
+                const smoke = { x: e.x, y: e.y, life: WRECK_SMOKE_TIME, timer: 0, wreck };
+                game.wreckSmoke.push(smoke); runtime.emitWreckSmoke(smoke);
+            }
+            if (!crashes) runtime.dropPowerup(e, boss ? POWERUP_DROPS.boss : POWERUP_DROPS.enemy);
+        } else sound.play('hit', { position: { x: e.x, y: e.y } });
+    }
+    function damagePlayer(amount, source = 'other') {
+        const p = game.player; if (p.invulnerable > 0 || p.shieldTime > 0 || game.state !== 'playing') return;
+        const previousHealth = p.health;
+        p.health = Math.max(0, p.health - amount * game.plan.damage); p.invulnerable = .65; game.shake = 10; game.combo = 0; game.comboTimer = 0;
+        runtime.recordStatisticsDamage(previousHealth - p.health);
+        burst(p.x, p.y, '#f5c78d', 14); sound.play(source === 'enemyRifle' || source === 'enemyGun' ? 'shot' : 'damage');
+        $('damage-flash').classList.remove('hit'); void $('damage-flash').offsetWidth; $('damage-flash').classList.add('hit');
+        if (p.health <= 25 && p.health > 0) runtime.announce(t('hull.repairing'), t('supply.collect'), t('supply.note'), 1.8);
+        if (p.health <= 0) {
+            if (game.testRange) { p.health = p.maxHealth; p.invulnerable = 1; p.x = game.world.width * .43; p.y = game.world.height * .52; }
+            else runtime.endGame();
+        } runtime.updateHud();
+    }
+
+    // Props are plain data from environment.js so missions and generated levels can rebuild them for any map.
+    const BOSS_EXPLOSION_LIFE = 1.3;
+    function refreshGeometry() { game.geometry = environmentGeometry(environmentFor(game.map), game.world.width, game.world.height, game.map.seed); }
+
+    function buildProps() { refreshGeometry(); game.props = generateProps(environmentFor(game.map), game.world.width, game.world.height, game.map.seed, game.geometry); }
+
+    function damageProp(prop, damage, shot) {
+        if (prop.destroyed) return;
+        const definition = PROP_TYPES[prop.type];
+        prop.health -= damage; prop.hitFlash = .12;
+        burst(prop.x, prop.y, definition.hitColor ?? '#c9b27c', 3, .2);
+        if (prop.health > 0) return;
+        prop.destroyed = true; prop.scorch = !!(definition.explosive || definition.flammable);
+        if (prop.scorch) {
+            prop.age = 0; prop.burnTime = WRECK_FIRE_TIME;
+            const smoke = { x: prop.x, y: prop.y, life: WRECK_SMOKE_TIME, timer: 0, prop };
+            game.wreckSmoke.push(smoke); runtime.emitWreckSmoke(smoke);
         }
-        if (g.state !== 'playing') return;
-      } else if (blocked) {
-        const missile = b.kind === 'enemyRocket' || b.kind === 'enemyUnguidedRocket';
-        if (missile) runtime.missileContact(b.x, b.y);
-        else if (b.kind === 'heavyShell') explosion(b.x, b.y, 55, .45);
+        if (definition.statistic) runtime.recordStatistics(definition.statistic);
+        if (definition.statistic === 'cratesDestroyed') runtime.dropPowerup(prop, POWERUP_DROPS.crate);
+        if (prop.hostile) { const points = awardScore(prop.points); float(`+${points}`, prop.x, prop.y - 20, '#e0efa6'); }
+        const fuel = definition.destructionEffect === 'fuel';
+        if (fuel) runtime.fuelExplosion(prop, definition.explosionRadius ?? prop.radius * 2);
+        else if (definition.destructionEffect) runtime.propDebrisBurst(prop, definition.destructionEffect);
+        if (!definition.explosive) return;
+        if (!fuel) explosion(prop.x, prop.y, definition.explosionRadius);
+        if (distance(game.player, prop) < definition.explosionRadius + 17) damagePlayer(definition.explosionDamage);
+        if (game.state !== 'playing') return;
+        for (const e of game.enemies) if (e.health > 0 && distance(e, prop) < definition.explosionRadius + e.radius) {
+            hitEnemy(e, definition.explosionDamage, 'other', undefined, shot);
+            if (game.state !== 'playing') return;
+        }
+        for (const other of game.props) if (!other.destroyed && distance(other, prop) < definition.explosionRadius) {
+            damageProp(other, definition.chainDamage, shot);
+            if (game.state !== 'playing') return;
+        }
+    }
+
+    // Ground units cannot wade through rivers or lakes: they steer to a bridge when water blocks the way
+    // and are stopped at the shore otherwise. Air units ignore water.
+    const flying = e => e.movingVehicle.airborne;
+
+    function crossesWater(e, target) {
+        const w = game.geometry;
+        for (let i = 1; i <= 12; i++) { const f = i / 12; if (w.inWater(e.x + (target.x - e.x) * f, e.y + (target.y - e.y) * f, e.radius * .5)) return true; }
+        return false;
+    }
+
+    function groundGoal(e, target) {
+        const w = game.geometry;
+        if (!w || flying(e) || !w.bridges.length || !crossesWater(e, target)) return target;
+        let best = null, bestCost = Infinity;
+        for (const b of w.bridges) { const cost = distance(e, b) + distance(b, target); if (cost < bestCost) { best = b; bestCost = cost; } }
+        const half = best.length / 2, ends = [-1, 1].map(k => ({ x: best.x + Math.cos(best.angle) * half * k, y: best.y + Math.sin(best.angle) * half * k }));
+        const [near, far] = distance(e, ends[0]) < distance(e, ends[1]) ? ends : [ends[1], ends[0]];
+        return w.onBridge(e.x, e.y) || distance(e, near) < 18 ? far : near;
+    }
+
+    // Water, trees and buildings are solid for ground units; a unit already inside one may still walk out of it.
+    function groundMove(e, vx, vy, dt, coverProps) {
+        const w = game.geometry, r = e.radius * .5, bm = e.radius + 22, { width: W, height: H } = game.world;
+        if (!w || flying(e)) return [vx, vy];
+        const treeAt = (x, y) => w.treeAt(x, y, r);
+        // Clearance zones around obstacles: full margin, 60% and the bare footprint. A unit already inside a
+        // zone may only move without entering the next, deeper one, so it can slide along walls and back out.
+        const at = (x, y, k) => w.inWater(x, y, r * k) || w.treeAt(x, y, r * k) || w.inBuilding(x, y, bm * k);
+        const zone = at(e.x, e.y, 1) ? (at(e.x, e.y, .6) ? (at(e.x, e.y, 0) ? 3 : 2) : 1) : 0;
+        // Distance outside the nearest building footprint; used so a unit pressed into a wall may only back away or slide.
+        const gap = (x, y) => w.buildings.reduce((best, b) => { const cos = Math.cos(-b.angle), sin = Math.sin(-b.angle), dx = x - b.x, dy = y - b.y; return Math.min(best, Math.max(Math.abs(dx * cos - dy * sin) - b.hw, Math.abs(dx * sin + dy * cos) - b.hh)); }, Infinity);
+        const wallOnly = zone === 2 && !w.inWater(e.x, e.y, r * .6) && !w.treeAt(e.x, e.y, r * .6), here = wallOnly ? gap(e.x, e.y) : 0;
+        const coverAt = (x, y) => coverProps.find(prop => {
+            const radius = prop.radius + r, dx = e.x - prop.x, dy = e.y - prop.y;
+            if (dx * dx + dy * dy <= radius * radius) return dx * (x - e.x) + dy * (y - e.y) < 0;
+            return segmentCircleHitTime(e.x, e.y, x, y, prop.x, prop.y, radius) !== null;
+        });
+        const solid = (x, y) => coverAt(x, y) || (x > 0 && x < W && y > 0 && y < H && (zone === 3 ? false : wallOnly ? at(x, y, 0) || (at(x, y, .6) && gap(x, y) < here - .01) : at(x, y, [1, .6, 0][zone])));
+        if (!solid(e.x + vx * dt, e.y + vy * dt)) { e.detour = 0; return [vx, vy]; }
+        if (Math.abs(vx) > .01 && !solid(e.x + vx * dt, e.y)) return [vx, 0];
+        if (Math.abs(vy) > .01 && !solid(e.x, e.y + vy * dt)) return [0, vy];
+        // Wedged against an obstacle: slide around a tree trunk, or along a wall in a remembered direction.
+        const obstacle = treeAt(e.x + vx * dt, e.y + vy * dt) || coverAt(e.x + vx * dt, e.y + vy * dt), speed = Math.hypot(vx, vy);
+        if (obstacle) {
+            const side = Math.sign((e.x - obstacle.x) * vy - (e.y - obstacle.y) * vx) || 1, nx = -(e.y - obstacle.y), ny = e.x - obstacle.x, len = Math.hypot(nx, ny) || 1;
+            const sx = nx / len * side * speed, sy = ny / len * side * speed;
+            if (!solid(e.x + sx * dt, e.y + sy * dt)) return [sx, sy];
+        }
+        if (!e.detour) e.detour = Math.sign(vx * (game.player.y - e.y) - vy * (game.player.x - e.x)) || 1;
+        for (const side of [e.detour, -e.detour]) {
+            const px = -vy * side, py = vx * side;
+            if (!solid(e.x + px * dt, e.y + py * dt)) { e.detour = side; return [px, py]; }
+        }
+        return [0, 0];
+    }
+
+    function detonate(b) {
+        explosion(b.x, b.y, 135);
+        for (const prop of game.props) if (!prop.destroyed && distance(prop, b) < 135) {
+            damageProp(prop, 4, b.shot);
+            if (game.state !== 'playing') return;
+        }
+        for (const e of game.enemies) { const d = distance(e, b); if (d < 135 + e.radius) hitEnemy(e, b.damage * (1 - clamp(d / 230, 0, .65)), 'rocket', b, b.shot); }
+        game.bullets.forEach(other => { if (!other.friendly && distance(other, b) < 135) other.life = 0; });
+    }
+
+    function fireEnemy(e) {
+        if (e.health <= 0 || !e.movingVehicle.canFire(e)) return;
+        if (e.gun) e.gun.fire(e, runtime, positionalAudio(e));
+    }
+
+    function incomingMissile() {
+        const p = game.player; let threat = null, nearest = FLARE_RANGE;
+        for (const bullet of game.bullets) {
+            if (bullet.kind !== 'enemyRocket' || bullet.life <= 0 || bullet.decoyed) continue;
+            const d = distance(bullet, p), closing = bullet.vx * (p.x - bullet.x) + bullet.vy * (p.y - bullet.y) > 0;
+            if (closing && d < nearest) { threat = bullet; nearest = d; }
+        }
+        return threat;
+    }
+
+    function deployFlares() {
+        const p = game.player;
+        if (game.state !== 'playing' || p.flareCooldown > 0) return false;
+        p.flareCooldown = FLARE_COOLDOWN;
+        for (const spread of [-.3, 0, .3]) {
+            const angle = p.angle + Math.PI + spread + (Math.random() - .5) * .24, life = .85;
+            const speed = (130 + Math.random() * 70) * 3;
+            game.particles.push({ x: p.x + Math.cos(angle) * 25, y: p.y + Math.sin(angle) * 25, vx: p.vx + Math.cos(angle) * speed, vy: p.vy + Math.sin(angle) * speed, life, maxLife: life, color: '#ffc866', size: 5, flare: true, flarePhase: Math.random() * TAU, flareWobble: 35 + Math.random() * 40 });
+        }
+        const missile = incomingMissile();
+        if (missile && Math.random() < FLARE_DEFLECTION_CHANCE) {
+            missile.decoyed = true; missile.decoyTimer = .85;
+            runtime.recordStatistics('missilesAvoided');
+            missile.decoyX = p.x - Math.cos(p.angle) * 48; missile.decoyY = p.y - Math.sin(p.angle) * 48;
+        }
+        sound.play('flare'); runtime.updateHud();
+        return true;
+    }
+
+    function updateEnemyFlares(e, dt) {
+        const otrera = e.type === 'otrera';
+        if ((!otrera && e.type !== 'frmFighter') || e.jetScout) return;
+        e.flareCooldown = Math.max(0, (e.flareCooldown || 0) - dt);
+        e.flareTimer = Math.max(0, (e.flareTimer || 0) - dt);
+        const incoming = game.bullets.filter(b => b.friendly && b.kind === 'rocket' && !b.unguided && !b.decoyed
+            && b.life > 0 && b.target === e && distance(b, e) < JET_FLARES.range
+            && (!otrera || (e.x - b.x) * b.vx + (e.y - b.y) * b.vy > 0));
+        if (!e.flareRemaining && !e.flareCooldown && incoming.length) {
+            e.flareRemaining = otrera ? 5 : JET_FLARES.count; e.flareCooldown = JET_FLARES.cooldown; e.flareTimer = 0;
+        }
+        if (!e.flareRemaining || e.flareTimer > 0) return;
+        const side = e.flareRemaining % 2 ? 1 : -1, angle = e.angle + Math.PI + side * .65;
+        const point = {
+            x: e.x - Math.cos(e.angle) * 32 - Math.sin(e.angle) * side * 12,
+            y: e.y - Math.sin(e.angle) * 32 + Math.cos(e.angle) * side * 12
+        };
+        if (game.particles.length < 650) game.particles.push({
+            ...point, vx: e.vx * .35 + Math.cos(angle) * 260,
+            vy: e.vy * .35 + Math.sin(angle) * 260, life: JET_FLARES.life, maxLife: JET_FLARES.life,
+            color: '#ffc866', size: 5, flare: true, flarePhase: e.seed + side, flareWobble: 45
+        });
+        const missile = otrera ? incoming.reduce((closest, b) => !closest || distance(b, e) < distance(closest, e) ? b : closest, null) : incoming[0];
+        if (missile && (otrera || Math.random() < JET_FLARES.chance)) {
+            missile.decoyed = true; missile.decoyTimer = JET_FLARES.life;
+            missile.decoyX = point.x + Math.cos(angle) * 100; missile.decoyY = point.y + Math.sin(angle) * 100;
+            missile.target = null;
+            if (otrera) e.breakUntil = Math.max(e.breakUntil, game.time + .47);
+        }
+        e.flareRemaining--; e.flareTimer = JET_FLARES.interval;
+        sound.play('flare', positionalAudio(e));
+    }
+
+    function expireMissile(b) {
         b.life = 0;
-        damageProp(cover.prop, missile || b.kind === 'heavyShell' ? 2 : 1);
-      } else if (playerHit !== null) {
-        if (b.kind === 'enemyRocket' || b.kind === 'enemyUnguidedRocket' || b.kind === 'heavyShell') {
-          const x = ox + (b.x - ox) * playerHit, y = oy + (b.y - oy) * playerHit;
-          if (b.kind === 'heavyShell') explosion(x, y, 55, .45);
-          else runtime.missileContact(x, y);
+        runtime.missileContact(b.x, b.y);
+        runtime.destructionSound(b.x, b.y, .35);
+    }
+
+    function rocketTrail(b, ox, oy, oldAngle) {
+        const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const enemy = !b.friendly;
+        const spacing = settings.effects && !reduced ? ROCKET_TRAIL_SPACING : ROCKET_TRAIL_LOW_SPACING;
+        const angle = Math.atan2(b.vy, b.vx), x0 = ox - Math.cos(oldAngle) * ROCKET_NOZZLE_OFFSET, y0 = oy - Math.sin(oldAngle) * ROCKET_NOZZLE_OFFSET;
+        const x1 = b.x - Math.cos(angle) * ROCKET_NOZZLE_OFFSET, y1 = b.y - Math.sin(angle) * ROCKET_NOZZLE_OFFSET;
+        const length = Math.hypot(x1 - x0, y1 - y0), previous = (b.trailDistance || 0) % spacing, limit = settings.effects ? 650 : 180;
+        let emitted = 0;
+        for (let at = spacing - previous; at <= length && emitted < ROCKET_TRAIL_STEP_LIMIT && game.particles.length < limit; at += spacing) {
+            const fraction = at / length, life = (enemy ? 1.2 : .8) + Math.random() * .4;
+            game.particles.push({ x: x0 + (x1 - x0) * fraction, y: y0 + (y1 - y0) * fraction, vx: (Math.random() - .5) * 8, vy: (Math.random() - .5) * 8, life, maxLife: life, smoke: true, exhaust: true, enemyExhaust: enemy, color: '#c1b89b', size: (enemy ? 7 : 5) + Math.random() * 3 });
+            emitted++;
         }
-        b.life = 0; damagePlayer(b.damage, b.kind); if (g.state !== 'playing') return;
-      } else if (b.life <= 0 && (b.kind === 'enemyRocket' || b.kind === 'enemyUnguidedRocket') &&
-        b.x >= 0 && b.x <= W && b.y >= 0 && b.y <= H) {
-        expireMissile(b);
-      }
-      if (!b.jetProjectile && !b.target?.movingVehicle.jet && (b.x < -90 || b.x > W + 90 || b.y < -90 || b.y > H + 90)) b.life = 0;
+        b.trailDistance = (previous + length) % spacing;
     }
-    g.bullets = g.bullets.filter(b => b.life > 0);
-    // Let the last aircraft finish falling before the wave can clear.
-    g.enemies = g.enemies.filter(e => !e.escaped && (e.health > 0 || e.jetCrash));
-    for (const mark of g.treadMarks) mark.life -= dt; g.treadMarks = g.treadMarks.filter(mark => mark.life > 0);
-    for (const warning of g.warnings) {
-      warning.life -= dt;
-      if (warning.life <= 0) { runtime.flakBurst(warning.x, warning.y); if (distance(warning, p) < warning.radius + 17) damagePlayer(warning.damage); if (g.state !== 'playing') return; }
+
+    function enemyShotCover(ox, oy, b, coverProps) {
+        let prop = null, time = Infinity;
+        for (const candidate of coverProps) {
+            if (candidate.destroyed) continue;
+            const hit = segmentCircleHitTime(ox, oy, b.x, b.y, candidate.x, candidate.y, candidate.radius + 2);
+            if (hit !== null && hit < time) { prop = candidate; time = hit; }
+        }
+        return { prop, time };
     }
-    g.warnings = g.warnings.filter(warning => warning.life > 0);
-    runtime.updatePowerups(dt, move);
-    const areaCleared = !g.spawnRemaining && !g.enemies.length && !g.warnings.length;
-    if (g.mission) runtime.updateMission(dt, areaCleared);
-    const otreraArriving = !g.testRange && !g.mission && g.plan.otreraArrival !== undefined && runtime.updateOtreraArrival(areaCleared);
-    if (!g.testRange && !otreraArriving && (!g.mission || g.mission.stage === 'complete') && areaCleared) {
-      if (g.specialBossPending) {
-        g.specialBossPending = false; g.bullets = g.bullets.filter(b => b.friendly);
-        runtime.spawnEnemy('commander'); sound.play('alert'); sound.setMusicScene('boss');
-        runtime.announce(t('wave.bossTag'), t('wave.commanderTitle'), t('wave.commanderNote'), 4);
-      } else if (g.waveWait < 0) { g.waveWait = g.decals.some(d => d.specialBoss) ? Math.max(1.4, ...g.deathBursts.map(b => b.delay + b.life)) : 1.4; g.bullets = g.bullets.filter(b => b.friendly); const points = awardScore(g.wave * 100); float(t(g.mission ? 'sortie.cleared' : 'wave.cleared', { score: points }), p.x, p.y - 65, '#e5f1ac', true); }
-      else { g.waveWait -= dt; if (g.waveWait <= 0) { runtime.completeWave(); return; } }
+
+    function interceptEnemyMissiles(steps, dt, coverProps) {
+        const events = [];
+        const missiles = steps.filter(({ b }) => !b.friendly && (b.kind === 'enemyRocket' || b.kind === 'enemyUnguidedRocket'));
+        if (!missiles.length) return;
+        for (const missile of missiles) {
+            const { ox, oy, b } = missile;
+            missile.blockedAt = Math.min(segmentCircleHitTime(ox, oy, b.x, b.y, game.player.x, game.player.y, 17) ?? Infinity,
+                enemyShotCover(ox, oy, b, coverProps).time);
+        }
+        for (const round of steps) {
+            const { b, ox, oy, stepDt } = round;
+            if (!b.friendly || b.kind !== 'gun') continue;
+            const candidates = [];
+            for (const missile of missiles) {
+                const time = segmentCircleHitTime(ox - missile.ox, oy - missile.oy, b.x - missile.b.x, b.y - missile.b.y, 0, 0, MISSILE_INTERCEPT_RADIUS);
+                if (time === null || time * stepDt > b.life || time * missile.stepDt > missile.b.life) continue;
+                if (time >= missile.blockedAt) continue;
+                candidates.push({ round, missile, time });
+            }
+            if (!candidates.length) continue;
+            let blockedAt = Infinity;
+            for (const enemy of game.enemies) {
+                if (enemy.health <= 0 || enemy.escaped) continue;
+                const fraction = dt > 0 ? stepDt / dt : 0;
+                const dx = enemy.movingVehicle.jet ? (enemy.x - enemy.previousX) * fraction : 0;
+                const dy = enemy.movingVehicle.jet ? (enemy.y - enemy.previousY) * fraction : 0;
+                const time = segmentCircleHitTime(ox + dx, oy + dy, b.x, b.y, enemy.x, enemy.y, enemy.radius + 2);
+                if (time !== null) blockedAt = Math.min(blockedAt, time);
+            }
+            for (const prop of game.props) {
+                if (prop.destroyed) continue;
+                const time = segmentCircleHitTime(ox, oy, b.x, b.y, prop.x, prop.y, prop.radius + 2);
+                if (time !== null) blockedAt = Math.min(blockedAt, time);
+            }
+            for (const event of candidates) if (event.time < blockedAt) events.push(event);
+        }
+        // Resolve moving-projectile contacts before player hits, independent of bullet array order.
+        events.sort((a, b) => a.time - b.time);
+        for (const { round, missile, time } of events) {
+            if (round.b.life <= 0 || missile.b.life <= 0) continue;
+            const x = missile.ox + (missile.b.x - missile.ox) * time, y = missile.oy + (missile.b.y - missile.oy) * time;
+            missile.b.x = x; missile.b.y = y;
+            rocketTrail(missile.b, missile.ox, missile.oy, missile.oldAngle);
+            round.b.life = 0; missile.b.life = 0;
+            runtime.recordStatistics('cannonHits');
+            runtime.missileContact(x, y);
+            sound.play('hit', { position: { x, y }, gain: .7 });
+        }
     }
-    g.comboTimer -= dt; if (g.comboTimer <= 0) g.combo = 0;
-    if (g.bannerTime > 0) { g.bannerTime -= dt; if (g.bannerTime <= 0) $('announcement').classList.remove('visible'); }
-    g.hudTimer -= dt; if (g.hudTimer <= 0) { runtime.updateHud(); g.hudTimer = .08; }
-  }
-  return { buildProps, refreshGeometry, damageProp, gun, rocketRecharge, launchRocket, dash, movement, updateCamera, hitEnemy, damagePlayer, detonate, fireEnemy, incomingMissile, deployFlares, update };
+
+    // Dark fume is left in the world at both engine outlets, so it trails the helicopter like missile smoke.
+    function emitHelicopterFume(dt) {
+        const p = game.player, reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (!settings.effects || reduced) return;
+        p.fumeTimer = (p.fumeTimer || 0) - dt;
+        if (p.fumeTimer > 0) return;
+        p.fumeTimer = HELICOPTER_FUME_INTERVAL;
+        const cos = Math.cos(p.angle), sin = Math.sin(p.angle), speed = Math.hypot(p.vx, p.vy) / 270;
+        for (const side of [-1, 1]) {
+            if (game.particles.length >= 650) return;
+            // Deterministic jitter keeps cosmetic smoke from consuming gameplay random numbers.
+            const n = p.fumeCount = (p.fumeCount || 0) + 1, jx = Math.sin(n * 12.9898) * 4, jy = Math.sin(n * 78.233) * 4, life = .3 + (Math.sin(n * 4.1) + 1) * .08, lx = HELICOPTER_FUME_OFFSET, ly = side * 8;
+            game.particles.push({
+                x: p.x + lx * cos - ly * sin, y: p.y + lx * sin + ly * cos, vx: -cos * (10 + speed * 10) + jx, vy: -sin * (10 + speed * 10) + jy,
+                life, maxLife: life, smoke: true, fume: true, smokeVariant: n % 3, size: 3.6 + speed * 1.4 + (Math.sin(n * 2.3) + 1) * .6
+            });
+        }
+    }
+
+    function update(dt) {
+        const p = game.player, W = game.world.width, H = game.world.height;
+        game.time += dt; game.shake = Math.max(0, game.shake - dt * 35);
+        runtime.updateStatistics(dt);
+        p.shieldTime = Math.max(0, p.shieldTime - dt); p.rapidFireTime = Math.max(0, p.rapidFireTime - dt);
+        p.doubleCannonTime = Math.max(0, p.doubleCannonTime - dt);
+        p.incendiaryTime = Math.max(0, p.incendiaryTime - dt);
+        const minigunDt = Math.min(dt, p.minigunTime || 0);
+        p.cooldown -= dt; p.invulnerable -= dt; p.dashTime -= dt; p.dashCooldown = Math.max(0, p.dashCooldown - dt); p.flareCooldown = Math.max(0, p.flareCooldown - dt); p.missileAlarm -= dt; p.rocketCooldown -= dt; p.muzzle -= dt; p.muzzleSmoke = Math.max(0, (p.muzzleSmoke || 0) - dt);
+        const move = movement(), speed = 270 * Math.pow(1.12, runtime.upgrades.engine || 0), response = 1 - Math.exp(-(Math.hypot(move.x, move.y) > .01 ? PLAYER_ACCELERATION : PLAYER_DECELERATION) * dt);
+        if (p.dashTime <= 0) { p.vx += (move.x * speed - p.vx) * response; p.vy += (move.y * speed - p.vy) * response; }
+        p.x = clamp(p.x + p.vx * dt, 34, W - 34); p.y = clamp(p.y + p.vy * dt, 104, H - 42);
+        if ((p.x === 34 && p.vx < 0) || (p.x === W - 34 && p.vx > 0)) p.vx = 0;
+        if ((p.y === 104 && p.vy < 0) || (p.y === H - 42 && p.vy > 0)) p.vy = 0;
+        updateCamera(dt);
+        let aimAngle;
+        if (game.touch) { let nearest = null, near = Infinity; for (const e of game.enemies) { if (e.health <= 0) continue; const d = distance(p, e); if (d < near) { nearest = e; near = d; } } aimAngle = nearest ? Math.atan2(nearest.y - p.y, nearest.x - p.x) : Math.hypot(move.x, move.y) > .2 ? Math.atan2(move.y, move.x) : p.angle; }
+        else aimAngle = Math.atan2(pointer.y - p.y, pointer.x - p.x);
+        p.angle = turn(p.angle, aimAngle, dt * (game.touch ? PLAYER_TOUCH_TURN_RATE : PLAYER_TURN_RATE));
+        p.cannonAngle = turn(p.cannonAngle, aimAngle, dt * PLAYER_CANNON_TURN_RATE);
+        const forward = p.vx * Math.cos(p.angle) + p.vy * Math.sin(p.angle);
+        const lateral = -p.vx * Math.sin(p.angle) + p.vy * Math.cos(p.angle);
+        const tiltResponse = 1 - Math.exp(-PLAYER_BANK_RESPONSE * dt);
+        p.bank += (clamp(lateral / 270, -1, 1) * .3 - p.bank) * tiltResponse;
+        p.pitch += (clamp(forward / 270, -1, 1) * .2 - p.pitch) * tiltResponse;
+        emitHelicopterFume(dt);
+        const firing = pointer.down || keys.has('Space');
+        if (p.overheated || !firing || p.minigunTime > 0) { p.heat = Math.max(0, p.heat - dt / WEAPONS.gun.coolTime); if (p.overheated && p.heat === 0) p.overheated = false; }
+        p.minigunFiring = false;
+        if (p.minigunTime > 0) {
+            const definition = POWERUPS.minigun, spin = p.minigunSpin;
+            p.minigunSpin = clamp(spin + (firing ? minigunDt / definition.spinUp : -minigunDt / definition.spinDown), 0, 1);
+            if (p.minigunSpin > 1 - 1e-9) p.minigunSpin = 1;
+            const firingDt = firing ? Math.max(0, minigunDt - (1 - spin) * definition.spinUp) : 0;
+            p.minigunFiring = firing && p.minigunSpin >= 1;
+            if (p.minigunFiring) {
+                p.minigunCooldown -= firingDt;
+                while (p.minigunCooldown <= 1e-9) {
+                    gun();
+                    p.minigunCooldown += 1 / definition.fireRate;
+                }
+            } else p.minigunCooldown = 0;
+            p.minigunTime = Math.max(0, p.minigunTime - dt);
+            if (p.minigunTime === 0) {
+                p.minigunSpin = 0; p.minigunCooldown = 0; p.minigunFiring = false;
+                p.cooldown = WEAPONS.gun.cooldown;
+            }
+        } else {
+            p.minigunSpin = 0; p.minigunCooldown = 0;
+            if (firing && !p.overheated && p.cooldown <= 0) gun();
+        }
+        sound.updateMinigun?.(p.minigunSpin, p.minigunFiring);
+        if (p.rockets < p.maxRockets) { p.rocketTimer += dt; const delay = rocketRecharge(); if (p.rocketTimer >= delay) { p.rockets++; p.rocketTimer = 0; } } else p.rocketTimer = 0;
+        if (game.testRange) {
+            if (game.enemies.filter(e => e.health > 0 && !e.escaped).length < game.testRange.maxActive) { game.spawnTimer -= dt; if (game.spawnTimer <= 0) { runtime.spawnEnemy(game.testRange.enemy); game.spawnTimer = game.testRange.interval; } }
+        } else if (game.mode === 'operation') runtime.updateWaveSpawns(dt);
+        else if (game.spawnRemaining > 0) { game.spawnTimer -= dt; if (game.spawnTimer <= 0) { if (runtime.spawnEnemy()) game.spawnRemaining--; game.spawnTimer = game.plan.interval; } }
+        const field = game.testRange ? { left: 0, top: 60, right: W, bottom: H } : { left: game.camera.x, top: game.camera.y + 60, right: game.camera.x + game.viewport.width / game.camera.zoom, bottom: game.camera.y + game.viewport.height / game.camera.zoom };
+        const firingField = game.testRange ? field : {
+            left: Math.max(0, field.left - ENEMY_FIRE_MARGIN), top: Math.max(0, field.top - ENEMY_FIRE_MARGIN),
+            right: Math.min(W, field.right + ENEMY_FIRE_MARGIN), bottom: Math.min(H, field.bottom + ENEMY_FIRE_MARGIN)
+        };
+        const rocketFiringField = game.testRange ? field : {
+            left: Math.max(0, field.left - ENEMY_ROCKET_FIRE_MARGIN), top: Math.max(0, field.top - ENEMY_ROCKET_FIRE_MARGIN),
+            right: Math.min(W, field.right + ENEMY_ROCKET_FIRE_MARGIN), bottom: Math.min(H, field.bottom + ENEMY_ROCKET_FIRE_MARGIN)
+        };
+        const jetFiringField = {
+            left: field.left - ENEMY_FIRE_MARGIN, top: field.top - ENEMY_FIRE_MARGIN,
+            right: field.right + ENEMY_FIRE_MARGIN, bottom: field.bottom + ENEMY_FIRE_MARGIN
+        };
+        const jetTraffic = game.jetTraffic;
+        if (jetTraffic.attacker && (jetTraffic.attacker.health <= 0 || jetTraffic.attacker.escaped || !game.enemies.includes(jetTraffic.attacker))) {
+            jetTraffic.attacker = null; jetTraffic.readyAt = game.time + JET_ATTACK_REST;
+        }
+        const shooters = [];
+        const coverProps = game.props.filter(prop => !prop.destroyed && PROP_TYPES[prop.type].cover);
+        const resolveMove = (e, vx, vy, dt) => groundMove(e, vx, vy, dt, coverProps);
+        updateAirWingmen(game.enemies, p, game.time);
+        for (const e of game.enemies) {
+            if (e.health <= 0) continue; e.hit = Math.max(0, e.hit - dt);
+            if (e.incendiaryBurnTime > 0) {
+                const burnDt = Math.min(dt, e.incendiaryBurnTime);
+                e.incendiaryBurnTime = Math.max(0, e.incendiaryBurnTime - burnDt);
+                e.incendiaryBurnTick += burnDt;
+                while (e.incendiaryBurnTick >= 1 - 1e-9 && e.health > 0) {
+                    e.incendiaryBurnTick = Math.max(0, e.incendiaryBurnTick - 1);
+                    hitEnemy(e, POWERUPS.incendiary.burnDamage, 'burn', undefined, e.incendiaryShot);
+                    if (game.state !== 'playing') return;
+                }
+                if (e.incendiaryBurnTime === 0) delete e.incendiaryShot;
+                if (e.health <= 0) continue;
+            }
+            if (e.type === 'otrera' && e.repairAt !== undefined) {
+                const repairDt = Math.min(dt, game.time - e.repairAt);
+                if (repairDt > 0) {
+                    const cap = OTRERA.phases[otreraPhase(e)].healthCap;
+                    // Phase thresholds are exclusive; stop just short so healing cannot undo a phase.
+                    const ceiling = e.maxHealth * (cap === 1 ? cap : cap - .000001);
+                    if (e.health < ceiling) e.health = Math.min(ceiling, e.health + e.maxHealth * OTRERA.repairRate * repairDt);
+                }
+            }
+            const stats = ENEMIES[e.type], a = Math.atan2(p.y - e.y, p.x - e.x), goal = groundGoal(e, p);
+            const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+            e.previousX = e.x; e.previousY = e.y;
+            e.movingVehicle.move(e, { target: p, goal, enemies: game.enemies, bullets: game.bullets, time: game.time, dt, resolveMove, world: game.world, field, firingField, treadMarks: game.treadMarks, reduced, jetTraffic });
+            if (e.escaped) continue;
+            updateEnemyFlares(e, dt);
+            if (e.gun) e.gun.update(e, a, dt);
+            else {
+                e.turret = turn(e.turret, a, dt * stats.turretRate);
+                e.cooldown -= dt; e.charge = clamp(1 - e.cooldown / .7, 0, 1);
+            }
+            const weaponField = e.movingVehicle.jet ? jetFiringField : e.type === 'rocketSemi' ? rocketFiringField : firingField;
+            const inFiringRange = e.gun?.firingRange
+                ? distance(e, p) <= e.gun.firingRange
+                : e.x > weaponField.left && e.x < weaponField.right && e.y > weaponField.top && e.y < weaponField.bottom;
+            if (e.gun && e.movingVehicle.canFire(e) && inFiringRange) shooters.push(e);
+            if (!e.jetScout && distance(e, p) < e.radius + 22) { if (e.movingVehicle.contactDetonation) hitEnemy(e, e.health); else damagePlayer(stats.contactDamage); }
+            if (game.state !== 'playing') return;
+        }
+        shooters.sort((a, b) => distance(a, p) - distance(b, p));
+        for (const e of shooters.slice(0, game.testRange ? shooters.length : MAX_ENEMY_SHOOTERS)) {
+            if (e.cooldown <= 0) fireEnemy(e);
+        }
+        sound.updateEnemyAircraft?.(game.enemies, p, game.viewport.width);
+        if (p.health <= p.maxHealth * .25) {
+            if (!p.lowHealthAlarm) { sound.play('lowHealth'); p.lowHealthAlarm = true; }
+        } else p.lowHealthAlarm = false;
+        const missileThreat = incomingMissile();
+        if (missileThreat) {
+            if (p.missileAlarm <= 0) { sound.play('missileAlert'); p.missileAlarm = MISSILE_ALARM_INTERVAL; }
+            if (settings.difficulty !== 'hard' && p.flareCooldown <= 0) deployFlares();
+        } else p.missileAlarm = 0;
+        const projectileSteps = [];
+        for (const b of game.bullets) {
+            if (b.life <= 0) continue;
+            let stepDt = dt;
+            if (b.kind === 'rocket' && b.launchDelay > 0) {
+                const ejectionDt = Math.min(dt, b.launchDelay);
+                b.launchDelay -= ejectionDt;
+                b.x += b.vx * ejectionDt; b.y += b.vy * ejectionDt; b.life -= ejectionDt;
+                if (b.launchDelay > 0) continue;
+                stepDt -= ejectionDt;
+                if (stepDt <= 0) continue;
+            }
+            if (b.decoyed) {
+                b.decoyTimer -= stepDt;
+                if (b.decoyTimer <= 0) { expireMissile(b); continue; }
+            }
+            const ox = b.x, oy = b.y, oldAngle = Math.atan2(b.vy, b.vx);
+            const decoy = b.decoyed ? { x: b.decoyX, y: b.decoyY } : null;
+            if (b.kind === 'rocket' && !b.unguided) {
+                if (!decoy && (b.target?.health <= 0 || b.target?.escaped)) b.target = game.enemies.find(e => e.health > 0 && !e.escaped) || null;
+                const target = decoy ?? b.target;
+                const speed = Math.min(WEAPONS.rocket.maxSpeed, Math.hypot(b.vx, b.vy) + WEAPONS.rocket.acceleration * stepDt);
+                const a = target ? turn(Math.atan2(b.vy, b.vx), Math.atan2(target.y - b.y, target.x - b.x), stepDt * WEAPONS.rocket.turnRate) : Math.atan2(b.vy, b.vx);
+                b.vx = Math.cos(a) * speed; b.vy = Math.sin(a) * speed;
+            } else if (b.kind === 'enemyRocket') {
+                const speed = Math.min(b.maxSpeed, Math.hypot(b.vx, b.vy) + b.acceleration * stepDt);
+                const predictive = b.jetProjectile && !decoy;
+                const leadTime = predictive ? b.life : !decoy ? Math.min(b.leadTime ?? 0, b.life) : 0;
+                const point = leadTime > 0 ? predictIntercept(b, p, speed, leadTime) : decoy ?? p;
+                const heading = Math.atan2(b.vy, b.vx), aim = Math.atan2(point.y - b.y, point.x - b.x);
+                const delta = Math.atan2(Math.sin(aim - heading), Math.cos(aim - heading)), maxTurn = stepDt * b.turn;
+                const a = predictive ? heading + clamp(delta, -maxTurn, maxTurn) : turn(heading, aim, maxTurn);
+                b.vx = Math.cos(a) * speed; b.vy = Math.sin(a) * speed;
+            }
+            b.x += b.vx * stepDt; b.y += b.vy * stepDt;
+            projectileSteps.push({ b, ox, oy, stepDt, oldAngle, life: b.life - stepDt });
+        }
+        interceptEnemyMissiles(projectileSteps, dt, coverProps);
+        for (const { b, ox, oy, stepDt, oldAngle, life } of projectileSteps) {
+            if (b.life <= 0) continue;
+            b.life = life;
+            const playerHit = b.friendly ? null : segmentCircleHitTime(ox, oy, b.x, b.y, p.x, p.y, 17);
+            const cover = b.friendly ? null : enemyShotCover(ox, oy, b, coverProps);
+            const blocked = cover?.prop && cover.time <= (playerHit ?? Infinity);
+            if (blocked) {
+                b.x = ox + (b.x - ox) * cover.time;
+                b.y = oy + (b.y - oy) * cover.time;
+            }
+            if (b.kind === 'rocket' || b.kind === 'enemyRocket' || b.kind === 'enemyUnguidedRocket') rocketTrail(b, ox, oy, oldAngle);
+            if (b.friendly) {
+                let target = null, nearest = Infinity;
+                // Sweep against jet motion too, so fast passes cannot skip through cannon rounds.
+                for (const e of game.enemies) {
+                    if (e.health <= 0 || e.escaped) continue;
+                    const fraction = dt > 0 ? stepDt / dt : 0;
+                    const dx = e.movingVehicle.jet ? (e.x - e.previousX) * fraction : 0;
+                    const dy = e.movingVehicle.jet ? (e.y - e.previousY) * fraction : 0;
+                    if (segmentHitsCircle(ox + dx, oy + dy, b.x, b.y, e.x, e.y, e.radius + (b.kind === 'rocket' ? 8 : 2))) {
+                        const d = Math.hypot(e.x - ox, e.y - oy);
+                        if (d < nearest) { target = e; nearest = d; }
+                    }
+                }
+                const prop = target ? null : game.props.find(q => !q.destroyed && segmentHitsCircle(ox, oy, b.x, b.y, q.x, q.y, q.radius + 2));
+                if (target) {
+                    b.life = 0;
+                    if (b.kind === 'rocket') detonate(b);
+                    else {
+                        if (b.kind === 'gun') runtime.recordStatistics('cannonHits');
+                        hitEnemy(target, b.damage, b.kind === 'gun' ? 'cannon' : 'other', { x: target.x - b.vx, y: target.y - b.vy }, b.shot);
+                        if (b.incendiary && target.health > 0) {
+                            if (!(target.incendiaryBurnTime > 0)) target.incendiaryBurnTick = 0;
+                            target.incendiaryBurnTime = POWERUPS.incendiary.burnDuration;
+                            target.incendiaryShot = b.shot;
+                        }
+                    }
+                }
+                else if (prop) { b.life = 0; if (b.kind === 'rocket') detonate(b); else damageProp(prop, 1, b.shot); }
+                else if (b.kind === 'rocket' && b.life <= 0) {
+                    if (b.decoyed) expireMissile(b);
+                    else detonate(b);
+                }
+                if (game.state !== 'playing') return;
+            } else if (blocked) {
+                const missile = b.kind === 'enemyRocket' || b.kind === 'enemyUnguidedRocket';
+                if (missile) runtime.missileContact(b.x, b.y);
+                else if (b.kind === 'heavyShell') explosion(b.x, b.y, 55, .45);
+                b.life = 0;
+                damageProp(cover.prop, missile || b.kind === 'heavyShell' ? 2 : 1);
+            } else if (playerHit !== null) {
+                if (b.kind === 'enemyRocket' || b.kind === 'enemyUnguidedRocket' || b.kind === 'heavyShell') {
+                    const x = ox + (b.x - ox) * playerHit, y = oy + (b.y - oy) * playerHit;
+                    if (b.kind === 'heavyShell') explosion(x, y, 55, .45);
+                    else runtime.missileContact(x, y);
+                }
+                b.life = 0; damagePlayer(b.damage, b.kind); if (game.state !== 'playing') return;
+            } else if (b.life <= 0 && (b.kind === 'enemyRocket' || b.kind === 'enemyUnguidedRocket') &&
+                b.x >= 0 && b.x <= W && b.y >= 0 && b.y <= H) {
+                expireMissile(b);
+            }
+            if (!b.jetProjectile && !b.target?.movingVehicle.jet && (b.x < -90 || b.x > W + 90 || b.y < -90 || b.y > H + 90)) b.life = 0;
+        }
+        game.bullets = game.bullets.filter(b => b.life > 0);
+        // Let the last aircraft finish falling before the wave can clear.
+        game.enemies = game.enemies.filter(e => !e.escaped && (e.health > 0 || e.jetCrash));
+        for (const mark of game.treadMarks) mark.life -= dt; game.treadMarks = game.treadMarks.filter(mark => mark.life > 0);
+        for (const warning of game.warnings) {
+            warning.life -= dt;
+            if (warning.life <= 0) { runtime.flakBurst(warning.x, warning.y); if (distance(warning, p) < warning.radius + 17) damagePlayer(warning.damage); if (game.state !== 'playing') return; }
+        }
+        game.warnings = game.warnings.filter(warning => warning.life > 0);
+        runtime.updatePowerups(dt, move);
+        const areaCleared = !game.spawnRemaining && !game.enemies.length && !game.warnings.length;
+        if (game.mission) runtime.updateMission(dt, areaCleared);
+        const otreraArriving = !game.testRange && !game.mission && game.plan.otreraArrival !== undefined && runtime.updateOtreraArrival(areaCleared);
+        if (!game.testRange && !otreraArriving && (!game.mission || game.mission.stage === 'complete') && areaCleared) {
+            if (game.specialBossPending) {
+                game.specialBossPending = false; game.bullets = game.bullets.filter(b => b.friendly);
+                runtime.spawnEnemy('commander'); sound.play('alert'); sound.setMusicScene('boss');
+                runtime.announce(t('wave.bossTag'), t('wave.commanderTitle'), t('wave.commanderNote'), 4);
+            } else if (game.waveWait < 0) { game.waveWait = game.decals.some(d => d.specialBoss) ? Math.max(1.4, ...game.deathBursts.map(b => b.delay + b.life)) : 1.4; game.bullets = game.bullets.filter(b => b.friendly); const points = awardScore(game.wave * 100); float(t(game.mission ? 'sortie.cleared' : 'wave.cleared', { score: points }), p.x, p.y - 65, '#e5f1ac', true); }
+            else { game.waveWait -= dt; if (game.waveWait <= 0) { runtime.completeWave(); return; } }
+        }
+        game.comboTimer -= dt; if (game.comboTimer <= 0) game.combo = 0;
+        if (game.bannerTime > 0) { game.bannerTime -= dt; if (game.bannerTime <= 0) $('announcement').classList.remove('visible'); }
+        game.hudTimer -= dt; if (game.hudTimer <= 0) { runtime.updateHud(); game.hudTimer = .08; }
+    }
+    return { buildProps, refreshGeometry, damageProp, gun, rocketRecharge, launchRocket, dash, movement, updateCamera, hitEnemy, damagePlayer, detonate, fireEnemy, incomingMissile, deployFlares, update };
 }
 
 // game/upgrades.js
@@ -11972,7 +12033,7 @@ function createInput(runtime) {
   $('touch-fire').addEventListener('pointerdown', event => { if (g.state !== 'playing') return; event.preventDefault(); g.touch = true; pointer.down = true; runtime.firePointer = event.pointerId; $('touch-fire').setPointerCapture(event.pointerId); sound.init(); });
   for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) $('touch-fire').addEventListener(type, event => { if (event.pointerId === runtime.firePointer) { pointer.down = false; runtime.firePointer = null; } });
   $('touch-dash').addEventListener('pointerdown', event => { event.preventDefault(); g.touch = true; runtime.dash(); }); $('touch-rocket').addEventListener('pointerdown', event => { event.preventDefault(); g.touch = true; runtime.launchRocket(); }); $('touch-flare').addEventListener('pointerdown', event => { event.preventDefault(); g.touch = true; if (settings.difficulty === 'hard') runtime.deployFlares(); });
-  return { pointerPosition };
+  return { pointerPosition, waveSkipEnabled };
 }
 
 // game/badges.js
@@ -12435,7 +12496,7 @@ function createStatistics(runtime) {
         runtime.announce(t('statistics.title'), t('statistics.invalid'), '', 5);
     }
     let account = null, token = null, active = null, wave = null, elapsed = 0, syncing = false, authenticating = false, storageWarning = false;
-    let pendingIdentity = null, syncPending = false, restoringSession = null;
+    let playingAnonymously = false, pendingIdentity = null, syncPending = false, restoringSession = null;
     g.playerName = '';
     let cannonStreak = 0, rocketStreak = 0;
     let earned = new Set(), waveStart = null;
@@ -12516,6 +12577,8 @@ function createStatistics(runtime) {
         $('statistics-sync').hidden = !account;
         $('statistics-auth-note').textContent = localMock ? t('statistics.mock') : '';
         const locked = Boolean(active) || authenticating;
+        $('account-anonymous').hidden = Boolean(account);
+        $('account-anonymous').disabled = locked;
         $('test-range-start').disabled = authenticating;
         $('statistics-login').disabled = locked || !api;
         const registerButton = $('statistics-register');
@@ -12545,7 +12608,7 @@ function createStatistics(runtime) {
         if (!account) return;
         if (syncing) { syncPending = true; return; }
         syncPending = false;
-        let succeeded = false, scoreUploaded = false, badgesChanged = false;
+        let succeeded = false, scoreUploaded = false, badgesChanged = false, rankingRejected = false;
         const syncAccount = account, currentProfile = profile();
         syncing = true; status.textContent = t('statistics.syncing'); renderStatistics();
         runtime.setBadgeSyncState('loading');
@@ -12555,8 +12618,9 @@ function createStatistics(runtime) {
                 if (run.syncedSequence === run.sequence) continue;
                 const snapshot = JSON.parse(JSON.stringify(run));
                 delete snapshot.syncedSequence;
-                await request(`/statistics/runs/${run.id}`, { method: 'PUT', body: JSON.stringify(snapshot) });
-                if (snapshot.finished || snapshot.clearedWaveScore > 0) scoreUploaded = true;
+                const result = await request(`/statistics/runs/${run.id}`, { method: 'PUT', body: JSON.stringify(snapshot) });
+                if (result.rankingRejected) rankingRejected = true;
+                else if (snapshot.clearedWaveScore > 0) scoreUploaded = true;
                 run.syncedSequence = snapshot.sequence; persist();
             }
             const data = await request('/statistics');
@@ -12570,7 +12634,7 @@ function createStatistics(runtime) {
                 else if (runs[index].sequence < incoming.sequence) runs[index] = { ...incoming, syncedSequence: incoming.sequence };
             }
             badgesChanged = runtime.setBadgeAwards(syncAccount.id, data.badges);
-            persist(); status.textContent = t('statistics.synced');
+            persist(); status.textContent = t(rankingRejected ? 'statistics.rankingRejected' : 'statistics.synced');
             succeeded = true;
         } catch (error) {
             console.warn('Unable to synchronize statistics', error);
@@ -12639,7 +12703,7 @@ function createStatistics(runtime) {
     async function ensurePlayerIdentity() {
         if (restoringSession) await restoringSession;
         if (authenticating) return false;
-        if (account) return true;
+        if (account || playingAnonymously) return true;
         renderStatistics();
         runtime.openSettings('account');
         return await new Promise(resolve => { pendingIdentity = resolve; });
@@ -12654,7 +12718,7 @@ function createStatistics(runtime) {
             console.warn('Unable to revoke server session', error);
             status.textContent = t('account.logoutError');
         } finally {
-            account = token = null; g.playerName = ''; authenticating = false;
+            account = token = null; g.playerName = ''; authenticating = false; playingAnonymously = false;
             if (!write(STATISTICS_SESSION_KEY, null)) {
                 console.warn('Unable to remove saved login session');
                 status.textContent = t('account.clearError');
@@ -12684,14 +12748,29 @@ function createStatistics(runtime) {
         active.kills = { ...waveStart.enemyKills };
         wave = null; elapsed = 0; awaitingRetry = true; checkpoint();
     }
-    function startStatisticsRun() {
+    async function prepareStatisticsRun(difficulty) {
+        if (!account) return undefined;
+        const runAccount = account;
+        try {
+            const result = await request('/statistics/runs', { method: 'POST', body: JSON.stringify({ difficulty }) });
+            if (account !== runAccount || typeof result.id !== 'string'
+                || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(result.id)) {
+                throw new Error('Invalid run registration response');
+            }
+            return result.id;
+        } catch (error) {
+            console.warn('Unable to register leaderboard run', error);
+            return null;
+        }
+    }
+    function startStatisticsRun(runId) {
         endStatisticsRun();
         cannonStreak = rocketStreak = elapsed = 0;
         runtime.resetWaveBadges();
         if (g.testRange || g.practice || g.mode === 'missions') return;
         earned = new Set(BADGE_RULES.filter(({ id, metric, threshold }) =>
             runtime.hasBadge(id) || profile().runs.some(run => run[metric] >= threshold)).map(rule => rule.id));
-        active = { id: crypto.randomUUID(), sequence: 0, difficulty: settings.difficulty, finished: false, deaths: 0, kills: {}, lowestHealthPercent: 100 };
+        active = { id: runId ?? crypto.randomUUID(), sequence: 0, difficulty: settings.difficulty, finished: false, deaths: 0, kills: {}, lowestHealthPercent: 100 };
         for (const key of [...STATISTICS_METRICS, ...STATISTICS_MAXIMA]) active[key] = 0;
         active.clearedWaveScore = 0;
         checkpoint();
@@ -12782,6 +12861,12 @@ function createStatistics(runtime) {
     }
     $('statistics-account-open').addEventListener('click', openAccount);
     $('intro-signin').addEventListener('click', openAccount);
+    $('account-anonymous').addEventListener('click', () => {
+        if (account || active || authenticating) return;
+        playingAnonymously = true;
+        $('statistics-password').value = '';
+        finishIdentity();
+    });
     let sendingTestAccess = false;
     function openTestAccess() {
         if (account || authenticating) return;
@@ -12829,7 +12914,7 @@ function createStatistics(runtime) {
         else checkpoint();
     });
     window.addEventListener('online', () => void syncStatistics());
-    return { statisticsApiUrl: api, syncStatistics, statisticsProfileId, saveWaveStatistics, restoreWaveStatistics, startStatisticsRun, endStatisticsRun, startStatisticsWave, rollbackStatisticsWave, completeStatisticsWave, recordStatistics, recordStatisticsDamage, updateStatistics, renderStatistics, renderRunStatistics, ensurePlayerIdentity, initializePlayerSession };
+    return { statisticsApiUrl: api, syncStatistics, statisticsProfileId, saveWaveStatistics, restoreWaveStatistics, prepareStatisticsRun, startStatisticsRun, endStatisticsRun, startStatisticsWave, rollbackStatisticsWave, completeStatisticsWave, recordStatistics, recordStatisticsDamage, updateStatistics, renderStatistics, renderRunStatistics, ensurePlayerIdentity, initializePlayerSession };
 }
 
 // game.js

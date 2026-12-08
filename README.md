@@ -388,6 +388,8 @@ Use `?wave=N` to start Wave mode at any positive safe-integer wave number, or ap
 
 On `localhost`, `127.0.0.1` and `[::1]`, account features default to the mock API at `http://127.0.0.1:8765`; it must be running to use those features. Adding `api=aws` selects the existing AWS backend while the game itself still runs locally. **AWS is the live backend:** ordinary Wave runs can update real account statistics, badges and rankings. Missions and Test Range do not submit run statistics or scores; mission scores stay local.
 
+Public scores and badges require an account-bound run permit issued at the start of an ordinary Wave run. Lambda checks flight time, wave progression, kill counts and the score ceiling before publishing. Runs without a permit, including runs from older clients, can still sync private statistics. Deploy the Lambda change before publishing the updated game. This check does not replay gameplay or remove existing leaderboard entries.
+
 Statistics include direct cannon hits, cannon accuracy (enemy hits divided by cannon rounds fired), and the most enemy kills caused by one cannon round or rocket. Each Double Cannon round counts separately. Prop hits do not increase cannon accuracy, but kills from resulting barrel chains count toward that shot's kill record. Incendiary kills belong to the most recent round that applied or refreshed the burn; burn ticks do not add cannon hits. Lifetime accuracy uses total hits divided by total shots, not an average of run percentages. Older runs retain their recorded shots with zero hits and zero single-shot kill records because these were not previously tracked.
 
 Add `&debug` to a URL that already has query parameters to enable the QA snapshot and tracer hooks. For example:

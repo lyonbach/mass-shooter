@@ -75,5 +75,5 @@ export function createInput(runtime) {
   $('touch-fire').addEventListener('pointerdown', event => { if (g.state !== 'playing') return; event.preventDefault(); g.touch = true; pointer.down = true; runtime.firePointer = event.pointerId; $('touch-fire').setPointerCapture(event.pointerId); sound.init(); });
   for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) $('touch-fire').addEventListener(type, event => { if (event.pointerId === runtime.firePointer) { pointer.down = false; runtime.firePointer = null; } });
   $('touch-dash').addEventListener('pointerdown', event => { event.preventDefault(); g.touch = true; runtime.dash(); }); $('touch-rocket').addEventListener('pointerdown', event => { event.preventDefault(); g.touch = true; runtime.launchRocket(); }); $('touch-flare').addEventListener('pointerdown', event => { event.preventDefault(); g.touch = true; if (settings.difficulty === 'hard') runtime.deployFlares(); });
-  return { pointerPosition };
+  return { pointerPosition, waveSkipEnabled };
 }

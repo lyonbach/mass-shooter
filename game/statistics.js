@@ -88,7 +88,7 @@ export function createStatistics(runtime) {
         runtime.announce(t('statistics.title'), t('statistics.invalid'), '', 5);
     }
     let account = null, token = null, active = null, wave = null, elapsed = 0, syncing = false, authenticating = false, storageWarning = false;
-    let pendingIdentity = null, syncPending = false, restoringSession = null;
+    let playingAnonymously = false, pendingIdentity = null, syncPending = false, restoringSession = null;
     g.playerName = '';
     let cannonStreak = 0, rocketStreak = 0;
     let earned = new Set(), waveStart = null;
@@ -169,6 +169,8 @@ export function createStatistics(runtime) {
         $('statistics-sync').hidden = !account;
         $('statistics-auth-note').textContent = localMock ? t('statistics.mock') : '';
         const locked = Boolean(active) || authenticating;
+        $('account-anonymous').hidden = Boolean(account);
+        $('account-anonymous').disabled = locked;
         $('test-range-start').disabled = authenticating;
         $('statistics-login').disabled = locked || !api;
         const registerButton = $('statistics-register');
@@ -198,7 +200,7 @@ export function createStatistics(runtime) {
         if (!account) return;
         if (syncing) { syncPending = true; return; }
         syncPending = false;
-        let succeeded = false, scoreUploaded = false, badgesChanged = false;
+        let succeeded = false, scoreUploaded = false, badgesChanged = false, rankingRejected = false;
         const syncAccount = account, currentProfile = profile();
         syncing = true; status.textContent = t('statistics.syncing'); renderStatistics();
         runtime.setBadgeSyncState('loading');
@@ -208,8 +210,9 @@ export function createStatistics(runtime) {
                 if (run.syncedSequence === run.sequence) continue;
                 const snapshot = JSON.parse(JSON.stringify(run));
                 delete snapshot.syncedSequence;
-                await request(`/statistics/runs/${run.id}`, { method: 'PUT', body: JSON.stringify(snapshot) });
-                if (snapshot.finished || snapshot.clearedWaveScore > 0) scoreUploaded = true;
+                const result = await request(`/statistics/runs/${run.id}`, { method: 'PUT', body: JSON.stringify(snapshot) });
+                if (result.rankingRejected) rankingRejected = true;
+                else if (snapshot.clearedWaveScore > 0) scoreUploaded = true;
                 run.syncedSequence = snapshot.sequence; persist();
             }
             const data = await request('/statistics');
@@ -223,7 +226,7 @@ export function createStatistics(runtime) {
                 else if (runs[index].sequence < incoming.sequence) runs[index] = { ...incoming, syncedSequence: incoming.sequence };
             }
             badgesChanged = runtime.setBadgeAwards(syncAccount.id, data.badges);
-            persist(); status.textContent = t('statistics.synced');
+            persist(); status.textContent = t(rankingRejected ? 'statistics.rankingRejected' : 'statistics.synced');
             succeeded = true;
         } catch (error) {
             console.warn('Unable to synchronize statistics', error);
@@ -292,7 +295,7 @@ export function createStatistics(runtime) {
     async function ensurePlayerIdentity() {
         if (restoringSession) await restoringSession;
         if (authenticating) return false;
-        if (account) return true;
+        if (account || playingAnonymously) return true;
         renderStatistics();
         runtime.openSettings('account');
         return await new Promise(resolve => { pendingIdentity = resolve; });
@@ -307,7 +310,7 @@ export function createStatistics(runtime) {
             console.warn('Unable to revoke server session', error);
             status.textContent = t('account.logoutError');
         } finally {
-            account = token = null; g.playerName = ''; authenticating = false;
+            account = token = null; g.playerName = ''; authenticating = false; playingAnonymously = false;
             if (!write(STATISTICS_SESSION_KEY, null)) {
                 console.warn('Unable to remove saved login session');
                 status.textContent = t('account.clearError');
@@ -337,14 +340,29 @@ export function createStatistics(runtime) {
         active.kills = { ...waveStart.enemyKills };
         wave = null; elapsed = 0; awaitingRetry = true; checkpoint();
     }
-    function startStatisticsRun() {
+    async function prepareStatisticsRun(difficulty) {
+        if (!account) return undefined;
+        const runAccount = account;
+        try {
+            const result = await request('/statistics/runs', { method: 'POST', body: JSON.stringify({ difficulty }) });
+            if (account !== runAccount || typeof result.id !== 'string'
+                || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(result.id)) {
+                throw new Error('Invalid run registration response');
+            }
+            return result.id;
+        } catch (error) {
+            console.warn('Unable to register leaderboard run', error);
+            return null;
+        }
+    }
+    function startStatisticsRun(runId) {
         endStatisticsRun();
         cannonStreak = rocketStreak = elapsed = 0;
         runtime.resetWaveBadges();
         if (g.testRange || g.practice || g.mode === 'missions') return;
         earned = new Set(BADGE_RULES.filter(({ id, metric, threshold }) =>
             runtime.hasBadge(id) || profile().runs.some(run => run[metric] >= threshold)).map(rule => rule.id));
-        active = { id: crypto.randomUUID(), sequence: 0, difficulty: settings.difficulty, finished: false, deaths: 0, kills: {}, lowestHealthPercent: 100 };
+        active = { id: runId ?? crypto.randomUUID(), sequence: 0, difficulty: settings.difficulty, finished: false, deaths: 0, kills: {}, lowestHealthPercent: 100 };
         for (const key of [...STATISTICS_METRICS, ...STATISTICS_MAXIMA]) active[key] = 0;
         active.clearedWaveScore = 0;
         checkpoint();
@@ -435,6 +453,12 @@ export function createStatistics(runtime) {
     }
     $('statistics-account-open').addEventListener('click', openAccount);
     $('intro-signin').addEventListener('click', openAccount);
+    $('account-anonymous').addEventListener('click', () => {
+        if (account || active || authenticating) return;
+        playingAnonymously = true;
+        $('statistics-password').value = '';
+        finishIdentity();
+    });
     let sendingTestAccess = false;
     function openTestAccess() {
         if (account || authenticating) return;
@@ -482,5 +506,5 @@ export function createStatistics(runtime) {
         else checkpoint();
     });
     window.addEventListener('online', () => void syncStatistics());
-    return { statisticsApiUrl: api, syncStatistics, statisticsProfileId, saveWaveStatistics, restoreWaveStatistics, startStatisticsRun, endStatisticsRun, startStatisticsWave, rollbackStatisticsWave, completeStatisticsWave, recordStatistics, recordStatisticsDamage, updateStatistics, renderStatistics, renderRunStatistics, ensurePlayerIdentity, initializePlayerSession };
+    return { statisticsApiUrl: api, syncStatistics, statisticsProfileId, saveWaveStatistics, restoreWaveStatistics, prepareStatisticsRun, startStatisticsRun, endStatisticsRun, startStatisticsWave, rollbackStatisticsWave, completeStatisticsWave, recordStatistics, recordStatisticsDamage, updateStatistics, renderStatistics, renderRunStatistics, ensurePlayerIdentity, initializePlayerSession };
 }
