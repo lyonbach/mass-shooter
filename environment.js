@@ -35,7 +35,9 @@ const BASE = {
   compounds: [],
   roads: [],
   rivers: [],
-  lakes: []
+  lakes: [],
+  dryBeds: [],
+  dryPonds: []
 };
 // Merge order: base defaults, layout defaults, then the level's own overrides.
 export function environmentFor(map) {
@@ -47,6 +49,9 @@ export function environmentFor(map) {
     drawGround: biome.drawGround, drawMissionGround: biome.drawMissionGround, drawAtmosphere: biome.drawAtmosphere, ...own,
     weather: { ...BASE.weather, ...layout.weather, ...own.weather },
     density: { ...BASE.density, ...layout.density, ...own.density },
+    groundRocks: map.tiles ? undefined : biome.groundRocks,
+    dryBeds: map.tiles ? [] : own.dryBeds ?? layout.dryBeds ?? BASE.dryBeds,
+    dryPonds: map.tiles ? [] : own.dryPonds ?? layout.dryPonds ?? BASE.dryPonds,
     propPlacement: { ...biome.props.placement, ...own.propPlacement }
   };
   env.vehiclePaintOverrides = Object.fromEntries(Object.entries(paints).filter(([type]) => type !== 'default')
@@ -75,11 +80,15 @@ function varyWaveLayout(env, seed, turn) {
     return [x, y];
   };
   env.roads = env.roads.map(road => ({ ...road, pts: road.pts.map(transform) }));
-  env.rivers = env.rivers.map(river => ({
+  const transformRiver = river => ({
     ...river, pts: river.pts.map(transform),
     ...(river.arms && { arms: river.arms.map(arm => ({ ...arm, controls: arm.controls.map(transform) })) })
-  }));
-  env.lakes = env.lakes.map(lake => [...transform(lake), lake[2], lake[3], lake[4] + angle]);
+  });
+  env.rivers = env.rivers.map(transformRiver);
+  env.dryBeds = env.dryBeds.map(transformRiver);
+  const transformBasin = ([x, y, rx, ry, rotation]) => [...transform([x, y]), rx, ry, rotation + angle];
+  env.lakes = env.lakes.map(transformBasin);
+  env.dryPonds = env.dryPonds.map(transformBasin);
   env.compounds = env.compounds.map(compound => [...transform(compound), compound[2]]);
   env.landing = transform(env.landing);
   if (env.dunes) env.dunes = {
@@ -130,6 +139,15 @@ function riverGeometry(river, W, H) {
   return { ...river, points, sections, maxHalf: Math.max(...sections.map(section => section.half)) };
 }
 
+function watercourseGeometry(river, W, H) {
+  const main = riverGeometry(river, W, H);
+  const arms = (river.arms ?? []).map(({ at, controls, width }) => {
+    const [x, y] = main.points[Math.round(at * (main.points.length - 1))];
+    return riverGeometry({ pts: [[x / W, y / H], ...controls], width, backwater: true }, W, H);
+  });
+  return [...arms, main];
+}
+
 function riverSegmentContains(segment, x, y, margin) {
   const { points: [[ax, ay], [bx, by]], from, to } = segment;
   const dx = bx - ax, dy = by - ay;
@@ -143,6 +161,21 @@ function intersection(a, b, c, d) {
   if (Math.abs(den) < 1e-9) return null;
   const t = ((c[0] - a[0]) * s[1] - (c[1] - a[1]) * s[0]) / den, u = ((c[0] - a[0]) * r[1] - (c[1] - a[1]) * r[0]) / den;
   return t >= 0 && t <= 1 && u >= 0 && u <= 1 ? { x: a[0] + t * r[0], y: a[1] + t * r[1], angle: Math.atan2(r[1], r[0]) } : null;
+}
+
+function sweptPolygonHit(from, to, points, margin) {
+  const [x, y] = from, [tx, ty] = to;
+  const moving = x !== tx || y !== ty, path = [from, to];
+  let inside = false;
+  for (let i = 0, j = points.length - 1; i < points.length; j = i++) {
+    const a = points[j], b = points[i];
+    if ((a[1] > y) !== (b[1] > y) && x < a[0] + (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1])) inside = !inside;
+    const edge = [a, b];
+    if (distanceToPoints(edge, x, y) <= margin) return true;
+    if (moving && (intersection(from, to, a, b) || distanceToPoints(edge, tx, ty) <= margin ||
+        distanceToPoints(path, a[0], a[1]) <= margin || distanceToPoints(path, b[0], b[1]) <= margin)) return true;
+  }
+  return inside;
 }
 
 function geometryBuckets(items, boundsFor, size = 400) {
@@ -170,18 +203,40 @@ function geometryBuckets(items, boundsFor, size = 400) {
   return { add, near };
 }
 
+function dryRoadBridges(road, inDryBed) {
+  const spans = [];
+  let crossing = [], previous;
+  const finish = () => {
+    if (crossing.length >= 2) spans.push({ points: crossing, width: road.bridgeWidth ?? road.width, centre: road.centre });
+    crossing = [];
+  };
+  for (let i = 1; i < road.points.length; i++) {
+    const [ax, ay] = road.points[i - 1], [bx, by] = road.points[i];
+    const steps = Math.ceil(Math.hypot(bx - ax, by - ay) / 6);
+    for (let j = i === 1 ? 0 : 1; j <= steps && steps > 0; j++) {
+      const t = j / steps, point = [ax + (bx - ax) * t, ay + (by - ay) * t];
+      if (inDryBed(...point)) {
+        if (!crossing.length && previous) crossing.push(previous);
+        crossing.push(point);
+      } else if (crossing.length) {
+        crossing.push(point);
+        finish();
+      }
+      previous = point;
+    }
+  }
+  finish();
+  return spans;
+}
+
 // Pixel-space geometry shared by the renderer (drawing) and prop placement.
 export function environmentGeometry(env, W, H, seed = 1) {
   const roads = env.roads.map(road => ({ ...road, points: sampleShape(road.pts, road.curve, W, H) }));
-  const rivers = env.rivers.flatMap(river => {
-    const main = riverGeometry(river, W, H);
-    const arms = (river.arms ?? []).map(({ at, controls, width }) => {
-      const [x, y] = main.points[Math.round(at * (main.points.length - 1))];
-      return riverGeometry({ pts: [[x / W, y / H], ...controls], width, backwater: true }, W, H);
-    });
-    return [...arms, main];
-  });
-  const lakes = env.lakes.map(([x, y, rx, ry, rotation]) => ({ x: x * W, y: y * H, rx: rx * W, ry: ry * W, rotation }));
+  const rivers = env.rivers.flatMap(river => watercourseGeometry(river, W, H));
+  // Dry crossings are drawn separately so they never redirect water navigation.
+  const dryBeds = (env.dryBeds ?? []).flatMap(bed => watercourseGeometry(bed, W, H));
+  const basinGeometry = ([x, y, rx, ry, rotation]) => ({ x: x * W, y: y * H, rx: rx * W, ry: ry * W, rotation });
+  const lakes = env.lakes.map(basinGeometry), dryPonds = (env.dryPonds ?? []).map(basinGeometry);
   const landing = { x: env.landing[0] * W, y: env.landing[1] * H };
   const segments = (paths, halfWidth) => paths.flatMap(path => path.points.slice(1).map((point, index) => ({
     points: [path.points[index], point], half: halfWidth(path)
@@ -198,10 +253,19 @@ export function environmentGeometry(env, W, H, seed = 1) {
   const compounds = env.compounds
     .map(([x, y, scale]) => ({ x: x * W, y: y * H, scale: scale * COMPOUND_SCALE }))
     .filter(({ x, y, scale }) => !nearRoad(x, y, COMPOUND_CLEARANCE * scale));
-  const riverIndex = geometryBuckets(rivers.flatMap(river => river.sections.slice(1).map((to, i) => {
+  const watercourseIndex = (courses, scale = 1) => geometryBuckets(courses.flatMap(river => river.sections.slice(1).map((to, i) => {
     const from = river.sections[i];
-    return { points: [river.points[i], river.points[i + 1]], from, to, half: Math.max(from.half, to.half) };
+    return { points: [river.points[i], river.points[i + 1]], from: { half: from.half * scale },
+      to: { half: to.half * scale }, half: Math.max(from.half, to.half) * scale };
   })), segmentBounds);
+  const riverIndex = watercourseIndex(rivers);
+  const dryIndex = watercourseIndex(dryBeds, 1.16);
+  const inDryBed = (x, y) => dryIndex.near(x, y, 16).some(segment => riverSegmentContains(segment, x, y, 16)) ||
+    dryPonds.some(pond => {
+      const cos = Math.cos(pond.rotation), sin = Math.sin(pond.rotation), dx = x - pond.x, dy = y - pond.y;
+      return ((dx * cos + dy * sin) / (pond.rx * 1.14 + 12)) ** 2 + ((dy * cos - dx * sin) / (pond.ry * 1.14 + 12)) ** 2 < 1;
+    });
+  const dryBridges = dryBeds.length || dryPonds.length ? roads.flatMap(road => dryRoadBridges(road, inDryBed)) : [];
   const compoundIndex = geometryBuckets(compounds, compound => {
     const radius = COMPOUND_CLEARANCE * compound.scale;
     return { left: compound.x - radius, top: compound.y - radius, right: compound.x + radius, bottom: compound.y + radius };
@@ -230,6 +294,23 @@ export function environmentGeometry(env, W, H, seed = 1) {
     }
     for (const river of riverIndex.near(x, y, margin)) if (riverSegmentContains(river, x, y, margin + 8)) return true;
     return avoidRoads && nearRoad(x, y, margin);
+  };
+  const groundRocks = env.groundRocks?.(W, H, seed, (x, y, options) =>
+    blocked(x, y, { ...options, roads: false }) || nearRoad(x, y, options.margin + 32) ||
+      dryPonds.some(pond => Math.hypot(pond.x - x, pond.y - y) < Math.max(pond.rx, pond.ry) * 1.15 + options.margin)) ?? [];
+  const rockIndex = geometryBuckets(groundRocks.map(rock => {
+    const points = rock.faces.flat();
+    return { rock, left: Math.min(...points.map(p => p[0])), right: Math.max(...points.map(p => p[0])),
+      top: Math.min(...points.map(p => p[1])), bottom: Math.max(...points.map(p => p[1])) };
+  }), bounds => bounds);
+  const rockHit = (x, y, tx, ty, margin) => {
+    if (!groundRocks.length) return;
+    const left = Math.min(x, tx) - margin, right = Math.max(x, tx) + margin;
+    const top = Math.min(y, ty) - margin, bottom = Math.max(y, ty) + margin;
+    const from = [x, y], to = [tx, ty];
+    return rockIndex.near((x + tx) / 2, (y + ty) / 2, Math.max(Math.abs(tx - x), Math.abs(ty - y)) / 2 + margin)
+      .find(b => b.right >= left && b.left <= right && b.bottom >= top && b.top <= bottom &&
+        b.rock.faces.some(face => sweptPolygonHit(from, to, face, margin)))?.rock;
   };
   // Water that ground units cannot enter; bridge decks are walkable.
   const onBridge = (x, y) => bridges.some(b => {
@@ -312,7 +393,7 @@ export function environmentGeometry(env, W, H, seed = 1) {
   }), 128);
   const treeAt = (x, y, margin = 0) => treeIndex.near(x, y, margin).find(tree => Math.hypot(tree.x - x, tree.y - y) < tree.radius + margin);
   const crownsNear = (x, y, margin = 0) => treeIndex.near(x, y, margin).filter(tree => Math.hypot(tree.x - x, tree.y - y) < tree.crown + margin);
-  return { roads, rivers, lakes, compounds, landing, bridges, trees, buildings, blocked, inWater, inBuilding, onBridge, treeAt, crownsNear };
+  return { roads, rivers, lakes, dryBeds, dryPonds, compounds, landing, bridges, dryBridges, trees, buildings, groundRocks, blocked, inWater, inBuilding, onBridge, treeAt, crownsNear, rockHit };
 }
 
 function pickEnvironmentProp(pool, roll) {

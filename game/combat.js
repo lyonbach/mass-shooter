@@ -257,12 +257,14 @@ export function createCombat(runtime) {
             if (dx * dx + dy * dy <= radius * radius) return dx * (x - e.x) + dy * (y - e.y) < 0;
             return segmentCircleHitTime(e.x, e.y, x, y, prop.x, prop.y, radius) !== null;
         });
-        const solid = (x, y) => coverAt(x, y) || (x > 0 && x < W && y > 0 && y < H && (zone === 3 ? false : wallOnly ? at(x, y, 0) || (at(x, y, .6) && gap(x, y) < here - .01) : at(x, y, [1, .6, 0][zone])));
+        const rockAt = (x, y) => w.rockHit(e.x, e.y, x, y, e.radius);
+        const solid = (x, y) => rockAt(x, y) || coverAt(x, y) || (x > 0 && x < W && y > 0 && y < H && (zone === 3 ? false : wallOnly ? at(x, y, 0) || (at(x, y, .6) && gap(x, y) < here - .01) : at(x, y, [1, .6, 0][zone])));
         if (!solid(e.x + vx * dt, e.y + vy * dt)) { e.detour = 0; return [vx, vy]; }
         if (Math.abs(vx) > .01 && !solid(e.x + vx * dt, e.y)) return [vx, 0];
         if (Math.abs(vy) > .01 && !solid(e.x, e.y + vy * dt)) return [0, vy];
-        // Wedged against an obstacle: slide around a tree trunk, or along a wall in a remembered direction.
-        const obstacle = treeAt(e.x + vx * dt, e.y + vy * dt) || coverAt(e.x + vx * dt, e.y + vy * dt), speed = Math.hypot(vx, vy);
+        // Wedged against an obstacle: steer around it, or along a wall in a remembered direction.
+        const tx = e.x + vx * dt, ty = e.y + vy * dt;
+        const obstacle = rockAt(tx, ty) || treeAt(tx, ty) || coverAt(tx, ty), speed = Math.hypot(vx, vy);
         if (obstacle) {
             const side = Math.sign((e.x - obstacle.x) * vy - (e.y - obstacle.y) * vx) || 1, nx = -(e.y - obstacle.y), ny = e.x - obstacle.x, len = Math.hypot(nx, ny) || 1;
             const sx = nx / len * side * speed, sy = ny / len * side * speed;

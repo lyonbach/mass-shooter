@@ -41,8 +41,8 @@ RANKED_SCORE_MULTIPLIERS = {"easy": 3, "normal": 4, "hard": 6}
 RANKED_SPAWN_FACTORS = {"easy": 8, "normal": 10, "hard": 12}
 # Configured reinforcement counts from levels.csv, before difficulty scaling.
 RANKED_MAP_REINFORCEMENTS = [
-    12, 16, 20, 24, 14, 30, 34, 38, 42, 22, 48, 52, 56, 60, 60, 30,
-    30, 30, 30, 34, 38, 42, 22, 48, 52, 56, 60, 60, 64, 64, 64
+12, 16, 20, 24, 14, 30, 34, 38, 42, 22, 48, 52, 56, 60, 60, 30, 30, 30, 30, 34, 38, 42, 22,
+48, 52, 56, 60, 60, 64, 64, 30, 30, 30, 30, 34, 38, 42, 22, 48, 52, 56, 60, 60, 64, 64
 ]
 # Base points from enemies.csv; the commander uses the boss's base points.
 RANKED_ENEMY_POINTS = {

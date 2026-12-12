@@ -427,14 +427,6 @@ export class Renderer {
         const x = r() * W, y = r() * H, rx = 35 + r() * 140, ry = 15 + r() * 65;
         c.globalAlpha = .12; ellipse(c, x, y, rx, ry, this.map.accent); c.globalAlpha = 1;
       }
-      if (this.map.layout === 'canyon') {
-        c.save(); c.translate(W / 2, H / 2); c.rotate((this.map.layoutTurn ?? 0) * Math.PI / 2); c.translate(-W / 2, -H / 2);
-        for (let i = 0; i < 7; i++) {
-          const x = W * (.06 + i * .15); c.beginPath(); c.moveTo(x, -30); c.bezierCurveTo(x + 100, H * .25, x - 100, H * .6, x + 50, H + 30);
-          c.strokeStyle = i % 2 ? '#563d4b44' : '#e5a07844'; c.lineWidth = 25 + i * 5; c.stroke();
-        }
-        c.restore();
-      }
     }
     env.drawGround?.(c, { width: W, height: H, seed: this.map.seed, geometry: geo, environment: env });
     this.drawWater(c, geo); this.drawRoads(c, geo); this.drawBridges(c, geo);
@@ -455,6 +447,7 @@ export class Renderer {
       else { for (let j = 0; j < 3; j++)ellipse(c, x + r() * 9, y + r() * 9, size * .5, size * .35, '#35463250'); }
     }
     this.drawVegetation(c, geo, env, r);
+    this.drawDryBridges(c, geo.dryBridges);
     // Concrete landing area.
     this.drawLanding(c, geo.landing);
     for (const k of geo.compounds) this.compound(c, k.x, k.y, k.scale);
@@ -697,6 +690,31 @@ export class Renderer {
       c.strokeStyle = '#2b2e2640'; c.lineWidth = 1; if (!overview) for (let i = -L + 8; i < L; i += 12) { c.beginPath(); c.moveTo(i, -Wd); c.lineTo(i, Wd); c.stroke(); }
       c.restore();
     }
+  }
+  drawDryBridges(c, spans) {
+    c.save();
+    c.lineJoin = 'round';
+    for (const { points, width, centre } of spans) {
+      this.traceLine(c, points.map(([x, y]) => [x + 6, y + 8]));
+      c.strokeStyle = '#412b35a0'; c.lineWidth = width + 16; c.stroke();
+      this.traceLine(c, points);
+      c.strokeStyle = '#a89777'; c.lineWidth = width + 12; c.stroke();
+      c.strokeStyle = '#575449'; c.lineWidth = width; c.stroke();
+      for (const [i, [x, y]] of points.entries()) {
+        if (i % 5 && i !== points.length - 1) continue;
+        const a = points[Math.max(0, i - 1)], b = points[Math.min(points.length - 1, i + 1)];
+        const angle = Math.atan2(b[1] - a[1], b[0] - a[0]);
+        const nx = -Math.sin(angle), ny = Math.cos(angle);
+        const half = width / 2;
+        c.beginPath(); c.moveTo(x - nx * half, y - ny * half); c.lineTo(x + nx * half, y + ny * half);
+        c.strokeStyle = '#322d2b92'; c.lineWidth = i === 0 || i === points.length - 1 ? 4 : 1.5; c.stroke();
+      }
+      if (centre) {
+        this.traceLine(c, points);
+        c.setLineDash([18, 24]); c.strokeStyle = '#d6ba8077'; c.lineWidth = 2; c.stroke(); c.setLineDash([]);
+      }
+    }
+    c.restore();
   }
   drawVegetation(c, geo, env, r) {
     const W = this.world.width, H = this.world.height, types = env.vegetation, sh = TIME_OF_DAY[env.time].shadow, n = Math.round(60 * env.density.vegetation);

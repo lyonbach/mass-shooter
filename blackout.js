@@ -900,6 +900,9 @@ const LEVEL_DATA = [
       "#294c50"
     ],
     "accent": "#83d2aa",
+    "environment": {
+      "time": "day"
+    },
     "reinforcements": {
       "count": 30,
       "interval": 2,
@@ -1253,6 +1256,345 @@ const LEVEL_DATA = [
       "#51485a"
     ],
     "accent": "#f1a984",
+    "environment": {
+      "time": "day"
+    },
+    "reinforcements": {
+      "count": 30,
+      "interval": 2,
+      "batchSize": 5,
+      "maxActive": 28
+    }
+  },
+  {
+    "name": "DESERTED PATROL",
+    "layout": "canyon",
+    "seed": 12931,
+    "colors": [
+      "#b87560",
+      "#885553",
+      "#51486a"
+    ],
+    "accent": "#f1a985",
+    "environment": {
+      "time": "day",
+      "weather": {
+        "type": "fog",
+        "intensity": 0.7
+      }
+    },
+    "reinforcements": {
+      "count": 30,
+      "interval": 2,
+      "batchSize": 5,
+      "maxActive": 28
+    }
+  },
+  {
+    "name": "CRIMSON HORIZON",
+    "layout": "canyon",
+    "seed": 27767,
+    "colors": [
+      "#b87561",
+      "#885554",
+      "#51487a"
+    ],
+    "accent": "#f1a986",
+    "environment": {
+      "time": "dusk",
+      "weather": {
+        "type": "none",
+        "intensity": 0
+      }
+    },
+    "reinforcements": {
+      "count": 30,
+      "interval": 2,
+      "batchSize": 5,
+      "maxActive": 28
+    }
+  },
+  {
+    "name": "SILENT GROVE",
+    "layout": "canyon",
+    "seed": 40519,
+    "colors": [
+      "#b87562",
+      "#885555",
+      "#51488a"
+    ],
+    "accent": "#f1a987",
+    "environment": {
+      "time": "night",
+      "weather": {
+        "type": "rain",
+        "intensity": 0.7
+      }
+    },
+    "reinforcements": {
+      "count": 30,
+      "interval": 2,
+      "batchSize": 5,
+      "maxActive": 28
+    }
+  },
+  {
+    "name": "CAN",
+    "layout": "canyon",
+    "seed": 29009,
+    "colors": [
+      "#b87563",
+      "#885556",
+      "#51489a"
+    ],
+    "accent": "#f1a988",
+    "environment": {
+      "time": "dawn",
+      "weather": {
+        "type": "fog",
+        "intensity": 0.7
+      }
+    },
+    "reinforcements": {
+      "count": 34,
+      "interval": 2,
+      "batchSize": 5,
+      "maxActive": 28
+    }
+  },
+  {
+    "name": "YOU",
+    "layout": "canyon",
+    "seed": 30313,
+    "colors": [
+      "#b87564",
+      "#885557",
+      "#51490a"
+    ],
+    "accent": "#f1a989",
+    "environment": {
+      "time": "dusk",
+      "weather": {
+        "type": "fog",
+        "intensity": 0.7
+      }
+    },
+    "reinforcements": {
+      "count": 38,
+      "interval": 2,
+      "batchSize": 5,
+      "maxActive": 28
+    }
+  },
+  {
+    "name": "BEAT",
+    "layout": "canyon",
+    "seed": 31627,
+    "colors": [
+      "#b87565",
+      "#885558",
+      "#51491a"
+    ],
+    "accent": "#f1a990",
+    "environment": {
+      "time": "day",
+      "weather": {
+        "type": "fog",
+        "intensity": 0.7
+      }
+    },
+    "reinforcements": {
+      "count": 42,
+      "interval": 2,
+      "batchSize": 5,
+      "maxActive": 28
+    }
+  },
+  {
+    "name": "THIS",
+    "layout": "canyon",
+    "seed": 32939,
+    "colors": [
+      "#b87566",
+      "#885559",
+      "#51492a"
+    ],
+    "accent": "#f1a991",
+    "environment": {
+      "time": "day",
+      "weather": {
+        "type": "none",
+        "intensity": 0
+      }
+    },
+    "reinforcements": {
+      "count": 22,
+      "interval": 2,
+      "batchSize": 5,
+      "maxActive": 28
+    }
+  },
+  {
+    "name": "GAME",
+    "layout": "canyon",
+    "seed": 34253,
+    "colors": [
+      "#b87567",
+      "#885560",
+      "#51493a"
+    ],
+    "accent": "#f1a992",
+    "environment": {
+      "time": "dawn",
+      "weather": {
+        "type": "fog",
+        "intensity": 0.7
+      }
+    },
+    "reinforcements": {
+      "count": 48,
+      "interval": 2,
+      "batchSize": 5,
+      "maxActive": 28
+    }
+  },
+  {
+    "name": "NAH",
+    "layout": "canyon",
+    "seed": 35569,
+    "colors": [
+      "#b87568",
+      "#885561",
+      "#51494a"
+    ],
+    "accent": "#f1a993",
+    "environment": {
+      "time": "dusk",
+      "weather": {
+        "type": "rain",
+        "intensity": 0.7
+      }
+    },
+    "reinforcements": {
+      "count": 52,
+      "interval": 2,
+      "batchSize": 5,
+      "maxActive": 28
+    }
+  },
+  {
+    "name": "I",
+    "layout": "canyon",
+    "seed": 36877,
+    "colors": [
+      "#b87569",
+      "#885562",
+      "#51495a"
+    ],
+    "accent": "#f1a994",
+    "environment": {
+      "time": "night",
+      "weather": {
+        "type": "fog",
+        "intensity": 0.7
+      }
+    },
+    "reinforcements": {
+      "count": 56,
+      "interval": 2,
+      "batchSize": 5,
+      "maxActive": 28
+    }
+  },
+  {
+    "name": "DONT",
+    "layout": "canyon",
+    "seed": 38197,
+    "colors": [
+      "#b87570",
+      "#885563",
+      "#51496a"
+    ],
+    "accent": "#f1a995",
+    "environment": {
+      "time": "day",
+      "weather": {
+        "type": "none",
+        "intensity": 0
+      }
+    },
+    "reinforcements": {
+      "count": 60,
+      "interval": 2,
+      "batchSize": 5,
+      "maxActive": 28
+    }
+  },
+  {
+    "name": "THINK",
+    "layout": "canyon",
+    "seed": 39503,
+    "colors": [
+      "#b87571",
+      "#885564",
+      "#51497a"
+    ],
+    "accent": "#f1a996",
+    "environment": {
+      "time": "dusk",
+      "weather": {
+        "type": "none",
+        "intensity": 0
+      }
+    },
+    "reinforcements": {
+      "count": 60,
+      "interval": 2,
+      "batchSize": 5,
+      "maxActive": 28
+    }
+  },
+  {
+    "name": "YOU",
+    "layout": "canyon",
+    "seed": 41813,
+    "colors": [
+      "#b87572",
+      "#885565",
+      "#51498a"
+    ],
+    "accent": "#f1a997",
+    "environment": {
+      "time": "dawn",
+      "weather": {
+        "type": "rain",
+        "intensity": 0.7
+      }
+    },
+    "reinforcements": {
+      "count": 64,
+      "interval": 2,
+      "batchSize": 5,
+      "maxActive": 28
+    }
+  },
+  {
+    "name": "CAN",
+    "layout": "canyon",
+    "seed": 43133,
+    "colors": [
+      "#b87573",
+      "#885566",
+      "#51499a"
+    ],
+    "accent": "#f1a998",
+    "environment": {
+      "time": "dusk",
+      "weather": {
+        "type": "none",
+        "intensity": 0
+      }
+    },
     "reinforcements": {
       "count": 64,
       "interval": 2,
@@ -3762,6 +4104,303 @@ const CANYON_PROPS = {
   placement: { ...SHARED_PROP_PLACEMENT }
 };
 
+// biomes/canyon/terrain.js
+
+const CANYON_ROCK_LAYERS = [
+  [24, '#4b30394a'],
+  [17, '#704247'],
+  [11, '#91574d'],
+  [5, '#ab6a56'],
+  [0, '#bd7e61']
+];
+
+function canyonHillLayers(x, y, radius, stretch, angle, random) {
+  const phase = random() * TAU, cos = Math.cos(angle), sin = Math.sin(angle);
+  const rim = Array.from({ length: 24 }, (_, i) => {
+    const theta = i / 24 * TAU;
+    const ridge = .88 + Math.cos(theta * 3 + phase) * .14 + Math.sin(theta * 5 - phase) * .065;
+    const dx = Math.cos(theta) * radius * ridge, dy = Math.sin(theta) * radius * (stretch + .19) * ridge;
+    return [dx * cos - dy * sin, dx * sin + dy * cos];
+  });
+  return [[1.06, 26, 33], [1, 14, 16], [.85, 6, 8], [.66, -2, -4], [.46, -11, -17], [.26, -18, -30]]
+    .map(([scale, ox, oy], level) => rim.map(([dx, dy], i) => {
+      const inset = scale * (1 + Math.sin(i * 1.65 + level * .72 + phase) * .048);
+      return [x + dx * inset + ox, y + dy * inset + oy];
+    }));
+}
+
+function canyonGroundRocks(width, height, seed, blocked) {
+  const random = seededRandom(seed ^ 0x5ca17e);
+  const hillRandom = seededRandom(seed ^ 0x4b3efa);
+  const cell = 440, rocks = [], hills = [];
+  for (let y = cell / 2; y < height; y += cell) {
+    for (let x = cell / 2; x < width; x += cell) {
+      const cx = x + (random() - .5) * 210, cy = y + (random() - .5) * 210;
+      const radius = 72 + random() * 85, stretch = .45 + random() * .28;
+      const angle = random() * Math.PI, heightScale = .8 + random() * .8;
+      const outline = Array.from({ length: 10 }, (_, i) => {
+        const theta = (i + random() * .45) * Math.PI / 5;
+        const distance = radius * (.74 + random() * .26);
+        const dx = Math.cos(theta) * distance, dy = Math.sin(theta) * distance * stretch;
+        return [cx + dx * Math.cos(angle) - dy * Math.sin(angle), cy + dx * Math.sin(angle) + dy * Math.cos(angle)];
+      });
+      if (blocked(cx, cy, { margin: radius + 24 * heightScale })) continue;
+      const candidate = hillRandom() < .24, hillRadius = Math.max(235, radius * 2.45);
+      if (candidate && hills.length < 7) {
+        const [shadow, ...faces] = canyonHillLayers(cx, cy, hillRadius, stretch, angle, hillRandom);
+        const clearance = Math.max(...[shadow, ...faces].flat().map(([px, py]) => Math.hypot(px - cx, py - cy)));
+        if (cx > clearance && cy > clearance && cx < width - clearance && cy < height - clearance &&
+            !blocked(cx, cy, { margin: clearance }) &&
+            hills.every(hill => Math.hypot(cx - hill.x, cy - hill.y) > clearance + hill.clearance + 260)) {
+          hills.push({ x: cx, y: cy, shadow, faces, clearance, hill: true });
+          continue;
+        }
+      }
+      const [shadow, ...faces] = CANYON_ROCK_LAYERS.map(([depth]) => {
+        const offset = depth * heightScale;
+        return outline.map(([px, py]) => [px + offset * .45, py + offset]);
+      });
+      rocks.push({ x: cx, y: cy, shadow, faces, clearance: radius + 24 * heightScale });
+    }
+  }
+  return [...hills, ...rocks.filter(rock => hills.every(hill =>
+    Math.hypot(rock.x - hill.x, rock.y - hill.y) > hill.clearance + rock.clearance + 70))];
+}
+
+function canyonRockPath(c, points) {
+  c.beginPath();
+  c.moveTo(...points[0]);
+  for (let i = 1; i < points.length; i++) c.lineTo(...points[i]);
+  c.closePath();
+}
+
+function drawCanyonDryPonds(c, ponds, seed) {
+  const random = seededRandom(seed ^ 0x64df73);
+  for (const { x, y, rx, ry, rotation } of ponds) {
+    c.save();
+    c.translate(x, y);
+    c.rotate(rotation);
+    const phase = random() * TAU;
+    const rim = Array.from({ length: 48 }, (_, i) => {
+      const angle = i / 48 * TAU;
+      const swell = 1 + .09 * Math.sin(angle * 3 + phase) + .045 * Math.cos(angle * 5 - phase);
+      return [Math.cos(angle) * rx * swell, Math.sin(angle) * ry * swell];
+    });
+    for (const [scale, color] of [[1.12, '#a16d543d'], [1, '#855b50'], [.91, '#d8a67d'], [.81, '#ad795d'], [.69, '#c69472']]) {
+      const inset = (1 - scale) * ry;
+      canyonRockPath(c, rim.map(([px, py]) => [px * scale - inset * .24, py * scale + inset * .2]));
+      c.fillStyle = color;
+      c.fill();
+    }
+    c.clip();
+    for (let row = -ry * .75; row <= ry * .75; row += 18) {
+      for (let col = -rx * .75; col <= rx * .75; col += 20) {
+        const px = col + (random() - .5) * 12, py = row + (random() - .5) * 9;
+        const size = 4 + random() * 8;
+        c.strokeStyle = '#76514870';
+        c.lineWidth = 1.1;
+        c.beginPath();
+        c.moveTo(px - size, py - size * .45);
+        c.lineTo(px, py);
+        c.lineTo(px + size, py - size * .6);
+        c.moveTo(px, py);
+        c.lineTo(px + size * .17, py + size);
+        c.stroke();
+      }
+    }
+    c.restore();
+  }
+}
+
+function drawCanyonDryBeds(c, beds, seed) {
+  const random = seededRandom(seed ^ 0x76ab91);
+  const drift = (x, y) => Math.sin(x * .017 + y * .013 + seed) * 7;
+  for (const [width, color] of [[1.32, '#ba846048'], [1.16, '#e2a77b66'], [1, '#865b51'], [.84, '#ab795d'], [.62, '#c4916c']]) {
+    for (const bed of beds) fillRiverStrip(c, bed, color, width, 0, drift);
+  }
+  c.lineJoin = 'round';
+  for (const bed of beds) {
+    for (let i = 1; i < bed.sections.length; i++) {
+      const a = bed.sections[i - 1], b = bed.sections[i];
+      const dx = b.x - a.x, dy = b.y - a.y, length = Math.hypot(dx, dy);
+      if (!length) continue;
+      const tx = dx / length, ty = dy / length, nx = -ty, ny = tx;
+      for (let j = 0, count = Math.ceil(length / 23); j < count; j++) {
+        const t = (j + .15 + random() * .7) / count, half = a.half + (b.half - a.half) * t;
+        if (half < 12) continue;
+        const px = a.x + dx * t, py = a.y + dy * t, center = drift(px, py);
+        for (const side of [-1, 1]) {
+          const inset = (.7 + random() * .23) * half * side + center;
+          const x = px + nx * inset, y = py + ny * inset, reach = 4 + random() * 10;
+          c.strokeStyle = side === 1 ? '#f3bc8977' : '#633f4690';
+          c.lineWidth = 1.4;
+          c.beginPath();
+          c.moveTo(x - tx * reach, y - ty * reach);
+          c.quadraticCurveTo(x - nx * side * 4, y - ny * side * 4, x + tx * reach, y + ty * reach);
+          c.stroke();
+        }
+        for (let k = 0; k < 3; k++) {
+          const lateral = center + (k - 1 + (random() - .5) * .8) * half * .43;
+          const x = px + nx * lateral, y = py + ny * lateral, size = Math.min(half * .24, 4 + random() * 8);
+          c.strokeStyle = '#704b465e';
+          c.lineWidth = 1.1;
+          c.beginPath();
+          c.moveTo(x - tx * size, y - ty * size);
+          c.lineTo(x, y);
+          c.lineTo(x + (tx + nx) * size, y + (ty + ny) * size);
+          c.moveTo(x, y);
+          c.lineTo(x - nx * size, y - ny * size);
+          c.stroke();
+        }
+      }
+    }
+  }
+}
+
+function drawCanyonScree(c, rock, geometry, random) {
+  const base = rock.faces[0];
+  for (let i = 0; i < 32; i++) {
+    const edge = Math.floor(random() * base.length);
+    const [ax, ay] = base[edge], [bx, by] = base[(edge + 1) % base.length];
+    const t = random(), px = ax + (bx - ax) * t, py = ay + (by - ay) * t;
+    const dx = px - rock.x, dy = py - rock.y, length = Math.hypot(dx, dy) || 1;
+    const scatter = 5 + random() ** 2 * 36, x = px + dx / length * scatter, y = py + dy / length * scatter;
+    const size = 1.6 + random() * 4.2;
+    if (geometry.blocked(x, y, { margin: size }) || geometry.rockHit(x, y, x, y, size)) continue;
+    c.fillStyle = '#52343b63';
+    canyonRockPath(c, [[x - size, y], [x - size * .5, y - size * .45], [x + size * .65, y - size * .32],
+      [x + size, y + size * .35], [x - size * .25, y + size * .64]]);
+    c.fill();
+    c.fillStyle = i % 3 ? '#d798716f' : '#f1b58b87';
+    canyonRockPath(c, [[x - size, y], [x - size * .48, y - size * .65], [x + size * .65, y - size * .32], [x + size * .2, y + size * .18]]);
+    c.fill();
+  }
+}
+
+function drawCanyonCap(c, { x, y }, outline, random) {
+  const top = Math.min(...outline.map(point => point[1])), bottom = Math.max(...outline.map(point => point[1]));
+  c.save();
+  canyonRockPath(c, outline);
+  c.clip();
+  const light = c.createLinearGradient(x - 35, top, x + 35, bottom);
+  light.addColorStop(0, '#f3bd9280');
+  light.addColorStop(.5, '#d08e6b18');
+  light.addColorStop(1, '#623f4a66');
+  c.fillStyle = light;
+  c.fill();
+
+  const left = Math.min(...outline.map(point => point[0])), right = Math.max(...outline.map(point => point[0]));
+  for (let i = 0; i < 7; i++) {
+    const band = top + (bottom - top) * (i + .4 + random() * .3) / 7;
+    const bend = 5 + random() * 13, skew = (random() - .5) * 32;
+    c.strokeStyle = i % 3 ? '#f7be8f36' : '#814e4f48';
+    c.lineWidth = i % 3 ? 1.5 : 2.5;
+    c.beginPath();
+    c.moveTo(left, band);
+    c.bezierCurveTo(x - 34, band - bend, x + 25, band + bend, right, band + skew);
+    c.stroke();
+  }
+
+  const first = Math.floor(random() * outline.length);
+  for (let i = 0; i < 3; i++) {
+    const [px, py] = outline[(first + i * 3) % outline.length], dx = x - px, dy = y - py;
+    const reach = .36 + random() * .42, kink = (random() - .5) * .35;
+    const jx = px + dx * reach * .56 - dy * kink, jy = py + dy * reach * .56 + dx * kink;
+    c.strokeStyle = '#69424a99';
+    c.lineWidth = 1.8;
+    c.beginPath();
+    c.moveTo(px, py);
+    c.lineTo(jx, jy);
+    c.lineTo(px + dx * reach, py + dy * reach);
+    c.moveTo(jx, jy);
+    c.lineTo(jx + dx * .13 + dy * .16, jy + dy * .13 - dx * .16);
+    c.stroke();
+  }
+  c.restore();
+}
+
+function drawCanyonHill(c, rock, random) {
+  const { shadow, faces } = rock;
+  canyonRockPath(c, shadow);
+  c.fillStyle = '#4b303966';
+  c.fill();
+  const colors = ['#875649', '#a16450', '#b77a5c', '#c48a66', '#d29a74'];
+  for (const [level, outer] of faces.entries()) {
+    canyonRockPath(c, outer);
+    c.fillStyle = colors[level];
+    c.fill();
+    const inner = faces[level + 1];
+    if (!inner) break;
+    for (let i = 0; i < outer.length; i++) {
+      const j = (i + 1) % outer.length;
+      const [ax, ay] = outer[i], [bx, by] = outer[j];
+      const dx = bx - ax, dy = by - ay;
+      const light = (dx - dy * .65) / (Math.hypot(dx, dy) || 1);
+      canyonRockPath(c, [outer[i], outer[j], inner[j], inner[i]]);
+      c.fillStyle = light > 0 ? '#f9bc86' : '#4e303e';
+      c.globalAlpha = .08 + Math.abs(light) * .29;
+      c.fill();
+      c.globalAlpha = 1;
+      if (i % 2 === 0) {
+        const [ix, iy] = inner[i], bend = (random() - .5) * 14;
+        c.beginPath();
+        c.moveTo(ix, iy);
+        c.lineTo((ix + ax) / 2 + bend, (iy + ay) / 2);
+        c.lineTo(ax, ay);
+        c.strokeStyle = '#663e4080';
+        c.lineWidth = 1.5 + random();
+        c.stroke();
+      }
+      c.beginPath();
+      c.moveTo(ax, ay);
+      c.lineTo(bx, by);
+      c.strokeStyle = light > 0 ? '#f0b88599' : '#613d46aa';
+      c.lineWidth = 1.6;
+      c.stroke();
+    }
+  }
+  const summit = faces.at(-1), [x, y] = summit.reduce(([sx, sy], [px, py]) =>
+    [sx + px / summit.length, sy + py / summit.length], [0, 0]);
+  drawCanyonCap(c, { x, y }, summit, random);
+}
+
+function drawCanyonGround(c, { seed, geometry }) {
+  const detail = seededRandom(seed ^ 0x7b325f);
+  c.save();
+  drawCanyonDryPonds(c, geometry.dryPonds, seed);
+  drawCanyonDryBeds(c, geometry.dryBeds, seed);
+  for (const rock of geometry.groundRocks) drawCanyonScree(c, rock, geometry, detail);
+  for (const rock of geometry.groundRocks) {
+    if (rock.hill) {
+      drawCanyonHill(c, rock, detail);
+      continue;
+    }
+    const { shadow, faces } = rock;
+    for (const [layer, points] of [shadow, ...faces].entries()) {
+      const [, color] = CANYON_ROCK_LAYERS[layer];
+      c.fillStyle = color;
+      canyonRockPath(c, points);
+      c.fill();
+      if (layer > 0) {
+        c.strokeStyle = '#ffc18a40';
+        c.lineWidth = 1.4;
+        c.stroke();
+      }
+    }
+
+    const outline = faces.at(-1);
+    drawCanyonCap(c, rock, outline, detail);
+    c.beginPath();
+    const [edgeX, edgeY] = outline[0];
+    c.moveTo(edgeX, edgeY);
+    for (const [px, py] of outline.slice(1, 5)) c.lineTo(px, py);
+    c.strokeStyle = '#e4aa8177';
+    c.lineWidth = 2;
+    c.stroke();
+  }
+  c.restore();
+}
+
 // biomes/canyon/config.js
 
 const CANYON_BIOME = {
@@ -3770,9 +4409,24 @@ const CANYON_BIOME = {
     time: 'dusk', weather: { type: 'dust', intensity: .35, wind: [55, 12] },
     density: { rocks: 1.6, vegetation: .5, craters: .9, props: 1 }, vegetation: ['deadtree', 'scrub'],
     landing: [.24, .68],
-    compounds: [[.79, .25, .84], [.53, .82, .72], [.17, .32, .5], [.84, .65, .48]]
+    compounds: [[.79, .25, .84], [.53, .82, .72], [.17, .32, .5], [.84, .65, .48]],
+    dryBeds: [{
+      pts: [[.05, -.07], [.03, .26], [.48, .22], [.36, .51], [.28, .76], [.69, .65], [.67, 1.08]],
+      width: 128,
+      arms: [
+        { at: .35, controls: [[.48, .31], [.54, .13], [.71, .14]], width: 68 },
+        { at: .69, controls: [[.57, .56], [.64, .65], [.86, .51]], width: 82 }
+      ]
+    }],
+    dryPonds: [
+      [.71, .14, .047, .025, -.28],
+      [.86, .51, .039, .023, .38],
+      [.15, .82, .033, .021, -.48]
+    ]
   },
-  props: CANYON_PROPS
+  props: CANYON_PROPS,
+  groundRocks: canyonGroundRocks,
+  drawGround: drawCanyonGround
 };
 
 // biomes/index.js
@@ -3864,7 +4518,9 @@ const BASE = {
   compounds: [],
   roads: [],
   rivers: [],
-  lakes: []
+  lakes: [],
+  dryBeds: [],
+  dryPonds: []
 };
 // Merge order: base defaults, layout defaults, then the level's own overrides.
 function environmentFor(map) {
@@ -3876,6 +4532,9 @@ function environmentFor(map) {
     drawGround: biome.drawGround, drawMissionGround: biome.drawMissionGround, drawAtmosphere: biome.drawAtmosphere, ...own,
     weather: { ...BASE.weather, ...layout.weather, ...own.weather },
     density: { ...BASE.density, ...layout.density, ...own.density },
+    groundRocks: map.tiles ? undefined : biome.groundRocks,
+    dryBeds: map.tiles ? [] : own.dryBeds ?? layout.dryBeds ?? BASE.dryBeds,
+    dryPonds: map.tiles ? [] : own.dryPonds ?? layout.dryPonds ?? BASE.dryPonds,
     propPlacement: { ...biome.props.placement, ...own.propPlacement }
   };
   env.vehiclePaintOverrides = Object.fromEntries(Object.entries(paints).filter(([type]) => type !== 'default')
@@ -3904,11 +4563,15 @@ function varyWaveLayout(env, seed, turn) {
     return [x, y];
   };
   env.roads = env.roads.map(road => ({ ...road, pts: road.pts.map(transform) }));
-  env.rivers = env.rivers.map(river => ({
+  const transformRiver = river => ({
     ...river, pts: river.pts.map(transform),
     ...(river.arms && { arms: river.arms.map(arm => ({ ...arm, controls: arm.controls.map(transform) })) })
-  }));
-  env.lakes = env.lakes.map(lake => [...transform(lake), lake[2], lake[3], lake[4] + angle]);
+  });
+  env.rivers = env.rivers.map(transformRiver);
+  env.dryBeds = env.dryBeds.map(transformRiver);
+  const transformBasin = ([x, y, rx, ry, rotation]) => [...transform([x, y]), rx, ry, rotation + angle];
+  env.lakes = env.lakes.map(transformBasin);
+  env.dryPonds = env.dryPonds.map(transformBasin);
   env.compounds = env.compounds.map(compound => [...transform(compound), compound[2]]);
   env.landing = transform(env.landing);
   if (env.dunes) env.dunes = {
@@ -3959,6 +4622,15 @@ function riverGeometry(river, W, H) {
   return { ...river, points, sections, maxHalf: Math.max(...sections.map(section => section.half)) };
 }
 
+function watercourseGeometry(river, W, H) {
+  const main = riverGeometry(river, W, H);
+  const arms = (river.arms ?? []).map(({ at, controls, width }) => {
+    const [x, y] = main.points[Math.round(at * (main.points.length - 1))];
+    return riverGeometry({ pts: [[x / W, y / H], ...controls], width, backwater: true }, W, H);
+  });
+  return [...arms, main];
+}
+
 function riverSegmentContains(segment, x, y, margin) {
   const { points: [[ax, ay], [bx, by]], from, to } = segment;
   const dx = bx - ax, dy = by - ay;
@@ -3972,6 +4644,21 @@ function intersection(a, b, c, d) {
   if (Math.abs(den) < 1e-9) return null;
   const t = ((c[0] - a[0]) * s[1] - (c[1] - a[1]) * s[0]) / den, u = ((c[0] - a[0]) * r[1] - (c[1] - a[1]) * r[0]) / den;
   return t >= 0 && t <= 1 && u >= 0 && u <= 1 ? { x: a[0] + t * r[0], y: a[1] + t * r[1], angle: Math.atan2(r[1], r[0]) } : null;
+}
+
+function sweptPolygonHit(from, to, points, margin) {
+  const [x, y] = from, [tx, ty] = to;
+  const moving = x !== tx || y !== ty, path = [from, to];
+  let inside = false;
+  for (let i = 0, j = points.length - 1; i < points.length; j = i++) {
+    const a = points[j], b = points[i];
+    if ((a[1] > y) !== (b[1] > y) && x < a[0] + (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1])) inside = !inside;
+    const edge = [a, b];
+    if (distanceToPoints(edge, x, y) <= margin) return true;
+    if (moving && (intersection(from, to, a, b) || distanceToPoints(edge, tx, ty) <= margin ||
+        distanceToPoints(path, a[0], a[1]) <= margin || distanceToPoints(path, b[0], b[1]) <= margin)) return true;
+  }
+  return inside;
 }
 
 function geometryBuckets(items, boundsFor, size = 400) {
@@ -3999,18 +4686,40 @@ function geometryBuckets(items, boundsFor, size = 400) {
   return { add, near };
 }
 
+function dryRoadBridges(road, inDryBed) {
+  const spans = [];
+  let crossing = [], previous;
+  const finish = () => {
+    if (crossing.length >= 2) spans.push({ points: crossing, width: road.bridgeWidth ?? road.width, centre: road.centre });
+    crossing = [];
+  };
+  for (let i = 1; i < road.points.length; i++) {
+    const [ax, ay] = road.points[i - 1], [bx, by] = road.points[i];
+    const steps = Math.ceil(Math.hypot(bx - ax, by - ay) / 6);
+    for (let j = i === 1 ? 0 : 1; j <= steps && steps > 0; j++) {
+      const t = j / steps, point = [ax + (bx - ax) * t, ay + (by - ay) * t];
+      if (inDryBed(...point)) {
+        if (!crossing.length && previous) crossing.push(previous);
+        crossing.push(point);
+      } else if (crossing.length) {
+        crossing.push(point);
+        finish();
+      }
+      previous = point;
+    }
+  }
+  finish();
+  return spans;
+}
+
 // Pixel-space geometry shared by the renderer (drawing) and prop placement.
 function environmentGeometry(env, W, H, seed = 1) {
   const roads = env.roads.map(road => ({ ...road, points: sampleShape(road.pts, road.curve, W, H) }));
-  const rivers = env.rivers.flatMap(river => {
-    const main = riverGeometry(river, W, H);
-    const arms = (river.arms ?? []).map(({ at, controls, width }) => {
-      const [x, y] = main.points[Math.round(at * (main.points.length - 1))];
-      return riverGeometry({ pts: [[x / W, y / H], ...controls], width, backwater: true }, W, H);
-    });
-    return [...arms, main];
-  });
-  const lakes = env.lakes.map(([x, y, rx, ry, rotation]) => ({ x: x * W, y: y * H, rx: rx * W, ry: ry * W, rotation }));
+  const rivers = env.rivers.flatMap(river => watercourseGeometry(river, W, H));
+  // Dry crossings are drawn separately so they never redirect water navigation.
+  const dryBeds = (env.dryBeds ?? []).flatMap(bed => watercourseGeometry(bed, W, H));
+  const basinGeometry = ([x, y, rx, ry, rotation]) => ({ x: x * W, y: y * H, rx: rx * W, ry: ry * W, rotation });
+  const lakes = env.lakes.map(basinGeometry), dryPonds = (env.dryPonds ?? []).map(basinGeometry);
   const landing = { x: env.landing[0] * W, y: env.landing[1] * H };
   const segments = (paths, halfWidth) => paths.flatMap(path => path.points.slice(1).map((point, index) => ({
     points: [path.points[index], point], half: halfWidth(path)
@@ -4027,10 +4736,19 @@ function environmentGeometry(env, W, H, seed = 1) {
   const compounds = env.compounds
     .map(([x, y, scale]) => ({ x: x * W, y: y * H, scale: scale * COMPOUND_SCALE }))
     .filter(({ x, y, scale }) => !nearRoad(x, y, COMPOUND_CLEARANCE * scale));
-  const riverIndex = geometryBuckets(rivers.flatMap(river => river.sections.slice(1).map((to, i) => {
+  const watercourseIndex = (courses, scale = 1) => geometryBuckets(courses.flatMap(river => river.sections.slice(1).map((to, i) => {
     const from = river.sections[i];
-    return { points: [river.points[i], river.points[i + 1]], from, to, half: Math.max(from.half, to.half) };
+    return { points: [river.points[i], river.points[i + 1]], from: { half: from.half * scale },
+      to: { half: to.half * scale }, half: Math.max(from.half, to.half) * scale };
   })), segmentBounds);
+  const riverIndex = watercourseIndex(rivers);
+  const dryIndex = watercourseIndex(dryBeds, 1.16);
+  const inDryBed = (x, y) => dryIndex.near(x, y, 16).some(segment => riverSegmentContains(segment, x, y, 16)) ||
+    dryPonds.some(pond => {
+      const cos = Math.cos(pond.rotation), sin = Math.sin(pond.rotation), dx = x - pond.x, dy = y - pond.y;
+      return ((dx * cos + dy * sin) / (pond.rx * 1.14 + 12)) ** 2 + ((dy * cos - dx * sin) / (pond.ry * 1.14 + 12)) ** 2 < 1;
+    });
+  const dryBridges = dryBeds.length || dryPonds.length ? roads.flatMap(road => dryRoadBridges(road, inDryBed)) : [];
   const compoundIndex = geometryBuckets(compounds, compound => {
     const radius = COMPOUND_CLEARANCE * compound.scale;
     return { left: compound.x - radius, top: compound.y - radius, right: compound.x + radius, bottom: compound.y + radius };
@@ -4059,6 +4777,23 @@ function environmentGeometry(env, W, H, seed = 1) {
     }
     for (const river of riverIndex.near(x, y, margin)) if (riverSegmentContains(river, x, y, margin + 8)) return true;
     return avoidRoads && nearRoad(x, y, margin);
+  };
+  const groundRocks = env.groundRocks?.(W, H, seed, (x, y, options) =>
+    blocked(x, y, { ...options, roads: false }) || nearRoad(x, y, options.margin + 32) ||
+      dryPonds.some(pond => Math.hypot(pond.x - x, pond.y - y) < Math.max(pond.rx, pond.ry) * 1.15 + options.margin)) ?? [];
+  const rockIndex = geometryBuckets(groundRocks.map(rock => {
+    const points = rock.faces.flat();
+    return { rock, left: Math.min(...points.map(p => p[0])), right: Math.max(...points.map(p => p[0])),
+      top: Math.min(...points.map(p => p[1])), bottom: Math.max(...points.map(p => p[1])) };
+  }), bounds => bounds);
+  const rockHit = (x, y, tx, ty, margin) => {
+    if (!groundRocks.length) return;
+    const left = Math.min(x, tx) - margin, right = Math.max(x, tx) + margin;
+    const top = Math.min(y, ty) - margin, bottom = Math.max(y, ty) + margin;
+    const from = [x, y], to = [tx, ty];
+    return rockIndex.near((x + tx) / 2, (y + ty) / 2, Math.max(Math.abs(tx - x), Math.abs(ty - y)) / 2 + margin)
+      .find(b => b.right >= left && b.left <= right && b.bottom >= top && b.top <= bottom &&
+        b.rock.faces.some(face => sweptPolygonHit(from, to, face, margin)))?.rock;
   };
   // Water that ground units cannot enter; bridge decks are walkable.
   const onBridge = (x, y) => bridges.some(b => {
@@ -4141,7 +4876,7 @@ function environmentGeometry(env, W, H, seed = 1) {
   }), 128);
   const treeAt = (x, y, margin = 0) => treeIndex.near(x, y, margin).find(tree => Math.hypot(tree.x - x, tree.y - y) < tree.radius + margin);
   const crownsNear = (x, y, margin = 0) => treeIndex.near(x, y, margin).filter(tree => Math.hypot(tree.x - x, tree.y - y) < tree.crown + margin);
-  return { roads, rivers, lakes, compounds, landing, bridges, trees, buildings, blocked, inWater, inBuilding, onBridge, treeAt, crownsNear };
+  return { roads, rivers, lakes, dryBeds, dryPonds, compounds, landing, bridges, dryBridges, trees, buildings, groundRocks, blocked, inWater, inBuilding, onBridge, treeAt, crownsNear, rockHit };
 }
 
 function pickEnvironmentProp(pool, roll) {
@@ -6846,14 +7581,6 @@ class Renderer {
         const x = r() * W, y = r() * H, rx = 35 + r() * 140, ry = 15 + r() * 65;
         c.globalAlpha = .12; ellipse(c, x, y, rx, ry, this.map.accent); c.globalAlpha = 1;
       }
-      if (this.map.layout === 'canyon') {
-        c.save(); c.translate(W / 2, H / 2); c.rotate((this.map.layoutTurn ?? 0) * Math.PI / 2); c.translate(-W / 2, -H / 2);
-        for (let i = 0; i < 7; i++) {
-          const x = W * (.06 + i * .15); c.beginPath(); c.moveTo(x, -30); c.bezierCurveTo(x + 100, H * .25, x - 100, H * .6, x + 50, H + 30);
-          c.strokeStyle = i % 2 ? '#563d4b44' : '#e5a07844'; c.lineWidth = 25 + i * 5; c.stroke();
-        }
-        c.restore();
-      }
     }
     env.drawGround?.(c, { width: W, height: H, seed: this.map.seed, geometry: geo, environment: env });
     this.drawWater(c, geo); this.drawRoads(c, geo); this.drawBridges(c, geo);
@@ -6874,6 +7601,7 @@ class Renderer {
       else { for (let j = 0; j < 3; j++)ellipse(c, x + r() * 9, y + r() * 9, size * .5, size * .35, '#35463250'); }
     }
     this.drawVegetation(c, geo, env, r);
+    this.drawDryBridges(c, geo.dryBridges);
     // Concrete landing area.
     this.drawLanding(c, geo.landing);
     for (const k of geo.compounds) this.compound(c, k.x, k.y, k.scale);
@@ -7116,6 +7844,31 @@ class Renderer {
       c.strokeStyle = '#2b2e2640'; c.lineWidth = 1; if (!overview) for (let i = -L + 8; i < L; i += 12) { c.beginPath(); c.moveTo(i, -Wd); c.lineTo(i, Wd); c.stroke(); }
       c.restore();
     }
+  }
+  drawDryBridges(c, spans) {
+    c.save();
+    c.lineJoin = 'round';
+    for (const { points, width, centre } of spans) {
+      this.traceLine(c, points.map(([x, y]) => [x + 6, y + 8]));
+      c.strokeStyle = '#412b35a0'; c.lineWidth = width + 16; c.stroke();
+      this.traceLine(c, points);
+      c.strokeStyle = '#a89777'; c.lineWidth = width + 12; c.stroke();
+      c.strokeStyle = '#575449'; c.lineWidth = width; c.stroke();
+      for (const [i, [x, y]] of points.entries()) {
+        if (i % 5 && i !== points.length - 1) continue;
+        const a = points[Math.max(0, i - 1)], b = points[Math.min(points.length - 1, i + 1)];
+        const angle = Math.atan2(b[1] - a[1], b[0] - a[0]);
+        const nx = -Math.sin(angle), ny = Math.cos(angle);
+        const half = width / 2;
+        c.beginPath(); c.moveTo(x - nx * half, y - ny * half); c.lineTo(x + nx * half, y + ny * half);
+        c.strokeStyle = '#322d2b92'; c.lineWidth = i === 0 || i === points.length - 1 ? 4 : 1.5; c.stroke();
+      }
+      if (centre) {
+        this.traceLine(c, points);
+        c.setLineDash([18, 24]); c.strokeStyle = '#d6ba8077'; c.lineWidth = 2; c.stroke(); c.setLineDash([]);
+      }
+    }
+    c.restore();
   }
   drawVegetation(c, geo, env, r) {
     const W = this.world.width, H = this.world.height, types = env.vegetation, sh = TIME_OF_DAY[env.time].shadow, n = Math.round(60 * env.density.vegetation);
@@ -10927,30 +11680,41 @@ function spawnEnemy(forced,entrySide){
   if(reinforcement&&['aa','artillery','rocketCarrier','rocketCarrierHeavy'].includes(type)&&g.enemies.filter(enemy=>enemy.health>0&&enemy.type===type).length>=2)type=fallback;
   if((reinforcement||(forest&&!forced&&!encounter))&&JETS[type]&&g.enemies.filter(enemy=>enemy.health>0&&enemy.type===type).length>=JETS[type].maxActive)type=fallback;
   const stats=ENEMIES[type],health=(stats.health+stats.healthPerWave*g.wave)*g.plan.health,movingVehicle=createVehicle(type,specialBoss);
+  const radius=specialBoss?COMMANDER.radius:stats.radius;
   const p=g.player,left=g.testRange?0:g.camera.x,top=g.testRange?0:g.camera.y;
   const width=g.testRange?g.world.width:g.viewport.width/g.camera.zoom,height=g.testRange?g.world.height:g.viewport.height/g.camera.zoom;let x,y;
   if(g.mission&&!JETS[type]){
-    const point=runtime.missionSpawnPoint(specialBoss?COMMANDER.radius:stats.radius,movingVehicle.airborne,movingVehicle.helicopter);
+    const point=runtime.missionSpawnPoint(radius,movingVehicle.airborne,movingVehicle.helicopter);
     if(!point)return null;
     ({x,y}=point);
   }else{
-  const bounds=enemySpawnBounds(specialBoss?COMMANDER.radius:stats.radius);
+  const bounds=enemySpawnBounds(radius);
   if(JETS[type]){bounds.left-=500;bounds.right+=500;bounds.top-=500;bounds.bottom+=500;}
   const random=g.mission?.random??Math.random;
   // Spawn just beyond the camera rather than at distant map edges to keep wave pacing.
-  let valid=false;
+  const onRock=()=>!movingVehicle.airborne&&g.geometry?.rockHit(x,y,x,y,radius);
+  const spawnClear=()=>Math.hypot(x-p.x,y-p.y)>(g.testRange?.distance??300)&&
+    (JETS[type]||movingVehicle.helicopter||(!g.geometry?.inWater(x,y,30)&&!g.geometry?.inBuilding(x,y,radius+22)))&&
+    (movingVehicle.airborne||!g.geometry?.treeAt(x,y,radius*.5))&&!onRock();
+  let valid=false,side;
   for(let attempt=0;attempt<32;attempt++){
-    const side=entrySide===undefined?Math.floor(random()*4):(entrySide+Math.floor(attempt/8))%4;
+    side=entrySide===undefined?Math.floor(random()*4):(entrySide+Math.floor(attempt/8))%4;
     x=side===0?bounds.left:side===1?bounds.right:left+60+random()*Math.max(0,width-120);
     y=side===2?bounds.top:side===3?bounds.bottom:top+110+random()*Math.max(0,height-170);
-    if(Math.hypot(x-p.x,y-p.y)>(g.testRange?.distance??300)&&(JETS[type]||movingVehicle.helicopter||(!g.geometry?.inWater(x,y,30)&&!g.geometry?.inBuilding(x,y,(specialBoss?COMMANDER.radius:stats.radius)+22)))&&
-      (movingVehicle.airborne||!g.geometry?.treeAt(x,y,(specialBoss?COMMANDER.radius:stats.radius)*.5))&&
+    if(spawnClear()&&
       (!reinforcement||((JETS[type]||(x>stats.radius+24&&x<g.world.width-stats.radius-24&&y>stats.radius+24&&y<g.world.height-stats.radius-24))&&
         !g.enemies.some(enemy=>enemy.health>0&&Math.hypot(x-enemy.x,y-enemy.y)<stats.radius+enemy.radius+24)))){
       valid=true;break;
     }
   }
   if((reinforcement||(renderer.env.forest&&!movingVehicle.airborne))&&!valid)return null;
+  // Forced bosses must still arrive if the sampled camera edges land on sandstone.
+  if(!valid&&onRock()){
+    do {
+      x+=side===0?-64:side===1?64:0;
+      y+=side===2?-64:side===3?64:0;
+    } while(!spawnClear());
+  }
   }
   if(specialBoss&&g.map.environment?.time!=='night'){
     g.map={...g.map,environment:{...g.map.environment,time:'night'}};renderer.setMap(g.map);
@@ -11392,12 +12156,14 @@ function createCombat(runtime) {
             if (dx * dx + dy * dy <= radius * radius) return dx * (x - e.x) + dy * (y - e.y) < 0;
             return segmentCircleHitTime(e.x, e.y, x, y, prop.x, prop.y, radius) !== null;
         });
-        const solid = (x, y) => coverAt(x, y) || (x > 0 && x < W && y > 0 && y < H && (zone === 3 ? false : wallOnly ? at(x, y, 0) || (at(x, y, .6) && gap(x, y) < here - .01) : at(x, y, [1, .6, 0][zone])));
+        const rockAt = (x, y) => w.rockHit(e.x, e.y, x, y, e.radius);
+        const solid = (x, y) => rockAt(x, y) || coverAt(x, y) || (x > 0 && x < W && y > 0 && y < H && (zone === 3 ? false : wallOnly ? at(x, y, 0) || (at(x, y, .6) && gap(x, y) < here - .01) : at(x, y, [1, .6, 0][zone])));
         if (!solid(e.x + vx * dt, e.y + vy * dt)) { e.detour = 0; return [vx, vy]; }
         if (Math.abs(vx) > .01 && !solid(e.x + vx * dt, e.y)) return [vx, 0];
         if (Math.abs(vy) > .01 && !solid(e.x, e.y + vy * dt)) return [0, vy];
-        // Wedged against an obstacle: slide around a tree trunk, or along a wall in a remembered direction.
-        const obstacle = treeAt(e.x + vx * dt, e.y + vy * dt) || coverAt(e.x + vx * dt, e.y + vy * dt), speed = Math.hypot(vx, vy);
+        // Wedged against an obstacle: steer around it, or along a wall in a remembered direction.
+        const tx = e.x + vx * dt, ty = e.y + vy * dt;
+        const obstacle = rockAt(tx, ty) || treeAt(tx, ty) || coverAt(tx, ty), speed = Math.hypot(vx, vy);
         if (obstacle) {
             const side = Math.sign((e.x - obstacle.x) * vy - (e.y - obstacle.y) * vx) || 1, nx = -(e.y - obstacle.y), ny = e.x - obstacle.x, len = Math.hypot(nx, ny) || 1;
             const sx = nx / len * side * speed, sy = ny / len * side * speed;

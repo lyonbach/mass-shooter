@@ -370,6 +370,9 @@ export const LEVEL_DATA = [
       "#294c50"
     ],
     "accent": "#83d2aa",
+    "environment": {
+      "time": "day"
+    },
     "reinforcements": {
       "count": 30,
       "interval": 2,
@@ -723,6 +726,345 @@ export const LEVEL_DATA = [
       "#51485a"
     ],
     "accent": "#f1a984",
+    "environment": {
+      "time": "day"
+    },
+    "reinforcements": {
+      "count": 30,
+      "interval": 2,
+      "batchSize": 5,
+      "maxActive": 28
+    }
+  },
+  {
+    "name": "DESERTED PATROL",
+    "layout": "canyon",
+    "seed": 12931,
+    "colors": [
+      "#b87560",
+      "#885553",
+      "#51486a"
+    ],
+    "accent": "#f1a985",
+    "environment": {
+      "time": "day",
+      "weather": {
+        "type": "fog",
+        "intensity": 0.7
+      }
+    },
+    "reinforcements": {
+      "count": 30,
+      "interval": 2,
+      "batchSize": 5,
+      "maxActive": 28
+    }
+  },
+  {
+    "name": "CRIMSON HORIZON",
+    "layout": "canyon",
+    "seed": 27767,
+    "colors": [
+      "#b87561",
+      "#885554",
+      "#51487a"
+    ],
+    "accent": "#f1a986",
+    "environment": {
+      "time": "dusk",
+      "weather": {
+        "type": "none",
+        "intensity": 0
+      }
+    },
+    "reinforcements": {
+      "count": 30,
+      "interval": 2,
+      "batchSize": 5,
+      "maxActive": 28
+    }
+  },
+  {
+    "name": "SILENT GROVE",
+    "layout": "canyon",
+    "seed": 40519,
+    "colors": [
+      "#b87562",
+      "#885555",
+      "#51488a"
+    ],
+    "accent": "#f1a987",
+    "environment": {
+      "time": "night",
+      "weather": {
+        "type": "rain",
+        "intensity": 0.7
+      }
+    },
+    "reinforcements": {
+      "count": 30,
+      "interval": 2,
+      "batchSize": 5,
+      "maxActive": 28
+    }
+  },
+  {
+    "name": "CAN",
+    "layout": "canyon",
+    "seed": 29009,
+    "colors": [
+      "#b87563",
+      "#885556",
+      "#51489a"
+    ],
+    "accent": "#f1a988",
+    "environment": {
+      "time": "dawn",
+      "weather": {
+        "type": "fog",
+        "intensity": 0.7
+      }
+    },
+    "reinforcements": {
+      "count": 34,
+      "interval": 2,
+      "batchSize": 5,
+      "maxActive": 28
+    }
+  },
+  {
+    "name": "YOU",
+    "layout": "canyon",
+    "seed": 30313,
+    "colors": [
+      "#b87564",
+      "#885557",
+      "#51490a"
+    ],
+    "accent": "#f1a989",
+    "environment": {
+      "time": "dusk",
+      "weather": {
+        "type": "fog",
+        "intensity": 0.7
+      }
+    },
+    "reinforcements": {
+      "count": 38,
+      "interval": 2,
+      "batchSize": 5,
+      "maxActive": 28
+    }
+  },
+  {
+    "name": "BEAT",
+    "layout": "canyon",
+    "seed": 31627,
+    "colors": [
+      "#b87565",
+      "#885558",
+      "#51491a"
+    ],
+    "accent": "#f1a990",
+    "environment": {
+      "time": "day",
+      "weather": {
+        "type": "fog",
+        "intensity": 0.7
+      }
+    },
+    "reinforcements": {
+      "count": 42,
+      "interval": 2,
+      "batchSize": 5,
+      "maxActive": 28
+    }
+  },
+  {
+    "name": "THIS",
+    "layout": "canyon",
+    "seed": 32939,
+    "colors": [
+      "#b87566",
+      "#885559",
+      "#51492a"
+    ],
+    "accent": "#f1a991",
+    "environment": {
+      "time": "day",
+      "weather": {
+        "type": "none",
+        "intensity": 0
+      }
+    },
+    "reinforcements": {
+      "count": 22,
+      "interval": 2,
+      "batchSize": 5,
+      "maxActive": 28
+    }
+  },
+  {
+    "name": "GAME",
+    "layout": "canyon",
+    "seed": 34253,
+    "colors": [
+      "#b87567",
+      "#885560",
+      "#51493a"
+    ],
+    "accent": "#f1a992",
+    "environment": {
+      "time": "dawn",
+      "weather": {
+        "type": "fog",
+        "intensity": 0.7
+      }
+    },
+    "reinforcements": {
+      "count": 48,
+      "interval": 2,
+      "batchSize": 5,
+      "maxActive": 28
+    }
+  },
+  {
+    "name": "NAH",
+    "layout": "canyon",
+    "seed": 35569,
+    "colors": [
+      "#b87568",
+      "#885561",
+      "#51494a"
+    ],
+    "accent": "#f1a993",
+    "environment": {
+      "time": "dusk",
+      "weather": {
+        "type": "rain",
+        "intensity": 0.7
+      }
+    },
+    "reinforcements": {
+      "count": 52,
+      "interval": 2,
+      "batchSize": 5,
+      "maxActive": 28
+    }
+  },
+  {
+    "name": "I",
+    "layout": "canyon",
+    "seed": 36877,
+    "colors": [
+      "#b87569",
+      "#885562",
+      "#51495a"
+    ],
+    "accent": "#f1a994",
+    "environment": {
+      "time": "night",
+      "weather": {
+        "type": "fog",
+        "intensity": 0.7
+      }
+    },
+    "reinforcements": {
+      "count": 56,
+      "interval": 2,
+      "batchSize": 5,
+      "maxActive": 28
+    }
+  },
+  {
+    "name": "DONT",
+    "layout": "canyon",
+    "seed": 38197,
+    "colors": [
+      "#b87570",
+      "#885563",
+      "#51496a"
+    ],
+    "accent": "#f1a995",
+    "environment": {
+      "time": "day",
+      "weather": {
+        "type": "none",
+        "intensity": 0
+      }
+    },
+    "reinforcements": {
+      "count": 60,
+      "interval": 2,
+      "batchSize": 5,
+      "maxActive": 28
+    }
+  },
+  {
+    "name": "THINK",
+    "layout": "canyon",
+    "seed": 39503,
+    "colors": [
+      "#b87571",
+      "#885564",
+      "#51497a"
+    ],
+    "accent": "#f1a996",
+    "environment": {
+      "time": "dusk",
+      "weather": {
+        "type": "none",
+        "intensity": 0
+      }
+    },
+    "reinforcements": {
+      "count": 60,
+      "interval": 2,
+      "batchSize": 5,
+      "maxActive": 28
+    }
+  },
+  {
+    "name": "YOU",
+    "layout": "canyon",
+    "seed": 41813,
+    "colors": [
+      "#b87572",
+      "#885565",
+      "#51498a"
+    ],
+    "accent": "#f1a997",
+    "environment": {
+      "time": "dawn",
+      "weather": {
+        "type": "rain",
+        "intensity": 0.7
+      }
+    },
+    "reinforcements": {
+      "count": 64,
+      "interval": 2,
+      "batchSize": 5,
+      "maxActive": 28
+    }
+  },
+  {
+    "name": "CAN",
+    "layout": "canyon",
+    "seed": 43133,
+    "colors": [
+      "#b87573",
+      "#885566",
+      "#51499a"
+    ],
+    "accent": "#f1a998",
+    "environment": {
+      "time": "dusk",
+      "weather": {
+        "type": "none",
+        "intensity": 0
+      }
+    },
     "reinforcements": {
       "count": 64,
       "interval": 2,

@@ -95,30 +95,41 @@ function spawnEnemy(forced,entrySide){
   if(reinforcement&&['aa','artillery','rocketCarrier','rocketCarrierHeavy'].includes(type)&&g.enemies.filter(enemy=>enemy.health>0&&enemy.type===type).length>=2)type=fallback;
   if((reinforcement||(forest&&!forced&&!encounter))&&JETS[type]&&g.enemies.filter(enemy=>enemy.health>0&&enemy.type===type).length>=JETS[type].maxActive)type=fallback;
   const stats=ENEMIES[type],health=(stats.health+stats.healthPerWave*g.wave)*g.plan.health,movingVehicle=createVehicle(type,specialBoss);
+  const radius=specialBoss?COMMANDER.radius:stats.radius;
   const p=g.player,left=g.testRange?0:g.camera.x,top=g.testRange?0:g.camera.y;
   const width=g.testRange?g.world.width:g.viewport.width/g.camera.zoom,height=g.testRange?g.world.height:g.viewport.height/g.camera.zoom;let x,y;
   if(g.mission&&!JETS[type]){
-    const point=runtime.missionSpawnPoint(specialBoss?COMMANDER.radius:stats.radius,movingVehicle.airborne,movingVehicle.helicopter);
+    const point=runtime.missionSpawnPoint(radius,movingVehicle.airborne,movingVehicle.helicopter);
     if(!point)return null;
     ({x,y}=point);
   }else{
-  const bounds=enemySpawnBounds(specialBoss?COMMANDER.radius:stats.radius);
+  const bounds=enemySpawnBounds(radius);
   if(JETS[type]){bounds.left-=500;bounds.right+=500;bounds.top-=500;bounds.bottom+=500;}
   const random=g.mission?.random??Math.random;
   // Spawn just beyond the camera rather than at distant map edges to keep wave pacing.
-  let valid=false;
+  const onRock=()=>!movingVehicle.airborne&&g.geometry?.rockHit(x,y,x,y,radius);
+  const spawnClear=()=>Math.hypot(x-p.x,y-p.y)>(g.testRange?.distance??300)&&
+    (JETS[type]||movingVehicle.helicopter||(!g.geometry?.inWater(x,y,30)&&!g.geometry?.inBuilding(x,y,radius+22)))&&
+    (movingVehicle.airborne||!g.geometry?.treeAt(x,y,radius*.5))&&!onRock();
+  let valid=false,side;
   for(let attempt=0;attempt<32;attempt++){
-    const side=entrySide===undefined?Math.floor(random()*4):(entrySide+Math.floor(attempt/8))%4;
+    side=entrySide===undefined?Math.floor(random()*4):(entrySide+Math.floor(attempt/8))%4;
     x=side===0?bounds.left:side===1?bounds.right:left+60+random()*Math.max(0,width-120);
     y=side===2?bounds.top:side===3?bounds.bottom:top+110+random()*Math.max(0,height-170);
-    if(Math.hypot(x-p.x,y-p.y)>(g.testRange?.distance??300)&&(JETS[type]||movingVehicle.helicopter||(!g.geometry?.inWater(x,y,30)&&!g.geometry?.inBuilding(x,y,(specialBoss?COMMANDER.radius:stats.radius)+22)))&&
-      (movingVehicle.airborne||!g.geometry?.treeAt(x,y,(specialBoss?COMMANDER.radius:stats.radius)*.5))&&
+    if(spawnClear()&&
       (!reinforcement||((JETS[type]||(x>stats.radius+24&&x<g.world.width-stats.radius-24&&y>stats.radius+24&&y<g.world.height-stats.radius-24))&&
         !g.enemies.some(enemy=>enemy.health>0&&Math.hypot(x-enemy.x,y-enemy.y)<stats.radius+enemy.radius+24)))){
       valid=true;break;
     }
   }
   if((reinforcement||(renderer.env.forest&&!movingVehicle.airborne))&&!valid)return null;
+  // Forced bosses must still arrive if the sampled camera edges land on sandstone.
+  if(!valid&&onRock()){
+    do {
+      x+=side===0?-64:side===1?64:0;
+      y+=side===2?-64:side===3?64:0;
+    } while(!spawnClear());
+  }
   }
   if(specialBoss&&g.map.environment?.time!=='night'){
     g.map={...g.map,environment:{...g.map.environment,time:'night'}};renderer.setMap(g.map);
