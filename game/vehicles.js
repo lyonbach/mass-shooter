@@ -1,4 +1,4 @@
-import { clamp, distance, turn, jetPassStage, ENEMIES, ARTILLERY, COMMANDER, JETS, OTRERA, otreraPhase } from '../core.js';
+import { clamp, distance, turn, jetPassStage, ENEMIES, ARTILLERY, COMMANDER, JETS, OTRERA, QUARRY_CRAWLER, otreraPhase } from '../core.js';
 import { TANK_TRACK_HALF_WIDTH, GOLIATH_TRACK_HALF_WIDTH, TREAD_MARK_SPACING, TREAD_MARK_LIFETIME, TREAD_MARK_LIMIT, JET_ATTACK_REST, JET_FLYBY_OFFSET, WINGMAN_ATTACK_DELAY } from './constants.js';
 
 function insideField(e,{world,field={left:0,top:60,right:world.width,bottom:world.height}}){
@@ -122,7 +122,7 @@ export class MovingVehicle {
     if(this.airborne)updateDroneVisual(e,dt,reduced);
     const heading=Math.hypot(vx,vy)>3?Math.atan2(vy,vx):a;
     if(this.canTurn(e,moving))e.angle=turn(e.angle,heading,dt*stats.turnRate*this.turnMultiplier);
-    if(!this.airborne){
+    if(!this.airborne&&this.tracked!==false){
       const forwardDistance=(vx*Math.cos(previousAngle)+vy*Math.sin(previousAngle))*dt;
       const turnDistance=Math.atan2(Math.sin(e.angle-previousAngle),Math.cos(e.angle-previousAngle))*this.trackOffset;
       const leftTrackDistance=forwardDistance+turnDistance,rightTrackDistance=forwardDistance-turnDistance;
@@ -237,6 +237,66 @@ export class GoliathVehicle extends MovingVehicle {
     c.fillStyle='#14231655';c.fillRect(-22+6,-21+7,47,46);
     renderer.tankTracks(c,e,true,char);renderer.goliathHull(c,char);
   }
+}
+
+class QuarryCrawlerVehicle extends MovingVehicle {
+  constructor(stats){
+    super(stats);this.antenna=false;this.directionalArmor=false;this.tracked=false;this.turnMultiplier=.1;
+  }
+
+  initialize(e){
+    e.coreExposed=false;e.crawlerPhase='walking';e.crawlerTimer=QUARRY_CRAWLER.driveTime;
+    e.crawlerStep=0;e.crawlerLift=0;
+    e.crawlerWeapon=0;e.crawlerAttackUsed=false;
+    e.turret=e.angle;
+  }
+
+  prepare(e,context){
+    e.crawlerEntered ||= insideField(e,context);
+    if(!e.crawlerEntered)return;
+    const {driveTime,rechargeTime,hatchTime,weapons}=QUARRY_CRAWLER;
+    e.crawlerTimer-=context.dt;
+    if(e.crawlerAttack||e.crawlerTimer>0)return;
+    switch(e.crawlerPhase){
+      case 'walking':e.crawlerPhase='opening';e.crawlerTimer=hatchTime;break;
+      case 'opening':e.crawlerPhase='recharging';e.crawlerTimer+=rechargeTime;e.crawlerDroneIndex=0;break;
+      case 'recharging':e.crawlerPhase='closing';e.crawlerTimer+=hatchTime;break;
+      case 'closing':
+        e.crawlerPhase='walking';e.crawlerTimer+=driveTime;
+        e.crawlerWeapon=(e.crawlerWeapon+1)%weapons.length;e.crawlerAttackUsed=false;
+        break;
+    }
+    e.coreExposed=e.crawlerPhase==='recharging';
+  }
+
+  wantsMove(e,target,goal){
+    if(e.crawlerPhase!=='walking'||e.crawlerAttack?.weapon.kind==='arcCutter')return false;
+    const heading=Math.atan2(goal.y-e.y,goal.x-e.x);
+    const error=Math.abs(Math.atan2(Math.sin(heading-e.angle),Math.cos(heading-e.angle)));
+    e.crawlerPivot=error>(e.crawlerPivot ? .14 : .38);
+    return !e.crawlerPivot&&(!e.crawlerEntered||super.wantsMove(e,target,goal));
+  }
+  canSeparate(){return false;}
+  canTurn(){return false;}
+  move(e,context){
+    super.move(e,context);
+    if(e.crawlerPhase!=='walking'||e.crawlerAttack?.weapon.kind==='arcCutter'||e.crawlerLift>0||e.vx||e.vy)return;
+    const {goal,dt}=context;
+    const heading=Math.atan2(goal.y-e.y,goal.x-e.x);
+    e.angle=turn(e.angle,heading,dt*this.stats.turnRate*this.turnMultiplier);
+  }
+  resolveMotion(e,vx,vy,dt,resolveMove){
+    // Both shoes swing forward together, then plant while the chassis drags ahead.
+    const phase=e.crawlerStep, plant=QUARRY_CRAWLER.plantPhase;
+    const stroke=.2+1.6*Math.sin(Math.PI*clamp((phase-plant)/(1-plant),0,1))**2;
+    const speed=Math.hypot(vx,vy)*stroke;
+    const [x,y]=speed>0?resolveMove(e,Math.cos(e.angle)*speed,Math.sin(e.angle)*speed,dt):[0,0];
+    const stepping=Math.hypot(x,y)>.01;
+    if(stepping)e.crawlerStep=(phase+dt/QUARRY_CRAWLER.stepTime)%1;
+    e.crawlerLift=clamp(e.crawlerLift+(stepping?1:-1)*dt*5,0,1);
+    return [x,y];
+  }
+  draw(renderer,c,e,char,t,reduced){renderer.quarryCrawlerHull(c,e,char,t,reduced);}
 }
 
 export class CommanderVehicle extends GoliathVehicle {
@@ -421,6 +481,7 @@ export function createVehicle(type,specialBoss=false){
     case 'rocketCarrier':case 'rocketCarrierHeavy':return new RocketCarrierVehicle(stats);
     case 'artillery':return new ArtilleryVehicle(stats);
     case 'boss':return new GoliathVehicle(stats);
+    case 'quarryCrawler':return new QuarryCrawlerVehicle(stats);
     case 'otrera':return new OtreraVehicle(stats);
     case 'rocketSemi':return new RocketVehicle(stats);
     case 'drone':return new DroneVehicle(stats);

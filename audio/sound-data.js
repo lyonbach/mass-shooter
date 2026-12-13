@@ -98,6 +98,161 @@ export const SOUND_DATA = {
       "unit": "gain"
     }
   },
+  "muskiePump": {
+    "spatial": true,
+    "maxVoices": 3,
+    "duration": {
+      "value": 1.48,
+      "spread": 0.035,
+      "unit": "duration"
+    },
+    "loadHz": {
+      "value": 145,
+      "spread": 0.06,
+      "unit": "hertz"
+    },
+    "motorGain": {
+      "value": 0.44,
+      "spread": 0.05,
+      "unit": "gain"
+    },
+    "bodyGain": {
+      "value": 0.22,
+      "spread": 0.08,
+      "unit": "gain"
+    },
+    "pumpGain": {
+      "value": 0.15,
+      "spread": 0.08,
+      "unit": "gain"
+    },
+    "pumpCutoff": {
+      "value": 390,
+      "spread": 0.12,
+      "unit": "hertz"
+    }
+  },
+  "muskieStep": {
+    "spatial": true,
+    "maxVoices": 4,
+    "duration": {
+      "value": 0.29,
+      "spread": 0.05,
+      "unit": "duration"
+    },
+    "subHz": {
+      "value": 88,
+      "spread": 0.06,
+      "unit": "hertz"
+    },
+    "bodyGain": {
+      "value": 0.4,
+      "spread": 0.09,
+      "unit": "gain"
+    },
+    "crunchGain": {
+      "value": 0.28,
+      "spread": 0.12,
+      "unit": "gain"
+    },
+    "crunchCutoff": {
+      "value": 430,
+      "spread": 0.12,
+      "unit": "hertz"
+    }
+  },
+  "muskieOpen": {
+    "spatial": true,
+    "maxVoices": 3,
+    "duration": {
+      "value": 0.52,
+      "spread": 0,
+      "unit": "duration"
+    },
+    "motorHz": {
+      "value": 105,
+      "spread": 0.06,
+      "unit": "hertz"
+    },
+    "motorGain": {
+      "value": 0.19,
+      "spread": 0.05,
+      "unit": "gain"
+    },
+    "slideGain": {
+      "value": 0.22,
+      "spread": 0.08,
+      "unit": "gain"
+    },
+    "slideCutoff": {
+      "value": 1250,
+      "spread": 0.08,
+      "unit": "hertz"
+    },
+    "latchGain": {
+      "value": 0.24,
+      "spread": 0.06,
+      "unit": "gain"
+    }
+  },
+  "muskieClose": {
+    "spatial": true,
+    "maxVoices": 3,
+    "duration": {
+      "value": 0.51,
+      "spread": 0,
+      "unit": "duration"
+    },
+    "motorHz": {
+      "value": 158,
+      "spread": 0.06,
+      "unit": "hertz"
+    },
+    "motorGain": {
+      "value": 0.17,
+      "spread": 0.05,
+      "unit": "gain"
+    },
+    "slideGain": {
+      "value": 0.18,
+      "spread": 0.08,
+      "unit": "gain"
+    },
+    "slideCutoff": {
+      "value": 780,
+      "spread": 0.08,
+      "unit": "hertz"
+    },
+    "latchGain": {
+      "value": 0.34,
+      "spread": 0.06,
+      "unit": "gain"
+    }
+  },
+  "muskieLaser": {
+    "spatial": true,
+    "maxVoices": 4,
+    "duration": {
+      "value": 0.5,
+      "spread": 0.04,
+      "unit": "duration"
+    },
+    "pitch": {
+      "value": 2300,
+      "spread": 0.08,
+      "unit": "hertz"
+    },
+    "pulseGain": {
+      "value": 0.2,
+      "spread": 0.05,
+      "unit": "gain"
+    },
+    "sparkGain": {
+      "value": 0.5,
+      "spread": 0.08,
+      "unit": "gain"
+    }
+  },
   "minigun": {
     "spatial": false,
     "maxVoices": 1,

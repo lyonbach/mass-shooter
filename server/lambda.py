@@ -34,7 +34,7 @@ STATISTICS_COUNTS = {
 }
 STATISTICS_AMOUNTS = {"flightTime", "damageTaken", "lowestHealthPercent"}
 STATISTICS_ENEMIES = {
-    "tank", "drone", "artillery", "kamikaze", "aa", "rocketSemi", "rocketCarrier", "rocketCarrierHeavy", "warpig", "frmFighter", "boss", "commander", "otrera",
+    "tank", "drone", "artillery", "kamikaze", "aa", "rocketSemi", "rocketCarrier", "rocketCarrierHeavy", "warpig", "frmFighter", "boss", "commander", "otrera", "quarryCrawler",
 }
 LEGACY_JET_TYPES = {"a10": "warpig", "f16": "frmFighter"}
 RANKED_SCORE_MULTIPLIERS = {"easy": 3, "normal": 4, "hard": 6}
@@ -48,7 +48,7 @@ RANKED_MAP_REINFORCEMENTS = [
 RANKED_ENEMY_POINTS = {
     "tank": 110, "drone": 140, "artillery": 200, "kamikaze": 160, "aa": 250,
     "rocketCarrier": 275, "rocketCarrierHeavy": 400, "rocketSemi": 300,
-    "boss": 2500, "commander": 2500, "otrera": 2500, "warpig": 450, "frmFighter": 550,
+    "boss": 2500, "commander": 2500, "otrera": 2500, "quarryCrawler": 2500, "warpig": 450, "frmFighter": 550,
 }
 
 PRIVATE_BADGE_IDS = {"badge_of_shame"}
@@ -495,7 +495,9 @@ def _plausible_ranked_run(data, permit, received_at):
         return False
     kills = data["kills"]
     commander = kills.get("commander", 0)
-    if commander > int(highest >= 15) or commander + kills.get("boss", 0) + kills.get("otrera", 0) > highest // 5:
+    crawler = kills.get("quarryCrawler", 0)
+    if (commander > int(highest >= 15) or crawler > int(highest >= 35)
+            or commander + crawler + kills.get("boss", 0) + kills.get("otrera", 0) > highest // 5):
         return False
     maps = min(highest, len(RANKED_MAP_REINFORCEMENTS))
     factor = RANKED_SPAWN_FACTORS[data["difficulty"]]

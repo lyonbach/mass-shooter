@@ -9,6 +9,7 @@ import { Arpeggio, WaveFanfare, UpgradeChime, LowHealthAlarm, MissileWarning, Al
 import { Rotor } from './effects/rotor.js';
 import { Minigun } from './effects/minigun.js';
 import { WarpigEngine, FrmFighterEngine } from './effects/jet-engine.js';
+import { MuskiePump, MuskieStep, MuskieOpen, MuskieClose, MuskieLaser } from './effects/muskie.js';
 import { ProceduralScore } from './music/index.js';
 
 export { AudioEngine } from './core/engine.js';
@@ -17,7 +18,8 @@ export { Tone, Noise, AudioVoice } from './core/primitives.js';
 export { GunShot, Explosion, EnemyShot, AAShot, Flare, Hit, Damage, Dash, Rocket, Missile, Rotor, Minigun, WarpigEngine, FrmFighterEngine, Arpeggio, WaveFanfare, UpgradeChime, LowHealthAlarm, MissileWarning, Alert, UiBlip };
 
 export const EFFECT_CLASSES = [GunShot, EnemyShot, AAShot, Hit, Explosion, Rocket, Missile, Flare, Dash,
-    Damage, LowHealthAlarm, MissileWarning, Arpeggio, WaveFanfare, UpgradeChime, Alert, UiBlip, Rotor, Minigun, WarpigEngine, FrmFighterEngine];
+    Damage, LowHealthAlarm, MissileWarning, Arpeggio, WaveFanfare, UpgradeChime, Alert, UiBlip, Rotor, Minigun, WarpigEngine, FrmFighterEngine,
+    MuskiePump, MuskieStep, MuskieOpen, MuskieClose, MuskieLaser];
 
 export function createAudioEngine({ data = SOUND_DATA, random = Math.random } = {}) {
     const engine = new AudioEngine({ random });

@@ -1,4 +1,4 @@
-import { TAU, seededRandom, clamp, selectRocketTarget, jetPassStage, ENEMIES, COMMANDER, ARTILLERY, WEAPONS, JETS, OTRERA, isBossEnemy } from './core.js';
+import { TAU, seededRandom, clamp, selectRocketTarget, jetPassStage, ENEMIES, COMMANDER, ARTILLERY, WEAPONS, JETS, OTRERA, QUARRY_CRAWLER, isBossEnemy } from './core.js';
 import { environmentFor, environmentGeometry, TIME_OF_DAY, WEATHER_VISUALS, PROP_TYPES } from './environment.js';
 import { drawMissionTerrain, drawMissionRoads, drawMissionBridgeGround, drawMissionBridgeDetails, drawRoadWear, fillRiverStrip } from './terrain.js';
 import { WRECK_TRANSITION_TIME, WRECK_COAST_TIME, WRECK_FIRE_TIME, ROCKET_NOZZLE_OFFSET, AA_MUZZLE_TIME, AA_FLASH_TIME, LAUNCHER_IGNITION_TIME, WEAPON_MUZZLE_TIME, FLARE_COOLDOWN } from './game/constants.js';
@@ -118,7 +118,8 @@ const WRECK_FIRE_POINTS = {
   default: [[-14, 0], [0, -3], [12, 3], [-7, 7], [8, -7]]
 };
 const TARGET_VEHICLE_NAMES = {
-  rocketSemi: 'MISSILE LAUNCHER', rocketCarrier: 'ARM1', rocketCarrierHeavy: 'ARM2', boss: 'GOLIATH', otrera: OTRERA.name.toUpperCase()
+  rocketSemi: 'MISSILE LAUNCHER', rocketCarrier: 'ARM1', rocketCarrierHeavy: 'ARM2', boss: 'GOLIATH', otrera: OTRERA.name.toUpperCase(),
+  quarryCrawler: 'MUSKIE'
 };
 
 export function wreckFireState(d) {
@@ -1770,6 +1771,157 @@ export class Renderer {
     c.strokeStyle = char ? '#1f281e' : '#546149'; c.lineWidth = 1; c.beginPath(); c.moveTo(11, -12); c.lineTo(17, -8); c.moveTo(10, 9); c.lineTo(15, 6); c.stroke();
     c.fillStyle = char ? '#74745a' : '#c0bb91'; c.fillRect(12, 10, 5, 1);
   }
+  quarryCrawlerHull(c, e, char, time, reduced) {
+    const armor = char ? '#494039' : '#9d6243', rim = char ? '#60534a' : '#e5a564', dark = '#342a30';
+    const active = !char && !e.wreck && e.health > 0, open = active && e.coreExposed;
+    const hatch = QUARRY_CRAWLER.hatchTime, timer = e.crawlerTimer;
+    const travel = open ? 1 : !active ? 0
+      : e.crawlerPhase === 'opening' ? clamp(1 - timer / hatch, 0, 1)
+      : e.crawlerPhase === 'closing' ? clamp(timer / hatch, 0, 1) : 0;
+    const aperture = travel * travel * (3 - 2 * travel);
+    const step = e.crawlerStep ?? 0, { plantPhase, gait } = QUARRY_CRAWLER;
+    const swing = clamp(step / plantPhase, 0, 1);
+    const plant = clamp((step - plantPhase) / (1 - plantPhase), 0, 1);
+    const shoeGrip = active ? (e.crawlerLift ?? 0) : 0;
+    const advance = plant - .8 * Math.sin(TAU * plant) / TAU;
+    const shoeX = gait.shoeTravel * (step < plantPhase ? -Math.cos(Math.PI * swing) : 1 - 2 * advance) * shoeGrip;
+    const shoeLift = (reduced || step >= plantPhase ? 0 : Math.sin(swing * Math.PI) * 5) * shoeGrip;
+    const { rear, front, shoeOffset, shoeHalfWidth } = gait;
+    const hull = [[rear, -15], [-33, -24], [26, -24], [front, -15], [front, 15], [26, 24], [-33, 24], [rear, 15]];
+    const clearance = reduced ? 0 : Math.sin(Math.PI * plant) * shoeGrip;
+    c.fillStyle = '#281c2b55'; c.fillRect(-39 + clearance * 5, -25 + clearance * 5, 86, 60);
+    for (const side of [-1, 1]) {
+      const y = side * (shoeOffset - shoeLift * .45);
+      ellipse(c, shoeX + 4, side * (shoeOffset + 1) + 5, (front - rear) / 2, 8, '#21192477');
+      path(c, [[-10, side * 18], [9, side * 18], [shoeX + 7, y], [shoeX - 7, y]], dark, rim);
+      for (const x of [-5, 5]) {
+        c.strokeStyle = rim; c.lineWidth = 2.5;
+        c.beginPath(); c.moveTo(x, side * 20); c.lineTo(shoeX + x, y); c.stroke();
+      }
+      const heel = shoeX + rear, toe = shoeX + front;
+      path(c, [[heel, y - 6], [heel + 7, y - shoeHalfWidth], [toe - 8, y - shoeHalfWidth], [toe, y - 5],
+        [toe, y + 5], [toe - 8, y + shoeHalfWidth], [heel + 7, y + shoeHalfWidth], [heel, y + 6]], dark, rim);
+      c.fillStyle = armor; c.fillRect(heel + 8, y - 6, toe - heel - 16, 12);
+      for (const x of [heel + 8, toe - 24]) {
+        c.fillStyle = char ? '#6d6250' : '#e5b34f'; c.fillRect(x, y - 5, 16, 10);
+        for (const stripe of [0, 7]) {
+          const sx = x + stripe;
+          path(c, [[sx, y + side * 5], [sx + 3, y + side * 5],
+            [sx + 9, y - side * 5], [sx + 6, y - side * 5]], dark);
+        }
+      }
+      for (const x of [heel + 29, shoeX, toe - 29]) {
+        c.fillStyle = dark; c.fillRect(x - 2, y - 6, 4, 12);
+        c.fillStyle = rim; c.fillRect(x - 1, y - 5, 1, 10);
+      }
+      for (const edge of [-8, 8]) {
+        c.fillStyle = rim;
+        for (const x of [heel + 11, heel + 25, toe - 25, toe - 11]) c.fillRect(x - 1, y + edge - 1, 2, 2);
+      }
+      if (!char) {
+        c.fillStyle = '#f9d5a077';
+        c.fillRect(heel + 5, y - 2, 4, 1);
+        c.fillRect(toe - 9, y + 3, 5, 1);
+      }
+    }
+    path(c, hull, armor, dark);
+    path(c, hull, this.tankShade(c));
+    for (const side of [-1, 1]) {
+      path(c, [[-35, side * 16], [25, side * 17], [32, side * 23], [-30, side * 23]], dark, rim);
+      for (let x = -29; x < 24; x += 9) {
+        c.fillStyle = rim; c.fillRect(x, side * 20 - 1, 3, 2);
+      }
+    }
+    for (let y = -12; y <= 12; y += 6) {
+      c.fillStyle = dark; c.fillRect(-37, y - 1.5, 12, 3);
+      c.fillStyle = rim; c.fillRect(-35, y - 1.5, 9, 1);
+    }
+    const { drones } = QUARRY_CRAWLER, nextDrone = e.crawlerDroneIndex;
+    for (const side of [-1, 1]) {
+      const y = side * drones.bayY;
+      const arming = open && nextDrone < drones.launches.length && side === (nextDrone % 2 ? 1 : -1)
+        && QUARRY_CRAWLER.rechargeTime - timer >= drones.launches[nextDrone] - .35;
+      ellipse(c, drones.bayX, y, 7, 3.5, dark);
+      ellipse(c, drones.bayX, y, 4, 1.75, arming ? '#fff1aa' : rim);
+    }
+    const attack = active ? e.crawlerAttack : null;
+    this.drawMuskieTurret(c, e, attack, armor, rim, dark, reduced || !this.settings.effects);
+    ellipse(c, 0, 0, 18, 18, dark);
+    if (aperture > 0) {
+      const radius = QUARRY_CRAWLER.coreRadius / ENEMIES.quarryCrawler.scale;
+      const charge = open ? clamp(1 - timer / QUARRY_CRAWLER.rechargeTime, 0, 1) : travel;
+      c.save();
+      c.globalAlpha *= aperture * (open ? 1 : .55);
+      const glow = c.createRadialGradient(0, 0, radius * .3, 0, 0, radius * (1.3 + charge * .35));
+      glow.addColorStop(0, '#fff0ad');
+      glow.addColorStop(.52, '#ff962cef');
+      glow.addColorStop(1, '#ff662000');
+      c.fillStyle = glow;
+      c.beginPath(); c.arc(0, 0, radius * 1.65, 0, TAU); c.fill();
+      if (open) {
+        c.strokeStyle = '#fff0ae'; c.lineWidth = 1.5;
+        c.beginPath(); c.arc(0, 0, radius, 0, TAU); c.stroke();
+        c.strokeStyle = '#ffae57'; c.lineWidth = 2;
+        c.beginPath(); c.arc(0, 0, radius + 3, -Math.PI / 2, -Math.PI / 2 + TAU * (1 - charge)); c.stroke();
+      }
+      for (let i = 0; i < 3; i++) {
+        const angle = i * TAU / 3 + (reduced ? 0 : time * (2 + charge * 3));
+        c.strokeStyle = '#ffea9c'; c.lineWidth = 1.4;
+        c.beginPath(); c.arc(0, 0, radius * .64, angle, angle + .65); c.stroke();
+      }
+      ellipse(c, 0, 0, 4 + charge * 2, 4 + charge * 2, '#fff7c0');
+      c.restore();
+      for (const side of [-1, 1]) {
+        const plume = c.createLinearGradient(-34, side * 11, -56, side * 17);
+        plume.addColorStop(0, '#ffd29e88'); plume.addColorStop(1, '#eab89b00');
+        c.save(); c.globalAlpha *= aperture * (reduced ? .65 : .55 + .3 * Math.sin(time * 8 + side));
+        path(c, [[-34, side * 8], [-34, side * 13], [-55, side * 22], [-58, side * 12]], plume);
+        c.restore();
+      }
+    }
+    for (const side of [-1, 1]) {
+      const edge = aperture * 15;
+      path(c, [[-17, side * edge], [17, side * edge], [13, side * (edge + 7)], [-13, side * (edge + 7)]], armor, rim);
+      if (!char) for (let x = -12; x < 13; x += 7) {
+        path(c, [[x, side * (edge + 2)], [x + 3, side * (edge + 2)], [x + 5, side * (edge + 5)], [x + 2, side * (edge + 5)]], '#30252c');
+      }
+    }
+  }
+  drawMuskieTurret(c, e, attack, armor, rim, dark, reduced) {
+    const { x, muzzle, barrels } = QUARRY_CRAWLER.weaponMount;
+    const kind = attack?.weapon.kind, rockets = kind === 'capacitorRockets';
+    const elapsed = attack ? attack.elapsed - attack.weapon.windup : 0;
+    const charge = attack ? clamp(1 + elapsed / attack.weapon.windup, 0, 1) : 0;
+    const lasers = kind === 'laserBolts';
+    const shot = lasers ? attack.shots - 1 : -1;
+    const flash = shot >= 0 ? clamp(1 - (elapsed - shot * attack.weapon.interval) / .08, 0, 1)
+      : rockets && attack.rockets ? clamp(1 - elapsed / .12, 0, 1) : 0;
+    const color = rockets ? '#70f5c5' : lasers ? '#ffa4ef' : '#83eaff';
+    c.save();
+    c.translate(x, 0);
+    c.rotate((e.turret ?? e.angle) - e.angle);
+    ellipse(c, 0, 0, 12, 13, dark);
+    path(c, [[-7, -10], [10, -11], [14, -7], [14, 7], [10, 11], [-7, 10]], armor, rim);
+    path(c, [[-6, -8], [9, -9], [12, -6], [9, -4], [-6, -5]], '#fff0d133');
+    for (const y of [-7, 7]) ellipse(c, -3, y, 1.4, 1.4, rim);
+    for (const y of barrels) {
+      const outer = y !== 0;
+      const tip = !rockets && !lasers && outer ? muzzle - 5 : muzzle;
+      const half = outer ? 2 : 3.5;
+      c.fillStyle = dark; c.fillRect(6, y - half - 1, tip - 6, half * 2 + 2);
+      c.fillStyle = rim; c.fillRect(11, y - half, tip - 11, 1.5);
+      c.fillStyle = armor; c.fillRect(tip - 8, y - half - 1, 2, half * 2 + 2);
+      c.fillStyle = attack ? color : armor; c.fillRect(tip - 5, y - half, 2, half * 2);
+      if (attack && (lasers ? elapsed < attack.weapon.active : rockets ? outer : !outer)) {
+        ellipse(c, tip, y, 1.5 + charge * 2, half * (.5 + charge * .5), color);
+        if (flash > 0 && !reduced && (!lasers || y === barrels[shot % barrels.length])) {
+          path(c, [[tip - 1, y - 4], [tip + 15 * flash, y], [tip - 1, y + 4]], `${color}aa`);
+          ellipse(c, tip + 2, y, 2 + flash * 4, 2 + flash, '#fff7ff');
+        }
+      }
+    }
+    c.restore();
+  }
   goliathHull(c, char) {
     const armor = this.vehicleColor('armor', char ? '#3d4436' : '#727356', char), dark = this.vehicleColor('dark', char ? '#292f27' : '#4c5d46', char), light = this.vehicleColor('light', char ? '#565b4a' : '#a3a078', char);
     this.vehicleSurface(c, [[-30, -12], [-24, -18], [15, -18], [27, -12], [29, 0], [27, 12], [15, 18], [-24, 18], [-30, 12]], armor, '#18251c88', char);
@@ -2114,6 +2266,111 @@ export class Renderer {
       for (const y of [-3, 0, 3]) { c.beginPath(); c.moveTo(-39, y); c.lineTo(-35, y * .8); c.stroke(); }
     }
     if (!char) { ellipse(c, attacker ? 1 : -21, attacker ? -49 : -36, 1.5, 1, '#e78b73'); ellipse(c, attacker ? 1 : -21, attacker ? 49 : 36, 1.5, 1, '#b9daa0'); }
+  }
+  drawMuskieAttack(c, e, reduced) {
+    const { weapon, elapsed, x, y, endX, endY, rockets, charge, flyTime } = e.crawlerAttack;
+    if (weapon.kind === 'laserBolts') return;
+    const capacitor = weapon.kind === 'capacitorRockets';
+    if (capacitor && !rockets) return;
+    const active = elapsed - weapon.windup - (capacitor ? flyTime : 0);
+    const charging = active < 0;
+    const progress = capacitor ? charge : clamp(elapsed / weapon.windup, 0, 1);
+    const color = capacitor ? '#70f5c5' : '#83eaff';
+    if (capacitor) {
+      for (const rocket of rockets) {
+        this.missile(c, { x: rocket.x, y: rocket.y, vx: Math.cos(rocket.angle), vy: Math.sin(rocket.angle) });
+        if (progress > 0) {
+          const radius = 8 + progress * 18;
+          const glow = c.createRadialGradient(rocket.x, rocket.y, 0, rocket.x, rocket.y, radius);
+          glow.addColorStop(0, '#eafff6'); glow.addColorStop(.24, '#70f5c5b0'); glow.addColorStop(1, '#70f5c500');
+          ellipse(c, rocket.x, rocket.y, radius, radius, glow);
+        }
+      }
+      if (progress <= 0) return;
+    }
+    const phase = reduced ? 0 : elapsed;
+    const heat = charging ? progress : clamp(1 - active / weapon.active, 0, 1);
+    c.save();
+    if (!capacitor) {
+      const radius = 9 + heat * 18;
+      const glow = c.createRadialGradient(x, y, 0, x, y, radius);
+      glow.addColorStop(0, '#f4ffff'); glow.addColorStop(.24, '#83eaffcc'); glow.addColorStop(1, '#83eaff00');
+      ellipse(c, x, y, radius, radius, glow);
+    }
+    c.translate(x, y); c.rotate(Math.atan2(endY - y, endX - x));
+    const length = Math.hypot(endX - x, endY - y);
+    if (charging) {
+      c.fillStyle = `${color}18`;
+      c.fillRect(0, -weapon.width, length, weapon.width * 2);
+      c.strokeStyle = capacitor ? color : '#ffc28a';
+      c.globalAlpha = .55 + progress * .45;
+      c.lineWidth = 2; c.setLineDash([9, 12]);
+      c.lineDashOffset = -phase * 28;
+      c.beginPath();
+      for (const side of [-1, 1]) {
+        c.moveTo(0, weapon.width * side); c.lineTo(length, weapon.width * side);
+      }
+      c.stroke(); c.setLineDash([]);
+      if (!capacitor) {
+        c.strokeStyle = '#d7fbff'; c.globalAlpha = .22 + progress * .48; c.lineWidth = 1;
+        c.beginPath(); c.moveTo(0, 0); c.lineTo(length, 0); c.stroke();
+      }
+    } else if (capacitor) {
+      const random = seededRandom(1 + Math.floor((e.seed ?? 0) * 100000) + (reduced ? 0 : Math.floor(active * 30)));
+      c.lineCap = 'round';
+      for (let strand = -2; strand <= 2; strand++) {
+        const thickness = .65 + random() * 2.1;
+        c.beginPath(); c.moveTo(0, 0);
+        for (let i = 1; i < 16; i++) {
+          const fraction = i / 16;
+          const deviation = (strand * 5 + (random() - .5) * 12) * Math.sin(Math.PI * fraction);
+          c.lineTo(length * fraction, deviation);
+        }
+        c.lineTo(length, 0);
+        c.globalAlpha = .25 + heat * .2; c.strokeStyle = color; c.lineWidth = thickness * 2.4; c.stroke();
+        c.globalAlpha = .5 + heat * .5; c.strokeStyle = '#e0fff3'; c.lineWidth = thickness * .34; c.stroke();
+      }
+    } else {
+      const glowWidth = weapon.width * 2.8;
+      const field = c.createLinearGradient(0, -glowWidth, 0, glowWidth);
+      field.addColorStop(0, `${color}00`); field.addColorStop(.22, `${color}18`);
+      field.addColorStop(.42, `${color}80`); field.addColorStop(.5, `${color}dd`);
+      field.addColorStop(.58, `${color}80`); field.addColorStop(.78, `${color}18`); field.addColorStop(1, `${color}00`);
+      c.fillStyle = field; c.globalAlpha = .55 + heat * .45;
+      c.fillRect(0, -glowWidth, length, glowWidth * 2);
+      c.lineCap = 'round';
+      for (const [width, stroke] of [[18, color], [7, '#efffff']]) {
+        c.strokeStyle = stroke; c.lineWidth = width;
+        c.beginPath(); c.moveTo(0, 0);
+        c.lineTo(length, 0); c.stroke();
+      }
+      c.globalAlpha = .55 + heat * .45;
+      ellipse(c, 0, 0, 8 + heat * 8, 6 + heat * 6, '#efffff');
+      if (!reduced) {
+        const sparkTravel = (elapsed - weapon.windup) * weapon.sparkSpeed;
+        const sparkCount = Math.ceil(length / 87);
+        for (let i = 0; i < sparkCount; i++) {
+          const sparkX = (i * length / sparkCount + sparkTravel) % length;
+          const sparkY = Math.sin(i * 3.4) * weapon.width * .8;
+          const tail = Math.min(sparkX, 15 + i % 4 * 5);
+          c.globalAlpha = heat * (.35 + i % 3 * .2);
+          path(c, [[sparkX - tail, sparkY], [sparkX, sparkY - 1.5], [sparkX, sparkY + 1.5]], '#83eaff');
+          ellipse(c, sparkX, sparkY, 2.5, 1.25, '#efffff');
+        }
+      }
+    }
+    c.restore();
+  }
+  drawMuskieLaser(c, b) {
+    c.save(); c.translate(b.x, b.y); c.rotate(Math.atan2(b.vy, b.vx));
+    const radius = this.settings.effects ? 19 : 9;
+    const glow = c.createRadialGradient(0, 0, 0, 0, 0, radius);
+    glow.addColorStop(0, '#fff4ff'); glow.addColorStop(.24, '#ffb6f5dd');
+    glow.addColorStop(.52, '#f053dc80'); glow.addColorStop(1, '#cd3bff00');
+    c.scale(2.3, 1);
+    ellipse(c, -3, 0, radius, radius, glow);
+    ellipse(c, 0, 0, 7.5, 2.2, '#fff7ff');
+    c.restore();
   }
   enemy(c, e, t, target) {
     const vehicle = e.movingVehicle || createVehicle(e.type, e.specialBoss), gun = 'gun' in e ? e.gun : createGun(e.type, e.specialBoss), drone = vehicle.airborne;
@@ -2475,6 +2732,24 @@ export class Renderer {
     }
     c.restore();
   }
+  drawMuskiePrint(c, mark) {
+    const { rear, front, shoeOffset, shoeHalfWidth } = QUARRY_CRAWLER.gait;
+    c.scale(mark.scale, mark.scale);
+    if (mark.kind === 'muskieBelly') {
+      path(c, [[rear + 2, -13], [-31, -22], [25, -22], [front - 2, -13], [front - 2, 13],
+        [25, 22], [-31, 22], [rear + 2, 13]], '#241912b0', '#eed2ac65');
+      for (const side of [-1, 1]) {
+        c.fillStyle = '#160e0ca8'; c.fillRect(-29, side * 13 - 2, 56, 4);
+      }
+    } else for (const y of [-shoeOffset, shoeOffset]) {
+      path(c, [[rear, y - 6], [rear + 7, y - shoeHalfWidth], [front - 8, y - shoeHalfWidth], [front, y - 5],
+        [front, y + 5], [front - 8, y + shoeHalfWidth], [rear + 7, y + shoeHalfWidth], [rear, y + 6]],
+        '#241912cf', '#eed2ac75');
+      for (let x = rear + 9; x < front - 6; x += 8) {
+        c.fillStyle = '#e5c49866'; c.fillRect(x, y - 7, 2, 14);
+      }
+    }
+  }
   draw(g, dt, upgrades = {}) {
     const c = this.ctx, W = g.world.width, H = g.world.height, vw = g.viewport.width, vh = g.viewport.height, t = g.visualTime, camera = g.camera, zoom = camera.zoom;
     c.setTransform(this.scale, 0, 0, this.scale, 0, 0); c.clearRect(0, 0, vw, vh);
@@ -2495,8 +2770,12 @@ export class Renderer {
     }
     for (const mark of g.treadMarks || []) {
       c.save(); c.translate(mark.x, mark.y); c.rotate(mark.angle); c.globalAlpha = clamp(mark.life / mark.maxLife, 0, 1) * .45;
-      const length = mark.trackLength || 16, width = mark.trackWidth || 6, offset = mark.trackOffset || 18;
-      c.fillStyle = '#111812'; c.fillRect(-length / 2, -offset - width / 2, length, width); c.fillRect(-length / 2, offset - width / 2, length, width); c.restore();
+      if (mark.kind === 'muskieShoes' || mark.kind === 'muskieBelly') this.drawMuskiePrint(c, mark);
+      else {
+        const length = mark.trackLength || 16, width = mark.trackWidth || 6, offset = mark.trackOffset || 18;
+        c.fillStyle = '#111812'; c.fillRect(-length / 2, -offset - width / 2, length, width); c.fillRect(-length / 2, offset - width / 2, length, width);
+      }
+      c.restore();
     }
     for (const prop of g.props || []) this.prop(c, prop, t);
     for (const d of g.decals) {
@@ -2515,11 +2794,24 @@ export class Renderer {
     for (const p of g.pickups) this.powerup(c, p, t, g.player);
     for (const p of g.particles) if (p.screenSmoke) this.screenSmoke(c, p, SCREEN_SMOKE_RENDER.behind);
     for (const e of g.enemies) this.commanderSpotlight(c, e, g.player);
-    for (const e of g.enemies) this.enemy(c, e, t, g.player);
+    const reducedMuskieEffects = !this.settings.effects || matchMedia('(prefers-reduced-motion: reduce)').matches;
+    for (const e of g.enemies) {
+      this.enemy(c, e, t, g.player);
+      if (e.crawlerAttack && e.health > 0) this.drawMuskieAttack(c, e, reducedMuskieEffects);
+    }
     for (const p of g.particles) if (p.screenSmoke) this.screenSmoke(c, p, SCREEN_SMOKE_RENDER.front);
     if (g.state === 'ready') { this.enemy(c, { x: camera.x + vw * .7 / zoom, y: camera.y + vh * .73 / zoom, angle: -2.2, type: 'tank', health: 3, maxHealth: 3 }, t); this.enemy(c, { x: camera.x + vw * .87 / zoom, y: camera.y + vh * .57 / zoom, angle: -2.5, type: 'tank', health: 3, maxHealth: 3 }, t); }
     for (const b of g.bullets) {
-      if (b.kind === 'rocket' || b.kind === 'enemyRocket' || b.kind === 'enemyUnguidedRocket') this.missile(c, b);
+      if (b.kind === 'muskieLaser') this.drawMuskieLaser(c, b);
+      else if (b.kind === 'interceptor') {
+        c.save(); c.translate(b.x, b.y); c.rotate(Math.atan2(b.vy, b.vx));
+        const trail = c.createLinearGradient(-34, 0, -4, 0);
+        trail.addColorStop(0, '#ffb15e00'); trail.addColorStop(1, b.friendly ? '#bcefffdd' : '#ffc16add');
+        path(c, [[-34, 0], [-4, -2.3], [-4, 2.3]], trail);
+        path(c, [[-6, -2], [2, -2], [6, 0], [2, 2], [-6, 2]], '#fff1cb');
+        path(c, [[-6, -4], [-2, -2], [-2, 2], [-6, 4]], b.friendly ? '#78cbea' : '#db7745');
+        c.restore();
+      } else if (b.kind === 'rocket' || b.kind === 'enemyRocket' || b.kind === 'enemyUnguidedRocket') this.missile(c, b);
       else if (b.friendly && b.kind === 'gun' && b.tracer) this.gunProjectile(c, b);
       else this.bullet(c, b);
     }

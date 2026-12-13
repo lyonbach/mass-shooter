@@ -24,7 +24,12 @@ const catalog = {
     ui: ['UI blip', 'Signals', 'A short interface confirmation.'],
     rotor: ['Helicopter rotor', 'Engine', 'Continuous rotor loop. Stop manually or press Escape.'],
     warpigEngine: ['HM-AJ Warpig engine', 'Engine', 'Heavy twin-engine roar, low rumble and turbine whine. In-game aircraft add distance, panning and Doppler.'],
-    frmFighterEngine: ['FRM Fighter engine', 'Engine', 'Brighter single-engine turbine with sharper air rush. Independently adjustable from the Warpig engine.']
+    frmFighterEngine: ['FRM Fighter engine', 'Engine', 'Brighter single-engine turbine with sharper air rush. Independently adjustable from the Warpig engine.'],
+    muskiePump: ['Muskie hydraulic load', 'Engine', 'A pulsing motor holds under load, then releases hydraulic pressure.'],
+    muskieStep: ['Muskie ground contact', 'Engine', 'A muted shoe plant or a heavier thud when the belly settles.'],
+    muskieOpen: ['Muskie shutters open', 'Engine', 'The latch releases and the core shutters slide open.'],
+    muskieClose: ['Muskie shutters close', 'Engine', 'The shutters slide shut and lock with a clunk.'],
+    muskieLaser: ['Muskie laser pulse', 'Weapons', 'A sharp, descending plasma snap for each pulse in the burst.']
 };
 const $ = id => document.getElementById(id);
 const { engine, rotor } = createAudioEngine();

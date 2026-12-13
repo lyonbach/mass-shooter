@@ -3,6 +3,7 @@ const shotParams = 'noiseDuration noiseGain noiseCutoff subStart subEnd subDurat
 const explodeParams = 'debrisChance pitch decay crack bodyGain midGain highGain rumbleGain tailGain sparkGain dustGain debrisGain crackGain';
 const buzzerParams = 'startPitch endPitch buzzSpeed sawGain squareGain';
 const jetEngineParams = 'bodyCutoff bodyGain airHz airQ airGain rumbleHz rumbleGain turbineHz turbineGain';
+const muskieHatchParams = 'duration motorHz motorGain slideGain slideCutoff latchGain';
 export const SOUND_PARAMETERS = {
     shot: `${shotParams} sparkDuration sparkGain sparkCutoff`,
     enemy: `${shotParams} sparkDuration sparkGain sparkCutoff`,
@@ -21,7 +22,12 @@ export const SOUND_PARAMETERS = {
     rotor: 'bladePulseHz bladeAirHz noiseCutoff bodyGain pulseGain airQ airGain airPulseGain motorHz motorGain',
     minigun: 'motorHz motorGain motorRelease fireCutoff fireHz fireRampDuration fireGain snapHz snapDuration snapGain punchHz punchGain',
     warpigEngine: jetEngineParams,
-    frmFighterEngine: jetEngineParams
+    frmFighterEngine: jetEngineParams,
+    muskiePump: 'duration loadHz motorGain bodyGain pumpGain pumpCutoff',
+    muskieStep: 'duration subHz bodyGain crunchGain crunchCutoff',
+    muskieOpen: muskieHatchParams,
+    muskieClose: muskieHatchParams,
+    muskieLaser: 'duration pitch pulseGain sparkGain'
 };
 
 export function validateParameter(name, { value, spread, unit }, effect) {

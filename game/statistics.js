@@ -6,8 +6,8 @@ const STATISTICS_KEY = 'blackout.statistics';
 const STATISTICS_SESSION_KEY = 'blackout.session';
 const STATISTICS_METRICS = ['flightTime', 'barrelsDestroyed', 'cratesDestroyed', 'powerupsCollected', 'cannonShots', 'cannonHits', 'rocketsFired', 'missilesAvoided', 'damageTaken', 'completedWaves', 'damageFreeWaves', 'lowHealthWaves', 'cannonOnlyWaves', 'rocketOnlyWaves'];
 const STATISTICS_MAXIMA = ['score', 'highestWave', 'bestCannonStreak', 'bestRocketStreak', 'mostKillsWithOneShot'];
-const STATISTICS_ENEMIES = ['tank', 'drone', 'artillery', 'kamikaze', 'aa', 'rocketSemi', 'rocketCarrier', 'rocketCarrierHeavy', 'warpig', 'frmFighter', 'boss', 'commander', 'otrera'];
-const CARRIER_NAMES = { rocketCarrier: 'ARM1', rocketCarrierHeavy: 'ARM2' };
+const STATISTICS_ENEMIES = ['tank', 'drone', 'artillery', 'kamikaze', 'aa', 'rocketSemi', 'rocketCarrier', 'rocketCarrierHeavy', 'warpig', 'frmFighter', 'boss', 'commander', 'otrera', 'quarryCrawler'];
+const STATISTICS_ENEMY_NAMES = { rocketCarrier: 'ARM1', rocketCarrierHeavy: 'ARM2', quarryCrawler: 'MUSKIE' };
 
 class StatisticsApiError extends Error {
     constructor(status) {
@@ -126,7 +126,7 @@ export function createStatistics(runtime) {
         }
         for (const type of STATISTICS_ENEMIES) {
             const label = document.createElement('dt'), number = document.createElement('dd');
-            label.textContent = `${t('statistics.kills')} / ${(CARRIER_NAMES[type] ?? JETS[type]?.name ?? type).toUpperCase()}`;
+            label.textContent = `${t('statistics.kills')} / ${(STATISTICS_ENEMY_NAMES[type] ?? JETS[type]?.name ?? type).toUpperCase()}`;
             number.textContent = (kills[type] ?? 0).toLocaleString(settings.language);
             list.append(label, number);
         }

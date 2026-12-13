@@ -1,4 +1,4 @@
-import { TAU, enemyType, earlyJetEncounter, mapForWave, wavePlan, regionalBoss, MAPS, ENEMIES, COMMANDER, JETS, OTRERA } from '../core.js';
+import { TAU, enemyType, earlyJetEncounter, mapForWave, wavePlan, regionalBoss, MAPS, ENEMIES, COMMANDER, JETS, OTRERA, QUARRY_CRAWLER } from '../core.js';
 import { SCREEN_SMOKE_CHANCE } from './constants.js';
 import { createVehicle } from './vehicles.js';
 import { createGun } from './guns.js';
@@ -41,10 +41,11 @@ function beginWaveAttempt(){
   g.decals=[];g.treadMarks=[];g.wreckSmoke=[];g.particles=g.particles.filter(particle=>!particle.smoke);renderer.setMap(g.map);runtime.buildProps();
   renderer.mapLabel=t(`map.${g.map.layout}`);$('sector-name').textContent=renderer.mapLabel;
   $('wave').innerHTML=`${t('hud.wave')} <b>${pad(g.wave,2)}</b>`;
-  const boss=g.plan.boss&&!g.plan.specialBoss?regionalBoss(g.map):null,otrera=boss==='otrera';
+  const crawler=g.wave===QUARRY_CRAWLER.wave&&g.map.layout==='canyon';
+  const boss=g.plan.boss&&!g.plan.specialBoss?(crawler?'quarryCrawler':regionalBoss(g.map)):null,otrera=boss==='otrera';
   if(otrera)g.plan.otreraArrival=g.kills+Math.ceil(g.plan.count*OTRERA.arrivalFraction);
   const immediateBoss=boss&&!otrera;
-  announce(t(immediateBoss?'wave.bossTag':'wave.enemyTag'),t(immediateBoss?'wave.bossTitle':'wave.title',{wave:pad(g.wave,2)}),`${renderer.mapLabel} · ${t(immediateBoss?'wave.bossNote':g.wave===1?'wave.firstNote':'wave.note')}`,3.2);
+  announce(t(immediateBoss?'wave.bossTag':'wave.enemyTag'),t(crawler?'wave.quarryCrawlerTitle':immediateBoss?'wave.bossTitle':'wave.title',{wave:pad(g.wave,2)}),`${renderer.mapLabel} · ${t(crawler?'wave.quarryCrawlerNote':immediateBoss?'wave.bossNote':g.wave===1?'wave.firstNote':'wave.note')}`,3.2);
   sound.play(immediateBoss?'alert':'wave');
   if(immediateBoss)runtime.spawnEnemy(boss);
   sound.setMusicScene(immediateBoss?'boss':'waves',g.map.tiles?.biome??g.map.layout,g.wave);
@@ -70,7 +71,7 @@ function updateWaveSpawns(dt){
   if(g.spawnRemaining<=0)return;
   g.spawnTimer=Math.max(0,g.spawnTimer-dt);
   if(g.spawnTimer>0)return;
-  const active=g.enemies.filter(enemy=>enemy.health>0).length;
+  const active=g.enemies.filter(enemy=>enemy.health>0&&!enemy.muskieDroneOwner).length;
   const count=Math.min(g.plan.batchSize,g.spawnRemaining,Math.max(0,g.plan.maxActive-active));
   if(!count)return;
   const side=Math.floor(Math.random()*4);
@@ -79,6 +80,18 @@ function updateWaveSpawns(dt){
     g.spawnRemaining--;
   }
   g.spawnTimer=g.plan.interval;
+}
+function createEnemy(type,x,y){
+  const stats=ENEMIES[type],health=(stats.health+stats.healthPerWave*g.wave)*g.plan.health;
+  return {x,y,type,health,maxHealth:health,speed:(stats.speed+Math.min(g.wave*stats.speedPerWave,stats.speedWaveCap))*stats.speedMultiplier,points:stats.points,radius:stats.radius,angle:Math.atan2(g.player.y-y,g.player.x-x),turret:0,cooldown:stats.initialCooldown+Math.random()*stats.initialRandom,charge:0,hit:0,seed:Math.random()*TAU};
+}
+function spawnMuskieDrone(owner,x,y){
+  const drone=createEnemy('kamikaze',x,y);
+  drone.muskieDroneOwner=owner;drone.muskieDroneExpiresAt=g.time+QUARRY_CRAWLER.drones.life;
+  drone.wingmanFinished=true;
+  drone.movingVehicle=createVehicle(drone.type);drone.gun=null;
+  drone.movingVehicle.initialize(drone);
+  g.enemies.push(drone);
 }
 function spawnEnemy(forced,entrySide){
   const specialBoss=forced==='commander';
@@ -94,7 +107,7 @@ function spawnEnemy(forced,entrySide){
   if(regularJet&&JETS[type]&&g.jetWave?.allowed===false)type=fallback;
   if(reinforcement&&['aa','artillery','rocketCarrier','rocketCarrierHeavy'].includes(type)&&g.enemies.filter(enemy=>enemy.health>0&&enemy.type===type).length>=2)type=fallback;
   if((reinforcement||(forest&&!forced&&!encounter))&&JETS[type]&&g.enemies.filter(enemy=>enemy.health>0&&enemy.type===type).length>=JETS[type].maxActive)type=fallback;
-  const stats=ENEMIES[type],health=(stats.health+stats.healthPerWave*g.wave)*g.plan.health,movingVehicle=createVehicle(type,specialBoss);
+  const stats=ENEMIES[type],movingVehicle=createVehicle(type,specialBoss);
   const radius=specialBoss?COMMANDER.radius:stats.radius;
   const p=g.player,left=g.testRange?0:g.camera.x,top=g.testRange?0:g.camera.y;
   const width=g.testRange?g.world.width:g.viewport.width/g.camera.zoom,height=g.testRange?g.world.height:g.viewport.height/g.camera.zoom;let x,y;
@@ -134,7 +147,7 @@ function spawnEnemy(forced,entrySide){
   if(specialBoss&&g.map.environment?.time!=='night'){
     g.map={...g.map,environment:{...g.map.environment,time:'night'}};renderer.setMap(g.map);
   }
-  const enemy={x,y,type,health,maxHealth:health,speed:(stats.speed+Math.min(g.wave*stats.speedPerWave,stats.speedWaveCap))*stats.speedMultiplier,points:stats.points,radius:stats.radius,angle:Math.atan2(p.y-y,p.x-x),turret:0,cooldown:stats.initialCooldown+Math.random()*stats.initialRandom,charge:0,hit:0,seed:Math.random()*TAU};
+  const enemy=createEnemy(type,x,y);
   if(JETS[type]){
     enemy.jetScout=Boolean(encounter);
     enemy.jetPassLimit=enemy.jetScout?1:Math.max(1,Math.floor(g.wave/5))*JETS[type].stages.length;
@@ -157,5 +170,5 @@ function spawnEnemy(forced,entrySide){
   if(regularJet&&JETS[type])g.jetWave.appeared=true;
   if(!forced)g.spawnIndex++;return enemy;
 }
-  return {nextWave,retryWave,spawnEnemy,enemySpawnBounds,updateWaveSpawns,updateOtreraArrival,prepareJetWave};
+  return {nextWave,retryWave,spawnEnemy,spawnMuskieDrone,enemySpawnBounds,updateWaveSpawns,updateOtreraArrival,prepareJetWave};
 }

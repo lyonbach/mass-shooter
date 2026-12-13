@@ -24,7 +24,16 @@ export const otreraPhase = enemy => {
   const health = enemy.health / enemy.maxHealth;
   return health < OTRERA.phases[2].healthCap ? 2 : health < OTRERA.phases[1].healthCap ? 1 : 0;
 };
-export const isBossEnemy = enemy => enemy.type === 'boss' || enemy.type === 'otrera';
+export const QUARRY_CRAWLER = { wave: 35, driveTime: 7, rechargeTime: 4, hatchTime: .55, stepTime: 1.65, plantPhase: .4, coreRadius: 19,
+  gait: { shoeOffset: 32, shoeTravel: 13, rear: -41, front: 40, shoeHalfWidth: 10, bellyShake: 9 },
+  drones: { launches: [.55, 1.8, 3.05], maxActive: 3, life: 6, damage: 24, bayX: -16, bayY: 20 },
+  weaponMount: { x: 27, muzzle: 25, barrels: [-8, 0, 8] },
+  weapons: [
+    { kind: 'arcCutter', windup: 1, active: .42, range: 2340, width: 23, damage: 34, sparkSpeed: 4212 },
+    { kind: 'laserBolts', windup: .65, active: 1.05, range: 740, speed: 880, damage: 9, interval: .105, boltLife: .9 },
+    { kind: 'capacitorRockets', windup: .75, active: .48, range: 740, speed: 440, damage: 26, width: 14, halfSpan: 115, minFlightTime: .5 }
+  ] };
+export const isBossEnemy = enemy => enemy.type === 'boss' || enemy.type === 'otrera' || enemy.type === 'quarryCrawler';
 export const regionalBoss = map => (map.tiles?.biome ?? map.layout) === 'forest' ? 'otrera' : 'boss';
 export const LEGACY_JET_TYPES = { a10: 'warpig', f16: 'frmFighter' };
 export const JETS = {

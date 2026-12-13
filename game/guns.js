@@ -408,6 +408,7 @@ export function createGun(type,specialBoss=false){
     case 'aa':return new AAGun(stats);
     case 'artillery':return new ArtilleryGun(stats);
     case 'boss':return new GoliathGun(stats);
+    case 'quarryCrawler':return null;
     case 'otrera':return new OtreraGun(stats);
     case 'rocketSemi':return new RocketGun(stats);
     case 'rocketCarrier':return new RocketCarrierGun(stats);
