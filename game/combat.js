@@ -5,7 +5,7 @@ import { MUZZLE_FUME_OFFSET, HELICOPTER_FUME_INTERVAL, HELICOPTER_FUME_OFFSET, W
 import { ENEMY_FIRE_MARGIN, ENEMY_ROCKET_FIRE_MARGIN, MAX_ENEMY_SHOOTERS, MISSILE_INTERCEPT_RADIUS, JET_FLARES, JET_ATTACK_REST, MUSKIE_FLARES, MUSKIE_INTERCEPTOR, MISSILE_INTERCEPTOR, TREAD_MARK_LIMIT } from './constants.js';
 import { POWERUPS, POWERUP_DROPS, basicRocketTubeOffset } from './powerups.js';
 import { updateAirWingmen } from './vehicles.js';
-import { QUARRY_DOZER, bastionWaveRange } from '../core.js';
+import { QUARRY_DOZER } from '../core.js';
 
 export { updateDroneVisual } from './vehicles.js';
 export function createCombat(runtime) {
@@ -483,13 +483,13 @@ export function createCombat(runtime) {
             if (phase === 'windup') sound.play('bastionCharge', { position: e });
             if (phase === 'push') e.driveVoice = sound.play('bastionLaunch', { position: e });
             if (phase === 'warning') {
+                e.waveRange = game.viewport.width / game.camera.zoom;
                 e.driveVoice?.stop();
                 delete e.driveVoice;
                 if (e.tracksLocked) e.skidVoice = sound.play('bastionSkid', { position: e });
             }
             if (phase === 'discharge') {
                 sound.play('bastionPulse', { position: e, gain: .75 + e.dozerCharge * .5 });
-                if (!reduced && settings.effects) burst(e.x, e.y, '#9efaff', 18, 1.3);
             }
             if (phase === 'overheat') sound.play('bastionVent', { position: e });
         }
@@ -554,13 +554,24 @@ export function createCombat(runtime) {
             e.ramHit = true;
             damagePlayer(ENEMIES.quarryDozer.contactDamage);
         }
-        if (phase !== 'discharge' || e.waveHit) return;
-        const range = bastionWaveRange(e), radius = range * (1 - e.dozerTimer / config.discharge);
-        const d = distance(e, p), forward = (p.x - e.x) * cos + (p.y - e.y) * sin;
-        if (forward >= d * Math.cos(config.waveAngle) && d <= radius + 17 &&
-            d >= radius - range * dt / config.discharge - 17) {
+        if (phase !== 'discharge') return;
+        const radius = e.waveRange * (1 - e.dozerTimer / config.discharge);
+        const previous = radius - e.waveRange * dt / config.discharge;
+        const edge = Math.cos(config.waveAngle);
+        function waveHits(target, padding) {
+            const d = distance(e, target), forward = (target.x - e.x) * cos + (target.y - e.y) * sin;
+            return forward >= d * edge && d <= radius + padding && d >= previous - padding;
+        }
+        if (!e.waveHit && waveHits(p, 17)) {
             e.waveHit = true;
             damagePlayer(config.waveDamage + config.bonusDamage * e.dozerCharge);
+            if (game.state !== 'playing') return;
+        }
+        for (const prop of game.props) {
+            if (prop.destroyed || !(PROP_TYPES[prop.type].explosive || prop.type === 'crate')) continue;
+            if (!waveHits(prop, prop.radius)) continue;
+            damageProp(prop, prop.health);
+            if (game.state !== 'playing') return;
         }
     }
 
@@ -970,6 +981,7 @@ export function createCombat(runtime) {
             if (e.type === 'quarryDozer') {
                 updateBastion(e, previousDozerPhase, dt, reduced);
                 if (game.state !== 'playing') return;
+                if (e.health <= 0) continue;
             }
             updateEnemyFlares(e, dt);
             if (e.type === 'quarryCrawler') {

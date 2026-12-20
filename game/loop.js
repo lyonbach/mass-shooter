@@ -10,6 +10,7 @@ export function createLoop(runtime){
       sound.update(g.state==='playing'?Math.hypot(g.player.vx,g.player.vy)/300:0,runtime.upgrades.engine||0);
       renderer.draw(g,dt,runtime.upgrades);
     }else sound.stopMissileExhaust?.();
+    sound.updateMuskieGenerator?.(!document.hidden && g.state==='playing' ? g.enemies : []);
     requestAnimationFrame(frame);
   }
   return {frame};

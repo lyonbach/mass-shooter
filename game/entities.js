@@ -170,6 +170,11 @@ export function createEntities(runtime) {
     const point = tank.damageFires[Math.floor(Math.random() * tank.damageFires.length)], x = point.x * COMMANDER.scale, y = point.y * COMMANDER.scale;
     burst(tank.x + x * Math.cos(tank.angle) - y * Math.sin(tank.angle), tank.y + x * Math.sin(tank.angle) + y * Math.cos(tank.angle), '#ffc66d', 5, .35);
   }
+  const bastionBlasts = [
+    // Delay, hull offset and blast size: racks, boosters, then generator.
+    [.12, 8, -22, 54, .32], [.29, 5, 22, 62, .4],
+    [.48, -32, 17, 48, .25], [.61, -32, -17, 55, .31], [.92, 0, 0, 112, 1]
+  ];
   function hasWreckCookoff(e) {
     return e.type === 'artillery' || e.type === 'quarryCrawler' || e.jetWreck || e.rackBlasts !== undefined;
   }
@@ -341,6 +346,14 @@ export function createEntities(runtime) {
         decal.transitionAge += dt;
       }
       decal.age = newAge; decal.burnTime = Math.max(0, WRECK_FIRE_TIME - newAge);
+      if (decal.type === 'quarryDozer' && oldAge < bastionBlasts.at(-1)[0]) {
+        for (const [delay, x, y, size, gain] of bastionBlasts) {
+          if (oldAge >= delay || newAge < delay) continue;
+          const cos = Math.cos(decal.angle), sin = Math.sin(decal.angle), scale = decal.movingVehicle.scale;
+          explosion(decal.x + (x * cos - y * sin) * scale, decal.y + (x * sin + y * cos) * scale,
+            size, .75, gain);
+        }
+      }
       if (hasWreckCookoff(decal) && decal.burnTime > 0)
         updateAmmoCookoff(decal, dt, decal.wreckScale ?? (decal.type === 'artillery' ? 1 : decal.movingVehicle?.scale ?? 1));
     }

@@ -32,18 +32,14 @@ export const QUARRY_DOZER = {
   wave: 35, range: 260, windup: 1.05, chargeSpeed: 410, accelerationTime: .55,
   boosterX: -47, boosterY: 21,
   brakeTime: .84, skidYaw: .12,
-  capacity: 28, shieldAngle: Math.PI / 4, warning: .65, discharge: .48, overheat: 2.8,
-  waveAngle: Math.PI / 3, waveRange: 220, bonusRange: 140, waveDamage: 32, bonusDamage: 40, waveFade: .34
+  capacity: 28, shieldAngle: Math.PI / 4, warning: .65, discharge: .8, overheat: 2.8,
+  waveAngle: Math.PI / 3, waveDamage: 32, bonusDamage: 40, waveFade: .34
 };
 export function bastionSkidDistance(t) {
   return QUARRY_DOZER.chargeSpeed*QUARRY_DOZER.brakeTime*(.35*t*t+.1*t*t*t);
 }
 export function bastionShield(e) {
   return ['approach','watch','align','windup','push'].includes(e.dozerPhase);
-}
-export function bastionWaveRange(e) {
-  const charge=e.dozerPhase==='overheat'?e.spentCharge:e.dozerCharge;
-  return QUARRY_DOZER.waveRange+QUARRY_DOZER.bonusRange*charge;
 }
 // Muskie retains its original quarryCrawler ID for saved statistics.
 export const QUARRY_CRAWLER = { wave: 45, driveTime: 7, rechargeTime: 4, hatchTime: .55, stepTime: 1.65, plantPhase: .4, coreRadius: 19,

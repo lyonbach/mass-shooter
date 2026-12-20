@@ -1,32 +1,16 @@
 import { SoundEffect } from '../core/effect.js';
-import { Tone, Noise } from '../core/primitives.js';
+import { Tone, Noise, mechanicalNoise } from '../core/primitives.js';
 import { GunShot } from './gun-shot.js';
-
-function bastionSweep(ctx, voice, at, duration, from, to, level, type = 'triangle') {
-    const motor = ctx.createOscillator(), gain = ctx.createGain();
-    voice.track(motor, [motor, gain]);
-    motor.type = type;
-    motor.frequency.setValueAtTime(from, at);
-    motor.frequency.exponentialRampToValueAtTime(to, at + duration);
-    gain.gain.setValueAtTime(0, at);
-    gain.gain.linearRampToValueAtTime(level, at + duration * .58);
-    gain.gain.linearRampToValueAtTime(0, at + duration);
-    motor.connect(gain); gain.connect(voice.output);
-    motor.start(at); motor.stop(at + duration);
-}
 
 export class BastionCharge extends SoundEffect {
     static key = 'bastionCharge';
     render({ at, voice, gain }) {
         const duration = this.n('duration'), level = gain * this.n('motorGain');
-        bastionSweep(this.engine.ctx, voice, at, duration, 48, 126, level * .75);
-        bastionSweep(this.engine.ctx, voice, at, duration, 225, 970, gain * this.n('coilGain'), 'sine');
-        new Noise(this.engine, { voice, time: at, duration, frequency: 460, gain: level });
-        for (const offset of [0, .36, .62, .8]) {
-            new Tone(this.engine, { voice, time: at + duration * offset, duration: duration * .34,
-                freq: 96 + offset * 120, end: 62, gain: level, type: 'triangle' });
-            new Tone(this.engine, { voice, time: at + duration * offset, duration: duration * .24,
-                freq: 380 + offset * 290, end: 490 + offset * 310, gain: level * .38 });
+        mechanicalNoise(voice, at, duration, 105, 235, level * 1.7, .65);
+        mechanicalNoise(voice, at, duration, 620, 1450, gain * this.n('coilGain'), .68, 1.6);
+        for (const offset of [0, .29, .51, .68, .81, .91]) {
+            new Noise(this.engine, { voice, time: at + duration * offset, duration: duration * .19,
+                frequency: 420, gain: level * (.55 + offset) });
         }
     }
 }
@@ -35,11 +19,14 @@ export class BastionLaunch extends SoundEffect {
     static key = 'bastionLaunch';
     render({ at, voice, gain }) {
         const duration = this.n('duration'), level = gain * this.n('driveGain');
-        new Tone(this.engine, { voice, time: at, duration: duration * .38, freq: 144, end: 41, gain: level });
-        bastionSweep(this.engine.ctx, voice, at, duration, 58, 112, level * .72);
-        for (const offset of [0, .15, .28, .39, .49, .58, .66, .74, .82, .9]) {
-            new Noise(this.engine, { voice, time: at + offset * duration, duration: duration * .14,
-                frequency: 460 + 730 * offset, gain: level * (.74 - offset * .46) });
+        new Noise(this.engine, { voice, time: at, duration: .065, frequency: 4200, gain: level * .65 });
+        new Tone(this.engine, { voice, time: at, duration: .11, freq: 125, end: 45, gain: level * .48 });
+        mechanicalNoise(voice, at, duration, 380, 105, level * 1.8, .025);
+        mechanicalNoise(voice, at + .025, duration * .78, 1700, 650, level * .65, .09);
+        for (const offset of [.09, .23, .34, .43, .51, .58, .65, .72, .79, .86]) {
+            const time = at + duration * offset;
+            new Noise(this.engine, { voice, time, duration: .085, frequency: 520, gain: level * .7 });
+            mechanicalNoise(voice, time + .013, .045, 1600, 1050, level * .25, .03, 2);
         }
     }
 }
@@ -52,26 +39,12 @@ export class BastionSkid extends SoundEffect {
     static key = 'bastionSkid';
     render({ at, voice, gain }) {
         const duration = this.n('duration'), level = gain * this.n('grindGain');
-        const ctx = this.engine.ctx, grit = ctx.createBufferSource(), steel = ctx.createBiquadFilter(), volume = ctx.createGain();
-        voice.track(grit, [grit, steel, volume]);
-        grit.buffer = this.engine.noiseBuffer;
-        grit.loop = true;
-        steel.type = 'bandpass';
-        steel.Q.value = 1.6;
-        steel.frequency.setValueAtTime(1850, at);
-        steel.frequency.exponentialRampToValueAtTime(340, at + duration);
-        volume.gain.setValueAtTime(0, at);
-        volume.gain.linearRampToValueAtTime(level, at + duration * .05);
-        volume.gain.linearRampToValueAtTime(level * .75, at + duration * .62);
-        volume.gain.linearRampToValueAtTime(0, at + duration);
-        grit.connect(steel); steel.connect(volume); volume.connect(voice.output);
-        grit.start(at); grit.stop(at + duration);
-        const scrape = gain * this.n('scrapeGain');
-        bastionSweep(ctx, voice, at, duration * .84, 940, 515, scrape);
-        bastionSweep(ctx, voice, at + duration * .18, duration * .7, 720, 392, scrape * .55);
+        new Noise(this.engine, { voice, time: at, duration: .095, frequency: 1550, gain: level * .5 });
+        mechanicalNoise(voice, at, duration, 850, 230, level);
+        mechanicalNoise(voice, at, duration * .84, 2650, 1400, gain * this.n('scrapeGain') * 2, .12, 1.6);
         for (const offset of [0, .09, .21, .36, .55, .78]) {
-            new Tone(this.engine, { voice, time: at + offset * duration, duration: duration * .21,
-                freq: 184 - offset * 86, end: 52, gain: level * .46 * (1 - offset), type: 'triangle' });
+            new Noise(this.engine, { voice, time: at + offset * duration, duration: duration * .21,
+                frequency: 475, gain: level * (1 - offset) });
         }
     }
 }
@@ -80,15 +53,13 @@ export class BastionPulse extends SoundEffect {
     static key = 'bastionPulse';
     render({ at, voice, gain }) {
         const duration = this.n('duration'), level = gain * this.n('pulseGain');
-        new Tone(this.engine, { voice, time: at, duration, freq: 160, end: 33, gain: level });
-        new Tone(this.engine, { voice, time: at, duration: duration * .65, freq: 820, end: 105,
-            gain: level * .46, type: 'triangle' });
-        new Noise(this.engine, { voice, time: at + .025, duration, frequency: 2850, gain: level * .65 });
+        new Noise(this.engine, { voice, time: at, duration: .055, frequency: 5300, gain: level * .55 });
+        new Noise(this.engine, { voice, time: at, duration, frequency: 510, gain: level * 1.8 });
+        new Tone(this.engine, { voice, time: at + .012, duration: duration * .32, freq: 95, end: 36, gain: level * .55 });
+        mechanicalNoise(voice, at + .02, duration * .85, 280, 85, level, .12);
         const echo = gain * this.n('echoGain');
-        for (const offset of [.16, .33]) {
-            new Noise(this.engine, { voice, time: at + duration * offset, duration: duration * .66,
-                frequency: 860 - offset * 1300, gain: echo * (1 - offset) });
-        }
+        mechanicalNoise(voice, at + duration * .16, duration * .56, 780, 380, echo * .72, .13);
+        mechanicalNoise(voice, at + duration * .38, duration * .62, 420, 140, echo * .55, .18);
     }
 }
 
@@ -96,13 +67,12 @@ export class BastionImpact extends SoundEffect {
     static key = 'bastionImpact';
     render({ at, voice, gain }) {
         const duration = this.n('duration'), level = gain * this.n('crashGain');
-        new Tone(this.engine, { voice, time: at, duration, freq: 118, end: 32, gain: level });
+        new Tone(this.engine, { voice, time: at, duration: .14, freq: 105, end: 42, gain: level * .5 });
         new Noise(this.engine, { voice, time: at, duration, frequency: 720, gain: level });
         for (const offset of [0, .08, .22, .42]) {
             const time = at + duration * offset;
             new Noise(this.engine, { voice, time, duration: duration * .17, frequency: 3200, gain: level * (.6 - offset) });
-            new Tone(this.engine, { voice, time, duration: duration * .5, freq: 390 - offset * 500,
-                end: 126, type: 'triangle', gain: level * .31 });
+            mechanicalNoise(voice, time, duration * .24, 680 - offset * 700, 370, level * .75, .02, 2);
         }
     }
 }
@@ -111,10 +81,10 @@ export class BastionVent extends SoundEffect {
     static key = 'bastionVent';
     render({ at, voice, gain }) {
         const duration = this.n('duration'), level = gain * this.n('steamGain');
-        bastionSweep(this.engine.ctx, voice, at, duration, 320, 63, level * .32);
+        mechanicalNoise(voice, at, duration, 2100, 680, level * .62);
         for (const offset of [0, .14]) {
             const time = at + offset * duration;
-            new Tone(this.engine, { voice, time, duration: .12, freq: 245, end: 85, gain: level * .65, type: 'triangle' });
+            new Noise(this.engine, { voice, time, duration: .08, frequency: 820, gain: level });
             new Noise(this.engine, { voice, time: time + .045, duration: duration * .82,
                 frequency: 3700 - offset * 8000, gain: level });
         }

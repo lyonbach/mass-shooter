@@ -1,4 +1,4 @@
-import { TAU, seededRandom, clamp, selectRocketTarget, jetPassStage, ENEMIES, COMMANDER, ARTILLERY, WEAPONS, JETS, OTRERA, QUARRY_CRAWLER, QUARRY_DOZER, bastionShield, bastionWaveRange, bastionSkidDistance, isBossEnemy } from './core.js';
+import { TAU, seededRandom, clamp, selectRocketTarget, jetPassStage, ENEMIES, COMMANDER, ARTILLERY, WEAPONS, JETS, OTRERA, QUARRY_CRAWLER, QUARRY_DOZER, bastionShield, bastionSkidDistance, isBossEnemy } from './core.js';
 import { environmentFor, environmentGeometry, TIME_OF_DAY, WEATHER_VISUALS, PROP_TYPES } from './environment.js';
 import { drawMissionTerrain, drawMissionRoads, drawMissionBridgeGround, drawMissionBridgeDetails, drawRoadWear, fillRiverStrip } from './terrain.js';
 import { WRECK_TRANSITION_TIME, WRECK_COAST_TIME, WRECK_FIRE_TIME, ROCKET_NOZZLE_OFFSET, AA_MUZZLE_TIME, AA_FLASH_TIME, LAUNCHER_IGNITION_TIME, WEAPON_MUZZLE_TIME, FLARE_COOLDOWN } from './game/constants.js';
@@ -1751,20 +1751,20 @@ export class Renderer {
     }
     c.restore();
   }
+  trackBelt(c, char, phase, left, right, y, height) {
+    c.fillStyle = '#27352a'; c.fillRect(left, y, right - left, height);
+    c.fillStyle = char ? '#4b5041' : '#a1a582';
+    phase = (phase % 6 + 6) % 6;
+    for (let x = left - 4 + phase; x < right; x += 6) {
+      const start = Math.max(x, left), end = Math.min(x + 3, right);
+      if (end > start) c.fillRect(start, y + 1, end - start, height - 2);
+    }
+  }
   tankTracks(c, e, boss, char, dimensions) {
     const { left: trackLeft, right: trackRight, outer: trackOuter, inner: trackInner } = dimensions || { left: boss ? -30 : -23, right: boss ? 27 : 20, outer: boss ? 27 : 22, inner: boss ? 13 : 11 };
     const trackHeight = trackOuter - trackInner;
-    c.fillStyle = '#27352a'; c.fillRect(trackLeft, -trackOuter, trackRight - trackLeft, trackHeight); c.fillRect(trackLeft, trackInner, trackRight - trackLeft, trackHeight);
-    c.fillStyle = char ? '#4b5041' : '#a1a582';
-    const drawTrack = (phase, y) => {
-      phase = (phase % 6 + 6) % 6;
-      for (let x = trackLeft - 4 + phase; x < trackRight; x += 6) {
-        const left = Math.max(x, trackLeft), right = Math.min(x + 3, trackRight);
-        if (right > left) c.fillRect(left, y, right - left, trackHeight - 2);
-      }
-    };
-    drawTrack(e.leftTrackPhase ?? e.trackPhase ?? 0, -trackOuter + 1);
-    drawTrack(e.rightTrackPhase ?? e.trackPhase ?? 0, trackInner + 1);
+    this.trackBelt(c, char, e.leftTrackPhase ?? e.trackPhase ?? 0, trackLeft, trackRight, -trackOuter, trackHeight);
+    this.trackBelt(c, char, e.rightTrackPhase ?? e.trackPhase ?? 0, trackLeft, trackRight, trackInner, trackHeight);
   }
   tankHull(c, boss, char) {
     this.vehicleSurface(c, [[-25, -11], [-15, -16], [17, -16], [25, -8], [25, 8], [15, 16], [-20, 16]], char ? '#3d4436' : boss ? '#727356' : '#8c8e69', char ? '#141b14' : '#b4b38a55', char);
@@ -1836,16 +1836,20 @@ export class Renderer {
     c.save(); c.lineWidth = .8;
     ellipse(c, 3, 5, 50, 35, '#11181044');
     for (const side of [-1,1]) {
-      c.fillStyle = '#10160f88'; c.fillRect(-40, side * 26 - 6, 81, 17);
       c.fillStyle = plate; c.fillRect(-12, side * 26 - 4, 21, 8);
       fastener(-2,side * 26,3.4);
     }
     for (const left of [-42, 2]) {
-      this.tankTracks(c, e, true, char, { left, right: left + 36, outer: 34, inner: 18 });
       for (const side of [-1, 1]) {
         const compression = (left < 0 ? 1 : -1) * load;
         const vibration = travel * Math.sin(time * (pushing ? 27 : 10) + side + left) * .65;
-        c.save(); c.translate(left, (26 - compression * .42) * side + vibration);
+        c.save(); c.translate(left + 18, 26 * side);
+        c.rotate((left < 0 ? -1 : 1) * (e.trackSteer ?? 0));
+        c.translate(-18, 0);
+        c.fillStyle = '#10160f88'; c.fillRect(1, -6, 36, 17);
+        const phase = side < 0 ? e.leftTrackPhase : e.rightTrackPhase;
+        this.trackBelt(c, char, phase ?? e.trackPhase ?? 0, 0, 36, -8, 16);
+        c.translate(0, vibration - compression * .42 * side);
         const guard = [[0,-3],[5,-6],[30,-6],[36,-2],[32,5],[4,5]];
         this.vehicleSurface(c, guard, armor, dark, char);
         path(c, [[4,3],[32,3],[32,5],[4,5]], plate);
@@ -2005,6 +2009,39 @@ export class Renderer {
     }
     c.restore();
   }
+  refractBastionWave(c, radius, charge, strength) {
+    const { waveAngle } = QUARRY_DOZER;
+    const { a, b, e: x, f: y } = c.getTransform();
+    const scale = Math.hypot(a, b), extent = (radius + 20) * scale;
+    const left = Math.max(0, Math.floor(x - extent)), top = Math.max(0, Math.floor(y - extent));
+    const w = Math.min(c.canvas.width, Math.ceil(x + extent)) - left;
+    const h = Math.min(c.canvas.height, Math.ceil(y + extent)) - top;
+    if (w <= 0 || h <= 0) return;
+
+    // Sample every band from the same undistorted scene.
+    const scene = this.waveScene ??= this.canvas.ownerDocument.createElement('canvas');
+    if (scene.width < w) scene.width = Math.ceil(w / 256) * 256;
+    if (scene.height < h) scene.height = Math.ceil(h / 256) * 256;
+    const ctx = scene.getContext('2d');
+    ctx.clearRect(0, 0, w, h);
+    ctx.drawImage(c.canvas, left, top, w, h, 0, 0, w, h);
+
+    const depth = Math.min(radius * .7, 32 + charge * 16);
+    const bands = 16;
+    for (let i = 0; i < bands; i++) {
+      const t = (i + .5) / bands;
+      const inner = radius - depth * (.75 - i / bands);
+      const outer = inner + depth / bands;
+      const shift = Math.sin(t * TAU) * Math.sin(t * Math.PI) * depth * .32 * strength;
+      const zoom = 1 + shift / (inner + depth / bands / 2);
+      c.save();
+      c.beginPath(); c.arc(0, 0, outer, -waveAngle, waveAngle);
+      c.arc(0, 0, inner, waveAngle, -waveAngle, true); c.closePath(); c.clip();
+      c.setTransform(zoom, 0, 0, zoom, x, y);
+      c.drawImage(scene, 0, 0, w, h, left - x, top - y, w, h);
+      c.restore();
+    }
+  }
   drawBastionAttack(c, e, reduced) {
     const { waveAngle, discharge, windup, warning } = QUARRY_DOZER;
     c.save(); c.translate(e.x, e.y); c.rotate(e.angle);
@@ -2025,7 +2062,7 @@ export class Renderer {
         }
       }
     } else if (e.dozerPhase === 'warning') {
-      const range = bastionWaveRange(e), ready = clamp(1 - e.dozerTimer / warning, 0, 1);
+      const range = 220 + 140 * e.dozerCharge, ready = clamp(1 - e.dozerTimer / warning, 0, 1);
       const field = c.createRadialGradient(0,0,0,0,0,range);
       field.addColorStop(0,'#ff72200a'); field.addColorStop(.84,'#ff682431'); field.addColorStop(1,'#ff993977');
       c.beginPath(); c.moveTo(0,0); c.arc(0,0,range,-waveAngle,waveAngle); c.closePath();
@@ -2039,30 +2076,15 @@ export class Renderer {
       const fading = e.dozerPhase === 'overheat';
       const fade = fading ? clamp((QUARRY_DOZER.overheat - e.dozerTimer) / QUARRY_DOZER.waveFade, 0, 1) : 0;
       const progress = fading ? 1 : clamp(1 - e.dozerTimer / discharge, 0, 1);
-      const radius = bastionWaveRange(e) * progress, charge = fading ? e.spentCharge : e.dozerCharge;
-      c.globalAlpha *= 1 - fade * fade * (3 - 2 * fade);
-      const arc = (r, width, color) => {
-        c.beginPath(); c.arc(0,0,r,-waveAngle,waveAngle);
-        c.strokeStyle = color; c.lineWidth = width; c.stroke();
-      };
-      if (!reduced && radius > 1) {
-        const depth = Math.min(radius, 48 + 44 * charge);
-        const glow = c.createRadialGradient(0,0,radius-depth,0,0,radius+12);
-        glow.addColorStop(0,'#126aff00'); glow.addColorStop(.5,'#1588ff55');
-        glow.addColorStop(depth/(depth+12),'#83ffffdc'); glow.addColorStop(1,'#66faff00');
-        arc(radius,depth*2,glow);
-        const random = seededRandom(1 + Math.floor(e.seed * 10000));
-        for (let i = 0; i < 24 + charge * 32; i++) {
-          const angle = (random()*2-1)*waveAngle, length = depth*(.12+random()*.7);
-          const r = radius - depth*((random()+progress*2)%1)*.35;
-          c.save(); c.rotate(angle);
-          path(c,[[r,0],[r-4,-1.2],[Math.max(0,r-length),0],[r-4,1.2]],i%4 ? '#b6fbff99' : '#fff2a5da');
-          c.restore();
-        }
-        arc(radius-depth*.42,1.5,'#80ebff88');
+      const radius = e.waveRange * progress, charge = fading ? e.spentCharge : e.dozerCharge;
+      const strength = 1 - fade * fade * (3 - 2 * fade);
+      if (reduced) {
+        c.globalAlpha *= strength;
+        c.beginPath(); c.arc(0,0,radius,-waveAngle,waveAngle);
+        c.strokeStyle = '#ffffff55'; c.lineWidth = 2; c.stroke();
+      } else if (radius > 1) {
+        this.refractBastionWave(c, radius, charge, strength);
       }
-      arc(radius,12+charge*8,'#43cdff88');
-      arc(radius,4+charge*2,charge >= 1 ? '#fff5b3' : '#e1ffff');
     }
     c.restore();
   }
@@ -2204,9 +2226,11 @@ export class Renderer {
         const jointY = (shoeX + pin) * shoeSin + railY * shoeCos;
         const baseY = side * (anchor > 20 ? 18 : 21);
         const dx = jointX - anchor, dy = jointY - baseY, length = Math.hypot(dx, dy);
-        c.save(); c.translate(anchor, baseY); c.rotate(Math.atan2(dy, dx));
+        const angle = Math.atan2(dy, dx);
+        c.save(); c.translate(anchor, baseY); c.rotate(angle);
         // Keep the combined piston area equal on both sides.
-        c.scale(1, 1.22 * Math.sqrt(4 / linkages.length));
+        const thickness = 1.22 * Math.sqrt(4 / linkages.length);
+        c.scale(1, thickness);
         c.fillStyle = dark; c.fillRect(0, -1.6, length, 3.2);
         c.fillStyle = steel; c.fillRect(0, -1, length, 2);
         c.fillStyle = glint; c.fillRect(0, -.95, length, .45);
@@ -2217,10 +2241,14 @@ export class Renderer {
         c.fillStyle = rim; c.fillRect(sleeve - 1, -2.1, 1, 4.2);
         c.restore();
         pivot(anchor, baseY, 2.8); pivot(jointX, jointY, 2.6);
-        const reach = sleeve / Math.max(length, .01), bend = port < anchor ? -1 : 1;
-        hose(port, side * depth, anchor + dx * reach + bend * 1.6, baseY + dy * reach,
+        const bend = port < anchor ? -1 : 1;
+        // Both fittings rotate with the barrel, never with the sliding rod.
+        const cos = Math.cos(angle), sin = Math.sin(angle), offset = -side * bend * thickness * 1.45;
+        const cap = sleeve * .42, gland = sleeve * .78;
+        hose(port, side * depth, anchor + cap * cos - offset * sin, baseY + cap * sin + offset * cos,
           bend * (4 + Math.max(0, 15 - length) * .35), side < 0 && anchor >= 12 ? '#e09254' : '#77717a');
-        hose(anchor - bend * 2, baseY, jointX - bend * 2, jointY, -bend * 4, '#67616a');
+        hose(anchor - bend * 2, baseY, anchor + gland * cos + offset * sin,
+          baseY + gland * sin - offset * cos, -bend * 4, '#67616a');
       }
     }
     for (let y = -12; y <= 12; y += 6) {

@@ -37,6 +37,7 @@ export class SoundEngine {
         if (!this.active || this.settings.muted) this.engine.effect('minigun').stop();
         if (!this.active || this.settings.muted) this.stopEnemyAircraft();
         if (!this.active || this.settings.muted) this.stopMissileExhaust();
+        if (!this.active || this.settings.muted) this.engine.effect('muskieGenerator').stop();
         if (!this.active || this.settings.muted) this.rotor.stop();
         else if (this.ctx?.state === 'running') this.rotor.start();
     }
@@ -45,8 +46,13 @@ export class SoundEngine {
         if (!this.active) this.engine.effect('minigun').stop();
         if (!this.active) this.stopEnemyAircraft();
         if (!this.active) this.stopMissileExhaust();
+        if (!this.active) this.engine.effect('muskieGenerator').stop();
         if (this.active && !this.settings.muted) this.rotor.start();
         else this.rotor.stop();
+    }
+    updateMuskieGenerator(enemies) {
+        const muskie = this.active && !this.settings.muted && enemies.find(e => e.type === 'quarryCrawler' && e.health > 0);
+        this.engine.effect('muskieGenerator').update(muskie);
     }
     updateMinigun(spin, firing) {
         const effect = this.engine.effect('minigun');

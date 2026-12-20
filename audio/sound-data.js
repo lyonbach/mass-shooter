@@ -121,8 +121,8 @@ export const SOUND_DATA = {
     "spatial": true,
     "maxVoices": 3,
     "duration": {
-      "value": 1.35,
-      "spread": 0.02,
+      "value": 0.82,
+      "spread": 0,
       "unit": "duration"
     },
     "driveGain": {
@@ -189,7 +189,7 @@ export const SOUND_DATA = {
     "spatial": true,
     "maxVoices": 3,
     "duration": {
-      "value": 1.2,
+      "value": 0.84,
       "spread": 0,
       "unit": "duration"
     },
@@ -251,6 +251,20 @@ export const SOUND_DATA = {
       "unit": "gain"
     }
   },
+  "muskieGenerator": {
+    "spatial": true,
+    "maxVoices": 1,
+    "loadHz": {
+      "value": 145,
+      "spread": 0,
+      "unit": "hertz"
+    },
+    "motorGain": {
+      "value": 0.44,
+      "spread": 0,
+      "unit": "gain"
+    }
+  },
   "muskiePump": {
     "spatial": true,
     "maxVoices": 3,
@@ -264,18 +278,13 @@ export const SOUND_DATA = {
       "spread": 0.06,
       "unit": "hertz"
     },
-    "motorGain": {
-      "value": 0.44,
-      "spread": 0.05,
-      "unit": "gain"
-    },
     "bodyGain": {
-      "value": 0.22,
+      "value": 0.29,
       "spread": 0.08,
       "unit": "gain"
     },
     "pumpGain": {
-      "value": 0.15,
+      "value": 0.21,
       "spread": 0.08,
       "unit": "gain"
     },
@@ -304,12 +313,12 @@ export const SOUND_DATA = {
       "unit": "hertz"
     },
     "strainGain": {
-      "value": 0.125,
+      "value": 0.165,
       "spread": 0.09,
       "unit": "gain"
     },
     "hissGain": {
-      "value": 0.16,
+      "value": 0.2,
       "spread": 0.1,
       "unit": "gain"
     },
@@ -319,7 +328,7 @@ export const SOUND_DATA = {
       "unit": "hertz"
     },
     "clunkGain": {
-      "value": 0.21,
+      "value": 0.26,
       "spread": 0.08,
       "unit": "gain"
     }

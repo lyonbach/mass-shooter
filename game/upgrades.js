@@ -1,4 +1,4 @@
-import { clamp, isBossEnemy, UPGRADES, DIFFICULTY_SCORE_MULTIPLIERS } from '../core.js';
+import { bastionShield, clamp, isBossEnemy, UPGRADES, DIFFICULTY_SCORE_MULTIPLIERS } from '../core.js';
 import { GAME_VERSION, GAME_REVISION } from '../version-data.js';
 import { POWERUPS, canUsePowerup } from './powerups.js';
 import { FLARE_COOLDOWN } from './constants.js';
@@ -75,7 +75,15 @@ export function createUpgrades(runtime) {
     $('combo').hidden = multiplier < 2; $('combo-value').textContent = `×${multiplier}`;
     const boss = g.enemies.find(isBossEnemy); $('boss-hud').hidden = !boss || g.state === 'over';
     $('boss-hud').classList.toggle('shockwave-warning', boss?.dozerPhase === 'warning');
-    if (boss) { $('boss-fill').style.width = `${clamp(boss.health / boss.maxHealth * 100, 0, 100)}%`; $('boss-label').textContent = t(boss.specialBoss ? 'hud.commander' : boss.type === 'otrera' ? 'hud.otrera' : boss.type === 'quarryCrawler' ? (boss.coreExposed ? 'hud.quarryCore' : 'hud.quarryCrawler') : boss.type === 'quarryDozer' ? 'hud.quarryDozer' : 'hud.boss'); }
+    if (boss) {
+      $('boss-fill').style.width = `${clamp(boss.health / boss.maxHealth * 100, 0, 100)}%`;
+      const label = boss.specialBoss ? 'hud.commander'
+        : boss.type === 'otrera' ? 'hud.otrera'
+        : boss.type === 'quarryCrawler' ? (boss.coreExposed ? 'hud.quarryCore' : 'hud.quarryCrawler')
+        : boss.type === 'quarryDozer' ? (bastionShield(boss) ? 'hud.quarryDozer' : 'hud.quarryShieldDown')
+        : 'hud.boss';
+      $('boss-label').textContent = t(label);
+    }
   }
   function completeWave() {
     runtime.completeStatisticsWave();

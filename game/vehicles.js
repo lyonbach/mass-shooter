@@ -248,6 +248,17 @@ class BastionVehicle extends GoliathVehicle {
   }
   initialize(e){
     e.dozerPhase='approach';e.dozerTimer=0;e.dozerCharge=0;e.shieldFlash=0;
+    e.trackSteer=0;
+  }
+  move(e,context){
+    const heading=e.angle,{dt}=context;
+    super.move(e,context);
+    if(dt<=0)return;
+    const delta=Math.atan2(Math.sin(e.angle-heading),Math.cos(e.angle-heading));
+    const turnRate=e.tracksLocked?0:delta/dt;
+    const speed=Math.max(1,Math.hypot(e.vx,e.vy));
+    const steer=clamp(Math.atan2(turnRate*22*this.scale,speed),-.38,.38);
+    e.trackSteer+=(steer-e.trackSteer)*(1-Math.exp(-8*dt));
   }
   enter(e,phase){
     e.dozerPhase=phase;
@@ -403,7 +414,8 @@ class QuarryCrawlerVehicle extends MovingVehicle {
   resolveMotion(e,vx,vy,dt,resolveMove){
     const {stepTime,plantPhase,gait}=QUARRY_CRAWLER;
     const phase=e.crawlerStep, moving=Math.hypot(vx,vy)>0, pivot=e.pivotStroke;
-    const stroke=.2+1.6*Math.sin(Math.PI*clamp((phase-plantPhase)/(1-plantPhase),0,1))**2;
+    // Keep the same stride length, but transfer all travel to the planted shoes.
+    const stroke=.2/(1-plantPhase)+1.6*Math.sin(Math.PI*clamp((phase-plantPhase)/(1-plantPhase),0,1))**2;
     const speed=Math.hypot(vx,vy)*stroke,cos=Math.cos(e.angle),sin=Math.sin(e.angle);
     const [x,y]=moving?resolveMove(e,cos*speed,sin*speed,dt):[0,0];
     const stepping=Boolean(pivot)||Math.hypot(x,y)>.01;
@@ -421,6 +433,7 @@ class QuarryCrawlerVehicle extends MovingVehicle {
       e.shoeX=e.swingX+((pivot?0:gait.shoeTravel)-e.swingX)*swing;
       e.shoeY=e.swingY*(1-swing);
       e.shoeAngle=e.swingAngle+((pivot?.angle??0)-e.swingAngle)*swing;
+      return [0,0];
     }else if(pivot){
       // Keep the planted shoes at their world heading while the hull catches up.
       const pull=.5-.5*Math.cos(Math.PI*clamp((next-plantPhase)/(1-plantPhase),0,1));

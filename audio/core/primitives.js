@@ -78,6 +78,25 @@ export class Tone {
     dispose() { this.voice?.stop(); }
 }
 
+export function mechanicalNoise(voice, time, duration, from, to, gain, attack = .05, q = .8) {
+    const { engine } = voice, ctx = engine.ctx;
+    const source = ctx.createBufferSource(), filter = ctx.createBiquadFilter(), level = ctx.createGain();
+    voice.track(source, [source, filter, level]);
+    source.buffer = engine.noiseBuffer;
+    source.loop = true;
+    filter.type = 'bandpass';
+    filter.Q.value = q;
+    filter.frequency.setValueAtTime(from, time);
+    filter.frequency.exponentialRampToValueAtTime(to, time + duration);
+    level.gain.setValueAtTime(0, time);
+    level.gain.linearRampToValueAtTime(gain, time + duration * attack);
+    level.gain.linearRampToValueAtTime(gain * .72, time + duration * .72);
+    level.gain.linearRampToValueAtTime(0, time + duration);
+    source.connect(filter); filter.connect(level); level.connect(voice.output);
+    source.start(time, voice.randomize ? engine.random() : 0);
+    source.stop(time + duration);
+}
+
 export class Noise {
     constructor(engine, { duration, gain = 0.1, frequency = 1000, bus = 'fx', time, pan = 0, voice } = {}) {
         if (![duration, gain, frequency].every(Number.isFinite) || duration <= 0 || gain < 0 || frequency <= 0)

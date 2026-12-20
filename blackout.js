@@ -2518,7 +2518,8 @@ const translations = {
     'hud.otrera': 'OTRERA / ATTACK HELICOPTER', 'wave.otreraTag': 'HOSTILE HELICOPTER DETECTED', 'wave.otreraTitle': 'OTRERA INBOUND', 'sortie.otrera': 'SHOOT DOWN OTRERA',
     'hud.quarryCrawler': 'MUSKIE / CORE SHIELDED', 'hud.quarryCore': 'MUSKIE / CORE EXPOSED',
     'wave.quarryCrawlerTitle': 'MUSKIE INBOUND', 'wave.quarryCrawlerNote': 'Aim for the glowing core when the hatch opens.',
-    'hud.quarryDozer': 'BASTION', 'wave.quarryDozerTitle': 'BASTION INBOUND', 'wave.quarryDozerNote': 'After four bursts, the shield drops for rockets. Stay back to avoid a ram.',
+    'hud.quarryDozer': 'BASTION / SHIELD UP', 'hud.quarryShieldDown': 'BASTION / SHIELD DOWN',
+    'wave.quarryDozerTitle': 'BASTION INBOUND', 'wave.quarryDozerNote': 'After four bursts, the shield drops for rockets. Stay back to avoid a ram.',
     'wave.commanderTitle': 'THE GOLIATH COMMANDER', 'wave.commanderNote': 'Four Goliaths. One mad commander.',
     'wave.title': 'WAVE {wave}', 'wave.bossNote': 'Prepare your rockets.', 'wave.firstNote': 'Keep moving. Maintain your distance.', 'wave.note': 'New targets. Same mission.',
     'wave.cleared': 'WAVE CLEARED +{score}', 'upgrade.note': 'Wave {wave} cleared. Choose an upgrade to continue.',
@@ -2658,7 +2659,8 @@ const translations = {
     'hud.otrera': 'OTRERA / TAARRUZ HELİKOPTERİ', 'wave.otreraTag': 'DÜŞMAN HELİKOPTERİ TESPİT EDİLDİ', 'wave.otreraTitle': 'OTRERA YAKLAŞIYOR', 'sortie.otrera': 'OTRERA’YI DÜŞÜR',
     'hud.quarryCrawler': 'MUSKIE / ÇEKİRDEK KORUMADA', 'hud.quarryCore': 'MUSKIE / ÇEKİRDEK AÇIKTA',
     'wave.quarryCrawlerTitle': 'MUSKIE YAKLAŞIYOR', 'wave.quarryCrawlerNote': 'Kapak açıldığında parlayan çekirdeği hedef al.',
-    'hud.quarryDozer': 'BASTION', 'wave.quarryDozerTitle': 'BASTION YAKLAŞIYOR', 'wave.quarryDozerNote': 'Dört seri atıştan sonra roketler için kalkan iner. Hücumdan kaçınmak için uzak dur.',
+    'hud.quarryDozer': 'BASTION / KALKAN AKTİF', 'hud.quarryShieldDown': 'BASTION / KALKAN KAPALI',
+    'wave.quarryDozerTitle': 'BASTION YAKLAŞIYOR', 'wave.quarryDozerNote': 'Dört seri atıştan sonra roketler için kalkan iner. Hücumdan kaçınmak için uzak dur.',
     'wave.commanderTitle': 'GOLIATH KOMUTANI', 'wave.commanderNote': 'Dört Goliath. Bir çılgın komutan.',
     'wave.title': 'DALGA {wave}', 'wave.bossNote': 'Roketlerini hazırla.', 'wave.firstNote': 'Hareket et. Mesafeni koru.', 'wave.note': 'Yeni hedefler. Aynı görev.',
     'wave.cleared': 'DALGA TAMAMLANDI +{score}', 'upgrade.note': 'Dalga {wave} tamamlandı. Bir geliştirme seç, uçuşa devam et.',
@@ -2798,7 +2800,8 @@ const translations = {
     'hud.otrera': 'OTRERA / KAMPFHUBSCHRAUBER', 'wave.otreraTag': 'FEINDLICHER HUBSCHRAUBER ENTDECKT', 'wave.otreraTitle': 'OTRERA IM ANFLUG', 'sortie.otrera': 'SCHIESSE OTRERA AB',
     'hud.quarryCrawler': 'MUSKIE / KERN GESCHÜTZT', 'hud.quarryCore': 'MUSKIE / KERN FREIGELEGT',
     'wave.quarryCrawlerTitle': 'MUSKIE RÜCKT AN', 'wave.quarryCrawlerNote': 'Ziele auf den leuchtenden Kern, sobald sich die Luke öffnet.',
-    'hud.quarryDozer': 'BASTION', 'wave.quarryDozerTitle': 'BASTION RÜCKT AN', 'wave.quarryDozerNote': 'Nach vier Feuerstößen fällt der Schild zum Raketenstart. Halte Abstand zum Rammbock.',
+    'hud.quarryDozer': 'BASTION / SCHILD AKTIV', 'hud.quarryShieldDown': 'BASTION / SCHILD INAKTIV',
+    'wave.quarryDozerTitle': 'BASTION RÜCKT AN', 'wave.quarryDozerNote': 'Nach vier Feuerstößen fällt der Schild zum Raketenstart. Halte Abstand zum Rammbock.',
     'wave.commanderTitle': 'DER GOLIATH-KOMMANDANT', 'wave.commanderNote': 'Vier Goliaths. Ein wahnsinniger Kommandant.',
     'wave.title': 'WELLE {wave}', 'wave.bossNote': 'Bereite deine Raketen vor.', 'wave.firstNote': 'Bleib in Bewegung und auf Abstand.', 'wave.note': 'Neue Ziele. Derselbe Auftrag.',
     'wave.cleared': 'WELLE GESCHAFFT +{score}', 'upgrade.note': 'Welle {wave} geschafft. Wähle eine Verbesserung.',
@@ -2938,7 +2941,8 @@ const translations = {
     'hud.otrera': 'OTRERA / HELICÓPTERO DE ATAQUE', 'wave.otreraTag': 'HELICÓPTERO HOSTIL DETECTADO', 'wave.otreraTitle': 'OTRERA EN CAMINO', 'sortie.otrera': 'DERRIBA A OTRERA',
     'hud.quarryCrawler': 'MUSKIE / NÚCLEO PROTEGIDO', 'hud.quarryCore': 'MUSKIE / NÚCLEO EXPUESTO',
     'wave.quarryCrawlerTitle': 'MUSKIE EN CAMINO', 'wave.quarryCrawlerNote': 'Apunta al núcleo brillante cuando se abra la escotilla.',
-    'hud.quarryDozer': 'BASTION', 'wave.quarryDozerTitle': 'BASTION EN CAMINO', 'wave.quarryDozerNote': 'Tras cuatro ráfagas baja el escudo para lanzar cohetes. Aléjate para evitar la embestida.',
+    'hud.quarryDozer': 'BASTION / ESCUDO ACTIVO', 'hud.quarryShieldDown': 'BASTION / ESCUDO INACTIVO',
+    'wave.quarryDozerTitle': 'BASTION EN CAMINO', 'wave.quarryDozerNote': 'Tras cuatro ráfagas baja el escudo para lanzar cohetes. Aléjate para evitar la embestida.',
     'wave.commanderTitle': 'EL COMANDANTE GOLIATH', 'wave.commanderNote': 'Cuatro Goliaths. Un comandante demente.',
     'wave.title': 'OLEADA {wave}', 'wave.bossNote': 'Prepara tus cohetes.', 'wave.firstNote': 'No dejes de moverte. Mantén la distancia.', 'wave.note': 'Nuevos objetivos. La misma misión.',
     'wave.cleared': 'OLEADA COMPLETADA +{score}', 'upgrade.note': 'Oleada {wave} completada. Elige una mejora.',
@@ -3078,7 +3082,8 @@ const translations = {
     'hud.otrera': 'OTRERA / HÉLICOPTÈRE D’ATTAQUE', 'wave.otreraTag': 'HÉLICOPTÈRE ENNEMI REPÉRÉ', 'wave.otreraTitle': 'OTRERA EN APPROCHE', 'sortie.otrera': 'ABATTEZ OTRERA',
     'hud.quarryCrawler': 'MUSKIE / NOYAU PROTÉGÉ', 'hud.quarryCore': 'MUSKIE / NOYAU EXPOSÉ',
     'wave.quarryCrawlerTitle': 'MUSKIE EN APPROCHE', 'wave.quarryCrawlerNote': 'Visez le noyau lumineux quand la trappe s’ouvre.',
-    'hud.quarryDozer': 'BASTION', 'wave.quarryDozerTitle': 'BASTION EN APPROCHE', 'wave.quarryDozerNote': 'Après quatre rafales, le bouclier tombe pour le tir de roquettes. Gardez vos distances pour éviter la charge.',
+    'hud.quarryDozer': 'BASTION / BOUCLIER ACTIF', 'hud.quarryShieldDown': 'BASTION / BOUCLIER INACTIF',
+    'wave.quarryDozerTitle': 'BASTION EN APPROCHE', 'wave.quarryDozerNote': 'Après quatre rafales, le bouclier tombe pour le tir de roquettes. Gardez vos distances pour éviter la charge.',
     'wave.commanderTitle': 'LE COMMANDANT GOLIATH', 'wave.commanderNote': 'Quatre Goliaths. Un commandant fou.',
     'wave.title': 'VAGUE {wave}', 'wave.bossNote': 'Préparez vos roquettes.', 'wave.firstNote': 'Restez en mouvement et gardez vos distances.', 'wave.note': 'De nouvelles cibles. La même mission.',
     'wave.cleared': 'VAGUE TERMINÉE +{score}', 'upgrade.note': 'Vague {wave} terminée. Choisissez une amélioration.',
@@ -3133,18 +3138,14 @@ const QUARRY_DOZER = {
   wave: 35, range: 260, windup: 1.05, chargeSpeed: 410, accelerationTime: .55,
   boosterX: -47, boosterY: 21,
   brakeTime: .84, skidYaw: .12,
-  capacity: 28, shieldAngle: Math.PI / 4, warning: .65, discharge: .48, overheat: 2.8,
-  waveAngle: Math.PI / 3, waveRange: 220, bonusRange: 140, waveDamage: 32, bonusDamage: 40, waveFade: .34
+  capacity: 28, shieldAngle: Math.PI / 4, warning: .65, discharge: .8, overheat: 2.8,
+  waveAngle: Math.PI / 3, waveDamage: 32, bonusDamage: 40, waveFade: .34
 };
 function bastionSkidDistance(t) {
   return QUARRY_DOZER.chargeSpeed*QUARRY_DOZER.brakeTime*(.35*t*t+.1*t*t*t);
 }
 function bastionShield(e) {
   return ['approach','watch','align','windup','push'].includes(e.dozerPhase);
-}
-function bastionWaveRange(e) {
-  const charge=e.dozerPhase==='overheat'?e.spentCharge:e.dozerCharge;
-  return QUARRY_DOZER.waveRange+QUARRY_DOZER.bonusRange*charge;
 }
 // Muskie retains its original quarryCrawler ID for saved statistics.
 const QUARRY_CRAWLER = { wave: 45, driveTime: 7, rechargeTime: 4, hatchTime: .55, stepTime: 1.65, plantPhase: .4, coreRadius: 19,
@@ -5531,8 +5532,8 @@ const SOUND_DATA = {
     "spatial": true,
     "maxVoices": 3,
     "duration": {
-      "value": 1.35,
-      "spread": 0.02,
+      "value": 0.82,
+      "spread": 0,
       "unit": "duration"
     },
     "driveGain": {
@@ -5599,7 +5600,7 @@ const SOUND_DATA = {
     "spatial": true,
     "maxVoices": 3,
     "duration": {
-      "value": 1.2,
+      "value": 0.84,
       "spread": 0,
       "unit": "duration"
     },
@@ -5661,6 +5662,20 @@ const SOUND_DATA = {
       "unit": "gain"
     }
   },
+  "muskieGenerator": {
+    "spatial": true,
+    "maxVoices": 1,
+    "loadHz": {
+      "value": 145,
+      "spread": 0,
+      "unit": "hertz"
+    },
+    "motorGain": {
+      "value": 0.44,
+      "spread": 0,
+      "unit": "gain"
+    }
+  },
   "muskiePump": {
     "spatial": true,
     "maxVoices": 3,
@@ -5674,18 +5689,13 @@ const SOUND_DATA = {
       "spread": 0.06,
       "unit": "hertz"
     },
-    "motorGain": {
-      "value": 0.44,
-      "spread": 0.05,
-      "unit": "gain"
-    },
     "bodyGain": {
-      "value": 0.22,
+      "value": 0.29,
       "spread": 0.08,
       "unit": "gain"
     },
     "pumpGain": {
-      "value": 0.15,
+      "value": 0.21,
       "spread": 0.08,
       "unit": "gain"
     },
@@ -5714,12 +5724,12 @@ const SOUND_DATA = {
       "unit": "hertz"
     },
     "strainGain": {
-      "value": 0.125,
+      "value": 0.165,
       "spread": 0.09,
       "unit": "gain"
     },
     "hissGain": {
-      "value": 0.16,
+      "value": 0.2,
       "spread": 0.1,
       "unit": "gain"
     },
@@ -5729,7 +5739,7 @@ const SOUND_DATA = {
       "unit": "hertz"
     },
     "clunkGain": {
-      "value": 0.21,
+      "value": 0.26,
       "spread": 0.08,
       "unit": "gain"
     }
@@ -6755,6 +6765,25 @@ class Tone {
     dispose() { this.voice?.stop(); }
 }
 
+function mechanicalNoise(voice, time, duration, from, to, gain, attack = .05, q = .8) {
+    const { engine } = voice, ctx = engine.ctx;
+    const source = ctx.createBufferSource(), filter = ctx.createBiquadFilter(), level = ctx.createGain();
+    voice.track(source, [source, filter, level]);
+    source.buffer = engine.noiseBuffer;
+    source.loop = true;
+    filter.type = 'bandpass';
+    filter.Q.value = q;
+    filter.frequency.setValueAtTime(from, time);
+    filter.frequency.exponentialRampToValueAtTime(to, time + duration);
+    level.gain.setValueAtTime(0, time);
+    level.gain.linearRampToValueAtTime(gain, time + duration * attack);
+    level.gain.linearRampToValueAtTime(gain * .72, time + duration * .72);
+    level.gain.linearRampToValueAtTime(0, time + duration);
+    source.connect(filter); filter.connect(level); level.connect(voice.output);
+    source.start(time, voice.randomize ? engine.random() : 0);
+    source.stop(time + duration);
+}
+
 class Noise {
     constructor(engine, { duration, gain = 0.1, frequency = 1000, bus = 'fx', time, pan = 0, voice } = {}) {
         if (![duration, gain, frequency].every(Number.isFinite) || duration <= 0 || gain < 0 || frequency <= 0)
@@ -7257,60 +7286,61 @@ class FrmFighterEngine extends JetEngine {
 
 // audio/effects/muskie.js
 
-class MuskiePump extends SoundEffect {
-    static key = 'muskiePump';
+class MuskieGenerator extends LoopingSound {
+    static key = 'muskieGenerator';
     render({ gain, at, voice }) {
-        const duration = this.n('duration'), load = this.n('loadHz'), amount = gain * this.n('bodyGain');
-        const motorLevel = gain * this.n('motorGain');
+        const load = this.n('loadHz'), motorLevel = gain * this.n('motorGain') * .22;
         const ctx = this.engine.ctx;
         const motor = ctx.createOscillator(), filter = ctx.createBiquadFilter(), level = ctx.createGain();
         const pulse = ctx.createOscillator(), pulseDepth = ctx.createGain();
-        const underLoad = at + duration * .34, release = at + duration * .81, end = at + duration;
         motor.type = 'sawtooth';
-        motor.frequency.setValueAtTime(load * .38, at);
-        motor.frequency.exponentialRampToValueAtTime(load * .52, underLoad);
-        motor.frequency.exponentialRampToValueAtTime(load * .46, release);
-        motor.frequency.exponentialRampToValueAtTime(load * .35, end);
+        motor.frequency.value = load * .46;
         filter.type = 'lowpass';
-        filter.frequency.setValueAtTime(load * 1.3, at);
-        filter.frequency.exponentialRampToValueAtTime(load * 2.8, underLoad);
-        filter.frequency.exponentialRampToValueAtTime(load * 2, release);
-        filter.frequency.exponentialRampToValueAtTime(load * 1.2, end);
+        filter.frequency.value = load * 2;
         level.gain.setValueAtTime(0, at);
-        level.gain.linearRampToValueAtTime(motorLevel * .55, at + duration * .055);
-        level.gain.linearRampToValueAtTime(motorLevel, underLoad);
-        level.gain.setValueAtTime(motorLevel, release);
-        level.gain.linearRampToValueAtTime(0, end);
-        pulse.frequency.setValueAtTime(load * .08, at);
-        pulse.frequency.linearRampToValueAtTime(load * .12, underLoad);
-        pulse.frequency.linearRampToValueAtTime(load * .098, at + duration * .48);
-        pulse.frequency.linearRampToValueAtTime(load * .113, at + duration * .61);
-        pulse.frequency.linearRampToValueAtTime(load * .095, release);
+        level.gain.linearRampToValueAtTime(motorLevel, at + .18);
+        pulse.frequency.value = load * .1;
         pulseDepth.gain.setValueAtTime(0, at);
-        pulseDepth.gain.linearRampToValueAtTime(motorLevel * .36, underLoad);
-        pulseDepth.gain.setValueAtTime(motorLevel * .36, release);
-        pulseDepth.gain.linearRampToValueAtTime(0, end);
+        pulseDepth.gain.linearRampToValueAtTime(motorLevel * .18, at + .18);
         voice.track(motor, [motor, filter, level]);
         voice.track(pulse, [pulse, pulseDepth]);
         pulse.connect(pulseDepth); pulseDepth.connect(level.gain);
         motor.connect(filter); filter.connect(level); level.connect(voice.output);
-        motor.start(at); motor.stop(end);
-        pulse.start(at); pulse.stop(end);
-        new Tone(this.engine, { voice, freq: load * .68, end: load * .43, duration, gain: amount, type: 'triangle', time: at });
+        // Run the exhaust through the same firing rhythm without changing RPM.
+        const exhaust = ctx.createBufferSource(), manifold = ctx.createBiquadFilter();
+        voice.track(exhaust, [exhaust, manifold]);
+        exhaust.buffer = this.engine.noiseBuffer;
+        exhaust.loop = true;
+        manifold.type = 'bandpass';
+        manifold.frequency.value = load * 1.8;
+        manifold.Q.value = .55;
+        exhaust.connect(manifold); manifold.connect(level);
+        exhaust.start(at, voice.randomize ? this.engine.random() : 0);
+        motor.start(at);
+        pulse.start(at);
+    }
+
+    update(position) {
+        if (!position) { if (this.running) this.stop(); return; }
+        const voice = this.start({ position });
+        if (!voice) return;
+        const { pan, gain } = this.engine.spatialize(position);
+        const now = this.engine.ctx.currentTime;
+        voice.panner?.pan.setTargetAtTime(pan, now, .06);
+        voice.output.gain.setTargetAtTime(gain, now, .06);
+    }
+}
+
+class MuskiePump extends SoundEffect {
+    static key = 'muskiePump';
+    render({ gain, at, voice }) {
+        const duration = this.n('duration'), load = this.n('loadHz'), amount = gain * this.n('bodyGain');
+        mechanicalNoise(voice, at, duration, load, load * .8, amount * 2, .16);
         const pumpGain = gain * this.n('pumpGain'), cutoff = this.n('pumpCutoff');
-        new Noise(this.engine, { voice, duration: duration * .48, gain: pumpGain, frequency: cutoff, time: at });
-        const whine = ctx.createOscillator(), pressure = ctx.createGain();
-        const plant = at + duration * .45, whineGain = gain * this.n('whineGain');
-        whine.type = 'triangle';
-        whine.frequency.setValueAtTime(cutoff * .54, at);
-        whine.frequency.exponentialRampToValueAtTime(cutoff * 1.6, plant);
-        whine.frequency.exponentialRampToValueAtTime(cutoff * .85, release);
-        pressure.gain.setValueAtTime(0, at);
-        pressure.gain.linearRampToValueAtTime(whineGain, plant);
-        pressure.gain.linearRampToValueAtTime(0, release);
-        voice.track(whine, [whine, pressure]);
-        whine.connect(pressure); pressure.connect(voice.output);
-        whine.start(at); whine.stop(release);
+        new Noise(this.engine, { voice, time: at, duration: .075, frequency: cutoff * 4, gain: pumpGain * .75 });
+        mechanicalNoise(voice, at + .035, duration * .26, cutoff * 5, cutoff * 2, pumpGain * .55, .08);
+        mechanicalNoise(voice, at, duration, cutoff, cutoff * 1.4, pumpGain * 1.7, .34);
+        mechanicalNoise(voice, at, duration * .81, cutoff * 2, cutoff * 2.6, gain * this.n('whineGain'), .45, 3);
     }
 }
 
@@ -7318,17 +7348,17 @@ class MuskiePull extends SoundEffect {
     static key = 'muskiePull';
     render({ gain, at, voice }) {
         const duration = this.n('duration'), strain = gain * this.n('strainGain'), pitch = this.n('strainHz');
+        mechanicalNoise(voice, at, duration * .82, pitch * 1.4, pitch, strain * 2, .34);
         for (const offset of [0, .24, .42]) {
             const time = at + duration * offset;
-            new Tone(this.engine, { voice, freq: pitch * (1 + offset), end: pitch * .72,
-                duration: duration * .34, gain: strain * (1 - offset), type: 'triangle', time });
-            new Noise(this.engine, { voice, duration: duration * .2, gain: strain * .75, frequency: 870, time });
+            new Noise(this.engine, { voice, duration: duration * .2, gain: strain * (1 - offset), frequency: 870, time });
         }
-        new Noise(this.engine, { voice, duration: duration * .25, gain: gain * this.n('hissGain'),
-            frequency: this.n('hissCutoff'), time: at + duration * .71 });
+        const hiss = this.n('hissCutoff');
+        mechanicalNoise(voice, at + duration * .69, duration * .24, hiss, hiss * .48, gain * this.n('hissGain'), .08);
         const lock = at + duration * .91, clunk = gain * this.n('clunkGain');
-        new Tone(this.engine, { voice, freq: 166, end: 58, duration: .1, gain: clunk, time: lock });
+        new Tone(this.engine, { voice, freq: 110, end: 58, duration: .09, gain: clunk * .4, time: lock });
         new Noise(this.engine, { voice, duration: .048, gain: clunk * .7, frequency: 1340, time: lock });
+        mechanicalNoise(voice, lock + .028, .105, 490, 365, clunk * .9, .025, 3);
     }
 }
 
@@ -7358,10 +7388,9 @@ class MuskieBrake extends SoundEffect {
         air.start(at, voice.randomize ? this.engine.random() : 0);
         air.stop(at + duration);
         const lock = at + duration * .94, clunk = gain * this.n('clunkGain');
-        new Tone(this.engine, { voice, freq: 413, end: 305, duration: .09, gain: clunk * .35,
-            type: 'triangle', time: lock - duration * .055 });
+        new Noise(this.engine, { voice, frequency: 3200, duration: .04, gain: clunk * .35, time: lock - duration * .055 });
         new Noise(this.engine, { voice, duration: .075, gain: clunk, frequency: 1850, time: lock });
-        new Tone(this.engine, { voice, freq: 210, end: 76, duration: .15, gain: clunk, type: 'triangle', time: lock });
+        new Noise(this.engine, { voice, frequency: 360, duration: .18, gain: clunk * 1.8, time: lock });
     }
 }
 
@@ -7369,18 +7398,26 @@ class MuskieStep extends SoundEffect {
     static key = 'muskieStep';
     render({ gain, at, voice }) {
         const duration = this.n('duration'), sub = this.n('subHz');
-        new Tone(this.engine, { voice, freq: sub, end: sub * .42, duration, gain: gain * this.n('bodyGain'), time: at });
-        new Noise(this.engine, { voice, duration: duration * .72, gain: gain * this.n('crunchGain'), frequency: this.n('crunchCutoff'), time: at });
-        new Noise(this.engine, { voice, duration: .055, gain: gain * this.n('crunchGain') * .55, frequency: 1050, time: at + .028 });
+        const body = gain * this.n('bodyGain');
+        new Tone(this.engine, { voice, freq: sub, end: sub * .52, duration: duration * .6, gain: body * .45, time: at });
+        mechanicalNoise(voice, at, duration, sub * 2.8, sub, body * 1.8, .025);
+        const crunch = gain * this.n('crunchGain'), cutoff = this.n('crunchCutoff');
+        new Noise(this.engine, { voice, duration: duration * .72, gain: crunch, frequency: cutoff, time: at });
+        for (const offset of [.08, .21, .46]) {
+            const scatter = voice.randomize ? this.engine.random() * .06 : 0;
+            new Noise(this.engine, { voice, time: at + duration * (offset + scatter), duration: .055,
+                gain: crunch * (.62 - offset), frequency: cutoff * (3.5 - offset * 4) });
+        }
     }
 }
 
 class MuskieHatch extends SoundEffect {
     render({ gain, at, voice }) {
-        const duration = this.n('duration'), motor = this.n('motorHz'), end = this.closing ? motor * .5 : motor * 1.65;
+        const duration = this.n('duration'), motor = this.n('motorHz');
         const latch = this.closing ? at + duration * .83 : at;
-        new Tone(this.engine, { voice, freq: motor, end, duration: duration * .86, gain: gain * this.n('motorGain'), type: 'triangle', time: at });
-        new Noise(this.engine, { voice, duration, gain: gain * this.n('slideGain'), frequency: this.n('slideCutoff'), time: at });
+        mechanicalNoise(voice, at, duration * .86, motor * 2, motor * (this.closing ? 1.6 : 2.4), gain * this.n('motorGain') * 2);
+        const slide = this.n('slideCutoff');
+        mechanicalNoise(voice, at, duration, slide, slide * .75, gain * this.n('slideGain'), .18);
         new Noise(this.engine, { voice, duration: .065, gain: gain * this.n('latchGain'), frequency: this.closing ? 580 : 1500, time: latch });
         if (this.closing)
             new Tone(this.engine, { voice, freq: 82, end: 38, duration: .11, gain: gain * this.n('latchGain'), time: latch });
@@ -7401,39 +7438,24 @@ class MuskieLaser extends SoundEffect {
     render({ gain, at, voice }) {
         const duration = this.n('duration'), pitch = this.n('pitch');
         const level = gain * this.n('pulseGain');
-        new Tone(this.engine, { voice, freq: pitch, end: pitch * .32, duration, gain: level, type: 'triangle', time: at });
-        new Tone(this.engine, { voice, freq: pitch * .47, end: pitch * .18, duration: duration * .85, gain: level * .45, time: at });
-        new Noise(this.engine, { voice, duration: duration * .38, gain: gain * this.n('sparkGain'), frequency: pitch * 1.8, time: at });
+        new Noise(this.engine, { voice, duration: .045, gain: gain * this.n('sparkGain'), frequency: pitch * 2.5, time: at });
+        mechanicalNoise(voice, at, duration * .52, pitch, pitch * .84, level, .02, 1.8);
+        new Noise(this.engine, { voice, duration, gain: level * 2, frequency: 640, time: at + .008 });
+        new Tone(this.engine, { voice, freq: 155, end: 65, duration: .075, gain: level * .45, time: at });
     }
 }
 
 // audio/effects/bastion.js
 
-function bastionSweep(ctx, voice, at, duration, from, to, level, type = 'triangle') {
-    const motor = ctx.createOscillator(), gain = ctx.createGain();
-    voice.track(motor, [motor, gain]);
-    motor.type = type;
-    motor.frequency.setValueAtTime(from, at);
-    motor.frequency.exponentialRampToValueAtTime(to, at + duration);
-    gain.gain.setValueAtTime(0, at);
-    gain.gain.linearRampToValueAtTime(level, at + duration * .58);
-    gain.gain.linearRampToValueAtTime(0, at + duration);
-    motor.connect(gain); gain.connect(voice.output);
-    motor.start(at); motor.stop(at + duration);
-}
-
 class BastionCharge extends SoundEffect {
     static key = 'bastionCharge';
     render({ at, voice, gain }) {
         const duration = this.n('duration'), level = gain * this.n('motorGain');
-        bastionSweep(this.engine.ctx, voice, at, duration, 48, 126, level * .75);
-        bastionSweep(this.engine.ctx, voice, at, duration, 225, 970, gain * this.n('coilGain'), 'sine');
-        new Noise(this.engine, { voice, time: at, duration, frequency: 460, gain: level });
-        for (const offset of [0, .36, .62, .8]) {
-            new Tone(this.engine, { voice, time: at + duration * offset, duration: duration * .34,
-                freq: 96 + offset * 120, end: 62, gain: level, type: 'triangle' });
-            new Tone(this.engine, { voice, time: at + duration * offset, duration: duration * .24,
-                freq: 380 + offset * 290, end: 490 + offset * 310, gain: level * .38 });
+        mechanicalNoise(voice, at, duration, 105, 235, level * 1.7, .65);
+        mechanicalNoise(voice, at, duration, 620, 1450, gain * this.n('coilGain'), .68, 1.6);
+        for (const offset of [0, .29, .51, .68, .81, .91]) {
+            new Noise(this.engine, { voice, time: at + duration * offset, duration: duration * .19,
+                frequency: 420, gain: level * (.55 + offset) });
         }
     }
 }
@@ -7442,11 +7464,14 @@ class BastionLaunch extends SoundEffect {
     static key = 'bastionLaunch';
     render({ at, voice, gain }) {
         const duration = this.n('duration'), level = gain * this.n('driveGain');
-        new Tone(this.engine, { voice, time: at, duration: duration * .38, freq: 144, end: 41, gain: level });
-        bastionSweep(this.engine.ctx, voice, at, duration, 58, 112, level * .72);
-        for (const offset of [0, .15, .28, .39, .49, .58, .66, .74, .82, .9]) {
-            new Noise(this.engine, { voice, time: at + offset * duration, duration: duration * .14,
-                frequency: 460 + 730 * offset, gain: level * (.74 - offset * .46) });
+        new Noise(this.engine, { voice, time: at, duration: .065, frequency: 4200, gain: level * .65 });
+        new Tone(this.engine, { voice, time: at, duration: .11, freq: 125, end: 45, gain: level * .48 });
+        mechanicalNoise(voice, at, duration, 380, 105, level * 1.8, .025);
+        mechanicalNoise(voice, at + .025, duration * .78, 1700, 650, level * .65, .09);
+        for (const offset of [.09, .23, .34, .43, .51, .58, .65, .72, .79, .86]) {
+            const time = at + duration * offset;
+            new Noise(this.engine, { voice, time, duration: .085, frequency: 520, gain: level * .7 });
+            mechanicalNoise(voice, time + .013, .045, 1600, 1050, level * .25, .03, 2);
         }
     }
 }
@@ -7459,26 +7484,12 @@ class BastionSkid extends SoundEffect {
     static key = 'bastionSkid';
     render({ at, voice, gain }) {
         const duration = this.n('duration'), level = gain * this.n('grindGain');
-        const ctx = this.engine.ctx, grit = ctx.createBufferSource(), steel = ctx.createBiquadFilter(), volume = ctx.createGain();
-        voice.track(grit, [grit, steel, volume]);
-        grit.buffer = this.engine.noiseBuffer;
-        grit.loop = true;
-        steel.type = 'bandpass';
-        steel.Q.value = 1.6;
-        steel.frequency.setValueAtTime(1850, at);
-        steel.frequency.exponentialRampToValueAtTime(340, at + duration);
-        volume.gain.setValueAtTime(0, at);
-        volume.gain.linearRampToValueAtTime(level, at + duration * .05);
-        volume.gain.linearRampToValueAtTime(level * .75, at + duration * .62);
-        volume.gain.linearRampToValueAtTime(0, at + duration);
-        grit.connect(steel); steel.connect(volume); volume.connect(voice.output);
-        grit.start(at); grit.stop(at + duration);
-        const scrape = gain * this.n('scrapeGain');
-        bastionSweep(ctx, voice, at, duration * .84, 940, 515, scrape);
-        bastionSweep(ctx, voice, at + duration * .18, duration * .7, 720, 392, scrape * .55);
+        new Noise(this.engine, { voice, time: at, duration: .095, frequency: 1550, gain: level * .5 });
+        mechanicalNoise(voice, at, duration, 850, 230, level);
+        mechanicalNoise(voice, at, duration * .84, 2650, 1400, gain * this.n('scrapeGain') * 2, .12, 1.6);
         for (const offset of [0, .09, .21, .36, .55, .78]) {
-            new Tone(this.engine, { voice, time: at + offset * duration, duration: duration * .21,
-                freq: 184 - offset * 86, end: 52, gain: level * .46 * (1 - offset), type: 'triangle' });
+            new Noise(this.engine, { voice, time: at + offset * duration, duration: duration * .21,
+                frequency: 475, gain: level * (1 - offset) });
         }
     }
 }
@@ -7487,15 +7498,13 @@ class BastionPulse extends SoundEffect {
     static key = 'bastionPulse';
     render({ at, voice, gain }) {
         const duration = this.n('duration'), level = gain * this.n('pulseGain');
-        new Tone(this.engine, { voice, time: at, duration, freq: 160, end: 33, gain: level });
-        new Tone(this.engine, { voice, time: at, duration: duration * .65, freq: 820, end: 105,
-            gain: level * .46, type: 'triangle' });
-        new Noise(this.engine, { voice, time: at + .025, duration, frequency: 2850, gain: level * .65 });
+        new Noise(this.engine, { voice, time: at, duration: .055, frequency: 5300, gain: level * .55 });
+        new Noise(this.engine, { voice, time: at, duration, frequency: 510, gain: level * 1.8 });
+        new Tone(this.engine, { voice, time: at + .012, duration: duration * .32, freq: 95, end: 36, gain: level * .55 });
+        mechanicalNoise(voice, at + .02, duration * .85, 280, 85, level, .12);
         const echo = gain * this.n('echoGain');
-        for (const offset of [.16, .33]) {
-            new Noise(this.engine, { voice, time: at + duration * offset, duration: duration * .66,
-                frequency: 860 - offset * 1300, gain: echo * (1 - offset) });
-        }
+        mechanicalNoise(voice, at + duration * .16, duration * .56, 780, 380, echo * .72, .13);
+        mechanicalNoise(voice, at + duration * .38, duration * .62, 420, 140, echo * .55, .18);
     }
 }
 
@@ -7503,13 +7512,12 @@ class BastionImpact extends SoundEffect {
     static key = 'bastionImpact';
     render({ at, voice, gain }) {
         const duration = this.n('duration'), level = gain * this.n('crashGain');
-        new Tone(this.engine, { voice, time: at, duration, freq: 118, end: 32, gain: level });
+        new Tone(this.engine, { voice, time: at, duration: .14, freq: 105, end: 42, gain: level * .5 });
         new Noise(this.engine, { voice, time: at, duration, frequency: 720, gain: level });
         for (const offset of [0, .08, .22, .42]) {
             const time = at + duration * offset;
             new Noise(this.engine, { voice, time, duration: duration * .17, frequency: 3200, gain: level * (.6 - offset) });
-            new Tone(this.engine, { voice, time, duration: duration * .5, freq: 390 - offset * 500,
-                end: 126, type: 'triangle', gain: level * .31 });
+            mechanicalNoise(voice, time, duration * .24, 680 - offset * 700, 370, level * .75, .02, 2);
         }
     }
 }
@@ -7518,10 +7526,10 @@ class BastionVent extends SoundEffect {
     static key = 'bastionVent';
     render({ at, voice, gain }) {
         const duration = this.n('duration'), level = gain * this.n('steamGain');
-        bastionSweep(this.engine.ctx, voice, at, duration, 320, 63, level * .32);
+        mechanicalNoise(voice, at, duration, 2100, 680, level * .62);
         for (const offset of [0, .14]) {
             const time = at + offset * duration;
-            new Tone(this.engine, { voice, time, duration: .12, freq: 245, end: 85, gain: level * .65, type: 'triangle' });
+            new Noise(this.engine, { voice, time, duration: .08, frequency: 820, gain: level });
             new Noise(this.engine, { voice, time: time + .045, duration: duration * .82,
                 frequency: 3700 - offset * 8000, gain: level });
         }
@@ -7694,7 +7702,7 @@ class MusicPlayer {
 
 const EFFECT_CLASSES = [GunShot, EnemyShot, AAShot, Hit, Explosion, Rocket, Missile, Flare, Dash,
     Damage, LowHealthAlarm, MissileWarning, Arpeggio, WaveFanfare, UpgradeChime, Alert, UiBlip, Rotor, Minigun, WarpigEngine, FrmFighterEngine,
-    MuskiePump, MuskiePull, MuskieBrake, MuskieStep, MuskieOpen, MuskieClose, MuskieLaser,
+    MuskieGenerator, MuskiePump, MuskiePull, MuskieBrake, MuskieStep, MuskieOpen, MuskieClose, MuskieLaser,
     BastionCharge, BastionLaunch, BastionShieldHit, BastionSkid, BastionPulse, BastionImpact, BastionVent];
 
 function createAudioEngine({ data = SOUND_DATA, random = Math.random } = {}) {
@@ -7740,6 +7748,7 @@ class SoundEngine {
         if (!this.active || this.settings.muted) this.engine.effect('minigun').stop();
         if (!this.active || this.settings.muted) this.stopEnemyAircraft();
         if (!this.active || this.settings.muted) this.stopMissileExhaust();
+        if (!this.active || this.settings.muted) this.engine.effect('muskieGenerator').stop();
         if (!this.active || this.settings.muted) this.rotor.stop();
         else if (this.ctx?.state === 'running') this.rotor.start();
     }
@@ -7748,8 +7757,13 @@ class SoundEngine {
         if (!this.active) this.engine.effect('minigun').stop();
         if (!this.active) this.stopEnemyAircraft();
         if (!this.active) this.stopMissileExhaust();
+        if (!this.active) this.engine.effect('muskieGenerator').stop();
         if (this.active && !this.settings.muted) this.rotor.start();
         else this.rotor.stop();
+    }
+    updateMuskieGenerator(enemies) {
+        const muskie = this.active && !this.settings.muted && enemies.find(e => e.type === 'quarryCrawler' && e.health > 0);
+        this.engine.effect('muskieGenerator').update(muskie);
     }
     updateMinigun(spin, firing) {
         const effect = this.engine.effect('minigun');
@@ -9692,20 +9706,20 @@ class Renderer {
     }
     c.restore();
   }
+  trackBelt(c, char, phase, left, right, y, height) {
+    c.fillStyle = '#27352a'; c.fillRect(left, y, right - left, height);
+    c.fillStyle = char ? '#4b5041' : '#a1a582';
+    phase = (phase % 6 + 6) % 6;
+    for (let x = left - 4 + phase; x < right; x += 6) {
+      const start = Math.max(x, left), end = Math.min(x + 3, right);
+      if (end > start) c.fillRect(start, y + 1, end - start, height - 2);
+    }
+  }
   tankTracks(c, e, boss, char, dimensions) {
     const { left: trackLeft, right: trackRight, outer: trackOuter, inner: trackInner } = dimensions || { left: boss ? -30 : -23, right: boss ? 27 : 20, outer: boss ? 27 : 22, inner: boss ? 13 : 11 };
     const trackHeight = trackOuter - trackInner;
-    c.fillStyle = '#27352a'; c.fillRect(trackLeft, -trackOuter, trackRight - trackLeft, trackHeight); c.fillRect(trackLeft, trackInner, trackRight - trackLeft, trackHeight);
-    c.fillStyle = char ? '#4b5041' : '#a1a582';
-    const drawTrack = (phase, y) => {
-      phase = (phase % 6 + 6) % 6;
-      for (let x = trackLeft - 4 + phase; x < trackRight; x += 6) {
-        const left = Math.max(x, trackLeft), right = Math.min(x + 3, trackRight);
-        if (right > left) c.fillRect(left, y, right - left, trackHeight - 2);
-      }
-    };
-    drawTrack(e.leftTrackPhase ?? e.trackPhase ?? 0, -trackOuter + 1);
-    drawTrack(e.rightTrackPhase ?? e.trackPhase ?? 0, trackInner + 1);
+    this.trackBelt(c, char, e.leftTrackPhase ?? e.trackPhase ?? 0, trackLeft, trackRight, -trackOuter, trackHeight);
+    this.trackBelt(c, char, e.rightTrackPhase ?? e.trackPhase ?? 0, trackLeft, trackRight, trackInner, trackHeight);
   }
   tankHull(c, boss, char) {
     this.vehicleSurface(c, [[-25, -11], [-15, -16], [17, -16], [25, -8], [25, 8], [15, 16], [-20, 16]], char ? '#3d4436' : boss ? '#727356' : '#8c8e69', char ? '#141b14' : '#b4b38a55', char);
@@ -9777,16 +9791,20 @@ class Renderer {
     c.save(); c.lineWidth = .8;
     ellipse(c, 3, 5, 50, 35, '#11181044');
     for (const side of [-1,1]) {
-      c.fillStyle = '#10160f88'; c.fillRect(-40, side * 26 - 6, 81, 17);
       c.fillStyle = plate; c.fillRect(-12, side * 26 - 4, 21, 8);
       fastener(-2,side * 26,3.4);
     }
     for (const left of [-42, 2]) {
-      this.tankTracks(c, e, true, char, { left, right: left + 36, outer: 34, inner: 18 });
       for (const side of [-1, 1]) {
         const compression = (left < 0 ? 1 : -1) * load;
         const vibration = travel * Math.sin(time * (pushing ? 27 : 10) + side + left) * .65;
-        c.save(); c.translate(left, (26 - compression * .42) * side + vibration);
+        c.save(); c.translate(left + 18, 26 * side);
+        c.rotate((left < 0 ? -1 : 1) * (e.trackSteer ?? 0));
+        c.translate(-18, 0);
+        c.fillStyle = '#10160f88'; c.fillRect(1, -6, 36, 17);
+        const phase = side < 0 ? e.leftTrackPhase : e.rightTrackPhase;
+        this.trackBelt(c, char, phase ?? e.trackPhase ?? 0, 0, 36, -8, 16);
+        c.translate(0, vibration - compression * .42 * side);
         const guard = [[0,-3],[5,-6],[30,-6],[36,-2],[32,5],[4,5]];
         this.vehicleSurface(c, guard, armor, dark, char);
         path(c, [[4,3],[32,3],[32,5],[4,5]], plate);
@@ -9946,6 +9964,39 @@ class Renderer {
     }
     c.restore();
   }
+  refractBastionWave(c, radius, charge, strength) {
+    const { waveAngle } = QUARRY_DOZER;
+    const { a, b, e: x, f: y } = c.getTransform();
+    const scale = Math.hypot(a, b), extent = (radius + 20) * scale;
+    const left = Math.max(0, Math.floor(x - extent)), top = Math.max(0, Math.floor(y - extent));
+    const w = Math.min(c.canvas.width, Math.ceil(x + extent)) - left;
+    const h = Math.min(c.canvas.height, Math.ceil(y + extent)) - top;
+    if (w <= 0 || h <= 0) return;
+
+    // Sample every band from the same undistorted scene.
+    const scene = this.waveScene ??= this.canvas.ownerDocument.createElement('canvas');
+    if (scene.width < w) scene.width = Math.ceil(w / 256) * 256;
+    if (scene.height < h) scene.height = Math.ceil(h / 256) * 256;
+    const ctx = scene.getContext('2d');
+    ctx.clearRect(0, 0, w, h);
+    ctx.drawImage(c.canvas, left, top, w, h, 0, 0, w, h);
+
+    const depth = Math.min(radius * .7, 32 + charge * 16);
+    const bands = 16;
+    for (let i = 0; i < bands; i++) {
+      const t = (i + .5) / bands;
+      const inner = radius - depth * (.75 - i / bands);
+      const outer = inner + depth / bands;
+      const shift = Math.sin(t * TAU) * Math.sin(t * Math.PI) * depth * .32 * strength;
+      const zoom = 1 + shift / (inner + depth / bands / 2);
+      c.save();
+      c.beginPath(); c.arc(0, 0, outer, -waveAngle, waveAngle);
+      c.arc(0, 0, inner, waveAngle, -waveAngle, true); c.closePath(); c.clip();
+      c.setTransform(zoom, 0, 0, zoom, x, y);
+      c.drawImage(scene, 0, 0, w, h, left - x, top - y, w, h);
+      c.restore();
+    }
+  }
   drawBastionAttack(c, e, reduced) {
     const { waveAngle, discharge, windup, warning } = QUARRY_DOZER;
     c.save(); c.translate(e.x, e.y); c.rotate(e.angle);
@@ -9966,7 +10017,7 @@ class Renderer {
         }
       }
     } else if (e.dozerPhase === 'warning') {
-      const range = bastionWaveRange(e), ready = clamp(1 - e.dozerTimer / warning, 0, 1);
+      const range = 220 + 140 * e.dozerCharge, ready = clamp(1 - e.dozerTimer / warning, 0, 1);
       const field = c.createRadialGradient(0,0,0,0,0,range);
       field.addColorStop(0,'#ff72200a'); field.addColorStop(.84,'#ff682431'); field.addColorStop(1,'#ff993977');
       c.beginPath(); c.moveTo(0,0); c.arc(0,0,range,-waveAngle,waveAngle); c.closePath();
@@ -9980,30 +10031,15 @@ class Renderer {
       const fading = e.dozerPhase === 'overheat';
       const fade = fading ? clamp((QUARRY_DOZER.overheat - e.dozerTimer) / QUARRY_DOZER.waveFade, 0, 1) : 0;
       const progress = fading ? 1 : clamp(1 - e.dozerTimer / discharge, 0, 1);
-      const radius = bastionWaveRange(e) * progress, charge = fading ? e.spentCharge : e.dozerCharge;
-      c.globalAlpha *= 1 - fade * fade * (3 - 2 * fade);
-      const arc = (r, width, color) => {
-        c.beginPath(); c.arc(0,0,r,-waveAngle,waveAngle);
-        c.strokeStyle = color; c.lineWidth = width; c.stroke();
-      };
-      if (!reduced && radius > 1) {
-        const depth = Math.min(radius, 48 + 44 * charge);
-        const glow = c.createRadialGradient(0,0,radius-depth,0,0,radius+12);
-        glow.addColorStop(0,'#126aff00'); glow.addColorStop(.5,'#1588ff55');
-        glow.addColorStop(depth/(depth+12),'#83ffffdc'); glow.addColorStop(1,'#66faff00');
-        arc(radius,depth*2,glow);
-        const random = seededRandom(1 + Math.floor(e.seed * 10000));
-        for (let i = 0; i < 24 + charge * 32; i++) {
-          const angle = (random()*2-1)*waveAngle, length = depth*(.12+random()*.7);
-          const r = radius - depth*((random()+progress*2)%1)*.35;
-          c.save(); c.rotate(angle);
-          path(c,[[r,0],[r-4,-1.2],[Math.max(0,r-length),0],[r-4,1.2]],i%4 ? '#b6fbff99' : '#fff2a5da');
-          c.restore();
-        }
-        arc(radius-depth*.42,1.5,'#80ebff88');
+      const radius = e.waveRange * progress, charge = fading ? e.spentCharge : e.dozerCharge;
+      const strength = 1 - fade * fade * (3 - 2 * fade);
+      if (reduced) {
+        c.globalAlpha *= strength;
+        c.beginPath(); c.arc(0,0,radius,-waveAngle,waveAngle);
+        c.strokeStyle = '#ffffff55'; c.lineWidth = 2; c.stroke();
+      } else if (radius > 1) {
+        this.refractBastionWave(c, radius, charge, strength);
       }
-      arc(radius,12+charge*8,'#43cdff88');
-      arc(radius,4+charge*2,charge >= 1 ? '#fff5b3' : '#e1ffff');
     }
     c.restore();
   }
@@ -10145,9 +10181,11 @@ class Renderer {
         const jointY = (shoeX + pin) * shoeSin + railY * shoeCos;
         const baseY = side * (anchor > 20 ? 18 : 21);
         const dx = jointX - anchor, dy = jointY - baseY, length = Math.hypot(dx, dy);
-        c.save(); c.translate(anchor, baseY); c.rotate(Math.atan2(dy, dx));
+        const angle = Math.atan2(dy, dx);
+        c.save(); c.translate(anchor, baseY); c.rotate(angle);
         // Keep the combined piston area equal on both sides.
-        c.scale(1, 1.22 * Math.sqrt(4 / linkages.length));
+        const thickness = 1.22 * Math.sqrt(4 / linkages.length);
+        c.scale(1, thickness);
         c.fillStyle = dark; c.fillRect(0, -1.6, length, 3.2);
         c.fillStyle = steel; c.fillRect(0, -1, length, 2);
         c.fillStyle = glint; c.fillRect(0, -.95, length, .45);
@@ -10158,10 +10196,14 @@ class Renderer {
         c.fillStyle = rim; c.fillRect(sleeve - 1, -2.1, 1, 4.2);
         c.restore();
         pivot(anchor, baseY, 2.8); pivot(jointX, jointY, 2.6);
-        const reach = sleeve / Math.max(length, .01), bend = port < anchor ? -1 : 1;
-        hose(port, side * depth, anchor + dx * reach + bend * 1.6, baseY + dy * reach,
+        const bend = port < anchor ? -1 : 1;
+        // Both fittings rotate with the barrel, never with the sliding rod.
+        const cos = Math.cos(angle), sin = Math.sin(angle), offset = -side * bend * thickness * 1.45;
+        const cap = sleeve * .42, gland = sleeve * .78;
+        hose(port, side * depth, anchor + cap * cos - offset * sin, baseY + cap * sin + offset * cos,
           bend * (4 + Math.max(0, 15 - length) * .35), side < 0 && anchor >= 12 ? '#e09254' : '#77717a');
-        hose(anchor - bend * 2, baseY, jointX - bend * 2, jointY, -bend * 4, '#67616a');
+        hose(anchor - bend * 2, baseY, anchor + gland * cos + offset * sin,
+          baseY + gland * sin - offset * cos, -bend * 4, '#67616a');
       }
     }
     for (let y = -12; y <= 12; y += 6) {
@@ -11735,6 +11777,17 @@ class BastionVehicle extends GoliathVehicle {
   }
   initialize(e){
     e.dozerPhase='approach';e.dozerTimer=0;e.dozerCharge=0;e.shieldFlash=0;
+    e.trackSteer=0;
+  }
+  move(e,context){
+    const heading=e.angle,{dt}=context;
+    super.move(e,context);
+    if(dt<=0)return;
+    const delta=Math.atan2(Math.sin(e.angle-heading),Math.cos(e.angle-heading));
+    const turnRate=e.tracksLocked?0:delta/dt;
+    const speed=Math.max(1,Math.hypot(e.vx,e.vy));
+    const steer=clamp(Math.atan2(turnRate*22*this.scale,speed),-.38,.38);
+    e.trackSteer+=(steer-e.trackSteer)*(1-Math.exp(-8*dt));
   }
   enter(e,phase){
     e.dozerPhase=phase;
@@ -11890,7 +11943,8 @@ class QuarryCrawlerVehicle extends MovingVehicle {
   resolveMotion(e,vx,vy,dt,resolveMove){
     const {stepTime,plantPhase,gait}=QUARRY_CRAWLER;
     const phase=e.crawlerStep, moving=Math.hypot(vx,vy)>0, pivot=e.pivotStroke;
-    const stroke=.2+1.6*Math.sin(Math.PI*clamp((phase-plantPhase)/(1-plantPhase),0,1))**2;
+    // Keep the same stride length, but transfer all travel to the planted shoes.
+    const stroke=.2/(1-plantPhase)+1.6*Math.sin(Math.PI*clamp((phase-plantPhase)/(1-plantPhase),0,1))**2;
     const speed=Math.hypot(vx,vy)*stroke,cos=Math.cos(e.angle),sin=Math.sin(e.angle);
     const [x,y]=moving?resolveMove(e,cos*speed,sin*speed,dt):[0,0];
     const stepping=Boolean(pivot)||Math.hypot(x,y)>.01;
@@ -11908,6 +11962,7 @@ class QuarryCrawlerVehicle extends MovingVehicle {
       e.shoeX=e.swingX+((pivot?0:gait.shoeTravel)-e.swingX)*swing;
       e.shoeY=e.swingY*(1-swing);
       e.shoeAngle=e.swingAngle+((pivot?.angle??0)-e.swingAngle)*swing;
+      return [0,0];
     }else if(pivot){
       // Keep the planted shoes at their world heading while the hull catches up.
       const pull=.5-.5*Math.cos(Math.PI*clamp((next-plantPhase)/(1-plantPhase),0,1));
@@ -13284,6 +13339,11 @@ function createEntities(runtime) {
     const point = tank.damageFires[Math.floor(Math.random() * tank.damageFires.length)], x = point.x * COMMANDER.scale, y = point.y * COMMANDER.scale;
     burst(tank.x + x * Math.cos(tank.angle) - y * Math.sin(tank.angle), tank.y + x * Math.sin(tank.angle) + y * Math.cos(tank.angle), '#ffc66d', 5, .35);
   }
+  const bastionBlasts = [
+    // Delay, hull offset and blast size: racks, boosters, then generator.
+    [.12, 8, -22, 54, .32], [.29, 5, 22, 62, .4],
+    [.48, -32, 17, 48, .25], [.61, -32, -17, 55, .31], [.92, 0, 0, 112, 1]
+  ];
   function hasWreckCookoff(e) {
     return e.type === 'artillery' || e.type === 'quarryCrawler' || e.jetWreck || e.rackBlasts !== undefined;
   }
@@ -13455,6 +13515,14 @@ function createEntities(runtime) {
         decal.transitionAge += dt;
       }
       decal.age = newAge; decal.burnTime = Math.max(0, WRECK_FIRE_TIME - newAge);
+      if (decal.type === 'quarryDozer' && oldAge < bastionBlasts.at(-1)[0]) {
+        for (const [delay, x, y, size, gain] of bastionBlasts) {
+          if (oldAge >= delay || newAge < delay) continue;
+          const cos = Math.cos(decal.angle), sin = Math.sin(decal.angle), scale = decal.movingVehicle.scale;
+          explosion(decal.x + (x * cos - y * sin) * scale, decal.y + (x * sin + y * cos) * scale,
+            size, .75, gain);
+        }
+      }
       if (hasWreckCookoff(decal) && decal.burnTime > 0)
         updateAmmoCookoff(decal, dt, decal.wreckScale ?? (decal.type === 'artillery' ? 1 : decal.movingVehicle?.scale ?? 1));
     }
@@ -13827,6 +13895,7 @@ function createLoop(runtime){
       sound.update(g.state==='playing'?Math.hypot(g.player.vx,g.player.vy)/300:0,runtime.upgrades.engine||0);
       renderer.draw(g,dt,runtime.upgrades);
     }else sound.stopMissileExhaust?.();
+    sound.updateMuskieGenerator?.(!document.hidden && g.state==='playing' ? g.enemies : []);
     requestAnimationFrame(frame);
   }
   return {frame};
@@ -14309,13 +14378,13 @@ function createCombat(runtime) {
             if (phase === 'windup') sound.play('bastionCharge', { position: e });
             if (phase === 'push') e.driveVoice = sound.play('bastionLaunch', { position: e });
             if (phase === 'warning') {
+                e.waveRange = game.viewport.width / game.camera.zoom;
                 e.driveVoice?.stop();
                 delete e.driveVoice;
                 if (e.tracksLocked) e.skidVoice = sound.play('bastionSkid', { position: e });
             }
             if (phase === 'discharge') {
                 sound.play('bastionPulse', { position: e, gain: .75 + e.dozerCharge * .5 });
-                if (!reduced && settings.effects) burst(e.x, e.y, '#9efaff', 18, 1.3);
             }
             if (phase === 'overheat') sound.play('bastionVent', { position: e });
         }
@@ -14380,13 +14449,24 @@ function createCombat(runtime) {
             e.ramHit = true;
             damagePlayer(ENEMIES.quarryDozer.contactDamage);
         }
-        if (phase !== 'discharge' || e.waveHit) return;
-        const range = bastionWaveRange(e), radius = range * (1 - e.dozerTimer / config.discharge);
-        const d = distance(e, p), forward = (p.x - e.x) * cos + (p.y - e.y) * sin;
-        if (forward >= d * Math.cos(config.waveAngle) && d <= radius + 17 &&
-            d >= radius - range * dt / config.discharge - 17) {
+        if (phase !== 'discharge') return;
+        const radius = e.waveRange * (1 - e.dozerTimer / config.discharge);
+        const previous = radius - e.waveRange * dt / config.discharge;
+        const edge = Math.cos(config.waveAngle);
+        function waveHits(target, padding) {
+            const d = distance(e, target), forward = (target.x - e.x) * cos + (target.y - e.y) * sin;
+            return forward >= d * edge && d <= radius + padding && d >= previous - padding;
+        }
+        if (!e.waveHit && waveHits(p, 17)) {
             e.waveHit = true;
             damagePlayer(config.waveDamage + config.bonusDamage * e.dozerCharge);
+            if (game.state !== 'playing') return;
+        }
+        for (const prop of game.props) {
+            if (prop.destroyed || !(PROP_TYPES[prop.type].explosive || prop.type === 'crate')) continue;
+            if (!waveHits(prop, prop.radius)) continue;
+            damageProp(prop, prop.health);
+            if (game.state !== 'playing') return;
         }
     }
 
@@ -14796,6 +14876,7 @@ function createCombat(runtime) {
             if (e.type === 'quarryDozer') {
                 updateBastion(e, previousDozerPhase, dt, reduced);
                 if (game.state !== 'playing') return;
+                if (e.health <= 0) continue;
             }
             updateEnemyFlares(e, dt);
             if (e.type === 'quarryCrawler') {
@@ -15075,7 +15156,15 @@ function createUpgrades(runtime) {
     $('combo').hidden = multiplier < 2; $('combo-value').textContent = `×${multiplier}`;
     const boss = g.enemies.find(isBossEnemy); $('boss-hud').hidden = !boss || g.state === 'over';
     $('boss-hud').classList.toggle('shockwave-warning', boss?.dozerPhase === 'warning');
-    if (boss) { $('boss-fill').style.width = `${clamp(boss.health / boss.maxHealth * 100, 0, 100)}%`; $('boss-label').textContent = t(boss.specialBoss ? 'hud.commander' : boss.type === 'otrera' ? 'hud.otrera' : boss.type === 'quarryCrawler' ? (boss.coreExposed ? 'hud.quarryCore' : 'hud.quarryCrawler') : boss.type === 'quarryDozer' ? 'hud.quarryDozer' : 'hud.boss'); }
+    if (boss) {
+      $('boss-fill').style.width = `${clamp(boss.health / boss.maxHealth * 100, 0, 100)}%`;
+      const label = boss.specialBoss ? 'hud.commander'
+        : boss.type === 'otrera' ? 'hud.otrera'
+        : boss.type === 'quarryCrawler' ? (boss.coreExposed ? 'hud.quarryCore' : 'hud.quarryCrawler')
+        : boss.type === 'quarryDozer' ? (bastionShield(boss) ? 'hud.quarryDozer' : 'hud.quarryShieldDown')
+        : 'hud.boss';
+      $('boss-label').textContent = t(label);
+    }
   }
   function completeWave() {
     runtime.completeStatisticsWave();
