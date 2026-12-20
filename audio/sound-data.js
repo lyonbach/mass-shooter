@@ -98,6 +98,159 @@ export const SOUND_DATA = {
       "unit": "gain"
     }
   },
+  "bastionCharge": {
+    "spatial": true,
+    "maxVoices": 3,
+    "duration": {
+      "value": 1.05,
+      "spread": 0,
+      "unit": "duration"
+    },
+    "motorGain": {
+      "value": 0.32,
+      "spread": 0.06,
+      "unit": "gain"
+    },
+    "coilGain": {
+      "value": 0.085,
+      "spread": 0.04,
+      "unit": "gain"
+    }
+  },
+  "bastionLaunch": {
+    "spatial": true,
+    "maxVoices": 3,
+    "duration": {
+      "value": 1.35,
+      "spread": 0.02,
+      "unit": "duration"
+    },
+    "driveGain": {
+      "value": 0.38,
+      "spread": 0.05,
+      "unit": "gain"
+    }
+  },
+  "bastionShieldHit": {
+    "spatial": true,
+    "maxVoices": 20,
+    "noiseDuration": {
+      "value": 0.2,
+      "spread": 0.25,
+      "unit": "duration"
+    },
+    "noiseGain": {
+      "value": 0.5,
+      "spread": 0,
+      "unit": "gain"
+    },
+    "noiseCutoff": {
+      "value": 8000,
+      "spread": 0,
+      "unit": "hertz"
+    },
+    "sparkDuration": {
+      "value": 0.2,
+      "spread": 0,
+      "unit": "duration"
+    },
+    "sparkGain": {
+      "value": 0.05,
+      "spread": 0,
+      "unit": "gain"
+    },
+    "sparkCutoff": {
+      "value": 350,
+      "spread": 0,
+      "unit": "hertz"
+    },
+    "subStart": {
+      "value": 1000,
+      "spread": 0.1,
+      "unit": "hertz"
+    },
+    "subEnd": {
+      "value": 500,
+      "spread": 0.1,
+      "unit": "hertz"
+    },
+    "subDuration": {
+      "value": 0.15,
+      "spread": 0.5,
+      "unit": "duration"
+    },
+    "subGain": {
+      "value": 0.2,
+      "spread": 0,
+      "unit": "gain"
+    }
+  },
+  "bastionSkid": {
+    "spatial": true,
+    "maxVoices": 3,
+    "duration": {
+      "value": 1.2,
+      "spread": 0,
+      "unit": "duration"
+    },
+    "grindGain": {
+      "value": 0.56,
+      "spread": 0.06,
+      "unit": "gain"
+    },
+    "scrapeGain": {
+      "value": 0.075,
+      "spread": 0.12,
+      "unit": "gain"
+    }
+  },
+  "bastionPulse": {
+    "spatial": true,
+    "maxVoices": 3,
+    "duration": {
+      "value": 0.68,
+      "spread": 0.05,
+      "unit": "duration"
+    },
+    "pulseGain": {
+      "value": 0.48,
+      "spread": 0.06,
+      "unit": "gain"
+    },
+    "echoGain": {
+      "value": 0.24,
+      "spread": 0.08,
+      "unit": "gain"
+    }
+  },
+  "bastionImpact": {
+    "spatial": true,
+    "maxVoices": 3,
+    "duration": {
+      "value": 0.55,
+      "spread": 0.08,
+      "unit": "duration"
+    },
+    "crashGain": {
+      "value": 0.5,
+      "spread": 0.06,
+      "unit": "gain"
+    }
+  },
+  "bastionVent": {
+    "spatial": true,
+    "maxVoices": 3,
+    "duration": {
+      "value": 1.4,
+      "spread": 0.07,
+      "unit": "duration"
+    },
+    "steamGain": {
+      "value": 0.3,
+      "spread": 0.06,
+      "unit": "gain"
+    }
+  },
   "muskiePump": {
     "spatial": true,
     "maxVoices": 3,
@@ -130,6 +283,69 @@ export const SOUND_DATA = {
       "value": 390,
       "spread": 0.12,
       "unit": "hertz"
+    },
+    "whineGain": {
+      "value": 0.105,
+      "spread": 0.08,
+      "unit": "gain"
+    }
+  },
+  "muskiePull": {
+    "spatial": true,
+    "maxVoices": 3,
+    "duration": {
+      "value": 0.99,
+      "spread": 0,
+      "unit": "duration"
+    },
+    "strainHz": {
+      "value": 246,
+      "spread": 0.12,
+      "unit": "hertz"
+    },
+    "strainGain": {
+      "value": 0.125,
+      "spread": 0.09,
+      "unit": "gain"
+    },
+    "hissGain": {
+      "value": 0.16,
+      "spread": 0.1,
+      "unit": "gain"
+    },
+    "hissCutoff": {
+      "value": 2200,
+      "spread": 0.12,
+      "unit": "hertz"
+    },
+    "clunkGain": {
+      "value": 0.21,
+      "spread": 0.08,
+      "unit": "gain"
+    }
+  },
+  "muskieBrake": {
+    "spatial": true,
+    "maxVoices": 2,
+    "duration": {
+      "value": 1.08,
+      "spread": 0.06,
+      "unit": "duration"
+    },
+    "hissHz": {
+      "value": 4800,
+      "spread": 0.08,
+      "unit": "hertz"
+    },
+    "hissGain": {
+      "value": 0.38,
+      "spread": 0.06,
+      "unit": "gain"
+    },
+    "clunkGain": {
+      "value": 0.24,
+      "spread": 0.08,
+      "unit": "gain"
     }
   },
   "muskieStep": {

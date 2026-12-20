@@ -1,4 +1,4 @@
-import { TAU, seededRandom, clamp, selectRocketTarget, jetPassStage, ENEMIES, COMMANDER, ARTILLERY, WEAPONS, JETS, OTRERA, QUARRY_CRAWLER, isBossEnemy } from './core.js';
+import { TAU, seededRandom, clamp, selectRocketTarget, jetPassStage, ENEMIES, COMMANDER, ARTILLERY, WEAPONS, JETS, OTRERA, QUARRY_CRAWLER, QUARRY_DOZER, bastionShield, bastionWaveRange, bastionSkidDistance, isBossEnemy } from './core.js';
 import { environmentFor, environmentGeometry, TIME_OF_DAY, WEATHER_VISUALS, PROP_TYPES } from './environment.js';
 import { drawMissionTerrain, drawMissionRoads, drawMissionBridgeGround, drawMissionBridgeDetails, drawRoadWear, fillRiverStrip } from './terrain.js';
 import { WRECK_TRANSITION_TIME, WRECK_COAST_TIME, WRECK_FIRE_TIME, ROCKET_NOZZLE_OFFSET, AA_MUZZLE_TIME, AA_FLASH_TIME, LAUNCHER_IGNITION_TIME, WEAPON_MUZZLE_TIME, FLARE_COOLDOWN } from './game/constants.js';
@@ -114,22 +114,28 @@ const WRECK_FIRE_POINTS = {
   rocketCarrier: [[-10, 0], [2, -4], [14, 4]],
   rocketCarrierHeavy: [[-8, -15], [12, -15], [-8, 15], [12, 15]],
   boss: [[-23, 0], [-5, -4], [17, 3], [-15, 8], [9, -8]],
+  quarryCrawler: QUARRY_CRAWLER.burnPoints,
   commander: [[0, 0], [-54, -38], [54, 38], [-54, 38], [54, -38], [-26, 0], [26, 0], [0, -31], [0, 31], [-26, -31], [26, 31], [-26, 31], [26, -31], [-52, 0], [52, 0]],
   default: [[-14, 0], [0, -3], [12, 3], [-7, 7], [8, -7]]
 };
 const TARGET_VEHICLE_NAMES = {
   rocketSemi: 'MISSILE LAUNCHER', rocketCarrier: 'ARM1', rocketCarrierHeavy: 'ARM2', boss: 'GOLIATH', otrera: OTRERA.name.toUpperCase(),
-  quarryCrawler: 'MUSKIE'
+  quarryCrawler: 'MUSKIE', quarryDozer: 'BASTION'
 };
 
 export function wreckFireState(d) {
   if (!(d.burnTime > 0)) return { level: 0, points: [] };
   const age = Math.max(0, d.age || 0), transition = d.transition ? Math.max(0, d.transitionAge || 0) : age;
-  const growth = .2 + .3 * clamp(age / WRECK_COAST_TIME, 0, 1) + .5 * clamp(transition / WRECK_FIRE_PEAK_TRANSITION, 0, 1);
+  const muskie = d.type === 'quarryCrawler';
+  const growth = muskie ? .48 + .52 * clamp(age / QUARRY_CRAWLER.meltdown.coreDelay, 0, 1)
+    : .2 + .3 * clamp(age / WRECK_COAST_TIME, 0, 1) + .5 * clamp(transition / WRECK_FIRE_PEAK_TRANSITION, 0, 1);
   const sincePeak = Math.max(0, transition - WRECK_FIRE_PEAK_TRANSITION);
   const peakAge = age - sincePeak;
   const decline = clamp(1 - sincePeak / Math.max(.001, WRECK_FIRE_TIME - peakAge), 0, 1);
   const level = growth * decline, locations = d.specialBoss ? WRECK_FIRE_POINTS.commander : WRECK_FIRE_POINTS[d.type] || WRECK_FIRE_POINTS.default;
+  if (muskie) return { level, points: locations.map(([x, y], i) => ({
+    x, y, strength: level * clamp((level - i * .075) / .24, 0, 1)
+  })) };
   const random = d.specialBoss ? seededRandom(Math.floor((d.seed || 0) * 1000000)) : null;
   const points = locations.map(([x, y], i) => ({ x: x + (random ? (random() - .5) * 8 : 0), y: y + (random ? (random() - .5) * 7 : 0), strength: i === 0 ? level : clamp((level - (d.specialBoss ? i * .025 : [0, .28, .46, .62, .75][i])) / .2, 0, 1) * level }));
   return { level, points };
@@ -1771,8 +1777,298 @@ export class Renderer {
     c.strokeStyle = char ? '#1f281e' : '#546149'; c.lineWidth = 1; c.beginPath(); c.moveTo(11, -12); c.lineTo(17, -8); c.moveTo(10, 9); c.lineTo(15, 6); c.stroke();
     c.fillStyle = char ? '#74745a' : '#c0bb91'; c.fillRect(12, 10, 5, 1);
   }
+  bastionBooster(c, side, heat, thrust, time, armor, rim, dark, char) {
+    c.save(); c.translate(QUARRY_DOZER.boosterX, side * QUARRY_DOZER.boosterY);
+    if (thrust > 0) {
+      const length = thrust * (49 + 4 * Math.sin(time * 74 + side) + 3 * Math.sin(time * 113));
+      c.save(); c.globalCompositeOperation = 'lighter';
+      c.drawImage(this.weaponFlameTexture(), -length * 1.35, -15, length * 1.6, 30);
+      const jet = c.createLinearGradient(0, 0, -length, 0);
+      jet.addColorStop(0, '#fffce8'); jet.addColorStop(.24, '#ffd66c');
+      jet.addColorStop(.64, '#ff7334bd'); jet.addColorStop(1, '#e8461900');
+      path(c, [[1,-3.5],[-length*.35,-5],[-length,0],[-length*.38,5],[1,3.5]], jet);
+      path(c, [[0,-2.4],[-length*.55,0],[0,2.4]], '#fffde6');
+      c.restore();
+    }
+    path(c, [[0,-5],[8,-3],[8,3],[0,5]], '#2b2a26', '#141812');
+    path(c, [[1,-3],[8,-2],[8,-.5],[1,-1]], rim);
+    path(c, [[6,-5],[19,-5],[24,-2],[24,2],[19,5],[6,5]], armor, dark);
+    c.fillStyle = rim; c.fillRect(8,-4,11,1);
+    for (const x of [7,16]) {
+      c.fillStyle = dark; c.fillRect(x,-5,3,10);
+      c.fillStyle = rim; c.fillRect(x+.4,-4,1,7);
+    }
+    c.fillStyle = char ? dark : '#d5a54d'; c.fillRect(11,-3,3,6);
+    ellipse(c,0,0,1.8,5.3,dark);
+    if (heat > 0) {
+      c.globalAlpha *= heat;
+      c.drawImage(this.weaponFlameTexture(),-10,-10,20,20);
+      ellipse(c,0,0,1.3,4,thrust ? '#fffde1' : '#ff993d');
+    }
+    c.restore();
+  }
+  bastionHull(c, e, char, time, reduced) {
+    const live = !char && !e.wreck && e.health > 0, shield = live && bastionShield(e);
+    const hot = live && e.dozerPhase === 'overheat', charge = e.dozerCharge ?? 0;
+    const armor = this.vehicleColor('armor', char ? '#3d4436' : '#727356', char);
+    const rim = this.vehicleColor('light', char ? '#565b4a' : '#a3a078', char);
+    const plate = this.vehicleColor('dark', char ? '#292f27' : '#4c5d46', char), dark = '#192219';
+    const energy = !live ? dark : hot ? '#ff783b' : charge >= 1 ? '#fff393' : '#65efff';
+    const vent = hot ? clamp(Math.min(QUARRY_DOZER.overheat - e.dozerTimer, e.dozerTimer) * 4, 0, 1) : 0;
+    const { opening, closing, rackX, rackY } = QUARRY_DOZER;
+    const rack = !live ? 0 : e.dozerPhase === 'opening' ? 1 - e.dozerTimer / opening
+      : e.dozerPhase === 'closing' ? e.dozerTimer / closing : e.dozerPhase === 'salvo' ? 1 : 0;
+    const spread = !live ? 0 : 1 - Math.max(vent, rack);
+    const windup = live && e.dozerPhase === 'windup' ? 1 - e.dozerTimer / QUARRY_DOZER.windup : 0;
+    const animated = live && !reduced && this.settings.effects;
+    const pushing = live && e.dozerPhase === 'push';
+    const burn = pushing ? clamp(e.dozerTimer / QUARRY_DOZER.accelerationTime, 0, 1) : 1;
+    const thrust = clamp((1 - burn) * 3.5, 0, 1);
+    const brake = live && e.tracksLocked ? e.skidTime / QUARRY_DOZER.brakeTime : 0;
+    const travel = animated ? clamp(Math.hypot(e.vx ?? 0, e.vy ?? 0) / 90, 0, 1) : 0;
+    const load = animated ? 2.6 * thrust - 2.3 * brake + 1.4 * windup : 0;
+    const steel = char ? '#73675c' : '#ced7cf', copper = char ? '#5c493d' : '#c2804c';
+    const fastener = (x, y, radius) => {
+      ellipse(c,x,y,radius,radius,dark);
+      ellipse(c,x,y,radius * .63,radius * .63,rim);
+      ellipse(c,x,y,radius * .3,radius * .3,dark);
+    };
+    c.save(); c.lineWidth = .8;
+    ellipse(c, 3, 5, 50, 35, '#11181044');
+    for (const side of [-1,1]) {
+      c.fillStyle = '#10160f88'; c.fillRect(-40, side * 26 - 6, 81, 17);
+      c.fillStyle = plate; c.fillRect(-12, side * 26 - 4, 21, 8);
+      fastener(-2,side * 26,3.4);
+    }
+    for (const left of [-42, 2]) {
+      this.tankTracks(c, e, true, char, { left, right: left + 36, outer: 34, inner: 18 });
+      for (const side of [-1, 1]) {
+        const compression = (left < 0 ? 1 : -1) * load;
+        const vibration = travel * Math.sin(time * (pushing ? 27 : 10) + side + left) * .65;
+        c.save(); c.translate(left, (26 - compression * .42) * side + vibration);
+        const guard = [[0,-3],[5,-6],[30,-6],[36,-2],[32,5],[4,5]];
+        this.vehicleSurface(c, guard, armor, dark, char);
+        path(c, [[4,3],[32,3],[32,5],[4,5]], plate);
+        c.fillStyle = rim; c.fillRect(6, -5, 23, 1);
+        for (const x of [6, 29]) fastener(x,0,2.5);
+        c.fillStyle = dark; c.fillRect(10,-3,15,6);
+        c.fillStyle = steel; c.fillRect(11,-1.2,13,2.4);
+        c.translate(-compression * .65,0);
+        for (let x = 12; x < 20; x += 2) {
+          c.fillStyle = armor; c.fillRect(x,-2.5,1.6,5);
+          c.fillStyle = rim; c.fillRect(x,-2.5,.6,3);
+        }
+        c.fillStyle = copper; c.fillRect(21,-2,1.5,4);
+        if (live && e.tracksLocked) {
+          c.fillStyle = '#ff864e'; c.fillRect(24,-2,1.5,4);
+        }
+        c.restore();
+      }
+    }
+    const hull = [[-42,-13],[-32,-22],[18,-21],[39,-11],[43,0],[39,11],[18,21],[-32,22],[-42,13]];
+    c.save(); c.translate(-load, travel * .5 * Math.sin(time * 12));
+    this.vehicleSurface(c, hull, armor, '#18251c', char); path(c, hull, this.tankShade(c));
+    path(c, [[-42,-13],[-32,-22],[18,-21],[39,-11],[18,-18],[-31,-19]], '#fff5cc38');
+    path(c, [[-42,13],[-32,22],[18,21],[39,11],[18,17],[-31,18]], '#10181066');
+    path(c, [[24,-10],[38,-11],[44,-3],[44,3],[38,11],[24,10]], plate, dark);
+    for (const x of [34,37,40]) {
+      c.fillStyle = dark; c.fillRect(x,-5,1.8,10);
+      c.fillStyle = rim; c.fillRect(x,-5,.6,9);
+    }
+    c.fillStyle = dark; c.fillRect(-41,-12,19,24);
+    for (let i = 0; i < 6; i++) {
+      c.fillStyle = hot ? '#ffb251' : i < charge * 6 ? energy : armor;
+      c.fillRect(-40,-11 + i * 3.8,16,2.6);
+      c.fillStyle = hot ? '#fff5bf' : rim; c.fillRect(-38,-11 + i * 3.8,12,.6);
+    }
+    for (const x of [-39,-26]) { c.fillStyle = copper; c.fillRect(x,-11,1,22); }
+    if (hot && this.settings.effects) {
+      const glow = c.createRadialGradient(-32,0,1,-32,0,19);
+      glow.addColorStop(0,'#ffdf7dc9'); glow.addColorStop(1,'#ff4a1400');
+      ellipse(c,-32,0,19,19,glow);
+    }
+    for (const side of [-1, 1]) {
+      c.save(); c.scale(1, side);
+      path(c, [[-42,vent*11],[-23,vent*11],[-23,12+vent*6],[-38,12+vent*6]], armor, dark);
+      c.fillStyle = dark;
+      for (let x = -38; x < -24; x += 3) c.fillRect(x, 3 + vent * 9, 1.5, 6);
+      c.fillStyle = rim; c.fillRect(-40,1 + vent * 11,15,.8);
+      for (const x of [-37,-27]) fastener(x,11 + vent * 6,1.3);
+      path(c,[[-26,13],[-19,10],[11,11],[20,18],[13,21],[-24,21]],plate,dark);
+      c.fillStyle = dark; c.fillRect(-17,18,26,1.5);
+      for (const x of [-21,13]) fastener(x,19,1.25);
+      c.beginPath(); c.moveTo(-34,12); c.lineTo(-21,16); c.lineTo(12,16); c.lineTo(24,20);
+      c.lineWidth = 4; c.strokeStyle = dark; c.stroke();
+      c.lineWidth = 1.3; c.strokeStyle = energy; c.stroke();
+      for (const x of [-19,-10,8]) {
+        c.fillStyle = dark; c.fillRect(x,13.8,2.4,4.4);
+        c.fillStyle = steel; c.fillRect(x+.4,14.2,1,3.6);
+      }
+      if (animated && (windup || charge)) {
+        c.fillStyle = '#f1ffff'; c.fillRect(-17 + (time * 28) % 24,15.4,3,1.2);
+      }
+      c.lineWidth = .8;
+      c.save(); c.translate(rackX,rackY);
+      c.fillStyle = dark; c.fillRect(-25,-4,26,8);
+      if (rack > 0) {
+        c.fillStyle = steel; c.fillRect(-24,-3,23,1); c.fillRect(-24,2,23,1);
+        if (e.rocketsFired < (side < 0 ? 1 : 2)) {
+          path(c,[[-23,-3],[-17,-1.6],[-5,-1.6],[0,0],[-5,1.6],[-17,1.6],[-23,3]],steel,dark);
+          path(c,[[-6,-1.6],[0,0],[-6,1.6]],'#ff7347');
+          c.fillStyle = copper; c.fillRect(-18,-1.6,2,3.2);
+        } else if (e.launchIgnition > 0 && side === (e.rocketsFired === 1 ? -1 : 1)) {
+          c.save(); c.translate(-30,0); this.launcherIgnition(c,e.launchIgnition,reduced); c.restore();
+        }
+      }
+      c.translate(0,rack * 9);
+      this.vehicleSurface(c,[[-25,-4],[-2,-4],[1,-1],[1,4],[-23,4],[-25,2]],armor,dark,char);
+      c.fillStyle = rim; c.fillRect(-22,-3,19,1);
+      c.fillStyle = dark; c.fillRect(-23,-1,5,3);
+      c.fillStyle = copper; c.fillRect(-22,-1,2,3);
+      for (let i = 0; i < QUARRY_DOZER.bursts; i++) {
+        c.fillStyle = live && (rack || i < e.burstsFired) ? '#ffb251' : dark;
+        c.fillRect(-14 + i * 3,0,1.8,2);
+      }
+      c.restore();
+      this.vehicleSurface(c, [[9,4],[36,3],[30,12],[16,15]], armor, dark, char);
+      path(c, [[15,11],[30,9],[36,3],[30,12],[16,15]], '#111b2266');
+      for (const x of [24,27]) fastener(x,7,1.1);
+      c.fillStyle = live ? '#ffd590' : dark; c.fillRect(30,5,4,3);
+      c.fillStyle = dark; c.fillRect(34,1,5,2);
+      c.fillStyle = energy; c.fillRect(35,1.5,3,1);
+      c.translate(18,17); c.rotate(.1 + spread * .68);
+      c.translate(windup * 2 - brake,0);
+      c.fillStyle = dark; c.fillRect(0,-4,23,8);
+      c.fillStyle = rim; c.fillRect(1,-2,20,4);
+      c.beginPath(); c.moveTo(-5,2); c.bezierCurveTo(1,10,11,8,16,3);
+      c.strokeStyle = dark; c.lineWidth = 2.6; c.stroke();
+      c.strokeStyle = copper; c.lineWidth = .9; c.stroke();
+      fastener(0,0,4);
+      for (const x of [5,8,11]) { c.fillStyle = armor; c.fillRect(x,-3,1.5,6); }
+      path(c, [[13,-5],[21,-7],[25,-4],[25,5],[14,5]], armor, dark);
+      for (let x = 15; x <= 19; x += 2) {
+        c.fillStyle = copper; c.fillRect(x,-4,1.4,8);
+        c.fillStyle = steel; c.fillRect(x,-4,1.4,1);
+      }
+      c.fillStyle = energy; c.fillRect(21,-4,3,8);
+      if (shield) { c.fillStyle = '#f2ffff'; c.fillRect(22,-3,1,6); }
+      c.restore();
+    }
+    for (const side of [-1,1]) {
+      this.bastionBooster(c, side, Math.max(thrust, windup * windup), animated ? thrust : 0, time, armor, rim, dark, char);
+    }
+    ellipse(c,-5,0,10,10,dark); ellipse(c,-5,0,8,8,armor);
+    for (let i = 0; i < 12; i++) {
+      const a = i * TAU / 12;
+      ellipse(c,-5 + Math.cos(a)*9,Math.sin(a)*9,.6,.6,rim);
+    }
+    c.save(); c.translate(-18,-9); c.rotate(-.54);
+    c.fillStyle = dark; c.fillRect(-.7,-14,1.4,14);
+    c.fillStyle = steel; c.fillRect(-.45,-14,.45,12);
+    fastener(0,0,2.1);
+    ellipse(c,0,-14,1.1,1.1,live ? '#ff7547' : dark); c.restore();
+    c.save(); c.translate(-5,0); c.rotate(live && !reduced ? time * 2.5 : -.5);
+    if (animated) path(c,[[0,0],[8,-3],[8,3]],'#6af9ff49');
+    c.fillStyle = dark; c.fillRect(-3,-9,6,18);
+    c.fillStyle = rim; c.fillRect(-2,-8,2,16);
+    for (let y = -7; y <= 6; y += 3) {
+      c.fillStyle = energy; c.fillRect(1,y,2,2);
+    }
+    fastener(0,0,2); c.restore();
+    path(c,[[9,-10],[21,-10],[24,-7],[24,7],[21,10],[9,10]],dark,rim);
+    for (let i = 0; i < 6; i++) {
+      c.fillStyle = armor; c.fillRect(12,-8 + i * 3,9,2);
+      if (live) {
+        c.fillStyle = energy; c.fillRect(12,-8 + i * 3,9 * clamp(charge * 6 - i,0,1),2);
+      }
+    }
+    c.restore();
+    if (shield) {
+      const angle = QUARRY_DOZER.shieldAngle, radius = e.radius / ENEMIES.quarryDozer.scale;
+      c.save(); c.beginPath(); c.arc(0,0,radius,-angle,angle);
+      c.strokeStyle = energy; c.globalAlpha *= .18 + .42 * charge + e.shieldFlash * 3;
+      const field = c.createRadialGradient(0,0,radius-16,0,0,radius);
+      field.addColorStop(0,`${energy}00`); field.addColorStop(.8,`${energy}77`); field.addColorStop(1,energy);
+      c.lineWidth = 6; c.stroke(); c.fillStyle = field; c.fill();
+      c.restore(); c.strokeStyle = energy; c.lineWidth = 1.6; c.stroke();
+      for (let i = 0; i < 12; i++) {
+        const a = -angle + 2 * angle * i / 12;
+        c.beginPath(); c.arc(0,0,radius - 3,a + .012,a + angle / 6 - .012);
+        c.strokeStyle = i < 12 * windup ? '#fff7bc' : '#e1ffffaa'; c.lineWidth = 1; c.stroke();
+      }
+      if (e.shieldFlash > 0 && animated) {
+        const a = e.shieldHitAngle;
+        c.globalAlpha *= e.shieldFlash / .12;
+        c.beginPath(); c.arc(0,0,radius,Math.max(-angle,a-.21),Math.min(angle,a+.21));
+        c.lineWidth = 5; c.strokeStyle = '#ffffff'; c.stroke();
+      }
+    }
+    c.restore();
+  }
+  drawBastionAttack(c, e, reduced) {
+    const { waveAngle, discharge, windup, warning } = QUARRY_DOZER;
+    c.save(); c.translate(e.x, e.y); c.rotate(e.angle);
+    if (e.dozerPhase === 'windup') {
+      const range = QUARRY_DOZER.range + bastionSkidDistance(1);
+      const width = e.radius + 22;
+      c.fillStyle = '#ffc07424'; c.fillRect(0, -width, range, width * 2);
+      c.strokeStyle = '#ffc074'; c.lineWidth = 2; c.setLineDash([12, 10]);
+      c.strokeRect(0,-width,range,width * 2);
+      c.fillStyle = '#ffbb64aa'; c.fillRect(0,-3,range * (1 - e.dozerTimer / windup),6);
+      c.setLineDash([]);
+      for (let x = 100; x < range; x += 72) {
+        const armed = x < range * (1 - e.dozerTimer / windup);
+        for (const side of [-1,1]) {
+          const y = side * (width - 23);
+          path(c, [[x-12,y-10],[x,y],[x-12,y+10],[x-5,y+10],[x+7,y],[x-5,y-10]],
+            armed ? '#ffd98ac9' : '#ffc07455');
+        }
+      }
+    } else if (e.dozerPhase === 'warning') {
+      const range = bastionWaveRange(e), ready = clamp(1 - e.dozerTimer / warning, 0, 1);
+      const field = c.createRadialGradient(0,0,0,0,0,range);
+      field.addColorStop(0,'#ff72200a'); field.addColorStop(.84,'#ff682431'); field.addColorStop(1,'#ff993977');
+      c.beginPath(); c.moveTo(0,0); c.arc(0,0,range,-waveAngle,waveAngle); c.closePath();
+      c.fillStyle = field; c.fill(); c.setLineDash([10,7]);
+      c.strokeStyle = '#ffab62'; c.lineWidth = 2; c.stroke(); c.setLineDash([]);
+      for (const side of [-1,1]) {
+        c.beginPath(); c.arc(0,0,range-5,side*waveAngle,side*waveAngle*(1-ready),side>0);
+        c.strokeStyle = '#ffe2a4'; c.lineWidth = 3; c.stroke();
+      }
+    } else {
+      const fading = e.dozerPhase === 'overheat';
+      const fade = fading ? clamp((QUARRY_DOZER.overheat - e.dozerTimer) / QUARRY_DOZER.waveFade, 0, 1) : 0;
+      const progress = fading ? 1 : clamp(1 - e.dozerTimer / discharge, 0, 1);
+      const radius = bastionWaveRange(e) * progress, charge = fading ? e.spentCharge : e.dozerCharge;
+      c.globalAlpha *= 1 - fade * fade * (3 - 2 * fade);
+      const arc = (r, width, color) => {
+        c.beginPath(); c.arc(0,0,r,-waveAngle,waveAngle);
+        c.strokeStyle = color; c.lineWidth = width; c.stroke();
+      };
+      if (!reduced && radius > 1) {
+        const depth = Math.min(radius, 48 + 44 * charge);
+        const glow = c.createRadialGradient(0,0,radius-depth,0,0,radius+12);
+        glow.addColorStop(0,'#126aff00'); glow.addColorStop(.5,'#1588ff55');
+        glow.addColorStop(depth/(depth+12),'#83ffffdc'); glow.addColorStop(1,'#66faff00');
+        arc(radius,depth*2,glow);
+        const random = seededRandom(1 + Math.floor(e.seed * 10000));
+        for (let i = 0; i < 24 + charge * 32; i++) {
+          const angle = (random()*2-1)*waveAngle, length = depth*(.12+random()*.7);
+          const r = radius - depth*((random()+progress*2)%1)*.35;
+          c.save(); c.rotate(angle);
+          path(c,[[r,0],[r-4,-1.2],[Math.max(0,r-length),0],[r-4,1.2]],i%4 ? '#b6fbff99' : '#fff2a5da');
+          c.restore();
+        }
+        arc(radius-depth*.42,1.5,'#80ebff88');
+      }
+      arc(radius,12+charge*8,'#43cdff88');
+      arc(radius,4+charge*2,charge >= 1 ? '#fff5b3' : '#e1ffff');
+    }
+    c.restore();
+  }
   quarryCrawlerHull(c, e, char, time, reduced) {
     const armor = char ? '#494039' : '#9d6243', rim = char ? '#60534a' : '#e5a564', dark = '#342a30';
+    const unit = 1 / ENEMIES.quarryCrawler.scale, contour = 1.8 * unit;
     const active = !char && !e.wreck && e.health > 0, open = active && e.coreExposed;
     const hatch = QUARRY_CRAWLER.hatchTime, timer = e.crawlerTimer;
     const travel = open ? 1 : !active ? 0
@@ -1783,25 +2079,41 @@ export class Renderer {
     const swing = clamp(step / plantPhase, 0, 1);
     const plant = clamp((step - plantPhase) / (1 - plantPhase), 0, 1);
     const shoeGrip = active ? (e.crawlerLift ?? 0) : 0;
-    const advance = plant - .8 * Math.sin(TAU * plant) / TAU;
-    const shoeX = gait.shoeTravel * (step < plantPhase ? -Math.cos(Math.PI * swing) : 1 - 2 * advance) * shoeGrip;
+    const shoeX = e.shoeX ?? 0, shoeY = e.shoeY ?? 0;
+    const shoeAngle = e.shoeAngle ?? 0, shoeCos = Math.cos(shoeAngle), shoeSin = Math.sin(shoeAngle);
     const shoeLift = (reduced || step >= plantPhase ? 0 : Math.sin(swing * Math.PI) * 5) * shoeGrip;
     const { rear, front, shoeOffset, shoeHalfWidth } = gait;
     const hull = [[rear, -15], [-33, -24], [26, -24], [front, -15], [front, 15], [26, 24], [-33, 24], [rear, 15]];
     const clearance = reduced ? 0 : Math.sin(Math.PI * plant) * shoeGrip;
+    const steel = char ? '#645c56' : '#b6b7a8', glint = char ? '#766b60' : '#ffe1ae';
+    const pivot = (x, y, radius) => {
+      ellipse(c, x, y, radius, radius, dark);
+      ellipse(c, x, y, radius * .76, radius * .76, steel);
+      ellipse(c, x, y, radius * .45, radius * .45, dark);
+      ellipse(c, x - radius * .19, y - radius * .28, radius * .24, radius * .16, glint);
+    };
+    c.save(); c.lineWidth = contour;
     c.fillStyle = '#281c2b55'; c.fillRect(-39 + clearance * 5, -25 + clearance * 5, 86, 60);
+    c.save(); c.rotate(shoeAngle);
     for (const side of [-1, 1]) {
-      const y = side * (shoeOffset - shoeLift * .45);
-      ellipse(c, shoeX + 4, side * (shoeOffset + 1) + 5, (front - rear) / 2, 8, '#21192477');
+      const y = shoeY + side * (shoeOffset - shoeLift * .45);
+      ellipse(c, shoeX + 4, shoeY + side * (shoeOffset + 1) + 5, (front - rear) / 2, 8, '#21192477');
       path(c, [[-10, side * 18], [9, side * 18], [shoeX + 7, y], [shoeX - 7, y]], dark, rim);
-      for (const x of [-5, 5]) {
-        c.strokeStyle = rim; c.lineWidth = 2.5;
-        c.beginPath(); c.moveTo(x, side * 20); c.lineTo(shoeX + x, y); c.stroke();
-      }
       const heel = shoeX + rear, toe = shoeX + front;
       path(c, [[heel, y - 6], [heel + 7, y - shoeHalfWidth], [toe - 8, y - shoeHalfWidth], [toe, y - 5],
         [toe, y + 5], [toe - 8, y + shoeHalfWidth], [heel + 7, y + shoeHalfWidth], [heel, y + 6]], dark, rim);
       c.fillStyle = armor; c.fillRect(heel + 8, y - 6, toe - heel - 16, 12);
+      for (const end of [heel + 4, toe - 4]) {
+        c.fillStyle = steel; c.fillRect(end - 1.6, y - 5, 3.2, 10);
+        for (const notch of [-3, 0, 3]) {
+          c.fillStyle = dark; c.fillRect(end - 1.6, y + notch, 3.2, .7);
+        }
+      }
+      for (let x = heel + 9; x < toe - 9; x += 7) {
+        c.fillStyle = char ? '#524945' : '#795344';
+        c.fillRect(x, y + side * 8 - 1.35, 6, 2.7);
+        c.fillStyle = rim; c.fillRect(x, y + side * 8 - 1.35, 6, .45);
+      }
       for (const x of [heel + 8, toe - 24]) {
         c.fillStyle = char ? '#6d6250' : '#e5b34f'; c.fillRect(x, y - 5, 16, 10);
         for (const stripe of [0, 7]) {
@@ -1814,6 +2126,11 @@ export class Renderer {
         c.fillStyle = dark; c.fillRect(x - 2, y - 6, 4, 12);
         c.fillStyle = rim; c.fillRect(x - 1, y - 5, 1, 10);
       }
+      c.fillStyle = '#281f23aa';
+      for (let x = heel + 26; x < toe - 25; x += 6) {
+        c.fillRect(x, y - 7, .8, 2.4);
+        c.fillRect(x, y + 4.6, .8, 2.4);
+      }
       for (const edge of [-8, 8]) {
         c.fillStyle = rim;
         for (const x of [heel + 11, heel + 25, toe - 25, toe - 11]) c.fillRect(x - 1, y + edge - 1, 2, 2);
@@ -1824,31 +2141,122 @@ export class Renderer {
         c.fillRect(toe - 9, y + 3, 5, 1);
       }
     }
+    c.restore();
     path(c, hull, armor, dark);
     path(c, hull, this.tankShade(c));
+    path(c, [[-39, -13], [-35, -15], [-24, -15], [-22, -12], [-22, 12], [-24, 15], [-35, 15], [-39, 13]], dark, rim);
+    for (const y of [-14, 14]) {
+      for (const x of [-35, -25]) pivot(x, y, .95);
+    }
     for (const side of [-1, 1]) {
       path(c, [[-35, side * 16], [25, side * 17], [32, side * 23], [-30, side * 23]], dark, rim);
-      for (let x = -29; x < 24; x += 9) {
-        c.fillStyle = rim; c.fillRect(x, side * 20 - 1, 3, 2);
+      path(c, [[18, side * 12], [33, side * 12], [37, side * 16], [28, side * 21], [18, side * 18]], armor, dark);
+      for (const x of [20, 23, 26, 29]) {
+        c.fillStyle = dark; c.fillRect(x, side * 15 - 1.2, 1.5, 2.4);
+      }
+      for (const x of [18, 30, 34]) {
+        ellipse(c, x, side * 18, .8, .8, rim);
+      }
+    }
+    const hose = (x, y, tx, ty, bend, jacket) => {
+      c.save();
+      c.beginPath(); c.moveTo(x, y);
+      c.bezierCurveTo(x + bend, y + (ty - y) * .65, tx + bend, ty, tx, ty);
+      c.strokeStyle = '#19191e'; c.lineWidth = 1.65; c.stroke();
+      c.strokeStyle = char ? '#484044' : jacket; c.lineWidth = .65; c.stroke();
+      for (const [px, py] of [[x, y], [tx, ty]]) {
+        ellipse(c, px, py, 1.15, 1.15, dark);
+        ellipse(c, px, py, .76, .76, steel);
+      }
+      c.restore();
+    };
+    // The retrofit cooler sits on a welded extension above the extra lift cylinder.
+    path(c, [[12, -22], [25, -22], [29, -16], [21, -9], [14, -12]], char ? dark : '#9a5740', steel);
+    for (let x = 13; x < 25; x += 1.8) {
+      ellipse(c, x, -22, .65, .36, steel);
+    }
+    c.fillStyle = dark; c.fillRect(15, -20, 10, 8);
+    for (let x = 16; x < 25; x += 1.5) {
+      c.fillStyle = steel; c.fillRect(x, -19, .65, 6);
+    }
+    hose(17, -13, 12, -11, 2, '#cd774a');
+    hose(24, -13, 16, -6, 4, '#7599a4');
+    // Original pressure tank with retaining bands and twin dials.
+    c.fillStyle = dark; c.fillRect(-25, 1, 8, 14);
+    c.fillStyle = char ? armor : '#887950'; c.fillRect(-24, 2, 6, 12);
+    for (const y of [3, 12]) {
+      c.fillStyle = steel; c.fillRect(-25, y, 8, 1);
+    }
+    for (const y of [6, 10]) {
+      ellipse(c, -21, y, 2, 2, dark);
+      ellipse(c, -21, y, 1.5, 1.5, glint);
+      c.save(); c.translate(-21, y); c.rotate((active ? clearance : 0) * 1.7 + (y === 6 ? -.9 : -.4));
+      c.fillStyle = char ? dark : '#a33620'; c.fillRect(-.22, -1.4, .44, 1.6); c.restore();
+    }
+    hose(-18, 13, -8, 19, 2, '#887950');
+    for (const side of [-1, 1]) {
+      const railY = shoeY + side * (shoeOffset - shoeLift * .45);
+      const linkages = side < 0
+        ? [[-5, -9, -8, 18], [4, 2, 1, 19], [12, 12, 16, 20], [23, 29, 25, 16]]
+        : [[-5, -12, -8, 19], [10, 7, 6, 18], [23, 25, 28, 16]];
+      for (const [anchor, pin, port, depth] of linkages) {
+        const jointX = (shoeX + pin) * shoeCos - railY * shoeSin;
+        const jointY = (shoeX + pin) * shoeSin + railY * shoeCos;
+        const baseY = side * (anchor > 20 ? 18 : 21);
+        const dx = jointX - anchor, dy = jointY - baseY, length = Math.hypot(dx, dy);
+        c.save(); c.translate(anchor, baseY); c.rotate(Math.atan2(dy, dx));
+        // Keep the combined piston area equal on both sides.
+        c.scale(1, 1.22 * Math.sqrt(4 / linkages.length));
+        c.fillStyle = dark; c.fillRect(0, -1.6, length, 3.2);
+        c.fillStyle = steel; c.fillRect(0, -1, length, 2);
+        c.fillStyle = glint; c.fillRect(0, -.95, length, .45);
+        const sleeve = Math.min(7, length * .68);
+        c.fillStyle = dark; c.fillRect(0, -2.25, sleeve, 4.5);
+        c.fillStyle = armor; c.fillRect(0, -1.8, sleeve, 3.6);
+        c.fillStyle = dark; c.fillRect(2, -2, .7, 4);
+        c.fillStyle = rim; c.fillRect(sleeve - 1, -2.1, 1, 4.2);
+        c.restore();
+        pivot(anchor, baseY, 2.8); pivot(jointX, jointY, 2.6);
+        const reach = sleeve / Math.max(length, .01), bend = port < anchor ? -1 : 1;
+        hose(port, side * depth, anchor + dx * reach + bend * 1.6, baseY + dy * reach,
+          bend * (4 + Math.max(0, 15 - length) * .35), side < 0 && anchor >= 12 ? '#e09254' : '#77717a');
+        hose(anchor - bend * 2, baseY, jointX - bend * 2, jointY, -bend * 4, '#67616a');
       }
     }
     for (let y = -12; y <= 12; y += 6) {
-      c.fillStyle = dark; c.fillRect(-37, y - 1.5, 12, 3);
-      c.fillStyle = rim; c.fillRect(-35, y - 1.5, 9, 1);
+      c.fillStyle = '#18161b'; c.fillRect(-37, y - 1.5, 12, 3);
+      c.fillStyle = armor; c.fillRect(-36, y - 1.5, 10, 1.5);
+      c.fillStyle = rim; c.fillRect(-36, y - 1.5, 10, .45);
     }
+    hose(-24, 4, -28, 1, -3, '#67616a');
     const { drones } = QUARRY_CRAWLER, nextDrone = e.crawlerDroneIndex;
     for (const side of [-1, 1]) {
-      const y = side * drones.bayY;
-      const arming = open && nextDrone < drones.launches.length && side === (nextDrone % 2 ? 1 : -1)
-        && QUARRY_CRAWLER.rechargeTime - timer >= drones.launches[nextDrone] - .35;
-      ellipse(c, drones.bayX, y, 7, 3.5, dark);
-      ellipse(c, drones.bayX, y, 4, 1.75, arming ? '#fff1aa' : rim);
+      const x = drones.bayX, y = side * drones.bayY;
+      const halfX = drones.bayLength / 2, halfY = drones.bayWidth / 2;
+      const arming = open && nextDrone < drones.count && side === (nextDrone % 2 ? 1 : -1)
+        && QUARRY_CRAWLER.rechargeTime - timer >= drones.firstLaunch + nextDrone * drones.interval - .24;
+      path(c, [[x - halfX, y - halfY + 2], [x - halfX + 3, y - halfY], [x + halfX - 3, y - halfY],
+        [x + halfX, y - halfY + 2], [x + halfX, y + halfY - 2], [x + halfX - 3, y + halfY],
+        [x - halfX + 3, y + halfY], [x - halfX, y + halfY - 2]], dark, rim);
+      c.fillStyle = '#130f16'; c.fillRect(x - halfX + 3, y - halfY + 2, drones.bayLength - 6, drones.bayWidth - 4);
+      for (const offset of [-4, 4]) {
+        c.fillStyle = arming ? '#fff1aa' : '#9d6243';
+        c.fillRect(x - halfX + 4, y + offset - .5, drones.bayLength - 8, 1);
+      }
+      ellipse(c, x, y, arming ? 3.5 : 1.5, arming ? 2 : 1, arming ? '#ffd47c' : '#5e433e');
     }
     const attack = active ? e.crawlerAttack : null;
-    this.drawMuskieTurret(c, e, attack, armor, rim, dark, reduced || !this.settings.effects);
     ellipse(c, 0, 0, 18, 18, dark);
+    for (let i = 0; i < 16; i++) {
+      const angle = TAU * i / 16;
+      c.strokeStyle = i % 4 === 0 ? steel : armor;
+      c.lineWidth = 4 * unit;
+      c.beginPath(); c.arc(0, 0, 16.4, angle + .04, angle + .35); c.stroke();
+      ellipse(c, Math.cos(angle) * 14.6, Math.sin(angle) * 14.6, .5, .5, rim);
+    }
+    c.lineWidth = contour;
     if (aperture > 0) {
-      const radius = QUARRY_CRAWLER.coreRadius / ENEMIES.quarryCrawler.scale;
+      const radius = QUARRY_CRAWLER.coreRadius * unit;
       const charge = open ? clamp(1 - timer / QUARRY_CRAWLER.rechargeTime, 0, 1) : travel;
       c.save();
       c.globalAlpha *= aperture * (open ? 1 : .55);
@@ -1859,17 +2267,18 @@ export class Renderer {
       c.fillStyle = glow;
       c.beginPath(); c.arc(0, 0, radius * 1.65, 0, TAU); c.fill();
       if (open) {
-        c.strokeStyle = '#fff0ae'; c.lineWidth = 1.5;
+        c.strokeStyle = '#fff0ae'; c.lineWidth = 2.5 * unit;
         c.beginPath(); c.arc(0, 0, radius, 0, TAU); c.stroke();
-        c.strokeStyle = '#ffae57'; c.lineWidth = 2;
-        c.beginPath(); c.arc(0, 0, radius + 3, -Math.PI / 2, -Math.PI / 2 + TAU * (1 - charge)); c.stroke();
+        c.strokeStyle = '#ffae57'; c.lineWidth = 3 * unit;
+        c.beginPath(); c.arc(0, 0, radius + 6 * unit, -Math.PI / 2, -Math.PI / 2 + TAU * (1 - charge)); c.stroke();
       }
       for (let i = 0; i < 3; i++) {
         const angle = i * TAU / 3 + (reduced ? 0 : time * (2 + charge * 3));
-        c.strokeStyle = '#ffea9c'; c.lineWidth = 1.4;
+        c.strokeStyle = '#ffea9c'; c.lineWidth = 2 * unit;
         c.beginPath(); c.arc(0, 0, radius * .64, angle, angle + .65); c.stroke();
       }
-      ellipse(c, 0, 0, 4 + charge * 2, 4 + charge * 2, '#fff7c0');
+      const hotSpot = radius * (.3 + charge * .18);
+      ellipse(c, 0, 0, hotSpot, hotSpot, '#fff7c0');
       c.restore();
       for (const side of [-1, 1]) {
         const plume = c.createLinearGradient(-34, side * 11, -56, side * 17);
@@ -1886,9 +2295,33 @@ export class Renderer {
         path(c, [[x, side * (edge + 2)], [x + 3, side * (edge + 2)], [x + 5, side * (edge + 5)], [x + 2, side * (edge + 5)]], '#30252c');
       }
     }
+    c.save(); c.translate(-30, -8);
+    ellipse(c, 0, 0, 4.2, 4.2, dark);
+    ellipse(c, 0, 0, 3.4, 3.4, steel);
+    ellipse(c, 0, 0, 2.8, 2.8, active ? '#d96c10' : dark);
+    if (active) {
+      c.rotate(reduced ? -.65 : time * TAU * 1.25);
+      if (this.settings.effects) {
+        const sweep = c.createRadialGradient(0, 0, 1, 0, 0, 18);
+        sweep.addColorStop(0, '#ffdf79db'); sweep.addColorStop(.38, '#ffac3480'); sweep.addColorStop(1, '#ff810000');
+        c.fillStyle = sweep; c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, 18, -.52, .52); c.fill();
+      }
+      ellipse(c, 1.25, 0, 1.2, 1.9, '#fff5bc');
+    }
+    c.restore();
+    const mountX = QUARRY_CRAWLER.weaponMount.x;
+    ellipse(c, mountX, 0, 14.5, 14.5, dark);
+    ellipse(c, mountX, 0, 13.8, 13.8, steel);
+    for (const side of [-1, 1]) {
+      const portX = mountX - 10, portY = side * 10;
+      ellipse(c, portX, portY, 2, 2, dark);
+      hose(side < 0 ? 21 : 19, side * 14, portX, portY, -5, side < 0 ? '#cd774a' : '#7599a4');
+    }
+    this.drawMuskieTurret(c, e, attack, armor, rim, dark, reduced || !this.settings.effects);
+    c.restore();
   }
   drawMuskieTurret(c, e, attack, armor, rim, dark, reduced) {
-    const { x, muzzle, barrels } = QUARRY_CRAWLER.weaponMount;
+    const { x, muzzle: tip, barrels } = QUARRY_CRAWLER.weaponMount;
     const kind = attack?.weapon.kind, rockets = kind === 'capacitorRockets';
     const elapsed = attack ? attack.elapsed - attack.weapon.windup : 0;
     const charge = attack ? clamp(1 + elapsed / attack.weapon.windup, 0, 1) : 0;
@@ -1903,14 +2336,38 @@ export class Renderer {
     ellipse(c, 0, 0, 12, 13, dark);
     path(c, [[-7, -10], [10, -11], [14, -7], [14, 7], [10, 11], [-7, 10]], armor, rim);
     path(c, [[-6, -8], [9, -9], [12, -6], [9, -4], [-6, -5]], '#fff0d133');
-    for (const y of [-7, 7]) ellipse(c, -3, y, 1.4, 1.4, rim);
+    const powered = !e.wreck && e.health > 0;
+    c.fillStyle = dark; c.fillRect(-6, -4.5, 10, 9);
+    for (let y = -3.5; y <= 3.5; y += 1.6) {
+      c.fillStyle = armor; c.fillRect(-5, y, 8, 1);
+      c.fillStyle = rim; c.fillRect(-5, y, 8, .35);
+    }
+    for (const y of [-7, 7]) {
+      ellipse(c, -4, y, 2.2, 2.2, dark);
+      ellipse(c, -4, y, 1.5, 1.5, rim);
+      for (const bolt of [1, 4]) ellipse(c, bolt, y, .65, .65, dark);
+    }
+    c.save(); c.translate(-4, -7); c.rotate(-2.48);
+    c.fillStyle = dark; c.fillRect(0, -.55, 17, 1.1);
+    c.fillStyle = rim; c.fillRect(0, -.48, 17, .35);
+    for (let i = 1; i < 6; i++) c.fillRect(i, -1, .55, 2);
+    ellipse(c, 17, 0, 1, 1, powered ? '#ff9356' : dark);
+    c.restore();
+    path(c, [[-5, 5], [3, 5], [5, 7], [3, 10], [-5, 10]], dark, rim);
+    ellipse(c, 1, 7.5, 2, 2, armor);
+    ellipse(c, 1, 7.5, 1.45, 1.45, powered ? color : dark);
+    if (powered) ellipse(c, 1.45, 7, .58, .58, '#f3ffff');
     for (const y of barrels) {
       const outer = y !== 0;
-      const tip = !rockets && !lasers && outer ? muzzle - 5 : muzzle;
       const half = outer ? 2 : 3.5;
       c.fillStyle = dark; c.fillRect(6, y - half - 1, tip - 6, half * 2 + 2);
       c.fillStyle = rim; c.fillRect(11, y - half, tip - 11, 1.5);
       c.fillStyle = armor; c.fillRect(tip - 8, y - half - 1, 2, half * 2 + 2);
+      for (let i = 8; i < tip - 9; i += 2) {
+        c.fillStyle = armor; c.fillRect(i, y - half, 1, half * 2);
+        c.fillStyle = rim; c.fillRect(i, y - half, 1, .65);
+      }
+      c.fillStyle = rim; c.fillRect(tip - 2, y - half - .5, .8, half * 2 + 1);
       c.fillStyle = attack ? color : armor; c.fillRect(tip - 5, y - half, 2, half * 2);
       if (attack && (lasers ? elapsed < attack.weapon.active : rockets ? outer : !outer)) {
         ellipse(c, tip, y, 1.5 + charge * 2, half * (.5 + charge * .5), color);
@@ -2100,8 +2557,8 @@ export class Renderer {
     }
     if (!dart && (reduced || Math.sin(t * 2 + (e.seed || 0)) > -.4)) ellipse(c, -13, 0, 1.1, 1.1, '#e5bf7c');
   }
-  droneGun(c, e, char, reduced) {
-    const life = !e.wreck && !char && e.health > 0 ? e.weaponMuzzle || 0 : 0;
+  droneGun(c, e, char, reduced, firing = true) {
+    const life = firing && !e.wreck && !char && e.health > 0 ? e.weaponMuzzle || 0 : 0;
     c.fillStyle = char ? '#30392f' : '#52634b'; c.fillRect(-6, -3.5, 5, 7);
     c.fillStyle = char ? '#596250' : '#9dad8c'; c.fillRect(-5, -3.5, 3, 1); c.fillRect(-5, 2.5, 3, 1);
     ellipse(c, -3, 0, 2.4, 2.4, char ? '#252e27' : '#2c4235');
@@ -2439,9 +2896,126 @@ export class Renderer {
     if (progress < 1) { c.globalAlpha = 1 - progress; this.enemy(c, vehicle, 0); }
     if (progress > 0) { c.globalAlpha = progress; this.enemy(c, { ...vehicle, charred: true }, 0); }
     c.restore();
+    if (d.type === 'quarryCrawler' && d.age < QUARRY_CRAWLER.meltdown.arcLife) this.drawMuskieMeltdownArcs(c, d);
     const fire = wreckFireState(d);
     const scale = d.movingVehicle?.scale ?? (d.specialBoss ? COMMANDER.scale : ENEMIES[d.type].scale);
     this.objectFire(c, d, fire, d.age || 0, scale);
+  }
+  drawMuskieMeltdownArcs(c, wreck) {
+    const reduced = !this.settings.effects || matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const { arcLife, coreDelay, arcRange } = QUARRY_CRAWLER.meltdown;
+    const random = seededRandom(1 + Math.floor((wreck.seed ?? 0) * 100000) + (reduced ? 0 : Math.floor(wreck.age * 20)));
+    c.save(); c.translate(wreck.x, wreck.y); c.rotate(wreck.angle);
+    c.scale(wreck.movingVehicle.scale, wreck.movingVehicle.scale);
+    c.globalAlpha *= wreck.age < coreDelay ? .85 : clamp((arcLife - wreck.age) / (arcLife - coreDelay), 0, 1);
+    c.lineJoin = 'round';
+    for (let i = 0; i < (reduced ? 3 : 7); i++) {
+      const side = i % 2 ? 1 : -1;
+      const startX = (random() - .5) * 42, endX = (random() - .5) * 100;
+      const startY = side * random() * 12, endY = side * (28 + random() * 16);
+      c.beginPath(); c.moveTo(startX, startY);
+      for (let j = 1; j < 8; j++) {
+        const t = j / 8;
+        c.lineTo(startX + (endX - startX) * t + (random() - .5) * 10, startY + (endY - startY) * t);
+      }
+      c.lineTo(endX, endY);
+      c.strokeStyle = '#42bfff88'; c.lineWidth = 2.4; c.stroke();
+      c.strokeStyle = '#d2f9ff'; c.lineWidth = .4 + random() * .45; c.stroke();
+    }
+    c.restore();
+    c.save(); c.translate(wreck.x, wreck.y);
+    if (wreck.age < coreDelay) {
+      c.globalAlpha *= .24 + .42 * wreck.age / coreDelay;
+      c.strokeStyle = '#9bdeff'; c.lineWidth = 2; c.setLineDash([12, 14]);
+      c.beginPath(); c.arc(0, 0, arcRange, 0, TAU); c.stroke();
+    } else for (const { x, y, age } of wreck.meltdownArcs ?? []) {
+      if (wreck.age - age >= .26) continue;
+      c.save();
+      const dx = x - wreck.x, dy = y - wreck.y;
+      const length = Math.hypot(dx, dy), angle = Math.atan2(dy, dx);
+      c.rotate(angle); c.globalAlpha *= 1 - (wreck.age - age) / .26;
+      c.lineJoin = 'round';
+      c.beginPath(); c.moveTo(0, 0);
+      for (let i = 1; i < 12; i++) c.lineTo(length * i / 12, (random() - .5) * 28);
+      c.lineTo(length, 0);
+      c.strokeStyle = '#42bfff99'; c.lineWidth = 11; c.stroke();
+      c.strokeStyle = '#e6fbff'; c.lineWidth = 3; c.stroke();
+      c.restore();
+    }
+    c.restore();
+  }
+  drawMuskieCoreCloud(c, e) {
+    const age = e.maxLife - e.life, size = e.size;
+    const rise = 1 - Math.exp(-age * 1.65), spread = .24 + rise * .49;
+    const height = size * (.08 + rise * .9), fade = clamp(e.life / 1.4, 0, 1);
+    const heat = Math.exp(-age * 1.65);
+    const full = this.settings.effects && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const random = seededRandom(3741);
+    c.save(); c.translate(e.x, e.y);
+    if (age < 1.1) {
+      const shock = age / 1.1;
+      c.globalAlpha *= 1 - shock;
+      c.strokeStyle = '#ffe1a9'; c.lineWidth = 4;
+      c.beginPath(); c.ellipse(0, 0, size * (.12 + shock), size * (.07 + shock * .64), 0, 0, TAU); c.stroke();
+      c.globalAlpha = 1;
+    }
+    if (age < .45) {
+      const radius = size * (.35 + age);
+      const flash = c.createRadialGradient(0, 0, 0, 0, 0, radius);
+      flash.addColorStop(0, '#fff8db'); flash.addColorStop(.32, '#ffc879dd'); flash.addColorStop(1, '#ff762a00');
+      c.globalAlpha = 1 - age / .45;
+      ellipse(c, 0, 0, radius, radius, flash);
+      c.globalAlpha = 1;
+    }
+    c.globalAlpha *= fade;
+    const puff = (x, y, rx, ry, light, fire) => {
+      c.save(); c.translate(x, y); c.scale(rx, ry);
+      const shade = c.createRadialGradient(-.26, -.38, .06, 0, 0, 1);
+      shade.addColorStop(0, light);
+      shade.addColorStop(.46, '#786368f5');
+      shade.addColorStop(.76, '#332c38e8');
+      shade.addColorStop(1, '#211b2800');
+      ellipse(c, 0, 0, 1, 1, shade);
+      if (fire > .02) {
+        const glow = c.createRadialGradient(.2, .38, 0, .2, .38, .66);
+        glow.addColorStop(0, `rgba(255,226,146,${fire})`);
+        glow.addColorStop(.48, `rgba(255,108,38,${fire * .7})`);
+        glow.addColorStop(1, '#a6180500');
+        ellipse(c, .2, .36, .72, .58, glow);
+      }
+      c.restore();
+    };
+    const dust = size * (.2 + rise * .6);
+    puff(0, 5, dust, dust * .23, '#af8065', heat * .55);
+    for (let i = 0; i < 7; i++) {
+      const level = i / 7, sway = Math.sin(i * 2.4 + (full ? age * 1.4 : 0));
+      const radius = size * (.19 - level * .08);
+      puff(sway * radius * .44, -height * level, radius, radius * 1.13, '#ae948f', heat * (.85 - level * .36));
+    }
+    const cap = size * spread;
+    puff(0, -height + cap * .12, cap * .95, cap * .31, '#5e454b', heat * .9);
+    for (const front of [false, true]) {
+      if (front) puff(-cap * .05, -height - cap * .19, cap * .78, cap * .52, '#d6b6a4', heat * .32);
+      const count = full ? 12 : 7;
+      for (let i = 0; i < count; i++) {
+        const angle = Math.PI * (i + .5) / count;
+        const depth = Math.sin(angle), wobble = full ? Math.sin(age * 2 + i * 2.4) * .06 : 0;
+        const x = Math.cos(angle) * cap * (.78 + wobble);
+        const y = -height + depth * cap * (front ? .21 : -.32);
+        const radius = cap * (.23 + random() * .18);
+        puff(x, y, radius, radius * (front ? .78 : .9), front ? '#b79891' : '#ddbaaa', heat * (front ? .72 : .34));
+      }
+    }
+    if (full) {
+      for (let i = 0; i < 20; i++) {
+        const a = random() * TAU, speed = .18 + random() * .72;
+        const travel = age * size * speed;
+        const x = Math.cos(a) * travel, y = Math.sin(a) * travel * .52 - height * .32;
+        c.globalAlpha = fade * clamp(1 - age / (1.2 + speed), 0, 1);
+        ellipse(c, x, y, 1.5 + speed * 2, 1 + speed, '#ffc477');
+      }
+    }
+    c.restore();
   }
   clipTreeCrowns(c, x, y, radius) {
     // Clip each crown separately so overlapping crowns do not reopen holes.
@@ -2735,6 +3309,7 @@ export class Renderer {
   drawMuskiePrint(c, mark) {
     const { rear, front, shoeOffset, shoeHalfWidth } = QUARRY_CRAWLER.gait;
     c.scale(mark.scale, mark.scale);
+    c.lineWidth = 1.5 / mark.scale;
     if (mark.kind === 'muskieBelly') {
       path(c, [[rear + 2, -13], [-31, -22], [25, -22], [front - 2, -13], [front - 2, 13],
         [25, 22], [-31, 22], [rear + 2, 13]], '#241912b0', '#eed2ac65');
@@ -2771,7 +3346,12 @@ export class Renderer {
     for (const mark of g.treadMarks || []) {
       c.save(); c.translate(mark.x, mark.y); c.rotate(mark.angle); c.globalAlpha = clamp(mark.life / mark.maxLife, 0, 1) * .45;
       if (mark.kind === 'muskieShoes' || mark.kind === 'muskieBelly') this.drawMuskiePrint(c, mark);
-      else {
+      else if (mark.skid) {
+        for (const y of [-mark.trackOffset, mark.trackOffset]) {
+          c.fillStyle = '#241811'; c.fillRect(-11, y - mark.trackWidth / 2, 22, mark.trackWidth);
+          c.fillStyle = '#100e0b'; c.fillRect(-11, y - 6, 22, 3); c.fillRect(-11, y + 4, 22, 2);
+        }
+      } else {
         const length = mark.trackLength || 16, width = mark.trackWidth || 6, offset = mark.trackOffset || 18;
         c.fillStyle = '#111812'; c.fillRect(-length / 2, -offset - width / 2, length, width); c.fillRect(-length / 2, offset - width / 2, length, width);
       }
@@ -2793,11 +3373,15 @@ export class Renderer {
     });
     for (const p of g.pickups) this.powerup(c, p, t, g.player);
     for (const p of g.particles) if (p.screenSmoke) this.screenSmoke(c, p, SCREEN_SMOKE_RENDER.behind);
-    for (const e of g.enemies) this.commanderSpotlight(c, e, g.player);
-    const reducedMuskieEffects = !this.settings.effects || matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reducedBossEffects = !this.settings.effects || matchMedia('(prefers-reduced-motion: reduce)').matches;
+    for (const e of g.enemies) {
+      this.commanderSpotlight(c, e, g.player);
+      const fadingWave = e.dozerPhase === 'overheat' && e.dozerTimer > QUARRY_DOZER.overheat - QUARRY_DOZER.waveFade;
+      if (e.health > 0 && (e.dozerPhase === 'windup' || e.dozerPhase === 'warning' || e.dozerPhase === 'discharge' || fadingWave)) this.drawBastionAttack(c, e, reducedBossEffects);
+    }
     for (const e of g.enemies) {
       this.enemy(c, e, t, g.player);
-      if (e.crawlerAttack && e.health > 0) this.drawMuskieAttack(c, e, reducedMuskieEffects);
+      if (e.crawlerAttack && e.health > 0) this.drawMuskieAttack(c, e, reducedBossEffects);
     }
     for (const p of g.particles) if (p.screenSmoke) this.screenSmoke(c, p, SCREEN_SMOKE_RENDER.front);
     if (g.state === 'ready') { this.enemy(c, { x: camera.x + vw * .7 / zoom, y: camera.y + vh * .73 / zoom, angle: -2.2, type: 'tank', health: 3, maxHealth: 3 }, t); this.enemy(c, { x: camera.x + vw * .87 / zoom, y: camera.y + vh * .57 / zoom, angle: -2.5, type: 'tank', health: 3, maxHealth: 3 }, t); }
@@ -2830,7 +3414,7 @@ export class Renderer {
       if (g.player.invulnerable > 0) { c.strokeStyle = '#dbea9b40'; c.lineWidth = 1; c.beginPath(); c.arc(g.player.x, g.player.y, 43, 0, TAU); c.stroke(); }
     }
     for (const p of g.particles) { if (p.screenSmoke) continue; if (p.smoke) { this.smoke(c, p, p.fume ? .15 : p.gunFume ? .4 : 1); } else if (p.flare) { this.flare(c, p); } else if (p.contactFlash) { this.missileImpact(c, p); } else if (p.flakFlash) { c.save(); c.globalAlpha = clamp(p.life / p.maxLife, 0, 1); const glow = c.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.size); glow.addColorStop(0, '#fff6d0ee'); glow.addColorStop(.4, '#ff9c4ca0'); glow.addColorStop(1, '#ff792600'); c.fillStyle = glow; c.fillRect(p.x - p.size, p.y - p.size, p.size * 2, p.size * 2); c.restore(); } else { c.globalAlpha = clamp(p.life / p.maxLife, 0, 1); c.strokeStyle = p.color; c.lineWidth = p.size; c.beginPath(); c.moveTo(p.x, p.y); c.lineTo(p.x - p.vx * .025, p.y - p.vy * .025); c.stroke(); c.globalAlpha = 1; } } c.globalAlpha = 1;
-    for (const e of g.explosions) { if (e.style === 'fuel') { this.fuelExplosion(c, e); continue; } const progress = 1 - e.life / e.maxLife; c.globalAlpha = (1 - progress) * .75; c.strokeStyle = '#ffcf8b'; c.lineWidth = 3 * (1 - progress); c.beginPath(); c.arc(e.x, e.y, e.size * progress, 0, TAU); c.stroke(); if (progress < .4) { const flash = c.createRadialGradient(e.x, e.y, 0, e.x, e.y, e.size * .6); flash.addColorStop(0, '#fff6c9aa'); flash.addColorStop(1, '#ffc06b00'); c.fillStyle = flash; c.fillRect(e.x - e.size, e.y - e.size, e.size * 2, e.size * 2); } } c.globalAlpha = 1;
+    for (const e of g.explosions) { if (e.style === 'fuel') { this.fuelExplosion(c, e); continue; } if (e.style === 'muskieCore') { c.globalAlpha = 1; this.drawMuskieCoreCloud(c, e); continue; } const progress = 1 - e.life / e.maxLife; c.globalAlpha = (1 - progress) * .75; c.strokeStyle = '#ffcf8b'; c.lineWidth = 3 * (1 - progress); c.beginPath(); c.arc(e.x, e.y, e.size * progress, 0, TAU); c.stroke(); if (progress < .4) { const flash = c.createRadialGradient(e.x, e.y, 0, e.x, e.y, e.size * .6); flash.addColorStop(0, '#fff6c9aa'); flash.addColorStop(1, '#ffc06b00'); c.fillStyle = flash; c.fillRect(e.x - e.size, e.y - e.size, e.size * 2, e.size * 2); } } c.globalAlpha = 1;
     if (this.settings.arcadeBloom) {
       for (const e of g.explosions) this.arcadeGlow(c, e.x, e.y, e.size * 1.15, (e.life / e.maxLife) ** 3);
       for (const p of g.particles) if (p.flare) this.arcadeGlow(c, p.x, p.y, p.size * 5, p.life / p.maxLife);

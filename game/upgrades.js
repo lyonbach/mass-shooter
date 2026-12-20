@@ -74,7 +74,8 @@ export function createUpgrades(runtime) {
     $('powerup-empty').hidden = p.health > 0 && (basic || effects.some(([, , time]) => time > 0));
     $('combo').hidden = multiplier < 2; $('combo-value').textContent = `×${multiplier}`;
     const boss = g.enemies.find(isBossEnemy); $('boss-hud').hidden = !boss || g.state === 'over';
-    if (boss) { $('boss-fill').style.width = `${clamp(boss.health / boss.maxHealth * 100, 0, 100)}%`; $('boss-label').textContent = t(boss.specialBoss ? 'hud.commander' : boss.type === 'otrera' ? 'hud.otrera' : boss.type === 'quarryCrawler' ? (boss.coreExposed ? 'hud.quarryCore' : 'hud.quarryCrawler') : 'hud.boss'); }
+    $('boss-hud').classList.toggle('shockwave-warning', boss?.dozerPhase === 'warning');
+    if (boss) { $('boss-fill').style.width = `${clamp(boss.health / boss.maxHealth * 100, 0, 100)}%`; $('boss-label').textContent = t(boss.specialBoss ? 'hud.commander' : boss.type === 'otrera' ? 'hud.otrera' : boss.type === 'quarryCrawler' ? (boss.coreExposed ? 'hud.quarryCore' : 'hud.quarryCrawler') : boss.type === 'quarryDozer' ? 'hud.quarryDozer' : 'hud.boss'); }
   }
   function completeWave() {
     runtime.completeStatisticsWave();

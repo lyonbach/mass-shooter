@@ -1,4 +1,4 @@
-import { clamp, distance, turn, jetPassStage, ENEMIES, ARTILLERY, COMMANDER, JETS, OTRERA, QUARRY_CRAWLER, otreraPhase } from '../core.js';
+import { clamp, distance, turn, jetPassStage, ENEMIES, ARTILLERY, COMMANDER, JETS, OTRERA, QUARRY_CRAWLER, QUARRY_DOZER, bastionSkidDistance, otreraPhase } from '../core.js';
 import { TANK_TRACK_HALF_WIDTH, GOLIATH_TRACK_HALF_WIDTH, TREAD_MARK_SPACING, TREAD_MARK_LIFETIME, TREAD_MARK_LIMIT, JET_ATTACK_REST, JET_FLYBY_OFFSET, WINGMAN_ATTACK_DELAY } from './constants.js';
 
 function insideField(e,{world,field={left:0,top:60,right:world.width,bottom:world.height}}){
@@ -126,13 +126,15 @@ export class MovingVehicle {
       const forwardDistance=(vx*Math.cos(previousAngle)+vy*Math.sin(previousAngle))*dt;
       const turnDistance=Math.atan2(Math.sin(e.angle-previousAngle),Math.cos(e.angle-previousAngle))*this.trackOffset;
       const leftTrackDistance=forwardDistance+turnDistance,rightTrackDistance=forwardDistance-turnDistance;
-      e.leftTrackPhase=((e.leftTrackPhase||0)+leftTrackDistance/this.scale)%6;
-      e.rightTrackPhase=((e.rightTrackPhase||0)+rightTrackDistance/this.scale)%6;
-      e.trackPhase=((e.trackPhase||0)+forwardDistance/this.scale)%6;
+      if(!e.tracksLocked){
+        e.leftTrackPhase=((e.leftTrackPhase||0)+leftTrackDistance/this.scale)%6;
+        e.rightTrackPhase=((e.rightTrackPhase||0)+rightTrackDistance/this.scale)%6;
+        e.trackPhase=((e.trackPhase||0)+forwardDistance/this.scale)%6;
+      }
       e.treadDistance=(e.treadDistance||0)+Math.max(Math.abs(leftTrackDistance),Math.abs(rightTrackDistance));
       if(e.treadDistance>=TREAD_MARK_SPACING){
         e.treadDistance%=TREAD_MARK_SPACING;
-        treadMarks.push({x:e.x,y:e.y,angle:e.angle,life:TREAD_MARK_LIFETIME,maxLife:TREAD_MARK_LIFETIME,trackOffset:this.trackOffset,trackLength:this.trackLength,trackWidth:this.trackWidth});
+        treadMarks.push({x:e.x,y:e.y,angle:e.angle,life:TREAD_MARK_LIFETIME,maxLife:TREAD_MARK_LIFETIME,trackOffset:this.trackOffset,trackLength:this.trackLength,trackWidth:this.trackWidth,skid:e.tracksLocked});
         if(treadMarks.length>TREAD_MARK_LIMIT)treadMarks.shift();
       }
     }
@@ -239,6 +241,114 @@ export class GoliathVehicle extends MovingVehicle {
   }
 }
 
+class BastionVehicle extends GoliathVehicle {
+  constructor(stats){
+    super(stats,.85);this.turnMultiplier=.56;this.directionalArmor=false;
+    this.trackOffset=26*this.scale;this.trackWidth=14*this.scale;this.trackLength=26;
+  }
+  initialize(e){
+    e.dozerPhase='approach';e.dozerTimer=0;e.dozerCharge=0;e.shieldFlash=0;
+  }
+  enter(e,phase){
+    e.dozerPhase=phase;
+    e.dozerTimer=phase==='approach'||phase==='push'||phase==='align'?0:QUARRY_DOZER[phase];
+  }
+  prepare(e,context){
+    const {target,goal,dt}=context;
+    e.ramImpact=false;
+    e.tracksLocked=false;
+    if((e.dozerPhase==='push'||e.skidTime>0)&&(e.x<=0||e.y<=0||e.x>=context.world.width||e.y>=context.world.height)){
+      e.skidTime=0;
+      if(e.dozerPhase==='push')this.enter(e,'warning');
+    }
+    e.shieldFlash=Math.max(0,e.shieldFlash-dt);
+    if(e.dozerPhase==='approach'){
+      e.bastionInField=insideField(e,context);
+      if(e.burstsFired>=QUARRY_DOZER.bursts){
+        e.burstsFired=0;e.rocketsFired=0;
+        this.enter(e,'opening');
+      }
+      return;
+    }
+    if(e.dozerPhase==='closing'&&e.dozerTimer<=dt){
+      this.enter(e,'watch');
+    }
+    if(e.dozerPhase==='watch'&&goal===target&&insideField(e,context)&&distance(e,target)<=QUARRY_DOZER.ramRange){
+      e.ramAim=Math.atan2(target.y-e.y,target.x-e.x);
+      this.enter(e,'align');
+    }
+    if(e.dozerPhase==='align'){
+      const delta=Math.atan2(Math.sin(e.ramAim-e.angle),Math.cos(e.ramAim-e.angle));
+      const step=this.stats.turnRate*this.turnMultiplier*dt;
+      e.angle+=clamp(delta,-step,step);
+      if(Math.abs(delta)<=step)this.enter(e,'windup');
+      return;
+    }
+    if(e.dozerPhase==='push'){
+      if(e.ramRemaining>=.001)return;
+      this.enter(e,'warning');
+      e.skidTime=QUARRY_DOZER.brakeTime;
+      e.skidHeading=e.angle;
+      e.skidTurn=(Math.sin(e.seed)<0?-1:1)*QUARRY_DOZER.skidYaw;
+    }
+    if(e.dozerPhase==='discharge'&&e.dozerTimer>0){
+      e.dozerTimer=Math.max(0,e.dozerTimer-dt);
+      return;
+    }
+    e.dozerTimer=Math.max(0,e.dozerTimer-dt);
+    if(e.dozerTimer>0)return;
+    switch(e.dozerPhase){
+      case 'opening':this.enter(e,'salvo');break;
+      case 'salvo':this.enter(e,'closing');break;
+      case 'watch':this.enter(e,'approach');break;
+      case 'windup':
+        this.enter(e,'push');
+        e.ramRemaining=QUARRY_DOZER.range;e.ramHit=false;
+        break;
+      case 'warning':this.enter(e,'discharge');e.waveHit=false;break;
+      case 'discharge':
+        this.enter(e,'overheat');
+        e.spentCharge=e.dozerCharge;e.dozerCharge=0;
+        break;
+      case 'overheat':this.enter(e,'approach');e.cooldown=this.stats.fireInterval;break;
+    }
+  }
+  wantsMove(e,target,goal){return e.dozerPhase==='approach'&&(!e.bastionInField||super.wantsMove(e,target,goal));}
+  canSeparate(e){return e.dozerPhase==='approach';}
+  canFire(e){return e.dozerPhase==='approach'&&e.bastionInField;}
+  canTurn(e,moving){return (e.dozerPhase==='approach'&&!moving)||e.dozerPhase==='opening'||e.dozerPhase==='salvo'||e.dozerPhase==='closing';}
+  resolveMotion(e,vx,vy,dt,resolveMove){
+    if(e.dozerPhase==='approach'||e.dozerPhase==='opening')return super.resolveMotion(e,vx,vy,dt,resolveMove);
+    if(dt<=0)return [0,0];
+    const {chargeSpeed,accelerationTime,brakeTime}=QUARRY_DOZER;
+    let speed,heading=e.angle;
+    if(e.dozerPhase==='push'){
+      e.dozerTimer+=dt;
+      const burn=Math.min(1,e.dozerTimer/accelerationTime);
+      speed=Math.min(e.ramRemaining/dt,chargeSpeed*burn*(2-burn));
+    }else if(e.skidTime>0){
+      e.tracksLocked=true;
+      const before=e.skidTime/brakeTime;
+      e.skidTime=Math.max(0,e.skidTime-dt);
+      const after=e.skidTime/brakeTime;
+      // Integrate the braking curve so the slide distance is independent of frame rate.
+      speed=(bastionSkidDistance(before)-bastionSkidDistance(after))/dt;
+      e.angle=e.skidHeading+e.skidTurn*(1-after*after);
+      heading=e.skidHeading+(e.angle-e.skidHeading)*.5;
+    }else return [0,0];
+    const dx=Math.cos(heading)*speed,dy=Math.sin(heading)*speed;
+    const [x,y]=resolveMove(e,dx,dy,dt);
+    if(Math.hypot(x-dx,y-dy)<.001){
+      if(!e.tracksLocked)e.ramRemaining=Math.max(0,e.ramRemaining-speed*dt);
+      return [x,y];
+    }
+    e.skidTime=0;e.ramImpact=true;e.tracksLocked=false;
+    if(e.dozerPhase==='push')this.enter(e,'warning');
+    return [0,0];
+  }
+  draw(renderer,c,e,char,time,reduced){renderer.bastionHull(c,e,char,time,reduced);}
+}
+
 class QuarryCrawlerVehicle extends MovingVehicle {
   constructor(stats){
     super(stats);this.antenna=false;this.directionalArmor=false;this.tracked=false;this.turnMultiplier=.1;
@@ -247,6 +357,7 @@ class QuarryCrawlerVehicle extends MovingVehicle {
   initialize(e){
     e.coreExposed=false;e.crawlerPhase='walking';e.crawlerTimer=QUARRY_CRAWLER.driveTime;
     e.crawlerStep=0;e.crawlerLift=0;
+    e.shoeX=0;e.shoeY=0;e.shoeAngle=0;
     e.crawlerWeapon=0;e.crawlerAttackUsed=false;
     e.turret=e.angle;
   }
@@ -270,30 +381,58 @@ class QuarryCrawlerVehicle extends MovingVehicle {
   }
 
   wantsMove(e,target,goal){
-    if(e.crawlerPhase!=='walking'||e.crawlerAttack?.weapon.kind==='arcCutter')return false;
+    if(e.crawlerPhase!=='walking'||e.crawlerAttack?.weapon.kind==='arcCutter'){
+      e.pivotStroke=null;
+      return false;
+    }
+    if(e.pivotStroke)return false;
     const heading=Math.atan2(goal.y-e.y,goal.x-e.x);
-    const error=Math.abs(Math.atan2(Math.sin(heading-e.angle),Math.cos(heading-e.angle)));
-    e.crawlerPivot=error>(e.crawlerPivot ? .14 : .38);
-    return !e.crawlerPivot&&(!e.crawlerEntered||super.wantsMove(e,target,goal));
+    const delta=Math.atan2(Math.sin(heading-e.angle),Math.cos(heading-e.angle));
+    const advance=!e.crawlerEntered||super.wantsMove(e,target,goal);
+    e.crawlerPivot=Math.abs(delta)>(e.crawlerPivot||!advance ? .14 : .38);
+    if(!e.crawlerPivot)return advance;
+    if(e.crawlerStep===0){
+      const {stepTime}=QUARRY_CRAWLER;
+      const limit=this.stats.turnRate*this.turnMultiplier*stepTime;
+      e.pivotStroke={start:e.angle,angle:clamp(delta,-limit,limit)};
+    }
+    return false;
   }
   canSeparate(){return false;}
   canTurn(){return false;}
-  move(e,context){
-    super.move(e,context);
-    if(e.crawlerPhase!=='walking'||e.crawlerAttack?.weapon.kind==='arcCutter'||e.crawlerLift>0||e.vx||e.vy)return;
-    const {goal,dt}=context;
-    const heading=Math.atan2(goal.y-e.y,goal.x-e.x);
-    e.angle=turn(e.angle,heading,dt*this.stats.turnRate*this.turnMultiplier);
-  }
   resolveMotion(e,vx,vy,dt,resolveMove){
-    // Both shoes swing forward together, then plant while the chassis drags ahead.
-    const phase=e.crawlerStep, plant=QUARRY_CRAWLER.plantPhase;
-    const stroke=.2+1.6*Math.sin(Math.PI*clamp((phase-plant)/(1-plant),0,1))**2;
-    const speed=Math.hypot(vx,vy)*stroke;
-    const [x,y]=speed>0?resolveMove(e,Math.cos(e.angle)*speed,Math.sin(e.angle)*speed,dt):[0,0];
-    const stepping=Math.hypot(x,y)>.01;
-    if(stepping)e.crawlerStep=(phase+dt/QUARRY_CRAWLER.stepTime)%1;
+    const {stepTime,plantPhase,gait}=QUARRY_CRAWLER;
+    const phase=e.crawlerStep, moving=Math.hypot(vx,vy)>0, pivot=e.pivotStroke;
+    const stroke=.2+1.6*Math.sin(Math.PI*clamp((phase-plantPhase)/(1-plantPhase),0,1))**2;
+    const speed=Math.hypot(vx,vy)*stroke,cos=Math.cos(e.angle),sin=Math.sin(e.angle);
+    const [x,y]=moving?resolveMove(e,cos*speed,sin*speed,dt):[0,0];
+    const stepping=Boolean(pivot)||Math.hypot(x,y)>.01;
+    e.crawlerStepping=stepping;
     e.crawlerLift=clamp(e.crawlerLift+(stepping?1:-1)*dt*5,0,1);
+    if(!stepping){
+      if(!e.crawlerLift)e.crawlerStep=0;
+      return [0,0];
+    }
+    const next=phase+dt/stepTime;
+    e.crawlerStep=pivot&&next>=1 ? 0 : next%1;
+    if(phase<plantPhase){
+      if(phase===0){e.swingX=e.shoeX;e.swingY=e.shoeY;e.swingAngle=e.shoeAngle;}
+      const swing=.5-.5*Math.cos(Math.PI*Math.min(1,e.crawlerStep/plantPhase));
+      e.shoeX=e.swingX+((pivot?0:gait.shoeTravel)-e.swingX)*swing;
+      e.shoeY=e.swingY*(1-swing);
+      e.shoeAngle=e.swingAngle+((pivot?.angle??0)-e.swingAngle)*swing;
+    }else if(pivot){
+      // Keep the planted shoes at their world heading while the hull catches up.
+      const pull=.5-.5*Math.cos(Math.PI*clamp((next-plantPhase)/(1-plantPhase),0,1));
+      e.angle=pivot.start+pivot.angle*pull;
+      e.shoeAngle=pivot.angle*(1-pull);
+      if(next>=1)e.pivotStroke=null;
+    }else{
+      // Cancel actual hull travel in local space, including sideways terrain deflections.
+      e.shoeX-=(x*cos+y*sin)*dt/this.scale;
+      e.shoeY-=(y*cos-x*sin)*dt/this.scale;
+      if(next>=1){e.swingX=e.shoeX;e.swingY=e.shoeY;e.swingAngle=e.shoeAngle;}
+    }
     return [x,y];
   }
   draw(renderer,c,e,char,t,reduced){renderer.quarryCrawlerHull(c,e,char,t,reduced);}
@@ -482,6 +621,7 @@ export function createVehicle(type,specialBoss=false){
     case 'artillery':return new ArtilleryVehicle(stats);
     case 'boss':return new GoliathVehicle(stats);
     case 'quarryCrawler':return new QuarryCrawlerVehicle(stats);
+    case 'quarryDozer':return new BastionVehicle(stats);
     case 'otrera':return new OtreraVehicle(stats);
     case 'rocketSemi':return new RocketVehicle(stats);
     case 'drone':return new DroneVehicle(stats);

@@ -24,16 +24,40 @@ export const otreraPhase = enemy => {
   const health = enemy.health / enemy.maxHealth;
   return health < OTRERA.phases[2].healthCap ? 2 : health < OTRERA.phases[1].healthCap ? 1 : 0;
 };
-export const QUARRY_CRAWLER = { wave: 35, driveTime: 7, rechargeTime: 4, hatchTime: .55, stepTime: 1.65, plantPhase: .4, coreRadius: 19,
+// Bastion keeps the quarryDozer identifier for ranked runs and statistics.
+export const QUARRY_DOZER = {
+  bursts: 4, gunX: 30, gunY: 9, rackX: 6, rackY: 13, ramRange: 540,
+  opening: .36, salvo: .56, closing: .36, rocketInterval: .26, watch: 1,
+  rocket: { speed: 215, maxSpeed: 520, acceleration: 140, turn: 2.5, life: 6, damage: 16 },
+  wave: 35, range: 260, windup: 1.05, chargeSpeed: 410, accelerationTime: .55,
+  boosterX: -47, boosterY: 21,
+  brakeTime: .84, skidYaw: .12,
+  capacity: 28, shieldAngle: Math.PI / 4, warning: .65, discharge: .48, overheat: 2.8,
+  waveAngle: Math.PI / 3, waveRange: 220, bonusRange: 140, waveDamage: 32, bonusDamage: 40, waveFade: .34
+};
+export function bastionSkidDistance(t) {
+  return QUARRY_DOZER.chargeSpeed*QUARRY_DOZER.brakeTime*(.35*t*t+.1*t*t*t);
+}
+export function bastionShield(e) {
+  return ['approach','watch','align','windup','push'].includes(e.dozerPhase);
+}
+export function bastionWaveRange(e) {
+  const charge=e.dozerPhase==='overheat'?e.spentCharge:e.dozerCharge;
+  return QUARRY_DOZER.waveRange+QUARRY_DOZER.bonusRange*charge;
+}
+// Muskie retains its original quarryCrawler ID for saved statistics.
+export const QUARRY_CRAWLER = { wave: 45, driveTime: 7, rechargeTime: 4, hatchTime: .55, stepTime: 1.65, plantPhase: .4, coreRadius: 19,
+  meltdown: { coreDelay: 1.45, cloudLife: 3.6, arcLife: 2.45, arcRange: 255, arcDamage: 30 },
+  burnPoints: [[0, 0], [20, -16], [-21, 8], [-23, -20], [27, 12], [-19, 27], [15, -29], [-30, -5], [8, 21]],
   gait: { shoeOffset: 32, shoeTravel: 13, rear: -41, front: 40, shoeHalfWidth: 10, bellyShake: 9 },
-  drones: { launches: [.55, 1.8, 3.05], maxActive: 3, life: 6, damage: 24, bayX: -16, bayY: 20 },
-  weaponMount: { x: 27, muzzle: 25, barrels: [-8, 0, 8] },
+  drones: { count: 10, firstLaunch: .42, interval: .34, damage: 24, bayX: -21, bayY: 21, bayLength: 23, bayWidth: 12 },
+  weaponMount: { x: 35, muzzle: 25, barrels: [-8, 0, 8] },
   weapons: [
     { kind: 'arcCutter', windup: 1, active: .42, range: 2340, width: 23, damage: 34, sparkSpeed: 4212 },
     { kind: 'laserBolts', windup: .65, active: 1.05, range: 740, speed: 880, damage: 9, interval: .105, boltLife: .9 },
-    { kind: 'capacitorRockets', windup: .75, active: .48, range: 740, speed: 440, damage: 26, width: 14, halfSpan: 115, minFlightTime: .5 }
+    { kind: 'capacitorRockets', windup: .75, active: .48, range: 740, speed: 660, damage: 26, width: 14, halfSpan: 115, minFlightTime: 1 / 3 }
   ] };
-export const isBossEnemy = enemy => enemy.type === 'boss' || enemy.type === 'otrera' || enemy.type === 'quarryCrawler';
+export const isBossEnemy = enemy => ['boss', 'otrera', 'quarryCrawler', 'quarryDozer'].includes(enemy.type);
 export const regionalBoss = map => (map.tiles?.biome ?? map.layout) === 'forest' ? 'otrera' : 'boss';
 export const LEGACY_JET_TYPES = { a10: 'warpig', f16: 'frmFighter' };
 export const JETS = {
@@ -57,6 +81,13 @@ export function selectRocketTarget(enemies, origin) {
   return target;
 }
 export function armorDamageMultiplier(enemy,origin){
+  if(enemy.type==='quarryDozer'&&origin){
+    const dx=origin.x-enemy.x,dy=origin.y-enemy.y;
+    const forward=dx*Math.cos(enemy.angle)+dy*Math.sin(enemy.angle);
+    const edge=Math.hypot(dx,dy)*Math.cos(QUARRY_DOZER.shieldAngle);
+    if(bastionShield(enemy)&&forward>edge)return 0;
+    if(enemy.dozerPhase==='overheat'&&forward < -edge)return 2;
+  }
   const directional=enemy.movingVehicle?.directionalArmor??['tank','boss','artillery','aa'].includes(enemy.type);
   if(!origin||!directional)return 1;
   const dx=origin.x-enemy.x,dy=origin.y-enemy.y,length=Math.hypot(dx,dy);

@@ -1,12 +1,13 @@
 // Shared by the browser editor and Node build: one CSV format and validation path.
 const shotParams = 'noiseDuration noiseGain noiseCutoff subStart subEnd subDuration subGain';
+const gunShotParams = `${shotParams} sparkDuration sparkGain sparkCutoff`;
 const explodeParams = 'debrisChance pitch decay crack bodyGain midGain highGain rumbleGain tailGain sparkGain dustGain debrisGain crackGain';
 const buzzerParams = 'startPitch endPitch buzzSpeed sawGain squareGain';
 const jetEngineParams = 'bodyCutoff bodyGain airHz airQ airGain rumbleHz rumbleGain turbineHz turbineGain';
 const muskieHatchParams = 'duration motorHz motorGain slideGain slideCutoff latchGain';
 export const SOUND_PARAMETERS = {
-    shot: `${shotParams} sparkDuration sparkGain sparkCutoff`,
-    enemy: `${shotParams} sparkDuration sparkGain sparkCutoff`,
+    shot: gunShotParams,
+    enemy: gunShotParams,
     aa: shotParams,
     hit: 'heavyChance pitch decay snapGain bodyGain thudGain subGain ringGain heavyGain heavySubGain heavyRingGain',
     explode: explodeParams,
@@ -23,7 +24,16 @@ export const SOUND_PARAMETERS = {
     minigun: 'motorHz motorGain motorRelease fireCutoff fireHz fireRampDuration fireGain snapHz snapDuration snapGain punchHz punchGain',
     warpigEngine: jetEngineParams,
     frmFighterEngine: jetEngineParams,
-    muskiePump: 'duration loadHz motorGain bodyGain pumpGain pumpCutoff',
+    bastionCharge: 'duration motorGain coilGain',
+    bastionLaunch: 'duration driveGain',
+    bastionShieldHit: gunShotParams,
+    bastionSkid: 'duration grindGain scrapeGain',
+    bastionPulse: 'duration pulseGain echoGain',
+    bastionImpact: 'duration crashGain',
+    bastionVent: 'duration steamGain',
+    muskiePump: 'duration loadHz motorGain bodyGain pumpGain pumpCutoff whineGain',
+    muskiePull: 'duration strainHz strainGain hissGain hissCutoff clunkGain',
+    muskieBrake: 'duration hissHz hissGain clunkGain',
     muskieStep: 'duration subHz bodyGain crunchGain crunchCutoff',
     muskieOpen: muskieHatchParams,
     muskieClose: muskieHatchParams,

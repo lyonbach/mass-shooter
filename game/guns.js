@@ -1,4 +1,4 @@
-import { TAU, clamp, turn, ENEMIES, WEAPONS, ARTILLERY, COMMANDER, JETS, OTRERA, otreraPhase, distance, jetPassStage, predictIntercept } from '../core.js';
+import { TAU, clamp, turn, ENEMIES, WEAPONS, ARTILLERY, COMMANDER, JETS, OTRERA, QUARRY_DOZER, otreraPhase, distance, jetPassStage, predictIntercept } from '../core.js';
 import { AA_MUZZLE_TIME, WEAPON_MUZZLE_TIME, LAUNCHER_IGNITION_TIME, PLAYER_CANNON_TURN_RATE } from './constants.js';
 import { POWERUPS, basicRocketTubeOffset } from './powerups.js';
 
@@ -211,6 +211,34 @@ export class DroneGun extends Gun {
   }
 }
 
+class BastionGun extends DroneGun {
+  initialize(e){
+    super.initialize(e);
+    e.turret=e.angle;e.gunSide=1;e.burstsFired=0;
+  }
+  position(e,tip){
+    const {gunX,gunY}=QUARRY_DOZER,scale=e.movingVehicle.scale;
+    const cos=Math.cos(e.angle),sin=Math.sin(e.angle);
+    return {
+      x:e.x+(gunX*cos-e.gunSide*gunY*sin+Math.cos(e.turret)*tip)*scale,
+      y:e.y+(gunX*sin+e.gunSide*gunY*cos+Math.sin(e.turret)*tip)*scale
+    };
+  }
+  fire(e,runtime,audio){
+    e.gunSide*=-1;
+    super.fire(e,runtime,audio);
+    if(!e.burstRemaining)e.burstsFired++;
+  }
+  draw(renderer,c,e,char,{reduced}){
+    for(const side of [-1,1]){
+      c.save();c.translate(QUARRY_DOZER.gunX,side*QUARRY_DOZER.gunY);
+      c.rotate(e.turret-e.angle);
+      renderer.droneGun(c,e,char,reduced,side===e.gunSide);
+      c.restore();
+    }
+  }
+}
+
 export class CommanderGun extends Gun {
   initialize(e){e.phase??='shells';e.shotsFired=0;e.cannonAngle=e.turret;}
 
@@ -409,6 +437,7 @@ export function createGun(type,specialBoss=false){
     case 'artillery':return new ArtilleryGun(stats);
     case 'boss':return new GoliathGun(stats);
     case 'quarryCrawler':return null;
+    case 'quarryDozer':return new BastionGun(stats);
     case 'otrera':return new OtreraGun(stats);
     case 'rocketSemi':return new RocketGun(stats);
     case 'rocketCarrier':return new RocketCarrierGun(stats);

@@ -1,4 +1,4 @@
-import { TAU, enemyType, earlyJetEncounter, mapForWave, wavePlan, regionalBoss, MAPS, ENEMIES, COMMANDER, JETS, OTRERA, QUARRY_CRAWLER } from '../core.js';
+import { TAU, enemyType, earlyJetEncounter, mapForWave, wavePlan, regionalBoss, MAPS, ENEMIES, COMMANDER, JETS, OTRERA, QUARRY_CRAWLER, QUARRY_DOZER } from '../core.js';
 import { SCREEN_SMOKE_CHANCE } from './constants.js';
 import { createVehicle } from './vehicles.js';
 import { createGun } from './guns.js';
@@ -41,11 +41,12 @@ function beginWaveAttempt(){
   g.decals=[];g.treadMarks=[];g.wreckSmoke=[];g.particles=g.particles.filter(particle=>!particle.smoke);renderer.setMap(g.map);runtime.buildProps();
   renderer.mapLabel=t(`map.${g.map.layout}`);$('sector-name').textContent=renderer.mapLabel;
   $('wave').innerHTML=`${t('hud.wave')} <b>${pad(g.wave,2)}</b>`;
-  const crawler=g.wave===QUARRY_CRAWLER.wave&&g.map.layout==='canyon';
-  const boss=g.plan.boss&&!g.plan.specialBoss?(crawler?'quarryCrawler':regionalBoss(g.map)):null,otrera=boss==='otrera';
+  const canyon=(g.map.tiles?.biome??g.map.layout)==='canyon';
+  const canyonBoss=canyon?(g.wave===QUARRY_CRAWLER.wave?'quarryCrawler':g.wave===QUARRY_DOZER.wave?'quarryDozer':null):null;
+  const boss=g.plan.boss&&!g.plan.specialBoss?(canyonBoss??regionalBoss(g.map)):null,otrera=boss==='otrera';
   if(otrera)g.plan.otreraArrival=g.kills+Math.ceil(g.plan.count*OTRERA.arrivalFraction);
   const immediateBoss=boss&&!otrera;
-  announce(t(immediateBoss?'wave.bossTag':'wave.enemyTag'),t(crawler?'wave.quarryCrawlerTitle':immediateBoss?'wave.bossTitle':'wave.title',{wave:pad(g.wave,2)}),`${renderer.mapLabel} · ${t(crawler?'wave.quarryCrawlerNote':immediateBoss?'wave.bossNote':g.wave===1?'wave.firstNote':'wave.note')}`,3.2);
+  announce(t(immediateBoss?'wave.bossTag':'wave.enemyTag'),t(canyonBoss?`wave.${canyonBoss}Title`:immediateBoss?'wave.bossTitle':'wave.title',{wave:pad(g.wave,2)}),`${renderer.mapLabel} · ${t(canyonBoss?`wave.${canyonBoss}Note`:immediateBoss?'wave.bossNote':g.wave===1?'wave.firstNote':'wave.note')}`,3.2);
   sound.play(immediateBoss?'alert':'wave');
   if(immediateBoss)runtime.spawnEnemy(boss);
   sound.setMusicScene(immediateBoss?'boss':'waves',g.map.tiles?.biome??g.map.layout,g.wave);
@@ -71,7 +72,7 @@ function updateWaveSpawns(dt){
   if(g.spawnRemaining<=0)return;
   g.spawnTimer=Math.max(0,g.spawnTimer-dt);
   if(g.spawnTimer>0)return;
-  const active=g.enemies.filter(enemy=>enemy.health>0&&!enemy.muskieDroneOwner).length;
+  const active=g.enemies.filter(enemy=>enemy.health>0&&!enemy.muskieDrone).length;
   const count=Math.min(g.plan.batchSize,g.spawnRemaining,Math.max(0,g.plan.maxActive-active));
   if(!count)return;
   const side=Math.floor(Math.random()*4);
@@ -85,9 +86,9 @@ function createEnemy(type,x,y){
   const stats=ENEMIES[type],health=(stats.health+stats.healthPerWave*g.wave)*g.plan.health;
   return {x,y,type,health,maxHealth:health,speed:(stats.speed+Math.min(g.wave*stats.speedPerWave,stats.speedWaveCap))*stats.speedMultiplier,points:stats.points,radius:stats.radius,angle:Math.atan2(g.player.y-y,g.player.x-x),turret:0,cooldown:stats.initialCooldown+Math.random()*stats.initialRandom,charge:0,hit:0,seed:Math.random()*TAU};
 }
-function spawnMuskieDrone(owner,x,y){
+function spawnMuskieDrone(x,y){
   const drone=createEnemy('kamikaze',x,y);
-  drone.muskieDroneOwner=owner;drone.muskieDroneExpiresAt=g.time+QUARRY_CRAWLER.drones.life;
+  drone.muskieDrone=true;
   drone.wingmanFinished=true;
   drone.movingVehicle=createVehicle(drone.type);drone.gun=null;
   drone.movingVehicle.initialize(drone);

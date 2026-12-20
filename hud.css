@@ -202,6 +202,16 @@ dialog.large-dialog {
   0%, 49% { opacity: 1; filter: drop-shadow(0 0 10px #ff2020); }
   50%, 100% { opacity: .4; filter: drop-shadow(0 0 3px #ff2020); }
 }
+.boss-hud.shockwave-warning > span { color: #fff2b4; }
+.boss-hud.shockwave-warning i { background: #ffdc78; }
+.boss-hud.shockwave-warning {
+  filter: drop-shadow(0 0 5px #ff7138);
+  animation: shockwave-warning .3s ease-in-out 2;
+}
+@keyframes shockwave-warning {
+  50% { filter: brightness(1.7) drop-shadow(0 0 10px #ff7138); }
+}
 @media (prefers-reduced-motion: reduce) {
+  .boss-hud.shockwave-warning { animation: none; }
   .hull.critical { animation: none; }
 }

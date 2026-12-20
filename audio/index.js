@@ -9,8 +9,9 @@ import { Arpeggio, WaveFanfare, UpgradeChime, LowHealthAlarm, MissileWarning, Al
 import { Rotor } from './effects/rotor.js';
 import { Minigun } from './effects/minigun.js';
 import { WarpigEngine, FrmFighterEngine } from './effects/jet-engine.js';
-import { MuskiePump, MuskieStep, MuskieOpen, MuskieClose, MuskieLaser } from './effects/muskie.js';
+import { MuskiePump, MuskiePull, MuskieBrake, MuskieStep, MuskieOpen, MuskieClose, MuskieLaser } from './effects/muskie.js';
 import { ProceduralScore } from './music/index.js';
+import { BastionCharge, BastionLaunch, BastionShieldHit, BastionSkid, BastionPulse, BastionImpact, BastionVent } from './effects/bastion.js';
 
 export { AudioEngine } from './core/engine.js';
 export { SoundEffect, LoopingSound } from './core/effect.js';
@@ -19,7 +20,8 @@ export { GunShot, Explosion, EnemyShot, AAShot, Flare, Hit, Damage, Dash, Rocket
 
 export const EFFECT_CLASSES = [GunShot, EnemyShot, AAShot, Hit, Explosion, Rocket, Missile, Flare, Dash,
     Damage, LowHealthAlarm, MissileWarning, Arpeggio, WaveFanfare, UpgradeChime, Alert, UiBlip, Rotor, Minigun, WarpigEngine, FrmFighterEngine,
-    MuskiePump, MuskieStep, MuskieOpen, MuskieClose, MuskieLaser];
+    MuskiePump, MuskiePull, MuskieBrake, MuskieStep, MuskieOpen, MuskieClose, MuskieLaser,
+    BastionCharge, BastionLaunch, BastionShieldHit, BastionSkid, BastionPulse, BastionImpact, BastionVent];
 
 export function createAudioEngine({ data = SOUND_DATA, random = Math.random } = {}) {
     const engine = new AudioEngine({ random });

@@ -1,4 +1,4 @@
-import { TAU, COMMANDER, ENEMIES, isBossEnemy, otreraPhase } from '../core.js';
+import { TAU, COMMANDER, ENEMIES, QUARRY_CRAWLER, isBossEnemy, otreraPhase } from '../core.js';
 import { WRECK_COAST_TIME, WRECK_FIRE_TIME, WRECK_SMOKE_TIME, SCREEN_SMOKE_INTERVAL, SCREEN_SMOKE_LOW_INTERVAL, SCREEN_SMOKE_LIFETIME, SCREEN_SMOKE_DRIFT, TREAD_MARK_SPACING, TREAD_MARK_LIFETIME, TREAD_MARK_LIMIT } from './constants.js';
 import { JET_GRAY_SMOKE_HEALTH, JET_BLACK_SMOKE_HEALTH, JET_CRASH_TIME } from './constants.js';
 import { POWERUP_DROPS } from './powerups.js';
@@ -112,9 +112,21 @@ export function createEntities(runtime) {
   function float(text, x, y, color = '#e2eda9', big = false) { g.floaters.push({ text, x, y, life: 1.2, color, big }); }
   function emitWreckSmoke(source) {
     const limit = settings.effects ? 650 : 180;
-    for (let i = 0; i < (settings.effects ? 2 : 1) && g.particles.length < limit; i++) {
+    const wreck = source.wreck, muskie = wreck?.type === 'quarryCrawler';
+    const count = settings.effects ? (muskie ? 5 : 2) : 1;
+    for (let i = 0; i < count && g.particles.length < limit; i++) {
       const life = 4.5 + Math.random() * 2;
-      g.particles.push({ x: source.x + (Math.random() - .5) * 16, y: source.y - 12, vx: (Math.random() - .5) * 16, vy: -22 - Math.random() * 28, life, maxLife: life, smoke: true, persistent: true, color: '#111812b8', size: 14 + Math.random() * 12 });
+      let x = source.x, y = source.y;
+      if (muskie) {
+        const points = QUARRY_CRAWLER.burnPoints, index = source.outlet ?? 0;
+        const [dx, dy] = points[index], scale = wreck.movingVehicle.scale;
+        source.outlet = (index + 1) % points.length;
+        x += (dx * Math.cos(wreck.angle) - dy * Math.sin(wreck.angle)) * scale;
+        y += (dx * Math.sin(wreck.angle) + dy * Math.cos(wreck.angle)) * scale;
+      }
+      g.particles.push({ x: x + (Math.random() - .5) * 16, y: y - 12, vx: (Math.random() - .5) * 16,
+        vy: -22 - Math.random() * 28, life, maxLife: life, smoke: true, persistent: true,
+        color: '#111812b8', size: (14 + Math.random() * 12) * (muskie ? 1.75 : 1) });
     }
     source.timer = settings.effects ? .32 : .6;
   }
@@ -158,6 +170,9 @@ export function createEntities(runtime) {
     const point = tank.damageFires[Math.floor(Math.random() * tank.damageFires.length)], x = point.x * COMMANDER.scale, y = point.y * COMMANDER.scale;
     burst(tank.x + x * Math.cos(tank.angle) - y * Math.sin(tank.angle), tank.y + x * Math.sin(tank.angle) + y * Math.cos(tank.angle), '#ffc66d', 5, .35);
   }
+  function hasWreckCookoff(e) {
+    return e.type === 'artillery' || e.type === 'quarryCrawler' || e.jetWreck || e.rackBlasts !== undefined;
+  }
   function updateAmmoCookoff(e, dt, scale = 1) {
     const falling = Boolean(e.jetCrash), jet = falling || e.jetWreck, rack = e.rackBlasts !== undefined;
     const scheduledCrashBlasts = e.jetCrash?.blastsRemaining !== undefined;
@@ -166,20 +181,22 @@ export function createEntities(runtime) {
     if (canExplode) e.ammoExplosionTimer = (e.ammoExplosionTimer ?? (falling ? .3 + Math.random() * .25 : 1.5 + Math.random())) - dt;
     const explode = canExplode && e.ammoExplosionTimer <= 0;
     if (e.ammoSparkTimer > 0 && !explode) return;
-    const forward = (rack ? -8 + Math.random() * 22 : e.type === 'otrera' ? -48 + Math.random() * 72 : jet ? -36 + Math.random() * 20 : -26 + Math.random() * 12) * scale;
-    const side = (Math.random() < .5 ? -1 : 1) * (rack ? (e.gun?.rackOffset ?? 0) + 3 : jet ? e.type === 'warpig' ? 13 : 3 : 9 + Math.random() * 5) * scale;
+    const muskie = e.type === 'quarryCrawler';
+    const forward = (muskie ? -32 + Math.random() * 64 : rack ? -8 + Math.random() * 22 : e.type === 'otrera' ? -48 + Math.random() * 72 : jet ? -36 + Math.random() * 20 : -26 + Math.random() * 12) * scale;
+    const side = (Math.random() < .5 ? -1 : 1) * (muskie ? 6 + Math.random() * 25 : rack ? (e.gun?.rackOffset ?? 0) + 3 : jet ? e.type === 'warpig' ? 13 : 3 : 9 + Math.random() * 5) * scale;
+    const effectScale = muskie ? 1.4 : scale;
     const angle = rack ? e.turret ?? e.angle : e.angle;
     const x = e.x + Math.cos(angle) * forward - Math.sin(angle) * side;
     const y = e.y + Math.sin(angle) * forward + Math.cos(angle) * side;
     const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
     const underCanopy = e.jetWreck && (g.geometry?.crownsNear(e.x, e.y).length || g.geometry?.crownsNear(x, y).length);
     if (e.ammoSparkTimer <= 0) {
-      if (settings.effects && !reduced && !underCanopy) burst(x, y, '#ffc66d', 7, .55 * scale);
+      if (settings.effects && !reduced && !underCanopy) burst(x, y, '#ffc66d', 7, .55 * effectScale);
       e.ammoSparkTimer = falling ? .2 + Math.random() * .35 : .6 + Math.random() * 1.1;
     }
     if (explode) {
       if (!underCanopy && (!falling || e.type === 'otrera' || settings.effects && !reduced))
-        explosion(x, y, ((rack ? 38 : 16) + Math.random() * 12) * scale, rack ? .5 : .35, falling ? .3 : .5);
+        explosion(x, y, ((rack ? 38 : 16) + Math.random() * 12) * effectScale, rack ? .5 : .35, falling ? .3 : .5);
       if (rack) e.rackBlasts--;
       e.ammoExplosionTimer = rack ? .25 + Math.random() * .2 : falling ? .45 + Math.random() * .5 : 1.8 + Math.random() * 2.2;
     }
@@ -214,8 +231,8 @@ export function createEntities(runtime) {
       }
     }
   }
-  function startJetCrash(e) {
-    e.jetCrash = { age: 0, progress: 0 };
+  function startJetCrash(e, allowDrop = true) {
+    e.jetCrash = { age: 0, progress: 0, allowDrop };
     e.jetFiring = false; e.jetSpin = 0; e.flareRemaining = 0; e.charge = 0; e.hit = 0;
     if (e.movingVehicle.helicopter) {
       e.jetCrash.spin = (Math.random() < .5 ? -1 : 1) * (4.6 + Math.random() * 1.4);
@@ -286,7 +303,7 @@ export function createEntities(runtime) {
     if (g.decals.length > 55) { const removed = g.decals.shift(); g.wreckSmoke = g.wreckSmoke.filter(source => source.wreck !== removed); }
     const smoke = { x: wreck.x, y: wreck.y, life: WRECK_SMOKE_TIME, timer: 0, wreck };
     g.wreckSmoke.push(smoke); emitWreckSmoke(smoke);
-    runtime.dropPowerup(e, isBossEnemy(e) ? POWERUP_DROPS.boss : POWERUP_DROPS.enemy);
+    if (e.jetCrash.allowDrop) runtime.dropPowerup(e, isBossEnemy(e) ? POWERUP_DROPS.boss : POWERUP_DROPS.enemy);
     e.jetCrash = null;
   }
   function updateEffects(dt) {
@@ -324,8 +341,8 @@ export function createEntities(runtime) {
         decal.transitionAge += dt;
       }
       decal.age = newAge; decal.burnTime = Math.max(0, WRECK_FIRE_TIME - newAge);
-      if ((decal.type === 'artillery' || decal.jetWreck || decal.rackBlasts !== undefined) && decal.burnTime > 0)
-        updateAmmoCookoff(decal, dt, decal.wreckScale ?? (decal.rackBlasts !== undefined ? decal.movingVehicle?.scale ?? 1 : 1));
+      if (hasWreckCookoff(decal) && decal.burnTime > 0)
+        updateAmmoCookoff(decal, dt, decal.wreckScale ?? (decal.type === 'artillery' ? 1 : decal.movingVehicle?.scale ?? 1));
     }
     for (const enemy of g.enemies) {
       if (enemy.jetCrash) { updateJetCrash(enemy, dt); continue; }
@@ -351,7 +368,7 @@ export function createEntities(runtime) {
       if (remains) { source.x = remains.x; source.y = remains.y; }
       source.life -= dt; source.timer -= dt;
       if (source.life > 0 && source.timer <= 0) { emitWreckSmoke(source); source.timer *= 1 + (1 - source.life / WRECK_SMOKE_TIME) * 2; }
-      if (remains && remains.type !== 'artillery' && !remains.jetWreck && remains.rackBlasts === undefined && remains.burnTime > 0 && settings.effects && !(typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+      if (remains && !hasWreckCookoff(remains) && remains.burnTime > 0 && settings.effects && !(typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches)) {
         remains.sparkTimer = (remains.sparkTimer ?? (1 + (remains.seed || 0) * .3)) - dt;
         if (remains.sparkTimer <= 0) { burst(remains.x, remains.y, '#ffb65f', 3, .35); remains.sparkTimer = 1.5 + (remains.seed || 0) * .25; }
       }

@@ -85,7 +85,7 @@ const csv = (await readFile(new URL('enemies.csv', root), 'utf8')).trim().split(
 const columns = csv.shift().split(',');
 const expected = 'type,health,healthPerWave,speed,speedMultiplier,points,radius,scale,stopDistance,contactDamage,spawnWave,spawnModulo,spawnRemainder,projectileDamage,projectileSpeed,projectileSpeedPerWave,projectileSpeedCap,projectileLife,fireInterval,fireWaveReduction,fireWaveReductionCap,fireRandom,initialCooldown,initialRandom,spread,shotCount,explosionRadius,warningDelay,warningSpread,burstInterval,rocketTurn,rocketAcceleration,rocketMaxSpeed,easyInterval,normalInterval,hardInterval,speedPerWave,speedWaveCap,strafeSpeed,turnRate,turretRate,deathExplosion';
 if (columns.join(',') !== expected) throw new Error('Invalid enemies.csv header');
-const required = ['tank', 'drone', 'artillery', 'kamikaze', 'aa', 'rocketCarrier', 'rocketCarrierHeavy', 'rocketSemi', 'boss', 'otrera', 'quarryCrawler', 'warpig', 'frmFighter'];
+const required = ['tank', 'drone', 'artillery', 'kamikaze', 'aa', 'rocketCarrier', 'rocketCarrierHeavy', 'rocketSemi', 'boss', 'otrera', 'quarryCrawler', 'quarryDozer', 'warpig', 'frmFighter'];
 const enemies = {};
 for (const line of csv) {
   const cells = line.split(',');
@@ -234,7 +234,7 @@ for (const [biome, config] of Object.entries(BIOMES)) {
 await writeFile(new URL('vehicle-paint-data.js', root), `// Generated from vehicle-paint.csv by scripts/build.mjs. Do not edit.\nexport const VEHICLE_PAINT_DATA = ${JSON.stringify(vehiclePaint, null, 2)};\n`);
 const audioFiles = ['audio/sound-data.js', 'audio/core/engine.js', 'audio/core/primitives.js', 'audio/core/effect.js',
   'audio/effects/gun-shot.js', 'audio/effects/enemy-shots.js', 'audio/effects/impacts.js', 'audio/effects/explosion.js',
-  'audio/effects/rocket.js', 'audio/effects/ui.js', 'audio/effects/rotor.js', 'audio/effects/minigun.js', 'audio/effects/jet-engine.js', 'audio/effects/muskie.js', 'audio/music/index.js', 'audio/music/track-data.js', 'audio/music/player.js', 'audio/index.js'];
+  'audio/effects/rocket.js', 'audio/effects/ui.js', 'audio/effects/rotor.js', 'audio/effects/minigun.js', 'audio/effects/jet-engine.js', 'audio/effects/muskie.js', 'audio/effects/bastion.js', 'audio/music/index.js', 'audio/music/track-data.js', 'audio/music/player.js', 'audio/index.js'];
 const biomeFiles = ['biomes/shared/props.js', 'biomes/desert/props.js', 'biomes/desert/terrain.js', 'biomes/desert/effects.js', 'biomes/desert/vehicles.js', 'biomes/desert/config.js', 'biomes/forest/props.js', 'biomes/forest/vehicles.js', 'biomes/forest/terrain.js', 'biomes/forest/effects.js', 'biomes/forest/config.js', 'biomes/canyon/props.js', 'biomes/canyon/terrain.js', 'biomes/canyon/config.js', 'biomes/index.js'];
 const files = ['version-data.js', 'enemy-data.js', 'level-data.js', 'weapon-data.js', 'vehicle-paint-data.js', 'badge-data.js', 'i18n.js', 'core.js', ...biomeFiles, 'environment.js', 'terrain.js', ...audioFiles, 'audio.js', 'game/powerups.js', 'renderer.js', 'game/constants.js', 'game/vehicles.js', 'game/guns.js', 'game/mission-blueprint.js', 'game/mission-map.js', 'game/state.js', 'game/entities.js', 'game/waves.js', 'game/missions.js', 'game/loop.js', 'game/combat.js', 'game/upgrades.js', 'game/input.js', 'game/badges.js', 'game/scores.js', 'game/statistics.js', 'game.js'];
 const modules = [];

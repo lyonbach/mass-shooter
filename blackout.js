@@ -402,9 +402,9 @@ const ENEMY_DATA = {
     "speed": 44,
     "speedMultiplier": 1,
     "points": 2500,
-    "radius": 65,
-    "scale": 1.45,
-    "stopDistance": 220,
+    "radius": 165,
+    "scale": 3.1,
+    "stopDistance": 350,
     "contactDamage": 15,
     "spawnWave": 0,
     "spawnModulo": 0,
@@ -437,7 +437,50 @@ const ENEMY_DATA = {
     "strafeSpeed": 0,
     "turnRate": 1.9,
     "turretRate": 1.6,
-    "deathExplosion": 145
+    "deathExplosion": 220
+  },
+  "quarryDozer": {
+    "health": 64,
+    "healthPerWave": 1.5,
+    "speed": 74,
+    "speedMultiplier": 1,
+    "points": 2500,
+    "radius": 72,
+    "scale": 1.45,
+    "stopDistance": 390,
+    "contactDamage": 32,
+    "spawnWave": 0,
+    "spawnModulo": 0,
+    "spawnRemainder": 0,
+    "projectileDamage": 4,
+    "projectileSpeed": 570,
+    "projectileSpeedPerWave": 0,
+    "projectileSpeedCap": 0,
+    "projectileLife": 2.8,
+    "fireInterval": 0.95,
+    "fireWaveReduction": 0,
+    "fireWaveReductionCap": 0,
+    "fireRandom": 0,
+    "initialCooldown": 0.7,
+    "initialRandom": 0,
+    "spread": 0.06,
+    "shotCount": 6,
+    "explosionRadius": 0,
+    "warningDelay": 0,
+    "warningSpread": 0,
+    "burstInterval": 0.09,
+    "rocketTurn": 0,
+    "rocketAcceleration": 0,
+    "rocketMaxSpeed": 0,
+    "easyInterval": 1,
+    "normalInterval": 1,
+    "hardInterval": 1,
+    "speedPerWave": 0,
+    "speedWaveCap": 0,
+    "strafeSpeed": 0,
+    "turnRate": 2.8,
+    "turretRate": 5,
+    "deathExplosion": 140
   },
   "otrera": {
     "health": 52,
@@ -2475,6 +2518,7 @@ const translations = {
     'hud.otrera': 'OTRERA / ATTACK HELICOPTER', 'wave.otreraTag': 'HOSTILE HELICOPTER DETECTED', 'wave.otreraTitle': 'OTRERA INBOUND', 'sortie.otrera': 'SHOOT DOWN OTRERA',
     'hud.quarryCrawler': 'MUSKIE / CORE SHIELDED', 'hud.quarryCore': 'MUSKIE / CORE EXPOSED',
     'wave.quarryCrawlerTitle': 'MUSKIE INBOUND', 'wave.quarryCrawlerNote': 'Aim for the glowing core when the hatch opens.',
+    'hud.quarryDozer': 'BASTION', 'wave.quarryDozerTitle': 'BASTION INBOUND', 'wave.quarryDozerNote': 'After four bursts, the shield drops for rockets. Stay back to avoid a ram.',
     'wave.commanderTitle': 'THE GOLIATH COMMANDER', 'wave.commanderNote': 'Four Goliaths. One mad commander.',
     'wave.title': 'WAVE {wave}', 'wave.bossNote': 'Prepare your rockets.', 'wave.firstNote': 'Keep moving. Maintain your distance.', 'wave.note': 'New targets. Same mission.',
     'wave.cleared': 'WAVE CLEARED +{score}', 'upgrade.note': 'Wave {wave} cleared. Choose an upgrade to continue.',
@@ -2614,6 +2658,7 @@ const translations = {
     'hud.otrera': 'OTRERA / TAARRUZ HELİKOPTERİ', 'wave.otreraTag': 'DÜŞMAN HELİKOPTERİ TESPİT EDİLDİ', 'wave.otreraTitle': 'OTRERA YAKLAŞIYOR', 'sortie.otrera': 'OTRERA’YI DÜŞÜR',
     'hud.quarryCrawler': 'MUSKIE / ÇEKİRDEK KORUMADA', 'hud.quarryCore': 'MUSKIE / ÇEKİRDEK AÇIKTA',
     'wave.quarryCrawlerTitle': 'MUSKIE YAKLAŞIYOR', 'wave.quarryCrawlerNote': 'Kapak açıldığında parlayan çekirdeği hedef al.',
+    'hud.quarryDozer': 'BASTION', 'wave.quarryDozerTitle': 'BASTION YAKLAŞIYOR', 'wave.quarryDozerNote': 'Dört seri atıştan sonra roketler için kalkan iner. Hücumdan kaçınmak için uzak dur.',
     'wave.commanderTitle': 'GOLIATH KOMUTANI', 'wave.commanderNote': 'Dört Goliath. Bir çılgın komutan.',
     'wave.title': 'DALGA {wave}', 'wave.bossNote': 'Roketlerini hazırla.', 'wave.firstNote': 'Hareket et. Mesafeni koru.', 'wave.note': 'Yeni hedefler. Aynı görev.',
     'wave.cleared': 'DALGA TAMAMLANDI +{score}', 'upgrade.note': 'Dalga {wave} tamamlandı. Bir geliştirme seç, uçuşa devam et.',
@@ -2753,6 +2798,7 @@ const translations = {
     'hud.otrera': 'OTRERA / KAMPFHUBSCHRAUBER', 'wave.otreraTag': 'FEINDLICHER HUBSCHRAUBER ENTDECKT', 'wave.otreraTitle': 'OTRERA IM ANFLUG', 'sortie.otrera': 'SCHIESSE OTRERA AB',
     'hud.quarryCrawler': 'MUSKIE / KERN GESCHÜTZT', 'hud.quarryCore': 'MUSKIE / KERN FREIGELEGT',
     'wave.quarryCrawlerTitle': 'MUSKIE RÜCKT AN', 'wave.quarryCrawlerNote': 'Ziele auf den leuchtenden Kern, sobald sich die Luke öffnet.',
+    'hud.quarryDozer': 'BASTION', 'wave.quarryDozerTitle': 'BASTION RÜCKT AN', 'wave.quarryDozerNote': 'Nach vier Feuerstößen fällt der Schild zum Raketenstart. Halte Abstand zum Rammbock.',
     'wave.commanderTitle': 'DER GOLIATH-KOMMANDANT', 'wave.commanderNote': 'Vier Goliaths. Ein wahnsinniger Kommandant.',
     'wave.title': 'WELLE {wave}', 'wave.bossNote': 'Bereite deine Raketen vor.', 'wave.firstNote': 'Bleib in Bewegung und auf Abstand.', 'wave.note': 'Neue Ziele. Derselbe Auftrag.',
     'wave.cleared': 'WELLE GESCHAFFT +{score}', 'upgrade.note': 'Welle {wave} geschafft. Wähle eine Verbesserung.',
@@ -2892,6 +2938,7 @@ const translations = {
     'hud.otrera': 'OTRERA / HELICÓPTERO DE ATAQUE', 'wave.otreraTag': 'HELICÓPTERO HOSTIL DETECTADO', 'wave.otreraTitle': 'OTRERA EN CAMINO', 'sortie.otrera': 'DERRIBA A OTRERA',
     'hud.quarryCrawler': 'MUSKIE / NÚCLEO PROTEGIDO', 'hud.quarryCore': 'MUSKIE / NÚCLEO EXPUESTO',
     'wave.quarryCrawlerTitle': 'MUSKIE EN CAMINO', 'wave.quarryCrawlerNote': 'Apunta al núcleo brillante cuando se abra la escotilla.',
+    'hud.quarryDozer': 'BASTION', 'wave.quarryDozerTitle': 'BASTION EN CAMINO', 'wave.quarryDozerNote': 'Tras cuatro ráfagas baja el escudo para lanzar cohetes. Aléjate para evitar la embestida.',
     'wave.commanderTitle': 'EL COMANDANTE GOLIATH', 'wave.commanderNote': 'Cuatro Goliaths. Un comandante demente.',
     'wave.title': 'OLEADA {wave}', 'wave.bossNote': 'Prepara tus cohetes.', 'wave.firstNote': 'No dejes de moverte. Mantén la distancia.', 'wave.note': 'Nuevos objetivos. La misma misión.',
     'wave.cleared': 'OLEADA COMPLETADA +{score}', 'upgrade.note': 'Oleada {wave} completada. Elige una mejora.',
@@ -3031,6 +3078,7 @@ const translations = {
     'hud.otrera': 'OTRERA / HÉLICOPTÈRE D’ATTAQUE', 'wave.otreraTag': 'HÉLICOPTÈRE ENNEMI REPÉRÉ', 'wave.otreraTitle': 'OTRERA EN APPROCHE', 'sortie.otrera': 'ABATTEZ OTRERA',
     'hud.quarryCrawler': 'MUSKIE / NOYAU PROTÉGÉ', 'hud.quarryCore': 'MUSKIE / NOYAU EXPOSÉ',
     'wave.quarryCrawlerTitle': 'MUSKIE EN APPROCHE', 'wave.quarryCrawlerNote': 'Visez le noyau lumineux quand la trappe s’ouvre.',
+    'hud.quarryDozer': 'BASTION', 'wave.quarryDozerTitle': 'BASTION EN APPROCHE', 'wave.quarryDozerNote': 'Après quatre rafales, le bouclier tombe pour le tir de roquettes. Gardez vos distances pour éviter la charge.',
     'wave.commanderTitle': 'LE COMMANDANT GOLIATH', 'wave.commanderNote': 'Quatre Goliaths. Un commandant fou.',
     'wave.title': 'VAGUE {wave}', 'wave.bossNote': 'Préparez vos roquettes.', 'wave.firstNote': 'Restez en mouvement et gardez vos distances.', 'wave.note': 'De nouvelles cibles. La même mission.',
     'wave.cleared': 'VAGUE TERMINÉE +{score}', 'upgrade.note': 'Vague {wave} terminée. Choisissez une amélioration.',
@@ -3077,16 +3125,40 @@ const otreraPhase = enemy => {
   const health = enemy.health / enemy.maxHealth;
   return health < OTRERA.phases[2].healthCap ? 2 : health < OTRERA.phases[1].healthCap ? 1 : 0;
 };
-const QUARRY_CRAWLER = { wave: 35, driveTime: 7, rechargeTime: 4, hatchTime: .55, stepTime: 1.65, plantPhase: .4, coreRadius: 19,
+// Bastion keeps the quarryDozer identifier for ranked runs and statistics.
+const QUARRY_DOZER = {
+  bursts: 4, gunX: 30, gunY: 9, rackX: 6, rackY: 13, ramRange: 540,
+  opening: .36, salvo: .56, closing: .36, rocketInterval: .26, watch: 1,
+  rocket: { speed: 215, maxSpeed: 520, acceleration: 140, turn: 2.5, life: 6, damage: 16 },
+  wave: 35, range: 260, windup: 1.05, chargeSpeed: 410, accelerationTime: .55,
+  boosterX: -47, boosterY: 21,
+  brakeTime: .84, skidYaw: .12,
+  capacity: 28, shieldAngle: Math.PI / 4, warning: .65, discharge: .48, overheat: 2.8,
+  waveAngle: Math.PI / 3, waveRange: 220, bonusRange: 140, waveDamage: 32, bonusDamage: 40, waveFade: .34
+};
+function bastionSkidDistance(t) {
+  return QUARRY_DOZER.chargeSpeed*QUARRY_DOZER.brakeTime*(.35*t*t+.1*t*t*t);
+}
+function bastionShield(e) {
+  return ['approach','watch','align','windup','push'].includes(e.dozerPhase);
+}
+function bastionWaveRange(e) {
+  const charge=e.dozerPhase==='overheat'?e.spentCharge:e.dozerCharge;
+  return QUARRY_DOZER.waveRange+QUARRY_DOZER.bonusRange*charge;
+}
+// Muskie retains its original quarryCrawler ID for saved statistics.
+const QUARRY_CRAWLER = { wave: 45, driveTime: 7, rechargeTime: 4, hatchTime: .55, stepTime: 1.65, plantPhase: .4, coreRadius: 19,
+  meltdown: { coreDelay: 1.45, cloudLife: 3.6, arcLife: 2.45, arcRange: 255, arcDamage: 30 },
+  burnPoints: [[0, 0], [20, -16], [-21, 8], [-23, -20], [27, 12], [-19, 27], [15, -29], [-30, -5], [8, 21]],
   gait: { shoeOffset: 32, shoeTravel: 13, rear: -41, front: 40, shoeHalfWidth: 10, bellyShake: 9 },
-  drones: { launches: [.55, 1.8, 3.05], maxActive: 3, life: 6, damage: 24, bayX: -16, bayY: 20 },
-  weaponMount: { x: 27, muzzle: 25, barrels: [-8, 0, 8] },
+  drones: { count: 10, firstLaunch: .42, interval: .34, damage: 24, bayX: -21, bayY: 21, bayLength: 23, bayWidth: 12 },
+  weaponMount: { x: 35, muzzle: 25, barrels: [-8, 0, 8] },
   weapons: [
     { kind: 'arcCutter', windup: 1, active: .42, range: 2340, width: 23, damage: 34, sparkSpeed: 4212 },
     { kind: 'laserBolts', windup: .65, active: 1.05, range: 740, speed: 880, damage: 9, interval: .105, boltLife: .9 },
-    { kind: 'capacitorRockets', windup: .75, active: .48, range: 740, speed: 440, damage: 26, width: 14, halfSpan: 115, minFlightTime: .5 }
+    { kind: 'capacitorRockets', windup: .75, active: .48, range: 740, speed: 660, damage: 26, width: 14, halfSpan: 115, minFlightTime: 1 / 3 }
   ] };
-const isBossEnemy = enemy => enemy.type === 'boss' || enemy.type === 'otrera' || enemy.type === 'quarryCrawler';
+const isBossEnemy = enemy => ['boss', 'otrera', 'quarryCrawler', 'quarryDozer'].includes(enemy.type);
 const regionalBoss = map => (map.tiles?.biome ?? map.layout) === 'forest' ? 'otrera' : 'boss';
 const LEGACY_JET_TYPES = { a10: 'warpig', f16: 'frmFighter' };
 const JETS = {
@@ -3110,6 +3182,13 @@ function selectRocketTarget(enemies, origin) {
   return target;
 }
 function armorDamageMultiplier(enemy,origin){
+  if(enemy.type==='quarryDozer'&&origin){
+    const dx=origin.x-enemy.x,dy=origin.y-enemy.y;
+    const forward=dx*Math.cos(enemy.angle)+dy*Math.sin(enemy.angle);
+    const edge=Math.hypot(dx,dy)*Math.cos(QUARRY_DOZER.shieldAngle);
+    if(bastionShield(enemy)&&forward>edge)return 0;
+    if(enemy.dozerPhase==='overheat'&&forward < -edge)return 2;
+  }
   const directional=enemy.movingVehicle?.directionalArmor??['tank','boss','artillery','aa'].includes(enemy.type);
   if(!origin||!directional)return 1;
   const dx=origin.x-enemy.x,dy=origin.y-enemy.y,length=Math.hypot(dx,dy);
@@ -5429,6 +5508,159 @@ const SOUND_DATA = {
       "unit": "gain"
     }
   },
+  "bastionCharge": {
+    "spatial": true,
+    "maxVoices": 3,
+    "duration": {
+      "value": 1.05,
+      "spread": 0,
+      "unit": "duration"
+    },
+    "motorGain": {
+      "value": 0.32,
+      "spread": 0.06,
+      "unit": "gain"
+    },
+    "coilGain": {
+      "value": 0.085,
+      "spread": 0.04,
+      "unit": "gain"
+    }
+  },
+  "bastionLaunch": {
+    "spatial": true,
+    "maxVoices": 3,
+    "duration": {
+      "value": 1.35,
+      "spread": 0.02,
+      "unit": "duration"
+    },
+    "driveGain": {
+      "value": 0.38,
+      "spread": 0.05,
+      "unit": "gain"
+    }
+  },
+  "bastionShieldHit": {
+    "spatial": true,
+    "maxVoices": 20,
+    "noiseDuration": {
+      "value": 0.2,
+      "spread": 0.25,
+      "unit": "duration"
+    },
+    "noiseGain": {
+      "value": 0.5,
+      "spread": 0,
+      "unit": "gain"
+    },
+    "noiseCutoff": {
+      "value": 8000,
+      "spread": 0,
+      "unit": "hertz"
+    },
+    "sparkDuration": {
+      "value": 0.2,
+      "spread": 0,
+      "unit": "duration"
+    },
+    "sparkGain": {
+      "value": 0.05,
+      "spread": 0,
+      "unit": "gain"
+    },
+    "sparkCutoff": {
+      "value": 350,
+      "spread": 0,
+      "unit": "hertz"
+    },
+    "subStart": {
+      "value": 1000,
+      "spread": 0.1,
+      "unit": "hertz"
+    },
+    "subEnd": {
+      "value": 500,
+      "spread": 0.1,
+      "unit": "hertz"
+    },
+    "subDuration": {
+      "value": 0.15,
+      "spread": 0.5,
+      "unit": "duration"
+    },
+    "subGain": {
+      "value": 0.2,
+      "spread": 0,
+      "unit": "gain"
+    }
+  },
+  "bastionSkid": {
+    "spatial": true,
+    "maxVoices": 3,
+    "duration": {
+      "value": 1.2,
+      "spread": 0,
+      "unit": "duration"
+    },
+    "grindGain": {
+      "value": 0.56,
+      "spread": 0.06,
+      "unit": "gain"
+    },
+    "scrapeGain": {
+      "value": 0.075,
+      "spread": 0.12,
+      "unit": "gain"
+    }
+  },
+  "bastionPulse": {
+    "spatial": true,
+    "maxVoices": 3,
+    "duration": {
+      "value": 0.68,
+      "spread": 0.05,
+      "unit": "duration"
+    },
+    "pulseGain": {
+      "value": 0.48,
+      "spread": 0.06,
+      "unit": "gain"
+    },
+    "echoGain": {
+      "value": 0.24,
+      "spread": 0.08,
+      "unit": "gain"
+    }
+  },
+  "bastionImpact": {
+    "spatial": true,
+    "maxVoices": 3,
+    "duration": {
+      "value": 0.55,
+      "spread": 0.08,
+      "unit": "duration"
+    },
+    "crashGain": {
+      "value": 0.5,
+      "spread": 0.06,
+      "unit": "gain"
+    }
+  },
+  "bastionVent": {
+    "spatial": true,
+    "maxVoices": 3,
+    "duration": {
+      "value": 1.4,
+      "spread": 0.07,
+      "unit": "duration"
+    },
+    "steamGain": {
+      "value": 0.3,
+      "spread": 0.06,
+      "unit": "gain"
+    }
+  },
   "muskiePump": {
     "spatial": true,
     "maxVoices": 3,
@@ -5461,6 +5693,69 @@ const SOUND_DATA = {
       "value": 390,
       "spread": 0.12,
       "unit": "hertz"
+    },
+    "whineGain": {
+      "value": 0.105,
+      "spread": 0.08,
+      "unit": "gain"
+    }
+  },
+  "muskiePull": {
+    "spatial": true,
+    "maxVoices": 3,
+    "duration": {
+      "value": 0.99,
+      "spread": 0,
+      "unit": "duration"
+    },
+    "strainHz": {
+      "value": 246,
+      "spread": 0.12,
+      "unit": "hertz"
+    },
+    "strainGain": {
+      "value": 0.125,
+      "spread": 0.09,
+      "unit": "gain"
+    },
+    "hissGain": {
+      "value": 0.16,
+      "spread": 0.1,
+      "unit": "gain"
+    },
+    "hissCutoff": {
+      "value": 2200,
+      "spread": 0.12,
+      "unit": "hertz"
+    },
+    "clunkGain": {
+      "value": 0.21,
+      "spread": 0.08,
+      "unit": "gain"
+    }
+  },
+  "muskieBrake": {
+    "spatial": true,
+    "maxVoices": 2,
+    "duration": {
+      "value": 1.08,
+      "spread": 0.06,
+      "unit": "duration"
+    },
+    "hissHz": {
+      "value": 4800,
+      "spread": 0.08,
+      "unit": "hertz"
+    },
+    "hissGain": {
+      "value": 0.38,
+      "spread": 0.06,
+      "unit": "gain"
+    },
+    "clunkGain": {
+      "value": 0.24,
+      "spread": 0.08,
+      "unit": "gain"
     }
   },
   "muskieStep": {
@@ -6970,25 +7265,27 @@ class MuskiePump extends SoundEffect {
         const ctx = this.engine.ctx;
         const motor = ctx.createOscillator(), filter = ctx.createBiquadFilter(), level = ctx.createGain();
         const pulse = ctx.createOscillator(), pulseDepth = ctx.createGain();
-        const underLoad = at + duration * .29, release = at + duration * .79, end = at + duration;
+        const underLoad = at + duration * .34, release = at + duration * .81, end = at + duration;
         motor.type = 'sawtooth';
-        motor.frequency.setValueAtTime(load * .72, at);
-        motor.frequency.exponentialRampToValueAtTime(load, underLoad);
-        motor.frequency.exponentialRampToValueAtTime(load * .94, release);
-        motor.frequency.exponentialRampToValueAtTime(load * .68, end);
+        motor.frequency.setValueAtTime(load * .38, at);
+        motor.frequency.exponentialRampToValueAtTime(load * .52, underLoad);
+        motor.frequency.exponentialRampToValueAtTime(load * .46, release);
+        motor.frequency.exponentialRampToValueAtTime(load * .35, end);
         filter.type = 'lowpass';
-        filter.frequency.setValueAtTime(load * 3, at);
-        filter.frequency.exponentialRampToValueAtTime(load * 5.5, underLoad);
-        filter.frequency.exponentialRampToValueAtTime(load * 4.5, release);
-        filter.frequency.exponentialRampToValueAtTime(load * 2.5, end);
+        filter.frequency.setValueAtTime(load * 1.3, at);
+        filter.frequency.exponentialRampToValueAtTime(load * 2.8, underLoad);
+        filter.frequency.exponentialRampToValueAtTime(load * 2, release);
+        filter.frequency.exponentialRampToValueAtTime(load * 1.2, end);
         level.gain.setValueAtTime(0, at);
         level.gain.linearRampToValueAtTime(motorLevel * .55, at + duration * .055);
         level.gain.linearRampToValueAtTime(motorLevel, underLoad);
         level.gain.setValueAtTime(motorLevel, release);
         level.gain.linearRampToValueAtTime(0, end);
-        pulse.frequency.setValueAtTime(load * .13, at);
-        pulse.frequency.linearRampToValueAtTime(load * .21, underLoad);
-        pulse.frequency.linearRampToValueAtTime(load * .17, release);
+        pulse.frequency.setValueAtTime(load * .08, at);
+        pulse.frequency.linearRampToValueAtTime(load * .12, underLoad);
+        pulse.frequency.linearRampToValueAtTime(load * .098, at + duration * .48);
+        pulse.frequency.linearRampToValueAtTime(load * .113, at + duration * .61);
+        pulse.frequency.linearRampToValueAtTime(load * .095, release);
         pulseDepth.gain.setValueAtTime(0, at);
         pulseDepth.gain.linearRampToValueAtTime(motorLevel * .36, underLoad);
         pulseDepth.gain.setValueAtTime(motorLevel * .36, release);
@@ -6999,10 +7296,72 @@ class MuskiePump extends SoundEffect {
         motor.connect(filter); filter.connect(level); level.connect(voice.output);
         motor.start(at); motor.stop(end);
         pulse.start(at); pulse.stop(end);
-        new Tone(this.engine, { voice, freq: load * .5, end: load * .38, duration, gain: amount, type: 'triangle', time: at });
+        new Tone(this.engine, { voice, freq: load * .68, end: load * .43, duration, gain: amount, type: 'triangle', time: at });
         const pumpGain = gain * this.n('pumpGain'), cutoff = this.n('pumpCutoff');
-        new Noise(this.engine, { voice, duration: duration * .14, gain: pumpGain * .35, frequency: cutoff * .65, time: underLoad });
-        new Noise(this.engine, { voice, duration: end - release, gain: pumpGain * .8, frequency: cutoff, time: release });
+        new Noise(this.engine, { voice, duration: duration * .48, gain: pumpGain, frequency: cutoff, time: at });
+        const whine = ctx.createOscillator(), pressure = ctx.createGain();
+        const plant = at + duration * .45, whineGain = gain * this.n('whineGain');
+        whine.type = 'triangle';
+        whine.frequency.setValueAtTime(cutoff * .54, at);
+        whine.frequency.exponentialRampToValueAtTime(cutoff * 1.6, plant);
+        whine.frequency.exponentialRampToValueAtTime(cutoff * .85, release);
+        pressure.gain.setValueAtTime(0, at);
+        pressure.gain.linearRampToValueAtTime(whineGain, plant);
+        pressure.gain.linearRampToValueAtTime(0, release);
+        voice.track(whine, [whine, pressure]);
+        whine.connect(pressure); pressure.connect(voice.output);
+        whine.start(at); whine.stop(release);
+    }
+}
+
+class MuskiePull extends SoundEffect {
+    static key = 'muskiePull';
+    render({ gain, at, voice }) {
+        const duration = this.n('duration'), strain = gain * this.n('strainGain'), pitch = this.n('strainHz');
+        for (const offset of [0, .24, .42]) {
+            const time = at + duration * offset;
+            new Tone(this.engine, { voice, freq: pitch * (1 + offset), end: pitch * .72,
+                duration: duration * .34, gain: strain * (1 - offset), type: 'triangle', time });
+            new Noise(this.engine, { voice, duration: duration * .2, gain: strain * .75, frequency: 870, time });
+        }
+        new Noise(this.engine, { voice, duration: duration * .25, gain: gain * this.n('hissGain'),
+            frequency: this.n('hissCutoff'), time: at + duration * .71 });
+        const lock = at + duration * .91, clunk = gain * this.n('clunkGain');
+        new Tone(this.engine, { voice, freq: 166, end: 58, duration: .1, gain: clunk, time: lock });
+        new Noise(this.engine, { voice, duration: .048, gain: clunk * .7, frequency: 1340, time: lock });
+    }
+}
+
+class MuskieBrake extends SoundEffect {
+    static key = 'muskieBrake';
+    render({ gain, at, voice }) {
+        const ctx = this.engine.ctx, duration = this.n('duration'), peak = at + duration * .78;
+        const air = ctx.createBufferSource(), valve = ctx.createBiquadFilter(), level = ctx.createGain();
+        voice.track(air, [air, valve, level]);
+        air.buffer = this.engine.noiseBuffer;
+        air.loop = true;
+        valve.type = 'bandpass';
+        valve.Q.value = .48;
+        valve.frequency.setValueAtTime(800, at);
+        valve.frequency.exponentialRampToValueAtTime(this.n('hissHz'), peak);
+        const hiss = gain * this.n('hissGain');
+        new Noise(this.engine, { voice, duration: duration * .7, gain: hiss * .85, frequency: 540, time: at });
+        new Noise(this.engine, { voice, duration: duration * .33, gain: hiss * .65, frequency: 1250,
+            time: at + duration * .68 });
+        level.gain.setValueAtTime(0, at);
+        level.gain.linearRampToValueAtTime(hiss * .28, at + duration * .06);
+        level.gain.linearRampToValueAtTime(hiss * .46, at + duration * .56);
+        level.gain.linearRampToValueAtTime(hiss, peak);
+        level.gain.linearRampToValueAtTime(hiss * .84, at + duration * .9);
+        level.gain.linearRampToValueAtTime(0, at + duration);
+        air.connect(valve); valve.connect(level); level.connect(voice.output);
+        air.start(at, voice.randomize ? this.engine.random() : 0);
+        air.stop(at + duration);
+        const lock = at + duration * .94, clunk = gain * this.n('clunkGain');
+        new Tone(this.engine, { voice, freq: 413, end: 305, duration: .09, gain: clunk * .35,
+            type: 'triangle', time: lock - duration * .055 });
+        new Noise(this.engine, { voice, duration: .075, gain: clunk, frequency: 1850, time: lock });
+        new Tone(this.engine, { voice, freq: 210, end: 76, duration: .15, gain: clunk, type: 'triangle', time: lock });
     }
 }
 
@@ -7045,6 +7404,127 @@ class MuskieLaser extends SoundEffect {
         new Tone(this.engine, { voice, freq: pitch, end: pitch * .32, duration, gain: level, type: 'triangle', time: at });
         new Tone(this.engine, { voice, freq: pitch * .47, end: pitch * .18, duration: duration * .85, gain: level * .45, time: at });
         new Noise(this.engine, { voice, duration: duration * .38, gain: gain * this.n('sparkGain'), frequency: pitch * 1.8, time: at });
+    }
+}
+
+// audio/effects/bastion.js
+
+function bastionSweep(ctx, voice, at, duration, from, to, level, type = 'triangle') {
+    const motor = ctx.createOscillator(), gain = ctx.createGain();
+    voice.track(motor, [motor, gain]);
+    motor.type = type;
+    motor.frequency.setValueAtTime(from, at);
+    motor.frequency.exponentialRampToValueAtTime(to, at + duration);
+    gain.gain.setValueAtTime(0, at);
+    gain.gain.linearRampToValueAtTime(level, at + duration * .58);
+    gain.gain.linearRampToValueAtTime(0, at + duration);
+    motor.connect(gain); gain.connect(voice.output);
+    motor.start(at); motor.stop(at + duration);
+}
+
+class BastionCharge extends SoundEffect {
+    static key = 'bastionCharge';
+    render({ at, voice, gain }) {
+        const duration = this.n('duration'), level = gain * this.n('motorGain');
+        bastionSweep(this.engine.ctx, voice, at, duration, 48, 126, level * .75);
+        bastionSweep(this.engine.ctx, voice, at, duration, 225, 970, gain * this.n('coilGain'), 'sine');
+        new Noise(this.engine, { voice, time: at, duration, frequency: 460, gain: level });
+        for (const offset of [0, .36, .62, .8]) {
+            new Tone(this.engine, { voice, time: at + duration * offset, duration: duration * .34,
+                freq: 96 + offset * 120, end: 62, gain: level, type: 'triangle' });
+            new Tone(this.engine, { voice, time: at + duration * offset, duration: duration * .24,
+                freq: 380 + offset * 290, end: 490 + offset * 310, gain: level * .38 });
+        }
+    }
+}
+
+class BastionLaunch extends SoundEffect {
+    static key = 'bastionLaunch';
+    render({ at, voice, gain }) {
+        const duration = this.n('duration'), level = gain * this.n('driveGain');
+        new Tone(this.engine, { voice, time: at, duration: duration * .38, freq: 144, end: 41, gain: level });
+        bastionSweep(this.engine.ctx, voice, at, duration, 58, 112, level * .72);
+        for (const offset of [0, .15, .28, .39, .49, .58, .66, .74, .82, .9]) {
+            new Noise(this.engine, { voice, time: at + offset * duration, duration: duration * .14,
+                frequency: 460 + 730 * offset, gain: level * (.74 - offset * .46) });
+        }
+    }
+}
+
+class BastionShieldHit extends GunShot {
+    static key = 'bastionShieldHit';
+}
+
+class BastionSkid extends SoundEffect {
+    static key = 'bastionSkid';
+    render({ at, voice, gain }) {
+        const duration = this.n('duration'), level = gain * this.n('grindGain');
+        const ctx = this.engine.ctx, grit = ctx.createBufferSource(), steel = ctx.createBiquadFilter(), volume = ctx.createGain();
+        voice.track(grit, [grit, steel, volume]);
+        grit.buffer = this.engine.noiseBuffer;
+        grit.loop = true;
+        steel.type = 'bandpass';
+        steel.Q.value = 1.6;
+        steel.frequency.setValueAtTime(1850, at);
+        steel.frequency.exponentialRampToValueAtTime(340, at + duration);
+        volume.gain.setValueAtTime(0, at);
+        volume.gain.linearRampToValueAtTime(level, at + duration * .05);
+        volume.gain.linearRampToValueAtTime(level * .75, at + duration * .62);
+        volume.gain.linearRampToValueAtTime(0, at + duration);
+        grit.connect(steel); steel.connect(volume); volume.connect(voice.output);
+        grit.start(at); grit.stop(at + duration);
+        const scrape = gain * this.n('scrapeGain');
+        bastionSweep(ctx, voice, at, duration * .84, 940, 515, scrape);
+        bastionSweep(ctx, voice, at + duration * .18, duration * .7, 720, 392, scrape * .55);
+        for (const offset of [0, .09, .21, .36, .55, .78]) {
+            new Tone(this.engine, { voice, time: at + offset * duration, duration: duration * .21,
+                freq: 184 - offset * 86, end: 52, gain: level * .46 * (1 - offset), type: 'triangle' });
+        }
+    }
+}
+
+class BastionPulse extends SoundEffect {
+    static key = 'bastionPulse';
+    render({ at, voice, gain }) {
+        const duration = this.n('duration'), level = gain * this.n('pulseGain');
+        new Tone(this.engine, { voice, time: at, duration, freq: 160, end: 33, gain: level });
+        new Tone(this.engine, { voice, time: at, duration: duration * .65, freq: 820, end: 105,
+            gain: level * .46, type: 'triangle' });
+        new Noise(this.engine, { voice, time: at + .025, duration, frequency: 2850, gain: level * .65 });
+        const echo = gain * this.n('echoGain');
+        for (const offset of [.16, .33]) {
+            new Noise(this.engine, { voice, time: at + duration * offset, duration: duration * .66,
+                frequency: 860 - offset * 1300, gain: echo * (1 - offset) });
+        }
+    }
+}
+
+class BastionImpact extends SoundEffect {
+    static key = 'bastionImpact';
+    render({ at, voice, gain }) {
+        const duration = this.n('duration'), level = gain * this.n('crashGain');
+        new Tone(this.engine, { voice, time: at, duration, freq: 118, end: 32, gain: level });
+        new Noise(this.engine, { voice, time: at, duration, frequency: 720, gain: level });
+        for (const offset of [0, .08, .22, .42]) {
+            const time = at + duration * offset;
+            new Noise(this.engine, { voice, time, duration: duration * .17, frequency: 3200, gain: level * (.6 - offset) });
+            new Tone(this.engine, { voice, time, duration: duration * .5, freq: 390 - offset * 500,
+                end: 126, type: 'triangle', gain: level * .31 });
+        }
+    }
+}
+
+class BastionVent extends SoundEffect {
+    static key = 'bastionVent';
+    render({ at, voice, gain }) {
+        const duration = this.n('duration'), level = gain * this.n('steamGain');
+        bastionSweep(this.engine.ctx, voice, at, duration, 320, 63, level * .32);
+        for (const offset of [0, .14]) {
+            const time = at + offset * duration;
+            new Tone(this.engine, { voice, time, duration: .12, freq: 245, end: 85, gain: level * .65, type: 'triangle' });
+            new Noise(this.engine, { voice, time: time + .045, duration: duration * .82,
+                frequency: 3700 - offset * 8000, gain: level });
+        }
     }
 }
 
@@ -7214,7 +7694,8 @@ class MusicPlayer {
 
 const EFFECT_CLASSES = [GunShot, EnemyShot, AAShot, Hit, Explosion, Rocket, Missile, Flare, Dash,
     Damage, LowHealthAlarm, MissileWarning, Arpeggio, WaveFanfare, UpgradeChime, Alert, UiBlip, Rotor, Minigun, WarpigEngine, FrmFighterEngine,
-    MuskiePump, MuskieStep, MuskieOpen, MuskieClose, MuskieLaser];
+    MuskiePump, MuskiePull, MuskieBrake, MuskieStep, MuskieOpen, MuskieClose, MuskieLaser,
+    BastionCharge, BastionLaunch, BastionShieldHit, BastionSkid, BastionPulse, BastionImpact, BastionVent];
 
 function createAudioEngine({ data = SOUND_DATA, random = Math.random } = {}) {
     const engine = new AudioEngine({ random });
@@ -7574,22 +8055,28 @@ const WRECK_FIRE_POINTS = {
   rocketCarrier: [[-10, 0], [2, -4], [14, 4]],
   rocketCarrierHeavy: [[-8, -15], [12, -15], [-8, 15], [12, 15]],
   boss: [[-23, 0], [-5, -4], [17, 3], [-15, 8], [9, -8]],
+  quarryCrawler: QUARRY_CRAWLER.burnPoints,
   commander: [[0, 0], [-54, -38], [54, 38], [-54, 38], [54, -38], [-26, 0], [26, 0], [0, -31], [0, 31], [-26, -31], [26, 31], [-26, 31], [26, -31], [-52, 0], [52, 0]],
   default: [[-14, 0], [0, -3], [12, 3], [-7, 7], [8, -7]]
 };
 const TARGET_VEHICLE_NAMES = {
   rocketSemi: 'MISSILE LAUNCHER', rocketCarrier: 'ARM1', rocketCarrierHeavy: 'ARM2', boss: 'GOLIATH', otrera: OTRERA.name.toUpperCase(),
-  quarryCrawler: 'MUSKIE'
+  quarryCrawler: 'MUSKIE', quarryDozer: 'BASTION'
 };
 
 function wreckFireState(d) {
   if (!(d.burnTime > 0)) return { level: 0, points: [] };
   const age = Math.max(0, d.age || 0), transition = d.transition ? Math.max(0, d.transitionAge || 0) : age;
-  const growth = .2 + .3 * clamp(age / WRECK_COAST_TIME, 0, 1) + .5 * clamp(transition / WRECK_FIRE_PEAK_TRANSITION, 0, 1);
+  const muskie = d.type === 'quarryCrawler';
+  const growth = muskie ? .48 + .52 * clamp(age / QUARRY_CRAWLER.meltdown.coreDelay, 0, 1)
+    : .2 + .3 * clamp(age / WRECK_COAST_TIME, 0, 1) + .5 * clamp(transition / WRECK_FIRE_PEAK_TRANSITION, 0, 1);
   const sincePeak = Math.max(0, transition - WRECK_FIRE_PEAK_TRANSITION);
   const peakAge = age - sincePeak;
   const decline = clamp(1 - sincePeak / Math.max(.001, WRECK_FIRE_TIME - peakAge), 0, 1);
   const level = growth * decline, locations = d.specialBoss ? WRECK_FIRE_POINTS.commander : WRECK_FIRE_POINTS[d.type] || WRECK_FIRE_POINTS.default;
+  if (muskie) return { level, points: locations.map(([x, y], i) => ({
+    x, y, strength: level * clamp((level - i * .075) / .24, 0, 1)
+  })) };
   const random = d.specialBoss ? seededRandom(Math.floor((d.seed || 0) * 1000000)) : null;
   const points = locations.map(([x, y], i) => ({ x: x + (random ? (random() - .5) * 8 : 0), y: y + (random ? (random() - .5) * 7 : 0), strength: i === 0 ? level : clamp((level - (d.specialBoss ? i * .025 : [0, .28, .46, .62, .75][i])) / .2, 0, 1) * level }));
   return { level, points };
@@ -9231,8 +9718,298 @@ class Renderer {
     c.strokeStyle = char ? '#1f281e' : '#546149'; c.lineWidth = 1; c.beginPath(); c.moveTo(11, -12); c.lineTo(17, -8); c.moveTo(10, 9); c.lineTo(15, 6); c.stroke();
     c.fillStyle = char ? '#74745a' : '#c0bb91'; c.fillRect(12, 10, 5, 1);
   }
+  bastionBooster(c, side, heat, thrust, time, armor, rim, dark, char) {
+    c.save(); c.translate(QUARRY_DOZER.boosterX, side * QUARRY_DOZER.boosterY);
+    if (thrust > 0) {
+      const length = thrust * (49 + 4 * Math.sin(time * 74 + side) + 3 * Math.sin(time * 113));
+      c.save(); c.globalCompositeOperation = 'lighter';
+      c.drawImage(this.weaponFlameTexture(), -length * 1.35, -15, length * 1.6, 30);
+      const jet = c.createLinearGradient(0, 0, -length, 0);
+      jet.addColorStop(0, '#fffce8'); jet.addColorStop(.24, '#ffd66c');
+      jet.addColorStop(.64, '#ff7334bd'); jet.addColorStop(1, '#e8461900');
+      path(c, [[1,-3.5],[-length*.35,-5],[-length,0],[-length*.38,5],[1,3.5]], jet);
+      path(c, [[0,-2.4],[-length*.55,0],[0,2.4]], '#fffde6');
+      c.restore();
+    }
+    path(c, [[0,-5],[8,-3],[8,3],[0,5]], '#2b2a26', '#141812');
+    path(c, [[1,-3],[8,-2],[8,-.5],[1,-1]], rim);
+    path(c, [[6,-5],[19,-5],[24,-2],[24,2],[19,5],[6,5]], armor, dark);
+    c.fillStyle = rim; c.fillRect(8,-4,11,1);
+    for (const x of [7,16]) {
+      c.fillStyle = dark; c.fillRect(x,-5,3,10);
+      c.fillStyle = rim; c.fillRect(x+.4,-4,1,7);
+    }
+    c.fillStyle = char ? dark : '#d5a54d'; c.fillRect(11,-3,3,6);
+    ellipse(c,0,0,1.8,5.3,dark);
+    if (heat > 0) {
+      c.globalAlpha *= heat;
+      c.drawImage(this.weaponFlameTexture(),-10,-10,20,20);
+      ellipse(c,0,0,1.3,4,thrust ? '#fffde1' : '#ff993d');
+    }
+    c.restore();
+  }
+  bastionHull(c, e, char, time, reduced) {
+    const live = !char && !e.wreck && e.health > 0, shield = live && bastionShield(e);
+    const hot = live && e.dozerPhase === 'overheat', charge = e.dozerCharge ?? 0;
+    const armor = this.vehicleColor('armor', char ? '#3d4436' : '#727356', char);
+    const rim = this.vehicleColor('light', char ? '#565b4a' : '#a3a078', char);
+    const plate = this.vehicleColor('dark', char ? '#292f27' : '#4c5d46', char), dark = '#192219';
+    const energy = !live ? dark : hot ? '#ff783b' : charge >= 1 ? '#fff393' : '#65efff';
+    const vent = hot ? clamp(Math.min(QUARRY_DOZER.overheat - e.dozerTimer, e.dozerTimer) * 4, 0, 1) : 0;
+    const { opening, closing, rackX, rackY } = QUARRY_DOZER;
+    const rack = !live ? 0 : e.dozerPhase === 'opening' ? 1 - e.dozerTimer / opening
+      : e.dozerPhase === 'closing' ? e.dozerTimer / closing : e.dozerPhase === 'salvo' ? 1 : 0;
+    const spread = !live ? 0 : 1 - Math.max(vent, rack);
+    const windup = live && e.dozerPhase === 'windup' ? 1 - e.dozerTimer / QUARRY_DOZER.windup : 0;
+    const animated = live && !reduced && this.settings.effects;
+    const pushing = live && e.dozerPhase === 'push';
+    const burn = pushing ? clamp(e.dozerTimer / QUARRY_DOZER.accelerationTime, 0, 1) : 1;
+    const thrust = clamp((1 - burn) * 3.5, 0, 1);
+    const brake = live && e.tracksLocked ? e.skidTime / QUARRY_DOZER.brakeTime : 0;
+    const travel = animated ? clamp(Math.hypot(e.vx ?? 0, e.vy ?? 0) / 90, 0, 1) : 0;
+    const load = animated ? 2.6 * thrust - 2.3 * brake + 1.4 * windup : 0;
+    const steel = char ? '#73675c' : '#ced7cf', copper = char ? '#5c493d' : '#c2804c';
+    const fastener = (x, y, radius) => {
+      ellipse(c,x,y,radius,radius,dark);
+      ellipse(c,x,y,radius * .63,radius * .63,rim);
+      ellipse(c,x,y,radius * .3,radius * .3,dark);
+    };
+    c.save(); c.lineWidth = .8;
+    ellipse(c, 3, 5, 50, 35, '#11181044');
+    for (const side of [-1,1]) {
+      c.fillStyle = '#10160f88'; c.fillRect(-40, side * 26 - 6, 81, 17);
+      c.fillStyle = plate; c.fillRect(-12, side * 26 - 4, 21, 8);
+      fastener(-2,side * 26,3.4);
+    }
+    for (const left of [-42, 2]) {
+      this.tankTracks(c, e, true, char, { left, right: left + 36, outer: 34, inner: 18 });
+      for (const side of [-1, 1]) {
+        const compression = (left < 0 ? 1 : -1) * load;
+        const vibration = travel * Math.sin(time * (pushing ? 27 : 10) + side + left) * .65;
+        c.save(); c.translate(left, (26 - compression * .42) * side + vibration);
+        const guard = [[0,-3],[5,-6],[30,-6],[36,-2],[32,5],[4,5]];
+        this.vehicleSurface(c, guard, armor, dark, char);
+        path(c, [[4,3],[32,3],[32,5],[4,5]], plate);
+        c.fillStyle = rim; c.fillRect(6, -5, 23, 1);
+        for (const x of [6, 29]) fastener(x,0,2.5);
+        c.fillStyle = dark; c.fillRect(10,-3,15,6);
+        c.fillStyle = steel; c.fillRect(11,-1.2,13,2.4);
+        c.translate(-compression * .65,0);
+        for (let x = 12; x < 20; x += 2) {
+          c.fillStyle = armor; c.fillRect(x,-2.5,1.6,5);
+          c.fillStyle = rim; c.fillRect(x,-2.5,.6,3);
+        }
+        c.fillStyle = copper; c.fillRect(21,-2,1.5,4);
+        if (live && e.tracksLocked) {
+          c.fillStyle = '#ff864e'; c.fillRect(24,-2,1.5,4);
+        }
+        c.restore();
+      }
+    }
+    const hull = [[-42,-13],[-32,-22],[18,-21],[39,-11],[43,0],[39,11],[18,21],[-32,22],[-42,13]];
+    c.save(); c.translate(-load, travel * .5 * Math.sin(time * 12));
+    this.vehicleSurface(c, hull, armor, '#18251c', char); path(c, hull, this.tankShade(c));
+    path(c, [[-42,-13],[-32,-22],[18,-21],[39,-11],[18,-18],[-31,-19]], '#fff5cc38');
+    path(c, [[-42,13],[-32,22],[18,21],[39,11],[18,17],[-31,18]], '#10181066');
+    path(c, [[24,-10],[38,-11],[44,-3],[44,3],[38,11],[24,10]], plate, dark);
+    for (const x of [34,37,40]) {
+      c.fillStyle = dark; c.fillRect(x,-5,1.8,10);
+      c.fillStyle = rim; c.fillRect(x,-5,.6,9);
+    }
+    c.fillStyle = dark; c.fillRect(-41,-12,19,24);
+    for (let i = 0; i < 6; i++) {
+      c.fillStyle = hot ? '#ffb251' : i < charge * 6 ? energy : armor;
+      c.fillRect(-40,-11 + i * 3.8,16,2.6);
+      c.fillStyle = hot ? '#fff5bf' : rim; c.fillRect(-38,-11 + i * 3.8,12,.6);
+    }
+    for (const x of [-39,-26]) { c.fillStyle = copper; c.fillRect(x,-11,1,22); }
+    if (hot && this.settings.effects) {
+      const glow = c.createRadialGradient(-32,0,1,-32,0,19);
+      glow.addColorStop(0,'#ffdf7dc9'); glow.addColorStop(1,'#ff4a1400');
+      ellipse(c,-32,0,19,19,glow);
+    }
+    for (const side of [-1, 1]) {
+      c.save(); c.scale(1, side);
+      path(c, [[-42,vent*11],[-23,vent*11],[-23,12+vent*6],[-38,12+vent*6]], armor, dark);
+      c.fillStyle = dark;
+      for (let x = -38; x < -24; x += 3) c.fillRect(x, 3 + vent * 9, 1.5, 6);
+      c.fillStyle = rim; c.fillRect(-40,1 + vent * 11,15,.8);
+      for (const x of [-37,-27]) fastener(x,11 + vent * 6,1.3);
+      path(c,[[-26,13],[-19,10],[11,11],[20,18],[13,21],[-24,21]],plate,dark);
+      c.fillStyle = dark; c.fillRect(-17,18,26,1.5);
+      for (const x of [-21,13]) fastener(x,19,1.25);
+      c.beginPath(); c.moveTo(-34,12); c.lineTo(-21,16); c.lineTo(12,16); c.lineTo(24,20);
+      c.lineWidth = 4; c.strokeStyle = dark; c.stroke();
+      c.lineWidth = 1.3; c.strokeStyle = energy; c.stroke();
+      for (const x of [-19,-10,8]) {
+        c.fillStyle = dark; c.fillRect(x,13.8,2.4,4.4);
+        c.fillStyle = steel; c.fillRect(x+.4,14.2,1,3.6);
+      }
+      if (animated && (windup || charge)) {
+        c.fillStyle = '#f1ffff'; c.fillRect(-17 + (time * 28) % 24,15.4,3,1.2);
+      }
+      c.lineWidth = .8;
+      c.save(); c.translate(rackX,rackY);
+      c.fillStyle = dark; c.fillRect(-25,-4,26,8);
+      if (rack > 0) {
+        c.fillStyle = steel; c.fillRect(-24,-3,23,1); c.fillRect(-24,2,23,1);
+        if (e.rocketsFired < (side < 0 ? 1 : 2)) {
+          path(c,[[-23,-3],[-17,-1.6],[-5,-1.6],[0,0],[-5,1.6],[-17,1.6],[-23,3]],steel,dark);
+          path(c,[[-6,-1.6],[0,0],[-6,1.6]],'#ff7347');
+          c.fillStyle = copper; c.fillRect(-18,-1.6,2,3.2);
+        } else if (e.launchIgnition > 0 && side === (e.rocketsFired === 1 ? -1 : 1)) {
+          c.save(); c.translate(-30,0); this.launcherIgnition(c,e.launchIgnition,reduced); c.restore();
+        }
+      }
+      c.translate(0,rack * 9);
+      this.vehicleSurface(c,[[-25,-4],[-2,-4],[1,-1],[1,4],[-23,4],[-25,2]],armor,dark,char);
+      c.fillStyle = rim; c.fillRect(-22,-3,19,1);
+      c.fillStyle = dark; c.fillRect(-23,-1,5,3);
+      c.fillStyle = copper; c.fillRect(-22,-1,2,3);
+      for (let i = 0; i < QUARRY_DOZER.bursts; i++) {
+        c.fillStyle = live && (rack || i < e.burstsFired) ? '#ffb251' : dark;
+        c.fillRect(-14 + i * 3,0,1.8,2);
+      }
+      c.restore();
+      this.vehicleSurface(c, [[9,4],[36,3],[30,12],[16,15]], armor, dark, char);
+      path(c, [[15,11],[30,9],[36,3],[30,12],[16,15]], '#111b2266');
+      for (const x of [24,27]) fastener(x,7,1.1);
+      c.fillStyle = live ? '#ffd590' : dark; c.fillRect(30,5,4,3);
+      c.fillStyle = dark; c.fillRect(34,1,5,2);
+      c.fillStyle = energy; c.fillRect(35,1.5,3,1);
+      c.translate(18,17); c.rotate(.1 + spread * .68);
+      c.translate(windup * 2 - brake,0);
+      c.fillStyle = dark; c.fillRect(0,-4,23,8);
+      c.fillStyle = rim; c.fillRect(1,-2,20,4);
+      c.beginPath(); c.moveTo(-5,2); c.bezierCurveTo(1,10,11,8,16,3);
+      c.strokeStyle = dark; c.lineWidth = 2.6; c.stroke();
+      c.strokeStyle = copper; c.lineWidth = .9; c.stroke();
+      fastener(0,0,4);
+      for (const x of [5,8,11]) { c.fillStyle = armor; c.fillRect(x,-3,1.5,6); }
+      path(c, [[13,-5],[21,-7],[25,-4],[25,5],[14,5]], armor, dark);
+      for (let x = 15; x <= 19; x += 2) {
+        c.fillStyle = copper; c.fillRect(x,-4,1.4,8);
+        c.fillStyle = steel; c.fillRect(x,-4,1.4,1);
+      }
+      c.fillStyle = energy; c.fillRect(21,-4,3,8);
+      if (shield) { c.fillStyle = '#f2ffff'; c.fillRect(22,-3,1,6); }
+      c.restore();
+    }
+    for (const side of [-1,1]) {
+      this.bastionBooster(c, side, Math.max(thrust, windup * windup), animated ? thrust : 0, time, armor, rim, dark, char);
+    }
+    ellipse(c,-5,0,10,10,dark); ellipse(c,-5,0,8,8,armor);
+    for (let i = 0; i < 12; i++) {
+      const a = i * TAU / 12;
+      ellipse(c,-5 + Math.cos(a)*9,Math.sin(a)*9,.6,.6,rim);
+    }
+    c.save(); c.translate(-18,-9); c.rotate(-.54);
+    c.fillStyle = dark; c.fillRect(-.7,-14,1.4,14);
+    c.fillStyle = steel; c.fillRect(-.45,-14,.45,12);
+    fastener(0,0,2.1);
+    ellipse(c,0,-14,1.1,1.1,live ? '#ff7547' : dark); c.restore();
+    c.save(); c.translate(-5,0); c.rotate(live && !reduced ? time * 2.5 : -.5);
+    if (animated) path(c,[[0,0],[8,-3],[8,3]],'#6af9ff49');
+    c.fillStyle = dark; c.fillRect(-3,-9,6,18);
+    c.fillStyle = rim; c.fillRect(-2,-8,2,16);
+    for (let y = -7; y <= 6; y += 3) {
+      c.fillStyle = energy; c.fillRect(1,y,2,2);
+    }
+    fastener(0,0,2); c.restore();
+    path(c,[[9,-10],[21,-10],[24,-7],[24,7],[21,10],[9,10]],dark,rim);
+    for (let i = 0; i < 6; i++) {
+      c.fillStyle = armor; c.fillRect(12,-8 + i * 3,9,2);
+      if (live) {
+        c.fillStyle = energy; c.fillRect(12,-8 + i * 3,9 * clamp(charge * 6 - i,0,1),2);
+      }
+    }
+    c.restore();
+    if (shield) {
+      const angle = QUARRY_DOZER.shieldAngle, radius = e.radius / ENEMIES.quarryDozer.scale;
+      c.save(); c.beginPath(); c.arc(0,0,radius,-angle,angle);
+      c.strokeStyle = energy; c.globalAlpha *= .18 + .42 * charge + e.shieldFlash * 3;
+      const field = c.createRadialGradient(0,0,radius-16,0,0,radius);
+      field.addColorStop(0,`${energy}00`); field.addColorStop(.8,`${energy}77`); field.addColorStop(1,energy);
+      c.lineWidth = 6; c.stroke(); c.fillStyle = field; c.fill();
+      c.restore(); c.strokeStyle = energy; c.lineWidth = 1.6; c.stroke();
+      for (let i = 0; i < 12; i++) {
+        const a = -angle + 2 * angle * i / 12;
+        c.beginPath(); c.arc(0,0,radius - 3,a + .012,a + angle / 6 - .012);
+        c.strokeStyle = i < 12 * windup ? '#fff7bc' : '#e1ffffaa'; c.lineWidth = 1; c.stroke();
+      }
+      if (e.shieldFlash > 0 && animated) {
+        const a = e.shieldHitAngle;
+        c.globalAlpha *= e.shieldFlash / .12;
+        c.beginPath(); c.arc(0,0,radius,Math.max(-angle,a-.21),Math.min(angle,a+.21));
+        c.lineWidth = 5; c.strokeStyle = '#ffffff'; c.stroke();
+      }
+    }
+    c.restore();
+  }
+  drawBastionAttack(c, e, reduced) {
+    const { waveAngle, discharge, windup, warning } = QUARRY_DOZER;
+    c.save(); c.translate(e.x, e.y); c.rotate(e.angle);
+    if (e.dozerPhase === 'windup') {
+      const range = QUARRY_DOZER.range + bastionSkidDistance(1);
+      const width = e.radius + 22;
+      c.fillStyle = '#ffc07424'; c.fillRect(0, -width, range, width * 2);
+      c.strokeStyle = '#ffc074'; c.lineWidth = 2; c.setLineDash([12, 10]);
+      c.strokeRect(0,-width,range,width * 2);
+      c.fillStyle = '#ffbb64aa'; c.fillRect(0,-3,range * (1 - e.dozerTimer / windup),6);
+      c.setLineDash([]);
+      for (let x = 100; x < range; x += 72) {
+        const armed = x < range * (1 - e.dozerTimer / windup);
+        for (const side of [-1,1]) {
+          const y = side * (width - 23);
+          path(c, [[x-12,y-10],[x,y],[x-12,y+10],[x-5,y+10],[x+7,y],[x-5,y-10]],
+            armed ? '#ffd98ac9' : '#ffc07455');
+        }
+      }
+    } else if (e.dozerPhase === 'warning') {
+      const range = bastionWaveRange(e), ready = clamp(1 - e.dozerTimer / warning, 0, 1);
+      const field = c.createRadialGradient(0,0,0,0,0,range);
+      field.addColorStop(0,'#ff72200a'); field.addColorStop(.84,'#ff682431'); field.addColorStop(1,'#ff993977');
+      c.beginPath(); c.moveTo(0,0); c.arc(0,0,range,-waveAngle,waveAngle); c.closePath();
+      c.fillStyle = field; c.fill(); c.setLineDash([10,7]);
+      c.strokeStyle = '#ffab62'; c.lineWidth = 2; c.stroke(); c.setLineDash([]);
+      for (const side of [-1,1]) {
+        c.beginPath(); c.arc(0,0,range-5,side*waveAngle,side*waveAngle*(1-ready),side>0);
+        c.strokeStyle = '#ffe2a4'; c.lineWidth = 3; c.stroke();
+      }
+    } else {
+      const fading = e.dozerPhase === 'overheat';
+      const fade = fading ? clamp((QUARRY_DOZER.overheat - e.dozerTimer) / QUARRY_DOZER.waveFade, 0, 1) : 0;
+      const progress = fading ? 1 : clamp(1 - e.dozerTimer / discharge, 0, 1);
+      const radius = bastionWaveRange(e) * progress, charge = fading ? e.spentCharge : e.dozerCharge;
+      c.globalAlpha *= 1 - fade * fade * (3 - 2 * fade);
+      const arc = (r, width, color) => {
+        c.beginPath(); c.arc(0,0,r,-waveAngle,waveAngle);
+        c.strokeStyle = color; c.lineWidth = width; c.stroke();
+      };
+      if (!reduced && radius > 1) {
+        const depth = Math.min(radius, 48 + 44 * charge);
+        const glow = c.createRadialGradient(0,0,radius-depth,0,0,radius+12);
+        glow.addColorStop(0,'#126aff00'); glow.addColorStop(.5,'#1588ff55');
+        glow.addColorStop(depth/(depth+12),'#83ffffdc'); glow.addColorStop(1,'#66faff00');
+        arc(radius,depth*2,glow);
+        const random = seededRandom(1 + Math.floor(e.seed * 10000));
+        for (let i = 0; i < 24 + charge * 32; i++) {
+          const angle = (random()*2-1)*waveAngle, length = depth*(.12+random()*.7);
+          const r = radius - depth*((random()+progress*2)%1)*.35;
+          c.save(); c.rotate(angle);
+          path(c,[[r,0],[r-4,-1.2],[Math.max(0,r-length),0],[r-4,1.2]],i%4 ? '#b6fbff99' : '#fff2a5da');
+          c.restore();
+        }
+        arc(radius-depth*.42,1.5,'#80ebff88');
+      }
+      arc(radius,12+charge*8,'#43cdff88');
+      arc(radius,4+charge*2,charge >= 1 ? '#fff5b3' : '#e1ffff');
+    }
+    c.restore();
+  }
   quarryCrawlerHull(c, e, char, time, reduced) {
     const armor = char ? '#494039' : '#9d6243', rim = char ? '#60534a' : '#e5a564', dark = '#342a30';
+    const unit = 1 / ENEMIES.quarryCrawler.scale, contour = 1.8 * unit;
     const active = !char && !e.wreck && e.health > 0, open = active && e.coreExposed;
     const hatch = QUARRY_CRAWLER.hatchTime, timer = e.crawlerTimer;
     const travel = open ? 1 : !active ? 0
@@ -9243,25 +10020,41 @@ class Renderer {
     const swing = clamp(step / plantPhase, 0, 1);
     const plant = clamp((step - plantPhase) / (1 - plantPhase), 0, 1);
     const shoeGrip = active ? (e.crawlerLift ?? 0) : 0;
-    const advance = plant - .8 * Math.sin(TAU * plant) / TAU;
-    const shoeX = gait.shoeTravel * (step < plantPhase ? -Math.cos(Math.PI * swing) : 1 - 2 * advance) * shoeGrip;
+    const shoeX = e.shoeX ?? 0, shoeY = e.shoeY ?? 0;
+    const shoeAngle = e.shoeAngle ?? 0, shoeCos = Math.cos(shoeAngle), shoeSin = Math.sin(shoeAngle);
     const shoeLift = (reduced || step >= plantPhase ? 0 : Math.sin(swing * Math.PI) * 5) * shoeGrip;
     const { rear, front, shoeOffset, shoeHalfWidth } = gait;
     const hull = [[rear, -15], [-33, -24], [26, -24], [front, -15], [front, 15], [26, 24], [-33, 24], [rear, 15]];
     const clearance = reduced ? 0 : Math.sin(Math.PI * plant) * shoeGrip;
+    const steel = char ? '#645c56' : '#b6b7a8', glint = char ? '#766b60' : '#ffe1ae';
+    const pivot = (x, y, radius) => {
+      ellipse(c, x, y, radius, radius, dark);
+      ellipse(c, x, y, radius * .76, radius * .76, steel);
+      ellipse(c, x, y, radius * .45, radius * .45, dark);
+      ellipse(c, x - radius * .19, y - radius * .28, radius * .24, radius * .16, glint);
+    };
+    c.save(); c.lineWidth = contour;
     c.fillStyle = '#281c2b55'; c.fillRect(-39 + clearance * 5, -25 + clearance * 5, 86, 60);
+    c.save(); c.rotate(shoeAngle);
     for (const side of [-1, 1]) {
-      const y = side * (shoeOffset - shoeLift * .45);
-      ellipse(c, shoeX + 4, side * (shoeOffset + 1) + 5, (front - rear) / 2, 8, '#21192477');
+      const y = shoeY + side * (shoeOffset - shoeLift * .45);
+      ellipse(c, shoeX + 4, shoeY + side * (shoeOffset + 1) + 5, (front - rear) / 2, 8, '#21192477');
       path(c, [[-10, side * 18], [9, side * 18], [shoeX + 7, y], [shoeX - 7, y]], dark, rim);
-      for (const x of [-5, 5]) {
-        c.strokeStyle = rim; c.lineWidth = 2.5;
-        c.beginPath(); c.moveTo(x, side * 20); c.lineTo(shoeX + x, y); c.stroke();
-      }
       const heel = shoeX + rear, toe = shoeX + front;
       path(c, [[heel, y - 6], [heel + 7, y - shoeHalfWidth], [toe - 8, y - shoeHalfWidth], [toe, y - 5],
         [toe, y + 5], [toe - 8, y + shoeHalfWidth], [heel + 7, y + shoeHalfWidth], [heel, y + 6]], dark, rim);
       c.fillStyle = armor; c.fillRect(heel + 8, y - 6, toe - heel - 16, 12);
+      for (const end of [heel + 4, toe - 4]) {
+        c.fillStyle = steel; c.fillRect(end - 1.6, y - 5, 3.2, 10);
+        for (const notch of [-3, 0, 3]) {
+          c.fillStyle = dark; c.fillRect(end - 1.6, y + notch, 3.2, .7);
+        }
+      }
+      for (let x = heel + 9; x < toe - 9; x += 7) {
+        c.fillStyle = char ? '#524945' : '#795344';
+        c.fillRect(x, y + side * 8 - 1.35, 6, 2.7);
+        c.fillStyle = rim; c.fillRect(x, y + side * 8 - 1.35, 6, .45);
+      }
       for (const x of [heel + 8, toe - 24]) {
         c.fillStyle = char ? '#6d6250' : '#e5b34f'; c.fillRect(x, y - 5, 16, 10);
         for (const stripe of [0, 7]) {
@@ -9274,6 +10067,11 @@ class Renderer {
         c.fillStyle = dark; c.fillRect(x - 2, y - 6, 4, 12);
         c.fillStyle = rim; c.fillRect(x - 1, y - 5, 1, 10);
       }
+      c.fillStyle = '#281f23aa';
+      for (let x = heel + 26; x < toe - 25; x += 6) {
+        c.fillRect(x, y - 7, .8, 2.4);
+        c.fillRect(x, y + 4.6, .8, 2.4);
+      }
       for (const edge of [-8, 8]) {
         c.fillStyle = rim;
         for (const x of [heel + 11, heel + 25, toe - 25, toe - 11]) c.fillRect(x - 1, y + edge - 1, 2, 2);
@@ -9284,31 +10082,122 @@ class Renderer {
         c.fillRect(toe - 9, y + 3, 5, 1);
       }
     }
+    c.restore();
     path(c, hull, armor, dark);
     path(c, hull, this.tankShade(c));
+    path(c, [[-39, -13], [-35, -15], [-24, -15], [-22, -12], [-22, 12], [-24, 15], [-35, 15], [-39, 13]], dark, rim);
+    for (const y of [-14, 14]) {
+      for (const x of [-35, -25]) pivot(x, y, .95);
+    }
     for (const side of [-1, 1]) {
       path(c, [[-35, side * 16], [25, side * 17], [32, side * 23], [-30, side * 23]], dark, rim);
-      for (let x = -29; x < 24; x += 9) {
-        c.fillStyle = rim; c.fillRect(x, side * 20 - 1, 3, 2);
+      path(c, [[18, side * 12], [33, side * 12], [37, side * 16], [28, side * 21], [18, side * 18]], armor, dark);
+      for (const x of [20, 23, 26, 29]) {
+        c.fillStyle = dark; c.fillRect(x, side * 15 - 1.2, 1.5, 2.4);
+      }
+      for (const x of [18, 30, 34]) {
+        ellipse(c, x, side * 18, .8, .8, rim);
+      }
+    }
+    const hose = (x, y, tx, ty, bend, jacket) => {
+      c.save();
+      c.beginPath(); c.moveTo(x, y);
+      c.bezierCurveTo(x + bend, y + (ty - y) * .65, tx + bend, ty, tx, ty);
+      c.strokeStyle = '#19191e'; c.lineWidth = 1.65; c.stroke();
+      c.strokeStyle = char ? '#484044' : jacket; c.lineWidth = .65; c.stroke();
+      for (const [px, py] of [[x, y], [tx, ty]]) {
+        ellipse(c, px, py, 1.15, 1.15, dark);
+        ellipse(c, px, py, .76, .76, steel);
+      }
+      c.restore();
+    };
+    // The retrofit cooler sits on a welded extension above the extra lift cylinder.
+    path(c, [[12, -22], [25, -22], [29, -16], [21, -9], [14, -12]], char ? dark : '#9a5740', steel);
+    for (let x = 13; x < 25; x += 1.8) {
+      ellipse(c, x, -22, .65, .36, steel);
+    }
+    c.fillStyle = dark; c.fillRect(15, -20, 10, 8);
+    for (let x = 16; x < 25; x += 1.5) {
+      c.fillStyle = steel; c.fillRect(x, -19, .65, 6);
+    }
+    hose(17, -13, 12, -11, 2, '#cd774a');
+    hose(24, -13, 16, -6, 4, '#7599a4');
+    // Original pressure tank with retaining bands and twin dials.
+    c.fillStyle = dark; c.fillRect(-25, 1, 8, 14);
+    c.fillStyle = char ? armor : '#887950'; c.fillRect(-24, 2, 6, 12);
+    for (const y of [3, 12]) {
+      c.fillStyle = steel; c.fillRect(-25, y, 8, 1);
+    }
+    for (const y of [6, 10]) {
+      ellipse(c, -21, y, 2, 2, dark);
+      ellipse(c, -21, y, 1.5, 1.5, glint);
+      c.save(); c.translate(-21, y); c.rotate((active ? clearance : 0) * 1.7 + (y === 6 ? -.9 : -.4));
+      c.fillStyle = char ? dark : '#a33620'; c.fillRect(-.22, -1.4, .44, 1.6); c.restore();
+    }
+    hose(-18, 13, -8, 19, 2, '#887950');
+    for (const side of [-1, 1]) {
+      const railY = shoeY + side * (shoeOffset - shoeLift * .45);
+      const linkages = side < 0
+        ? [[-5, -9, -8, 18], [4, 2, 1, 19], [12, 12, 16, 20], [23, 29, 25, 16]]
+        : [[-5, -12, -8, 19], [10, 7, 6, 18], [23, 25, 28, 16]];
+      for (const [anchor, pin, port, depth] of linkages) {
+        const jointX = (shoeX + pin) * shoeCos - railY * shoeSin;
+        const jointY = (shoeX + pin) * shoeSin + railY * shoeCos;
+        const baseY = side * (anchor > 20 ? 18 : 21);
+        const dx = jointX - anchor, dy = jointY - baseY, length = Math.hypot(dx, dy);
+        c.save(); c.translate(anchor, baseY); c.rotate(Math.atan2(dy, dx));
+        // Keep the combined piston area equal on both sides.
+        c.scale(1, 1.22 * Math.sqrt(4 / linkages.length));
+        c.fillStyle = dark; c.fillRect(0, -1.6, length, 3.2);
+        c.fillStyle = steel; c.fillRect(0, -1, length, 2);
+        c.fillStyle = glint; c.fillRect(0, -.95, length, .45);
+        const sleeve = Math.min(7, length * .68);
+        c.fillStyle = dark; c.fillRect(0, -2.25, sleeve, 4.5);
+        c.fillStyle = armor; c.fillRect(0, -1.8, sleeve, 3.6);
+        c.fillStyle = dark; c.fillRect(2, -2, .7, 4);
+        c.fillStyle = rim; c.fillRect(sleeve - 1, -2.1, 1, 4.2);
+        c.restore();
+        pivot(anchor, baseY, 2.8); pivot(jointX, jointY, 2.6);
+        const reach = sleeve / Math.max(length, .01), bend = port < anchor ? -1 : 1;
+        hose(port, side * depth, anchor + dx * reach + bend * 1.6, baseY + dy * reach,
+          bend * (4 + Math.max(0, 15 - length) * .35), side < 0 && anchor >= 12 ? '#e09254' : '#77717a');
+        hose(anchor - bend * 2, baseY, jointX - bend * 2, jointY, -bend * 4, '#67616a');
       }
     }
     for (let y = -12; y <= 12; y += 6) {
-      c.fillStyle = dark; c.fillRect(-37, y - 1.5, 12, 3);
-      c.fillStyle = rim; c.fillRect(-35, y - 1.5, 9, 1);
+      c.fillStyle = '#18161b'; c.fillRect(-37, y - 1.5, 12, 3);
+      c.fillStyle = armor; c.fillRect(-36, y - 1.5, 10, 1.5);
+      c.fillStyle = rim; c.fillRect(-36, y - 1.5, 10, .45);
     }
+    hose(-24, 4, -28, 1, -3, '#67616a');
     const { drones } = QUARRY_CRAWLER, nextDrone = e.crawlerDroneIndex;
     for (const side of [-1, 1]) {
-      const y = side * drones.bayY;
-      const arming = open && nextDrone < drones.launches.length && side === (nextDrone % 2 ? 1 : -1)
-        && QUARRY_CRAWLER.rechargeTime - timer >= drones.launches[nextDrone] - .35;
-      ellipse(c, drones.bayX, y, 7, 3.5, dark);
-      ellipse(c, drones.bayX, y, 4, 1.75, arming ? '#fff1aa' : rim);
+      const x = drones.bayX, y = side * drones.bayY;
+      const halfX = drones.bayLength / 2, halfY = drones.bayWidth / 2;
+      const arming = open && nextDrone < drones.count && side === (nextDrone % 2 ? 1 : -1)
+        && QUARRY_CRAWLER.rechargeTime - timer >= drones.firstLaunch + nextDrone * drones.interval - .24;
+      path(c, [[x - halfX, y - halfY + 2], [x - halfX + 3, y - halfY], [x + halfX - 3, y - halfY],
+        [x + halfX, y - halfY + 2], [x + halfX, y + halfY - 2], [x + halfX - 3, y + halfY],
+        [x - halfX + 3, y + halfY], [x - halfX, y + halfY - 2]], dark, rim);
+      c.fillStyle = '#130f16'; c.fillRect(x - halfX + 3, y - halfY + 2, drones.bayLength - 6, drones.bayWidth - 4);
+      for (const offset of [-4, 4]) {
+        c.fillStyle = arming ? '#fff1aa' : '#9d6243';
+        c.fillRect(x - halfX + 4, y + offset - .5, drones.bayLength - 8, 1);
+      }
+      ellipse(c, x, y, arming ? 3.5 : 1.5, arming ? 2 : 1, arming ? '#ffd47c' : '#5e433e');
     }
     const attack = active ? e.crawlerAttack : null;
-    this.drawMuskieTurret(c, e, attack, armor, rim, dark, reduced || !this.settings.effects);
     ellipse(c, 0, 0, 18, 18, dark);
+    for (let i = 0; i < 16; i++) {
+      const angle = TAU * i / 16;
+      c.strokeStyle = i % 4 === 0 ? steel : armor;
+      c.lineWidth = 4 * unit;
+      c.beginPath(); c.arc(0, 0, 16.4, angle + .04, angle + .35); c.stroke();
+      ellipse(c, Math.cos(angle) * 14.6, Math.sin(angle) * 14.6, .5, .5, rim);
+    }
+    c.lineWidth = contour;
     if (aperture > 0) {
-      const radius = QUARRY_CRAWLER.coreRadius / ENEMIES.quarryCrawler.scale;
+      const radius = QUARRY_CRAWLER.coreRadius * unit;
       const charge = open ? clamp(1 - timer / QUARRY_CRAWLER.rechargeTime, 0, 1) : travel;
       c.save();
       c.globalAlpha *= aperture * (open ? 1 : .55);
@@ -9319,17 +10208,18 @@ class Renderer {
       c.fillStyle = glow;
       c.beginPath(); c.arc(0, 0, radius * 1.65, 0, TAU); c.fill();
       if (open) {
-        c.strokeStyle = '#fff0ae'; c.lineWidth = 1.5;
+        c.strokeStyle = '#fff0ae'; c.lineWidth = 2.5 * unit;
         c.beginPath(); c.arc(0, 0, radius, 0, TAU); c.stroke();
-        c.strokeStyle = '#ffae57'; c.lineWidth = 2;
-        c.beginPath(); c.arc(0, 0, radius + 3, -Math.PI / 2, -Math.PI / 2 + TAU * (1 - charge)); c.stroke();
+        c.strokeStyle = '#ffae57'; c.lineWidth = 3 * unit;
+        c.beginPath(); c.arc(0, 0, radius + 6 * unit, -Math.PI / 2, -Math.PI / 2 + TAU * (1 - charge)); c.stroke();
       }
       for (let i = 0; i < 3; i++) {
         const angle = i * TAU / 3 + (reduced ? 0 : time * (2 + charge * 3));
-        c.strokeStyle = '#ffea9c'; c.lineWidth = 1.4;
+        c.strokeStyle = '#ffea9c'; c.lineWidth = 2 * unit;
         c.beginPath(); c.arc(0, 0, radius * .64, angle, angle + .65); c.stroke();
       }
-      ellipse(c, 0, 0, 4 + charge * 2, 4 + charge * 2, '#fff7c0');
+      const hotSpot = radius * (.3 + charge * .18);
+      ellipse(c, 0, 0, hotSpot, hotSpot, '#fff7c0');
       c.restore();
       for (const side of [-1, 1]) {
         const plume = c.createLinearGradient(-34, side * 11, -56, side * 17);
@@ -9346,9 +10236,33 @@ class Renderer {
         path(c, [[x, side * (edge + 2)], [x + 3, side * (edge + 2)], [x + 5, side * (edge + 5)], [x + 2, side * (edge + 5)]], '#30252c');
       }
     }
+    c.save(); c.translate(-30, -8);
+    ellipse(c, 0, 0, 4.2, 4.2, dark);
+    ellipse(c, 0, 0, 3.4, 3.4, steel);
+    ellipse(c, 0, 0, 2.8, 2.8, active ? '#d96c10' : dark);
+    if (active) {
+      c.rotate(reduced ? -.65 : time * TAU * 1.25);
+      if (this.settings.effects) {
+        const sweep = c.createRadialGradient(0, 0, 1, 0, 0, 18);
+        sweep.addColorStop(0, '#ffdf79db'); sweep.addColorStop(.38, '#ffac3480'); sweep.addColorStop(1, '#ff810000');
+        c.fillStyle = sweep; c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, 18, -.52, .52); c.fill();
+      }
+      ellipse(c, 1.25, 0, 1.2, 1.9, '#fff5bc');
+    }
+    c.restore();
+    const mountX = QUARRY_CRAWLER.weaponMount.x;
+    ellipse(c, mountX, 0, 14.5, 14.5, dark);
+    ellipse(c, mountX, 0, 13.8, 13.8, steel);
+    for (const side of [-1, 1]) {
+      const portX = mountX - 10, portY = side * 10;
+      ellipse(c, portX, portY, 2, 2, dark);
+      hose(side < 0 ? 21 : 19, side * 14, portX, portY, -5, side < 0 ? '#cd774a' : '#7599a4');
+    }
+    this.drawMuskieTurret(c, e, attack, armor, rim, dark, reduced || !this.settings.effects);
+    c.restore();
   }
   drawMuskieTurret(c, e, attack, armor, rim, dark, reduced) {
-    const { x, muzzle, barrels } = QUARRY_CRAWLER.weaponMount;
+    const { x, muzzle: tip, barrels } = QUARRY_CRAWLER.weaponMount;
     const kind = attack?.weapon.kind, rockets = kind === 'capacitorRockets';
     const elapsed = attack ? attack.elapsed - attack.weapon.windup : 0;
     const charge = attack ? clamp(1 + elapsed / attack.weapon.windup, 0, 1) : 0;
@@ -9363,14 +10277,38 @@ class Renderer {
     ellipse(c, 0, 0, 12, 13, dark);
     path(c, [[-7, -10], [10, -11], [14, -7], [14, 7], [10, 11], [-7, 10]], armor, rim);
     path(c, [[-6, -8], [9, -9], [12, -6], [9, -4], [-6, -5]], '#fff0d133');
-    for (const y of [-7, 7]) ellipse(c, -3, y, 1.4, 1.4, rim);
+    const powered = !e.wreck && e.health > 0;
+    c.fillStyle = dark; c.fillRect(-6, -4.5, 10, 9);
+    for (let y = -3.5; y <= 3.5; y += 1.6) {
+      c.fillStyle = armor; c.fillRect(-5, y, 8, 1);
+      c.fillStyle = rim; c.fillRect(-5, y, 8, .35);
+    }
+    for (const y of [-7, 7]) {
+      ellipse(c, -4, y, 2.2, 2.2, dark);
+      ellipse(c, -4, y, 1.5, 1.5, rim);
+      for (const bolt of [1, 4]) ellipse(c, bolt, y, .65, .65, dark);
+    }
+    c.save(); c.translate(-4, -7); c.rotate(-2.48);
+    c.fillStyle = dark; c.fillRect(0, -.55, 17, 1.1);
+    c.fillStyle = rim; c.fillRect(0, -.48, 17, .35);
+    for (let i = 1; i < 6; i++) c.fillRect(i, -1, .55, 2);
+    ellipse(c, 17, 0, 1, 1, powered ? '#ff9356' : dark);
+    c.restore();
+    path(c, [[-5, 5], [3, 5], [5, 7], [3, 10], [-5, 10]], dark, rim);
+    ellipse(c, 1, 7.5, 2, 2, armor);
+    ellipse(c, 1, 7.5, 1.45, 1.45, powered ? color : dark);
+    if (powered) ellipse(c, 1.45, 7, .58, .58, '#f3ffff');
     for (const y of barrels) {
       const outer = y !== 0;
-      const tip = !rockets && !lasers && outer ? muzzle - 5 : muzzle;
       const half = outer ? 2 : 3.5;
       c.fillStyle = dark; c.fillRect(6, y - half - 1, tip - 6, half * 2 + 2);
       c.fillStyle = rim; c.fillRect(11, y - half, tip - 11, 1.5);
       c.fillStyle = armor; c.fillRect(tip - 8, y - half - 1, 2, half * 2 + 2);
+      for (let i = 8; i < tip - 9; i += 2) {
+        c.fillStyle = armor; c.fillRect(i, y - half, 1, half * 2);
+        c.fillStyle = rim; c.fillRect(i, y - half, 1, .65);
+      }
+      c.fillStyle = rim; c.fillRect(tip - 2, y - half - .5, .8, half * 2 + 1);
       c.fillStyle = attack ? color : armor; c.fillRect(tip - 5, y - half, 2, half * 2);
       if (attack && (lasers ? elapsed < attack.weapon.active : rockets ? outer : !outer)) {
         ellipse(c, tip, y, 1.5 + charge * 2, half * (.5 + charge * .5), color);
@@ -9560,8 +10498,8 @@ class Renderer {
     }
     if (!dart && (reduced || Math.sin(t * 2 + (e.seed || 0)) > -.4)) ellipse(c, -13, 0, 1.1, 1.1, '#e5bf7c');
   }
-  droneGun(c, e, char, reduced) {
-    const life = !e.wreck && !char && e.health > 0 ? e.weaponMuzzle || 0 : 0;
+  droneGun(c, e, char, reduced, firing = true) {
+    const life = firing && !e.wreck && !char && e.health > 0 ? e.weaponMuzzle || 0 : 0;
     c.fillStyle = char ? '#30392f' : '#52634b'; c.fillRect(-6, -3.5, 5, 7);
     c.fillStyle = char ? '#596250' : '#9dad8c'; c.fillRect(-5, -3.5, 3, 1); c.fillRect(-5, 2.5, 3, 1);
     ellipse(c, -3, 0, 2.4, 2.4, char ? '#252e27' : '#2c4235');
@@ -9899,9 +10837,126 @@ class Renderer {
     if (progress < 1) { c.globalAlpha = 1 - progress; this.enemy(c, vehicle, 0); }
     if (progress > 0) { c.globalAlpha = progress; this.enemy(c, { ...vehicle, charred: true }, 0); }
     c.restore();
+    if (d.type === 'quarryCrawler' && d.age < QUARRY_CRAWLER.meltdown.arcLife) this.drawMuskieMeltdownArcs(c, d);
     const fire = wreckFireState(d);
     const scale = d.movingVehicle?.scale ?? (d.specialBoss ? COMMANDER.scale : ENEMIES[d.type].scale);
     this.objectFire(c, d, fire, d.age || 0, scale);
+  }
+  drawMuskieMeltdownArcs(c, wreck) {
+    const reduced = !this.settings.effects || matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const { arcLife, coreDelay, arcRange } = QUARRY_CRAWLER.meltdown;
+    const random = seededRandom(1 + Math.floor((wreck.seed ?? 0) * 100000) + (reduced ? 0 : Math.floor(wreck.age * 20)));
+    c.save(); c.translate(wreck.x, wreck.y); c.rotate(wreck.angle);
+    c.scale(wreck.movingVehicle.scale, wreck.movingVehicle.scale);
+    c.globalAlpha *= wreck.age < coreDelay ? .85 : clamp((arcLife - wreck.age) / (arcLife - coreDelay), 0, 1);
+    c.lineJoin = 'round';
+    for (let i = 0; i < (reduced ? 3 : 7); i++) {
+      const side = i % 2 ? 1 : -1;
+      const startX = (random() - .5) * 42, endX = (random() - .5) * 100;
+      const startY = side * random() * 12, endY = side * (28 + random() * 16);
+      c.beginPath(); c.moveTo(startX, startY);
+      for (let j = 1; j < 8; j++) {
+        const t = j / 8;
+        c.lineTo(startX + (endX - startX) * t + (random() - .5) * 10, startY + (endY - startY) * t);
+      }
+      c.lineTo(endX, endY);
+      c.strokeStyle = '#42bfff88'; c.lineWidth = 2.4; c.stroke();
+      c.strokeStyle = '#d2f9ff'; c.lineWidth = .4 + random() * .45; c.stroke();
+    }
+    c.restore();
+    c.save(); c.translate(wreck.x, wreck.y);
+    if (wreck.age < coreDelay) {
+      c.globalAlpha *= .24 + .42 * wreck.age / coreDelay;
+      c.strokeStyle = '#9bdeff'; c.lineWidth = 2; c.setLineDash([12, 14]);
+      c.beginPath(); c.arc(0, 0, arcRange, 0, TAU); c.stroke();
+    } else for (const { x, y, age } of wreck.meltdownArcs ?? []) {
+      if (wreck.age - age >= .26) continue;
+      c.save();
+      const dx = x - wreck.x, dy = y - wreck.y;
+      const length = Math.hypot(dx, dy), angle = Math.atan2(dy, dx);
+      c.rotate(angle); c.globalAlpha *= 1 - (wreck.age - age) / .26;
+      c.lineJoin = 'round';
+      c.beginPath(); c.moveTo(0, 0);
+      for (let i = 1; i < 12; i++) c.lineTo(length * i / 12, (random() - .5) * 28);
+      c.lineTo(length, 0);
+      c.strokeStyle = '#42bfff99'; c.lineWidth = 11; c.stroke();
+      c.strokeStyle = '#e6fbff'; c.lineWidth = 3; c.stroke();
+      c.restore();
+    }
+    c.restore();
+  }
+  drawMuskieCoreCloud(c, e) {
+    const age = e.maxLife - e.life, size = e.size;
+    const rise = 1 - Math.exp(-age * 1.65), spread = .24 + rise * .49;
+    const height = size * (.08 + rise * .9), fade = clamp(e.life / 1.4, 0, 1);
+    const heat = Math.exp(-age * 1.65);
+    const full = this.settings.effects && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const random = seededRandom(3741);
+    c.save(); c.translate(e.x, e.y);
+    if (age < 1.1) {
+      const shock = age / 1.1;
+      c.globalAlpha *= 1 - shock;
+      c.strokeStyle = '#ffe1a9'; c.lineWidth = 4;
+      c.beginPath(); c.ellipse(0, 0, size * (.12 + shock), size * (.07 + shock * .64), 0, 0, TAU); c.stroke();
+      c.globalAlpha = 1;
+    }
+    if (age < .45) {
+      const radius = size * (.35 + age);
+      const flash = c.createRadialGradient(0, 0, 0, 0, 0, radius);
+      flash.addColorStop(0, '#fff8db'); flash.addColorStop(.32, '#ffc879dd'); flash.addColorStop(1, '#ff762a00');
+      c.globalAlpha = 1 - age / .45;
+      ellipse(c, 0, 0, radius, radius, flash);
+      c.globalAlpha = 1;
+    }
+    c.globalAlpha *= fade;
+    const puff = (x, y, rx, ry, light, fire) => {
+      c.save(); c.translate(x, y); c.scale(rx, ry);
+      const shade = c.createRadialGradient(-.26, -.38, .06, 0, 0, 1);
+      shade.addColorStop(0, light);
+      shade.addColorStop(.46, '#786368f5');
+      shade.addColorStop(.76, '#332c38e8');
+      shade.addColorStop(1, '#211b2800');
+      ellipse(c, 0, 0, 1, 1, shade);
+      if (fire > .02) {
+        const glow = c.createRadialGradient(.2, .38, 0, .2, .38, .66);
+        glow.addColorStop(0, `rgba(255,226,146,${fire})`);
+        glow.addColorStop(.48, `rgba(255,108,38,${fire * .7})`);
+        glow.addColorStop(1, '#a6180500');
+        ellipse(c, .2, .36, .72, .58, glow);
+      }
+      c.restore();
+    };
+    const dust = size * (.2 + rise * .6);
+    puff(0, 5, dust, dust * .23, '#af8065', heat * .55);
+    for (let i = 0; i < 7; i++) {
+      const level = i / 7, sway = Math.sin(i * 2.4 + (full ? age * 1.4 : 0));
+      const radius = size * (.19 - level * .08);
+      puff(sway * radius * .44, -height * level, radius, radius * 1.13, '#ae948f', heat * (.85 - level * .36));
+    }
+    const cap = size * spread;
+    puff(0, -height + cap * .12, cap * .95, cap * .31, '#5e454b', heat * .9);
+    for (const front of [false, true]) {
+      if (front) puff(-cap * .05, -height - cap * .19, cap * .78, cap * .52, '#d6b6a4', heat * .32);
+      const count = full ? 12 : 7;
+      for (let i = 0; i < count; i++) {
+        const angle = Math.PI * (i + .5) / count;
+        const depth = Math.sin(angle), wobble = full ? Math.sin(age * 2 + i * 2.4) * .06 : 0;
+        const x = Math.cos(angle) * cap * (.78 + wobble);
+        const y = -height + depth * cap * (front ? .21 : -.32);
+        const radius = cap * (.23 + random() * .18);
+        puff(x, y, radius, radius * (front ? .78 : .9), front ? '#b79891' : '#ddbaaa', heat * (front ? .72 : .34));
+      }
+    }
+    if (full) {
+      for (let i = 0; i < 20; i++) {
+        const a = random() * TAU, speed = .18 + random() * .72;
+        const travel = age * size * speed;
+        const x = Math.cos(a) * travel, y = Math.sin(a) * travel * .52 - height * .32;
+        c.globalAlpha = fade * clamp(1 - age / (1.2 + speed), 0, 1);
+        ellipse(c, x, y, 1.5 + speed * 2, 1 + speed, '#ffc477');
+      }
+    }
+    c.restore();
   }
   clipTreeCrowns(c, x, y, radius) {
     // Clip each crown separately so overlapping crowns do not reopen holes.
@@ -10195,6 +11250,7 @@ class Renderer {
   drawMuskiePrint(c, mark) {
     const { rear, front, shoeOffset, shoeHalfWidth } = QUARRY_CRAWLER.gait;
     c.scale(mark.scale, mark.scale);
+    c.lineWidth = 1.5 / mark.scale;
     if (mark.kind === 'muskieBelly') {
       path(c, [[rear + 2, -13], [-31, -22], [25, -22], [front - 2, -13], [front - 2, 13],
         [25, 22], [-31, 22], [rear + 2, 13]], '#241912b0', '#eed2ac65');
@@ -10231,7 +11287,12 @@ class Renderer {
     for (const mark of g.treadMarks || []) {
       c.save(); c.translate(mark.x, mark.y); c.rotate(mark.angle); c.globalAlpha = clamp(mark.life / mark.maxLife, 0, 1) * .45;
       if (mark.kind === 'muskieShoes' || mark.kind === 'muskieBelly') this.drawMuskiePrint(c, mark);
-      else {
+      else if (mark.skid) {
+        for (const y of [-mark.trackOffset, mark.trackOffset]) {
+          c.fillStyle = '#241811'; c.fillRect(-11, y - mark.trackWidth / 2, 22, mark.trackWidth);
+          c.fillStyle = '#100e0b'; c.fillRect(-11, y - 6, 22, 3); c.fillRect(-11, y + 4, 22, 2);
+        }
+      } else {
         const length = mark.trackLength || 16, width = mark.trackWidth || 6, offset = mark.trackOffset || 18;
         c.fillStyle = '#111812'; c.fillRect(-length / 2, -offset - width / 2, length, width); c.fillRect(-length / 2, offset - width / 2, length, width);
       }
@@ -10253,11 +11314,15 @@ class Renderer {
     });
     for (const p of g.pickups) this.powerup(c, p, t, g.player);
     for (const p of g.particles) if (p.screenSmoke) this.screenSmoke(c, p, SCREEN_SMOKE_RENDER.behind);
-    for (const e of g.enemies) this.commanderSpotlight(c, e, g.player);
-    const reducedMuskieEffects = !this.settings.effects || matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reducedBossEffects = !this.settings.effects || matchMedia('(prefers-reduced-motion: reduce)').matches;
+    for (const e of g.enemies) {
+      this.commanderSpotlight(c, e, g.player);
+      const fadingWave = e.dozerPhase === 'overheat' && e.dozerTimer > QUARRY_DOZER.overheat - QUARRY_DOZER.waveFade;
+      if (e.health > 0 && (e.dozerPhase === 'windup' || e.dozerPhase === 'warning' || e.dozerPhase === 'discharge' || fadingWave)) this.drawBastionAttack(c, e, reducedBossEffects);
+    }
     for (const e of g.enemies) {
       this.enemy(c, e, t, g.player);
-      if (e.crawlerAttack && e.health > 0) this.drawMuskieAttack(c, e, reducedMuskieEffects);
+      if (e.crawlerAttack && e.health > 0) this.drawMuskieAttack(c, e, reducedBossEffects);
     }
     for (const p of g.particles) if (p.screenSmoke) this.screenSmoke(c, p, SCREEN_SMOKE_RENDER.front);
     if (g.state === 'ready') { this.enemy(c, { x: camera.x + vw * .7 / zoom, y: camera.y + vh * .73 / zoom, angle: -2.2, type: 'tank', health: 3, maxHealth: 3 }, t); this.enemy(c, { x: camera.x + vw * .87 / zoom, y: camera.y + vh * .57 / zoom, angle: -2.5, type: 'tank', health: 3, maxHealth: 3 }, t); }
@@ -10290,7 +11355,7 @@ class Renderer {
       if (g.player.invulnerable > 0) { c.strokeStyle = '#dbea9b40'; c.lineWidth = 1; c.beginPath(); c.arc(g.player.x, g.player.y, 43, 0, TAU); c.stroke(); }
     }
     for (const p of g.particles) { if (p.screenSmoke) continue; if (p.smoke) { this.smoke(c, p, p.fume ? .15 : p.gunFume ? .4 : 1); } else if (p.flare) { this.flare(c, p); } else if (p.contactFlash) { this.missileImpact(c, p); } else if (p.flakFlash) { c.save(); c.globalAlpha = clamp(p.life / p.maxLife, 0, 1); const glow = c.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.size); glow.addColorStop(0, '#fff6d0ee'); glow.addColorStop(.4, '#ff9c4ca0'); glow.addColorStop(1, '#ff792600'); c.fillStyle = glow; c.fillRect(p.x - p.size, p.y - p.size, p.size * 2, p.size * 2); c.restore(); } else { c.globalAlpha = clamp(p.life / p.maxLife, 0, 1); c.strokeStyle = p.color; c.lineWidth = p.size; c.beginPath(); c.moveTo(p.x, p.y); c.lineTo(p.x - p.vx * .025, p.y - p.vy * .025); c.stroke(); c.globalAlpha = 1; } } c.globalAlpha = 1;
-    for (const e of g.explosions) { if (e.style === 'fuel') { this.fuelExplosion(c, e); continue; } const progress = 1 - e.life / e.maxLife; c.globalAlpha = (1 - progress) * .75; c.strokeStyle = '#ffcf8b'; c.lineWidth = 3 * (1 - progress); c.beginPath(); c.arc(e.x, e.y, e.size * progress, 0, TAU); c.stroke(); if (progress < .4) { const flash = c.createRadialGradient(e.x, e.y, 0, e.x, e.y, e.size * .6); flash.addColorStop(0, '#fff6c9aa'); flash.addColorStop(1, '#ffc06b00'); c.fillStyle = flash; c.fillRect(e.x - e.size, e.y - e.size, e.size * 2, e.size * 2); } } c.globalAlpha = 1;
+    for (const e of g.explosions) { if (e.style === 'fuel') { this.fuelExplosion(c, e); continue; } if (e.style === 'muskieCore') { c.globalAlpha = 1; this.drawMuskieCoreCloud(c, e); continue; } const progress = 1 - e.life / e.maxLife; c.globalAlpha = (1 - progress) * .75; c.strokeStyle = '#ffcf8b'; c.lineWidth = 3 * (1 - progress); c.beginPath(); c.arc(e.x, e.y, e.size * progress, 0, TAU); c.stroke(); if (progress < .4) { const flash = c.createRadialGradient(e.x, e.y, 0, e.x, e.y, e.size * .6); flash.addColorStop(0, '#fff6c9aa'); flash.addColorStop(1, '#ffc06b00'); c.fillStyle = flash; c.fillRect(e.x - e.size, e.y - e.size, e.size * 2, e.size * 2); } } c.globalAlpha = 1;
     if (this.settings.arcadeBloom) {
       for (const e of g.explosions) this.arcadeGlow(c, e.x, e.y, e.size * 1.15, (e.life / e.maxLife) ** 3);
       for (const p of g.particles) if (p.flare) this.arcadeGlow(c, p.x, p.y, p.size * 5, p.life / p.maxLife);
@@ -10548,13 +11613,15 @@ class MovingVehicle {
       const forwardDistance=(vx*Math.cos(previousAngle)+vy*Math.sin(previousAngle))*dt;
       const turnDistance=Math.atan2(Math.sin(e.angle-previousAngle),Math.cos(e.angle-previousAngle))*this.trackOffset;
       const leftTrackDistance=forwardDistance+turnDistance,rightTrackDistance=forwardDistance-turnDistance;
-      e.leftTrackPhase=((e.leftTrackPhase||0)+leftTrackDistance/this.scale)%6;
-      e.rightTrackPhase=((e.rightTrackPhase||0)+rightTrackDistance/this.scale)%6;
-      e.trackPhase=((e.trackPhase||0)+forwardDistance/this.scale)%6;
+      if(!e.tracksLocked){
+        e.leftTrackPhase=((e.leftTrackPhase||0)+leftTrackDistance/this.scale)%6;
+        e.rightTrackPhase=((e.rightTrackPhase||0)+rightTrackDistance/this.scale)%6;
+        e.trackPhase=((e.trackPhase||0)+forwardDistance/this.scale)%6;
+      }
       e.treadDistance=(e.treadDistance||0)+Math.max(Math.abs(leftTrackDistance),Math.abs(rightTrackDistance));
       if(e.treadDistance>=TREAD_MARK_SPACING){
         e.treadDistance%=TREAD_MARK_SPACING;
-        treadMarks.push({x:e.x,y:e.y,angle:e.angle,life:TREAD_MARK_LIFETIME,maxLife:TREAD_MARK_LIFETIME,trackOffset:this.trackOffset,trackLength:this.trackLength,trackWidth:this.trackWidth});
+        treadMarks.push({x:e.x,y:e.y,angle:e.angle,life:TREAD_MARK_LIFETIME,maxLife:TREAD_MARK_LIFETIME,trackOffset:this.trackOffset,trackLength:this.trackLength,trackWidth:this.trackWidth,skid:e.tracksLocked});
         if(treadMarks.length>TREAD_MARK_LIMIT)treadMarks.shift();
       }
     }
@@ -10661,6 +11728,114 @@ class GoliathVehicle extends MovingVehicle {
   }
 }
 
+class BastionVehicle extends GoliathVehicle {
+  constructor(stats){
+    super(stats,.85);this.turnMultiplier=.56;this.directionalArmor=false;
+    this.trackOffset=26*this.scale;this.trackWidth=14*this.scale;this.trackLength=26;
+  }
+  initialize(e){
+    e.dozerPhase='approach';e.dozerTimer=0;e.dozerCharge=0;e.shieldFlash=0;
+  }
+  enter(e,phase){
+    e.dozerPhase=phase;
+    e.dozerTimer=phase==='approach'||phase==='push'||phase==='align'?0:QUARRY_DOZER[phase];
+  }
+  prepare(e,context){
+    const {target,goal,dt}=context;
+    e.ramImpact=false;
+    e.tracksLocked=false;
+    if((e.dozerPhase==='push'||e.skidTime>0)&&(e.x<=0||e.y<=0||e.x>=context.world.width||e.y>=context.world.height)){
+      e.skidTime=0;
+      if(e.dozerPhase==='push')this.enter(e,'warning');
+    }
+    e.shieldFlash=Math.max(0,e.shieldFlash-dt);
+    if(e.dozerPhase==='approach'){
+      e.bastionInField=insideField(e,context);
+      if(e.burstsFired>=QUARRY_DOZER.bursts){
+        e.burstsFired=0;e.rocketsFired=0;
+        this.enter(e,'opening');
+      }
+      return;
+    }
+    if(e.dozerPhase==='closing'&&e.dozerTimer<=dt){
+      this.enter(e,'watch');
+    }
+    if(e.dozerPhase==='watch'&&goal===target&&insideField(e,context)&&distance(e,target)<=QUARRY_DOZER.ramRange){
+      e.ramAim=Math.atan2(target.y-e.y,target.x-e.x);
+      this.enter(e,'align');
+    }
+    if(e.dozerPhase==='align'){
+      const delta=Math.atan2(Math.sin(e.ramAim-e.angle),Math.cos(e.ramAim-e.angle));
+      const step=this.stats.turnRate*this.turnMultiplier*dt;
+      e.angle+=clamp(delta,-step,step);
+      if(Math.abs(delta)<=step)this.enter(e,'windup');
+      return;
+    }
+    if(e.dozerPhase==='push'){
+      if(e.ramRemaining>=.001)return;
+      this.enter(e,'warning');
+      e.skidTime=QUARRY_DOZER.brakeTime;
+      e.skidHeading=e.angle;
+      e.skidTurn=(Math.sin(e.seed)<0?-1:1)*QUARRY_DOZER.skidYaw;
+    }
+    if(e.dozerPhase==='discharge'&&e.dozerTimer>0){
+      e.dozerTimer=Math.max(0,e.dozerTimer-dt);
+      return;
+    }
+    e.dozerTimer=Math.max(0,e.dozerTimer-dt);
+    if(e.dozerTimer>0)return;
+    switch(e.dozerPhase){
+      case 'opening':this.enter(e,'salvo');break;
+      case 'salvo':this.enter(e,'closing');break;
+      case 'watch':this.enter(e,'approach');break;
+      case 'windup':
+        this.enter(e,'push');
+        e.ramRemaining=QUARRY_DOZER.range;e.ramHit=false;
+        break;
+      case 'warning':this.enter(e,'discharge');e.waveHit=false;break;
+      case 'discharge':
+        this.enter(e,'overheat');
+        e.spentCharge=e.dozerCharge;e.dozerCharge=0;
+        break;
+      case 'overheat':this.enter(e,'approach');e.cooldown=this.stats.fireInterval;break;
+    }
+  }
+  wantsMove(e,target,goal){return e.dozerPhase==='approach'&&(!e.bastionInField||super.wantsMove(e,target,goal));}
+  canSeparate(e){return e.dozerPhase==='approach';}
+  canFire(e){return e.dozerPhase==='approach'&&e.bastionInField;}
+  canTurn(e,moving){return (e.dozerPhase==='approach'&&!moving)||e.dozerPhase==='opening'||e.dozerPhase==='salvo'||e.dozerPhase==='closing';}
+  resolveMotion(e,vx,vy,dt,resolveMove){
+    if(e.dozerPhase==='approach'||e.dozerPhase==='opening')return super.resolveMotion(e,vx,vy,dt,resolveMove);
+    if(dt<=0)return [0,0];
+    const {chargeSpeed,accelerationTime,brakeTime}=QUARRY_DOZER;
+    let speed,heading=e.angle;
+    if(e.dozerPhase==='push'){
+      e.dozerTimer+=dt;
+      const burn=Math.min(1,e.dozerTimer/accelerationTime);
+      speed=Math.min(e.ramRemaining/dt,chargeSpeed*burn*(2-burn));
+    }else if(e.skidTime>0){
+      e.tracksLocked=true;
+      const before=e.skidTime/brakeTime;
+      e.skidTime=Math.max(0,e.skidTime-dt);
+      const after=e.skidTime/brakeTime;
+      // Integrate the braking curve so the slide distance is independent of frame rate.
+      speed=(bastionSkidDistance(before)-bastionSkidDistance(after))/dt;
+      e.angle=e.skidHeading+e.skidTurn*(1-after*after);
+      heading=e.skidHeading+(e.angle-e.skidHeading)*.5;
+    }else return [0,0];
+    const dx=Math.cos(heading)*speed,dy=Math.sin(heading)*speed;
+    const [x,y]=resolveMove(e,dx,dy,dt);
+    if(Math.hypot(x-dx,y-dy)<.001){
+      if(!e.tracksLocked)e.ramRemaining=Math.max(0,e.ramRemaining-speed*dt);
+      return [x,y];
+    }
+    e.skidTime=0;e.ramImpact=true;e.tracksLocked=false;
+    if(e.dozerPhase==='push')this.enter(e,'warning');
+    return [0,0];
+  }
+  draw(renderer,c,e,char,time,reduced){renderer.bastionHull(c,e,char,time,reduced);}
+}
+
 class QuarryCrawlerVehicle extends MovingVehicle {
   constructor(stats){
     super(stats);this.antenna=false;this.directionalArmor=false;this.tracked=false;this.turnMultiplier=.1;
@@ -10669,6 +11844,7 @@ class QuarryCrawlerVehicle extends MovingVehicle {
   initialize(e){
     e.coreExposed=false;e.crawlerPhase='walking';e.crawlerTimer=QUARRY_CRAWLER.driveTime;
     e.crawlerStep=0;e.crawlerLift=0;
+    e.shoeX=0;e.shoeY=0;e.shoeAngle=0;
     e.crawlerWeapon=0;e.crawlerAttackUsed=false;
     e.turret=e.angle;
   }
@@ -10692,30 +11868,58 @@ class QuarryCrawlerVehicle extends MovingVehicle {
   }
 
   wantsMove(e,target,goal){
-    if(e.crawlerPhase!=='walking'||e.crawlerAttack?.weapon.kind==='arcCutter')return false;
+    if(e.crawlerPhase!=='walking'||e.crawlerAttack?.weapon.kind==='arcCutter'){
+      e.pivotStroke=null;
+      return false;
+    }
+    if(e.pivotStroke)return false;
     const heading=Math.atan2(goal.y-e.y,goal.x-e.x);
-    const error=Math.abs(Math.atan2(Math.sin(heading-e.angle),Math.cos(heading-e.angle)));
-    e.crawlerPivot=error>(e.crawlerPivot ? .14 : .38);
-    return !e.crawlerPivot&&(!e.crawlerEntered||super.wantsMove(e,target,goal));
+    const delta=Math.atan2(Math.sin(heading-e.angle),Math.cos(heading-e.angle));
+    const advance=!e.crawlerEntered||super.wantsMove(e,target,goal);
+    e.crawlerPivot=Math.abs(delta)>(e.crawlerPivot||!advance ? .14 : .38);
+    if(!e.crawlerPivot)return advance;
+    if(e.crawlerStep===0){
+      const {stepTime}=QUARRY_CRAWLER;
+      const limit=this.stats.turnRate*this.turnMultiplier*stepTime;
+      e.pivotStroke={start:e.angle,angle:clamp(delta,-limit,limit)};
+    }
+    return false;
   }
   canSeparate(){return false;}
   canTurn(){return false;}
-  move(e,context){
-    super.move(e,context);
-    if(e.crawlerPhase!=='walking'||e.crawlerAttack?.weapon.kind==='arcCutter'||e.crawlerLift>0||e.vx||e.vy)return;
-    const {goal,dt}=context;
-    const heading=Math.atan2(goal.y-e.y,goal.x-e.x);
-    e.angle=turn(e.angle,heading,dt*this.stats.turnRate*this.turnMultiplier);
-  }
   resolveMotion(e,vx,vy,dt,resolveMove){
-    // Both shoes swing forward together, then plant while the chassis drags ahead.
-    const phase=e.crawlerStep, plant=QUARRY_CRAWLER.plantPhase;
-    const stroke=.2+1.6*Math.sin(Math.PI*clamp((phase-plant)/(1-plant),0,1))**2;
-    const speed=Math.hypot(vx,vy)*stroke;
-    const [x,y]=speed>0?resolveMove(e,Math.cos(e.angle)*speed,Math.sin(e.angle)*speed,dt):[0,0];
-    const stepping=Math.hypot(x,y)>.01;
-    if(stepping)e.crawlerStep=(phase+dt/QUARRY_CRAWLER.stepTime)%1;
+    const {stepTime,plantPhase,gait}=QUARRY_CRAWLER;
+    const phase=e.crawlerStep, moving=Math.hypot(vx,vy)>0, pivot=e.pivotStroke;
+    const stroke=.2+1.6*Math.sin(Math.PI*clamp((phase-plantPhase)/(1-plantPhase),0,1))**2;
+    const speed=Math.hypot(vx,vy)*stroke,cos=Math.cos(e.angle),sin=Math.sin(e.angle);
+    const [x,y]=moving?resolveMove(e,cos*speed,sin*speed,dt):[0,0];
+    const stepping=Boolean(pivot)||Math.hypot(x,y)>.01;
+    e.crawlerStepping=stepping;
     e.crawlerLift=clamp(e.crawlerLift+(stepping?1:-1)*dt*5,0,1);
+    if(!stepping){
+      if(!e.crawlerLift)e.crawlerStep=0;
+      return [0,0];
+    }
+    const next=phase+dt/stepTime;
+    e.crawlerStep=pivot&&next>=1 ? 0 : next%1;
+    if(phase<plantPhase){
+      if(phase===0){e.swingX=e.shoeX;e.swingY=e.shoeY;e.swingAngle=e.shoeAngle;}
+      const swing=.5-.5*Math.cos(Math.PI*Math.min(1,e.crawlerStep/plantPhase));
+      e.shoeX=e.swingX+((pivot?0:gait.shoeTravel)-e.swingX)*swing;
+      e.shoeY=e.swingY*(1-swing);
+      e.shoeAngle=e.swingAngle+((pivot?.angle??0)-e.swingAngle)*swing;
+    }else if(pivot){
+      // Keep the planted shoes at their world heading while the hull catches up.
+      const pull=.5-.5*Math.cos(Math.PI*clamp((next-plantPhase)/(1-plantPhase),0,1));
+      e.angle=pivot.start+pivot.angle*pull;
+      e.shoeAngle=pivot.angle*(1-pull);
+      if(next>=1)e.pivotStroke=null;
+    }else{
+      // Cancel actual hull travel in local space, including sideways terrain deflections.
+      e.shoeX-=(x*cos+y*sin)*dt/this.scale;
+      e.shoeY-=(y*cos-x*sin)*dt/this.scale;
+      if(next>=1){e.swingX=e.shoeX;e.swingY=e.shoeY;e.swingAngle=e.shoeAngle;}
+    }
     return [x,y];
   }
   draw(renderer,c,e,char,t,reduced){renderer.quarryCrawlerHull(c,e,char,t,reduced);}
@@ -10904,6 +12108,7 @@ function createVehicle(type,specialBoss=false){
     case 'artillery':return new ArtilleryVehicle(stats);
     case 'boss':return new GoliathVehicle(stats);
     case 'quarryCrawler':return new QuarryCrawlerVehicle(stats);
+    case 'quarryDozer':return new BastionVehicle(stats);
     case 'otrera':return new OtreraVehicle(stats);
     case 'rocketSemi':return new RocketVehicle(stats);
     case 'drone':return new DroneVehicle(stats);
@@ -11124,6 +12329,34 @@ class DroneGun extends Gun {
   }
 }
 
+class BastionGun extends DroneGun {
+  initialize(e){
+    super.initialize(e);
+    e.turret=e.angle;e.gunSide=1;e.burstsFired=0;
+  }
+  position(e,tip){
+    const {gunX,gunY}=QUARRY_DOZER,scale=e.movingVehicle.scale;
+    const cos=Math.cos(e.angle),sin=Math.sin(e.angle);
+    return {
+      x:e.x+(gunX*cos-e.gunSide*gunY*sin+Math.cos(e.turret)*tip)*scale,
+      y:e.y+(gunX*sin+e.gunSide*gunY*cos+Math.sin(e.turret)*tip)*scale
+    };
+  }
+  fire(e,runtime,audio){
+    e.gunSide*=-1;
+    super.fire(e,runtime,audio);
+    if(!e.burstRemaining)e.burstsFired++;
+  }
+  draw(renderer,c,e,char,{reduced}){
+    for(const side of [-1,1]){
+      c.save();c.translate(QUARRY_DOZER.gunX,side*QUARRY_DOZER.gunY);
+      c.rotate(e.turret-e.angle);
+      renderer.droneGun(c,e,char,reduced,side===e.gunSide);
+      c.restore();
+    }
+  }
+}
+
 class CommanderGun extends Gun {
   initialize(e){e.phase??='shells';e.shotsFired=0;e.cannonAngle=e.turret;}
 
@@ -11322,6 +12555,7 @@ function createGun(type,specialBoss=false){
     case 'artillery':return new ArtilleryGun(stats);
     case 'boss':return new GoliathGun(stats);
     case 'quarryCrawler':return null;
+    case 'quarryDozer':return new BastionGun(stats);
     case 'otrera':return new OtreraGun(stats);
     case 'rocketSemi':return new RocketGun(stats);
     case 'rocketCarrier':return new RocketCarrierGun(stats);
@@ -11992,9 +13226,21 @@ function createEntities(runtime) {
   function float(text, x, y, color = '#e2eda9', big = false) { g.floaters.push({ text, x, y, life: 1.2, color, big }); }
   function emitWreckSmoke(source) {
     const limit = settings.effects ? 650 : 180;
-    for (let i = 0; i < (settings.effects ? 2 : 1) && g.particles.length < limit; i++) {
+    const wreck = source.wreck, muskie = wreck?.type === 'quarryCrawler';
+    const count = settings.effects ? (muskie ? 5 : 2) : 1;
+    for (let i = 0; i < count && g.particles.length < limit; i++) {
       const life = 4.5 + Math.random() * 2;
-      g.particles.push({ x: source.x + (Math.random() - .5) * 16, y: source.y - 12, vx: (Math.random() - .5) * 16, vy: -22 - Math.random() * 28, life, maxLife: life, smoke: true, persistent: true, color: '#111812b8', size: 14 + Math.random() * 12 });
+      let x = source.x, y = source.y;
+      if (muskie) {
+        const points = QUARRY_CRAWLER.burnPoints, index = source.outlet ?? 0;
+        const [dx, dy] = points[index], scale = wreck.movingVehicle.scale;
+        source.outlet = (index + 1) % points.length;
+        x += (dx * Math.cos(wreck.angle) - dy * Math.sin(wreck.angle)) * scale;
+        y += (dx * Math.sin(wreck.angle) + dy * Math.cos(wreck.angle)) * scale;
+      }
+      g.particles.push({ x: x + (Math.random() - .5) * 16, y: y - 12, vx: (Math.random() - .5) * 16,
+        vy: -22 - Math.random() * 28, life, maxLife: life, smoke: true, persistent: true,
+        color: '#111812b8', size: (14 + Math.random() * 12) * (muskie ? 1.75 : 1) });
     }
     source.timer = settings.effects ? .32 : .6;
   }
@@ -12038,6 +13284,9 @@ function createEntities(runtime) {
     const point = tank.damageFires[Math.floor(Math.random() * tank.damageFires.length)], x = point.x * COMMANDER.scale, y = point.y * COMMANDER.scale;
     burst(tank.x + x * Math.cos(tank.angle) - y * Math.sin(tank.angle), tank.y + x * Math.sin(tank.angle) + y * Math.cos(tank.angle), '#ffc66d', 5, .35);
   }
+  function hasWreckCookoff(e) {
+    return e.type === 'artillery' || e.type === 'quarryCrawler' || e.jetWreck || e.rackBlasts !== undefined;
+  }
   function updateAmmoCookoff(e, dt, scale = 1) {
     const falling = Boolean(e.jetCrash), jet = falling || e.jetWreck, rack = e.rackBlasts !== undefined;
     const scheduledCrashBlasts = e.jetCrash?.blastsRemaining !== undefined;
@@ -12046,20 +13295,22 @@ function createEntities(runtime) {
     if (canExplode) e.ammoExplosionTimer = (e.ammoExplosionTimer ?? (falling ? .3 + Math.random() * .25 : 1.5 + Math.random())) - dt;
     const explode = canExplode && e.ammoExplosionTimer <= 0;
     if (e.ammoSparkTimer > 0 && !explode) return;
-    const forward = (rack ? -8 + Math.random() * 22 : e.type === 'otrera' ? -48 + Math.random() * 72 : jet ? -36 + Math.random() * 20 : -26 + Math.random() * 12) * scale;
-    const side = (Math.random() < .5 ? -1 : 1) * (rack ? (e.gun?.rackOffset ?? 0) + 3 : jet ? e.type === 'warpig' ? 13 : 3 : 9 + Math.random() * 5) * scale;
+    const muskie = e.type === 'quarryCrawler';
+    const forward = (muskie ? -32 + Math.random() * 64 : rack ? -8 + Math.random() * 22 : e.type === 'otrera' ? -48 + Math.random() * 72 : jet ? -36 + Math.random() * 20 : -26 + Math.random() * 12) * scale;
+    const side = (Math.random() < .5 ? -1 : 1) * (muskie ? 6 + Math.random() * 25 : rack ? (e.gun?.rackOffset ?? 0) + 3 : jet ? e.type === 'warpig' ? 13 : 3 : 9 + Math.random() * 5) * scale;
+    const effectScale = muskie ? 1.4 : scale;
     const angle = rack ? e.turret ?? e.angle : e.angle;
     const x = e.x + Math.cos(angle) * forward - Math.sin(angle) * side;
     const y = e.y + Math.sin(angle) * forward + Math.cos(angle) * side;
     const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
     const underCanopy = e.jetWreck && (g.geometry?.crownsNear(e.x, e.y).length || g.geometry?.crownsNear(x, y).length);
     if (e.ammoSparkTimer <= 0) {
-      if (settings.effects && !reduced && !underCanopy) burst(x, y, '#ffc66d', 7, .55 * scale);
+      if (settings.effects && !reduced && !underCanopy) burst(x, y, '#ffc66d', 7, .55 * effectScale);
       e.ammoSparkTimer = falling ? .2 + Math.random() * .35 : .6 + Math.random() * 1.1;
     }
     if (explode) {
       if (!underCanopy && (!falling || e.type === 'otrera' || settings.effects && !reduced))
-        explosion(x, y, ((rack ? 38 : 16) + Math.random() * 12) * scale, rack ? .5 : .35, falling ? .3 : .5);
+        explosion(x, y, ((rack ? 38 : 16) + Math.random() * 12) * effectScale, rack ? .5 : .35, falling ? .3 : .5);
       if (rack) e.rackBlasts--;
       e.ammoExplosionTimer = rack ? .25 + Math.random() * .2 : falling ? .45 + Math.random() * .5 : 1.8 + Math.random() * 2.2;
     }
@@ -12094,8 +13345,8 @@ function createEntities(runtime) {
       }
     }
   }
-  function startJetCrash(e) {
-    e.jetCrash = { age: 0, progress: 0 };
+  function startJetCrash(e, allowDrop = true) {
+    e.jetCrash = { age: 0, progress: 0, allowDrop };
     e.jetFiring = false; e.jetSpin = 0; e.flareRemaining = 0; e.charge = 0; e.hit = 0;
     if (e.movingVehicle.helicopter) {
       e.jetCrash.spin = (Math.random() < .5 ? -1 : 1) * (4.6 + Math.random() * 1.4);
@@ -12166,7 +13417,7 @@ function createEntities(runtime) {
     if (g.decals.length > 55) { const removed = g.decals.shift(); g.wreckSmoke = g.wreckSmoke.filter(source => source.wreck !== removed); }
     const smoke = { x: wreck.x, y: wreck.y, life: WRECK_SMOKE_TIME, timer: 0, wreck };
     g.wreckSmoke.push(smoke); emitWreckSmoke(smoke);
-    runtime.dropPowerup(e, isBossEnemy(e) ? POWERUP_DROPS.boss : POWERUP_DROPS.enemy);
+    if (e.jetCrash.allowDrop) runtime.dropPowerup(e, isBossEnemy(e) ? POWERUP_DROPS.boss : POWERUP_DROPS.enemy);
     e.jetCrash = null;
   }
   function updateEffects(dt) {
@@ -12204,8 +13455,8 @@ function createEntities(runtime) {
         decal.transitionAge += dt;
       }
       decal.age = newAge; decal.burnTime = Math.max(0, WRECK_FIRE_TIME - newAge);
-      if ((decal.type === 'artillery' || decal.jetWreck || decal.rackBlasts !== undefined) && decal.burnTime > 0)
-        updateAmmoCookoff(decal, dt, decal.wreckScale ?? (decal.rackBlasts !== undefined ? decal.movingVehicle?.scale ?? 1 : 1));
+      if (hasWreckCookoff(decal) && decal.burnTime > 0)
+        updateAmmoCookoff(decal, dt, decal.wreckScale ?? (decal.type === 'artillery' ? 1 : decal.movingVehicle?.scale ?? 1));
     }
     for (const enemy of g.enemies) {
       if (enemy.jetCrash) { updateJetCrash(enemy, dt); continue; }
@@ -12231,7 +13482,7 @@ function createEntities(runtime) {
       if (remains) { source.x = remains.x; source.y = remains.y; }
       source.life -= dt; source.timer -= dt;
       if (source.life > 0 && source.timer <= 0) { emitWreckSmoke(source); source.timer *= 1 + (1 - source.life / WRECK_SMOKE_TIME) * 2; }
-      if (remains && remains.type !== 'artillery' && !remains.jetWreck && remains.rackBlasts === undefined && remains.burnTime > 0 && settings.effects && !(typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+      if (remains && !hasWreckCookoff(remains) && remains.burnTime > 0 && settings.effects && !(typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches)) {
         remains.sparkTimer = (remains.sparkTimer ?? (1 + (remains.seed || 0) * .3)) - dt;
         if (remains.sparkTimer <= 0) { burst(remains.x, remains.y, '#ffb65f', 3, .35); remains.sparkTimer = 1.5 + (remains.seed || 0) * .25; }
       }
@@ -12289,11 +13540,12 @@ function beginWaveAttempt(){
   g.decals=[];g.treadMarks=[];g.wreckSmoke=[];g.particles=g.particles.filter(particle=>!particle.smoke);renderer.setMap(g.map);runtime.buildProps();
   renderer.mapLabel=t(`map.${g.map.layout}`);$('sector-name').textContent=renderer.mapLabel;
   $('wave').innerHTML=`${t('hud.wave')} <b>${pad(g.wave,2)}</b>`;
-  const crawler=g.wave===QUARRY_CRAWLER.wave&&g.map.layout==='canyon';
-  const boss=g.plan.boss&&!g.plan.specialBoss?(crawler?'quarryCrawler':regionalBoss(g.map)):null,otrera=boss==='otrera';
+  const canyon=(g.map.tiles?.biome??g.map.layout)==='canyon';
+  const canyonBoss=canyon?(g.wave===QUARRY_CRAWLER.wave?'quarryCrawler':g.wave===QUARRY_DOZER.wave?'quarryDozer':null):null;
+  const boss=g.plan.boss&&!g.plan.specialBoss?(canyonBoss??regionalBoss(g.map)):null,otrera=boss==='otrera';
   if(otrera)g.plan.otreraArrival=g.kills+Math.ceil(g.plan.count*OTRERA.arrivalFraction);
   const immediateBoss=boss&&!otrera;
-  announce(t(immediateBoss?'wave.bossTag':'wave.enemyTag'),t(crawler?'wave.quarryCrawlerTitle':immediateBoss?'wave.bossTitle':'wave.title',{wave:pad(g.wave,2)}),`${renderer.mapLabel} · ${t(crawler?'wave.quarryCrawlerNote':immediateBoss?'wave.bossNote':g.wave===1?'wave.firstNote':'wave.note')}`,3.2);
+  announce(t(immediateBoss?'wave.bossTag':'wave.enemyTag'),t(canyonBoss?`wave.${canyonBoss}Title`:immediateBoss?'wave.bossTitle':'wave.title',{wave:pad(g.wave,2)}),`${renderer.mapLabel} · ${t(canyonBoss?`wave.${canyonBoss}Note`:immediateBoss?'wave.bossNote':g.wave===1?'wave.firstNote':'wave.note')}`,3.2);
   sound.play(immediateBoss?'alert':'wave');
   if(immediateBoss)runtime.spawnEnemy(boss);
   sound.setMusicScene(immediateBoss?'boss':'waves',g.map.tiles?.biome??g.map.layout,g.wave);
@@ -12319,7 +13571,7 @@ function updateWaveSpawns(dt){
   if(g.spawnRemaining<=0)return;
   g.spawnTimer=Math.max(0,g.spawnTimer-dt);
   if(g.spawnTimer>0)return;
-  const active=g.enemies.filter(enemy=>enemy.health>0&&!enemy.muskieDroneOwner).length;
+  const active=g.enemies.filter(enemy=>enemy.health>0&&!enemy.muskieDrone).length;
   const count=Math.min(g.plan.batchSize,g.spawnRemaining,Math.max(0,g.plan.maxActive-active));
   if(!count)return;
   const side=Math.floor(Math.random()*4);
@@ -12333,9 +13585,9 @@ function createEnemy(type,x,y){
   const stats=ENEMIES[type],health=(stats.health+stats.healthPerWave*g.wave)*g.plan.health;
   return {x,y,type,health,maxHealth:health,speed:(stats.speed+Math.min(g.wave*stats.speedPerWave,stats.speedWaveCap))*stats.speedMultiplier,points:stats.points,radius:stats.radius,angle:Math.atan2(g.player.y-y,g.player.x-x),turret:0,cooldown:stats.initialCooldown+Math.random()*stats.initialRandom,charge:0,hit:0,seed:Math.random()*TAU};
 }
-function spawnMuskieDrone(owner,x,y){
+function spawnMuskieDrone(x,y){
   const drone=createEnemy('kamikaze',x,y);
-  drone.muskieDroneOwner=owner;drone.muskieDroneExpiresAt=g.time+QUARRY_CRAWLER.drones.life;
+  drone.muskieDrone=true;
   drone.wingmanFinished=true;
   drone.movingVehicle=createVehicle(drone.type);drone.gun=null;
   drone.movingVehicle.initialize(drone);
@@ -12678,6 +13930,15 @@ function createCombat(runtime) {
     function hitEnemy(e, damage, source = 'other', origin, shot, coreHit = false) {
         if (e.health <= 0 || e.escaped || (e.type === 'quarryCrawler' && (!e.coreExposed || !coreHit))) return;
         const damageTaken = damage * armorDamageMultiplier(e, origin);
+        if (damageTaken === 0 && e.type === 'quarryDozer') {
+            const a = Math.atan2(origin.y - e.y, origin.x - e.x);
+            e.dozerCharge = Math.min(1, e.dozerCharge + damage / QUARRY_DOZER.capacity);
+            e.shieldHitAngle = Math.atan2(Math.sin(a - e.angle), Math.cos(a - e.angle));
+            if (!e.shieldFlash) sound.play('bastionShieldHit', { position: e });
+            e.shieldFlash = .12;
+            burst(e.x + Math.cos(a) * e.radius, e.y + Math.sin(a) * e.radius, '#a8ebff', 5, .25);
+            return;
+        }
         e.health -= damageTaken; e.hit = .12;
         if (e.type === 'otrera' && damageTaken > 0) e.repairAt = game.time + OTRERA.repairDelay;
         const ground = !flying(e), cannonWreck = ground && source === 'cannon' && e.health <= 0;
@@ -12696,10 +13957,14 @@ function createCombat(runtime) {
             }
         }
         if (e.health <= 0) {
+            e.skidVoice?.stop();
+            delete e.skidVoice;
+            e.driveVoice?.stop();
+            delete e.driveVoice;
             const boss = isBossEnemy(e);
             if (boss) game.bossDefeated = true;
             delete e.aaMuzzle; delete e.launchIgnition; delete e.weaponMuzzle; delete e.commanderMuzzle;
-            if (!e.muskieDroneOwner) {
+            if (!e.muskieDrone) {
                 game.kills++; game.combo = game.comboTimer > 0 ? game.combo + 1 : 1; game.comboTimer = 4;
                 runtime.recordStatistics('kill', e.specialBoss ? 'commander' : e.type);
                 if (shot) runtime.recordStatistics('mostKillsWithOneShot', ++shot.kills);
@@ -12710,7 +13975,9 @@ function createCombat(runtime) {
             const stats = ENEMIES[e.type];
             const carrier = e.type === 'rocketCarrier' || e.type === 'rocketCarrierHeavy';
             const crashes = e.movingVehicle.jet || e.movingVehicle.helicopter;
-            if (crashes) runtime.startJetCrash(e);
+            const allowDrop = source !== 'muskie' && !e.muskieDrone;
+            if (crashes) runtime.startJetCrash(e, allowDrop);
+            else if (e.type === 'quarryCrawler') startMuskieMeltdown(e);
             else if (!carrier) {
                 if (cannonWreck && !e.specialBoss) runtime.destructionSound(e.x, e.y);
                 else explosion(e.x, e.y, stats.deathExplosion, e.specialBoss ? BOSS_EXPLOSION_LIFE * 2 : boss ? BOSS_EXPLOSION_LIFE : undefined);
@@ -12728,7 +13995,7 @@ function createCombat(runtime) {
                 }
             }
             if (e.type === 'kamikaze' && distance(e, game.player) < stats.explosionRadius + 17) {
-                damagePlayer(e.muskieDroneOwner ? QUARRY_CRAWLER.drones.damage : stats.projectileDamage);
+                damagePlayer(e.muskieDrone ? QUARRY_CRAWLER.drones.damage : stats.projectileDamage);
             }
             if (boss) sound.setMusicScene('waves');
             if (ground) {
@@ -12736,7 +14003,7 @@ function createCombat(runtime) {
                 let vy = cannonWreck && e.movingVehicle.tracked !== false ? (e.vy || 0) : 0;
                 const stopped = Math.hypot(vx, vy) <= WRECK_STOP_SPEED;
                 if (stopped) vx = vy = 0;
-                const wreck = { ...e, wreck: true, age: 0, burnTime: WRECK_FIRE_TIME, transition: cannonWreck, stopped, transitionAge: 0, vx, vy, initialVx: vx, initialVy: vy };
+                const wreck = { ...e, wreck: true, age: 0, burnTime: WRECK_FIRE_TIME, transition: cannonWreck && e.type !== 'quarryCrawler', stopped, transitionAge: 0, vx, vy, initialVx: vx, initialVy: vy };
                 if (carrier) {
                     wreck.rackBlasts = 1 + Math.floor(Math.random() * 3);
                     wreck.ammoExplosionTimer = .05;
@@ -12745,7 +14012,7 @@ function createCombat(runtime) {
                 const smoke = { x: e.x, y: e.y, life: WRECK_SMOKE_TIME, timer: 0, wreck };
                 game.wreckSmoke.push(smoke); runtime.emitWreckSmoke(smoke);
             }
-            if (!crashes && !e.muskieDroneOwner) runtime.dropPowerup(e, boss ? POWERUP_DROPS.boss : POWERUP_DROPS.enemy);
+            if (!crashes && allowDrop) runtime.dropPowerup(e, boss ? POWERUP_DROPS.boss : POWERUP_DROPS.enemy);
         } else sound.play('hit', { position: { x: e.x, y: e.y } });
     }
     function damagePlayer(amount, source = 'other') {
@@ -12764,6 +14031,51 @@ function createCombat(runtime) {
 
     // Props are plain data from environment.js so missions and generated levels can rebuild them for any map.
     const BOSS_EXPLOSION_LIFE = 1.3;
+    function startMuskieMeltdown(e) {
+        const { coreDelay, cloudLife } = QUARRY_CRAWLER.meltdown;
+        const cos = Math.cos(e.angle), sin = Math.sin(e.angle), scale = e.movingVehicle.scale;
+        explosion(e.x, e.y, 74, .6, .65);
+        const vents = [[-30, -18], [24, 29], [-16, 32], [34, -26], [-37, 15], [12, -32], [27, 16], [-26, -32]];
+        for (const [i, [x, y]] of vents.entries()) {
+            game.deathBursts.push({ x: e.x + (x * cos - y * sin) * scale, y: e.y + (x * sin + y * cos) * scale,
+                size: (i % 3 === 1 ? 93 : 57) + Math.random() * 18, life: .85, delay: .12 + i * .155, gain: .6 });
+        }
+        game.deathBursts.push({ x: e.x, y: e.y, size: ENEMIES.quarryCrawler.deathExplosion, life: cloudLife,
+            delay: coreDelay, style: 'muskieCore' });
+        game.deathBursts.push({ x: e.x - 26 * cos * scale, y: e.y - 26 * sin * scale, size: 96, life: .8,
+            delay: coreDelay + .24, gain: .55 });
+    }
+
+    function bossClearDelay() {
+        if (game.decals.some(d => d.type === 'quarryCrawler')) {
+            const cloud = QUARRY_CRAWLER.meltdown;
+            return Math.max(1.4, ...game.deathBursts.filter(b => b.style === 'muskieCore').map(b => b.delay + cloud.cloudLife),
+                ...game.explosions.filter(b => b.style === 'muskieCore').map(b => b.life));
+        }
+        return game.decals.some(d => d.specialBoss) ? Math.max(1.4, ...game.deathBursts.map(b => b.delay + b.life)) : 1.4;
+    }
+
+    function muskieTarget(e) {
+        return e.type !== 'quarryCrawler' && e.health > 0 && !e.escaped;
+    }
+    function updateMuskieMeltdown() {
+        const { coreDelay, arcLife, arcRange, arcDamage } = QUARRY_CRAWLER.meltdown;
+        const p = game.player;
+        for (const wreck of game.decals) {
+            if (wreck.type !== 'quarryCrawler' || wreck.age < coreDelay || wreck.age >= arcLife) continue;
+            wreck.arcHits ??= new WeakSet();
+            wreck.meltdownArcs ??= [];
+            for (const target of [p, ...game.enemies]) {
+                if (wreck.arcHits.has(target) || distance(wreck, target) > arcRange) continue;
+                if (target === p ? p.shieldTime > 0 || p.invulnerable > 0 : !muskieTarget(target)) continue;
+                wreck.arcHits.add(target);
+                wreck.meltdownArcs.push({ x: target.x, y: target.y, age: wreck.age });
+                if (target === p) damagePlayer(arcDamage);
+                else hitEnemy(target, arcDamage, 'muskie', wreck);
+                if (game.state !== 'playing') return;
+            }
+        }
+    }
     function refreshGeometry() { game.geometry = environmentGeometry(environmentFor(game.map), game.world.width, game.world.height, game.map.seed); }
 
     function buildProps() { refreshGeometry(); game.props = generateProps(environmentFor(game.map), game.world.width, game.world.height, game.map.seed, game.geometry); }
@@ -12859,13 +14171,16 @@ function createCombat(runtime) {
         return [0, 0];
     }
 
-    function detonate(b, coreTarget) {
+    function detonate(b, coreTarget, directTarget, directOrigin) {
         explosion(b.x, b.y, 135);
         for (const prop of game.props) if (!prop.destroyed && distance(prop, b) < 135) {
             damageProp(prop, 4, b.shot);
             if (game.state !== 'playing') return;
         }
-        for (const e of game.enemies) { const d = distance(e, b); if (d < 135 + e.radius) hitEnemy(e, b.damage * (1 - clamp(d / 230, 0, .65)), 'rocket', b, b.shot, e === coreTarget); }
+        for (const e of game.enemies) {
+            const d = distance(e, b);
+            if (d < 135 + e.radius) hitEnemy(e, b.damage * (1 - clamp(d / 230, 0, .65)), 'rocket', e === directTarget ? directOrigin : b, b.shot, e === coreTarget);
+        }
         game.bullets.forEach(other => { if (!other.friendly && distance(other, b) < 135) other.life = 0; });
     }
 
@@ -12985,6 +14300,96 @@ function createCombat(runtime) {
         runtime.destructionSound(b.x, b.y, .35);
     }
 
+    function updateBastion(e, previousPhase, dt, reduced) {
+        const phase = e.dozerPhase, p = game.player, config = QUARRY_DOZER;
+        const changed = phase !== previousPhase;
+        if (changed) {
+            if (phase === 'opening') sound.play('muskieOpen', { position: e, gain: .55 });
+            if (phase === 'closing') sound.play('muskieClose', { position: e, gain: .55 });
+            if (phase === 'windup') sound.play('bastionCharge', { position: e });
+            if (phase === 'push') e.driveVoice = sound.play('bastionLaunch', { position: e });
+            if (phase === 'warning') {
+                e.driveVoice?.stop();
+                delete e.driveVoice;
+                if (e.tracksLocked) e.skidVoice = sound.play('bastionSkid', { position: e });
+            }
+            if (phase === 'discharge') {
+                sound.play('bastionPulse', { position: e, gain: .75 + e.dozerCharge * .5 });
+                if (!reduced && settings.effects) burst(e.x, e.y, '#9efaff', 18, 1.3);
+            }
+            if (phase === 'overheat') sound.play('bastionVent', { position: e });
+        }
+        const cos = Math.cos(e.angle), sin = Math.sin(e.angle);
+        if (phase === 'salvo' && e.rocketsFired < 2 && config.salvo - e.dozerTimer >= e.rocketsFired * config.rocketInterval) {
+            const side = e.rocketsFired++ ? 1 : -1, scale = e.movingVehicle.scale;
+            const x = e.x + (config.rackX * cos - side * config.rackY * sin) * scale;
+            const y = e.y + (config.rackX * sin + side * config.rackY * cos) * scale;
+            const angle = e.angle + side * .24, { speed, maxSpeed, acceleration, turn, life, damage } = config.rocket;
+            game.bullets.push({ x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
+                friendly: false, kind: 'enemyRocket', maxSpeed, acceleration, turn, life, damage, trail: 0 });
+            e.launchIgnition = LAUNCHER_IGNITION_TIME;
+            sound.play('missile', { position: { x, y } });
+        }
+        if (e.ramImpact) {
+            e.skidVoice?.stop();
+            sound.play('bastionImpact', { position: e });
+            if (!reduced) {
+                game.shake = Math.max(game.shake, 8 * clamp(1 - distance(e, p) / 950, 0, 1));
+                if (settings.effects) burst(e.x + cos * e.radius, e.y + sin * e.radius, '#ffcb69', 26, 1.25);
+            }
+        }
+        if (!e.tracksLocked) delete e.skidVoice;
+        const speed = Math.hypot(e.vx, e.vy);
+        if (changed && phase === 'push' && !reduced) {
+            game.shake = Math.max(game.shake, 5 * clamp(1 - distance(e, p) / 800, 0, 1));
+        }
+        if (settings.effects && !reduced && (speed > 8 || phase === 'push')) {
+            const boost = phase === 'push' && e.dozerTimer < config.accelerationTime;
+            e.dustTimer = changed ? 0 : (e.dustTimer ?? 0) - dt;
+            if (e.dustTimer <= 0) {
+                for (const side of [-1, 1]) {
+                    if (game.particles.length >= 650) break;
+                    const offset = side * e.movingVehicle.trackOffset, life = .55 + Math.random() * .4;
+                    const force = e.tracksLocked ? .6 + e.skidTime / config.brakeTime : speed / config.chargeSpeed;
+                    game.particles.push({ x: e.x - cos * 53 - sin * offset, y: e.y - sin * 53 + cos * offset,
+                        vx: -cos * 24 - sin * side * 42 * force, vy: -sin * 24 + cos * side * 42 * force,
+                        life, maxLife: life, smoke: true, propDust: 'sandDust', size: 5 + 14 * force });
+                    if (boost && game.particles.length < 650) {
+                        const rear = config.boosterX * e.movingVehicle.scale, port = side * config.boosterY * e.movingVehicle.scale;
+                        const x = e.x + rear * cos - port * sin, y = e.y + rear * sin + port * cos;
+                        game.particles.push({ x, y, vx: -cos * 205 - sin * side * 28, vy: -sin * 205 + cos * side * 28,
+                            life, maxLife: life, smoke: true, exhaust: true, size: 18 + Math.random() * 9 });
+                        if (changed) burst(x, y, '#ffbb61', 10, .75);
+                    }
+                }
+                e.dustTimer = boost ? .03 : e.tracksLocked || phase === 'push' ? .045 : .16;
+            }
+        }
+        if (phase === 'overheat') {
+            e.ventTimer = changed ? 0 : (e.ventTimer ?? 0) - dt;
+            if (settings.effects && !reduced && e.ventTimer <= 0) {
+                for (const side of [-1, 1]) {
+                    const offset = side * 19;
+                    burst(e.x - cos * 47 - sin * offset, e.y - sin * 47 + cos * offset,
+                        '#dae6e5', 3, .24, true);
+                }
+                e.ventTimer = .22;
+            }
+        }
+        if ((phase === 'push' || e.tracksLocked) && !e.ramHit && distance(e, p) < e.radius + 22) {
+            e.ramHit = true;
+            damagePlayer(ENEMIES.quarryDozer.contactDamage);
+        }
+        if (phase !== 'discharge' || e.waveHit) return;
+        const range = bastionWaveRange(e), radius = range * (1 - e.dozerTimer / config.discharge);
+        const d = distance(e, p), forward = (p.x - e.x) * cos + (p.y - e.y) * sin;
+        if (forward >= d * Math.cos(config.waveAngle) && d <= radius + 17 &&
+            d >= radius - range * dt / config.discharge - 17) {
+            e.waveHit = true;
+            damagePlayer(config.waveDamage + config.bonusDamage * e.dozerCharge);
+        }
+    }
+
     function updateMuskieMotion(e, previousPhase, previousStep, previousLift) {
         const options = { position: e };
         if (e.crawlerPhase !== previousPhase) {
@@ -12992,16 +14397,19 @@ function createCombat(runtime) {
             else if (e.crawlerPhase === 'closing') sound.play('muskieClose', options);
         }
         const { plantPhase, gait } = QUARRY_CRAWLER;
-        const walking = e.crawlerPhase === 'walking' && Math.hypot(e.vx, e.vy) > .01;
+        const walking = e.crawlerStepping;
         const bellyDown = walking && e.crawlerStep < previousStep;
         if (walking) {
-            if (!e.crawlerWasWalking || bellyDown) sound.play('muskiePump', options);
+            if (!e.crawlerWasWalking || previousStep === 0 || (bellyDown && e.crawlerStep > 0)) sound.play('muskiePump', options);
             if (previousStep < plantPhase && e.crawlerStep >= plantPhase) {
-                stampMuskie('muskieShoes', e, gait.shoeTravel * e.crawlerLift);
+                stampMuskie('muskieShoes', e, e.shoeX, e.shoeAngle);
                 sound.play('muskieStep', { ...options, gain: .55 });
+                sound.play('muskiePull', options);
             }
         }
-        if (bellyDown || (!walking && previousLift > 0 && e.crawlerLift === 0)) {
+        const settled = !walking && previousLift > 0 && e.crawlerLift === 0;
+        if (settled) sound.play('muskieBrake', options);
+        if (bellyDown || (settled && previousStep > 0)) {
             stampMuskie('muskieBelly', e);
             sound.play('muskieStep', options);
             const reach = Math.hypot(game.viewport.width, game.viewport.height) / game.camera.zoom;
@@ -13010,8 +14418,8 @@ function createCombat(runtime) {
         e.crawlerWasWalking = walking;
     }
 
-    function stampMuskie(kind, e, forward = 0) {
-        const scale = e.movingVehicle.scale, angle = e.angle, life = 38;
+    function stampMuskie(kind, e, forward = 0, rotation = 0) {
+        const scale = e.movingVehicle.scale, angle = e.angle + rotation, life = 38;
         game.treadMarks.push({ kind, x: e.x + Math.cos(angle) * forward * scale,
             y: e.y + Math.sin(angle) * forward * scale, angle, scale, life, maxLife: life });
         if (game.treadMarks.length > TREAD_MARK_LIMIT) game.treadMarks.shift();
@@ -13039,17 +14447,16 @@ function createCombat(runtime) {
     function updateMuskieDrones(e) {
         if (!e.coreExposed) return;
         const { rechargeTime, drones } = QUARRY_CRAWLER;
-        const index = e.crawlerDroneIndex;
-        if (index >= drones.launches.length || rechargeTime - e.crawlerTimer < drones.launches[index]) return;
-        e.crawlerDroneIndex++;
-        if (game.enemies.filter(drone => drone.muskieDroneOwner === e && drone.health > 0 && !drone.escaped).length >= drones.maxActive) return;
-        const side = index % 2 ? 1 : -1;
-        const offsetX = drones.bayX * e.movingVehicle.scale, offsetY = side * drones.bayY * e.movingVehicle.scale;
+        const elapsed = rechargeTime - e.crawlerTimer, scale = e.movingVehicle.scale;
         const cos = Math.cos(e.angle), sin = Math.sin(e.angle);
-        const x = e.x + offsetX * cos - offsetY * sin, y = e.y + offsetX * sin + offsetY * cos;
-        runtime.spawnMuskieDrone(e, x, y);
-        burst(x, y, '#ffe1a3', 9, .45);
-        sound.play('rocket', positionalAudio({ x, y }));
+        while (e.crawlerDroneIndex < drones.count && elapsed >= drones.firstLaunch + e.crawlerDroneIndex * drones.interval) {
+            const side = e.crawlerDroneIndex++ % 2 ? 1 : -1;
+            const x = e.x + (drones.bayX * cos - side * drones.bayY * sin) * scale;
+            const y = e.y + (drones.bayX * sin + side * drones.bayY * cos) * scale;
+            runtime.spawnMuskieDrone(x, y);
+            burst(x, y, '#ffe1a3', 9, .45);
+            sound.play('rocket', positionalAudio({ x, y }));
+        }
     }
 
     function updateMuskieWeapon(e, dt) {
@@ -13057,7 +14464,8 @@ function createCombat(runtime) {
         const mountX = e.x + Math.cos(e.angle) * mount.x * scale;
         const mountY = e.y + Math.sin(e.angle) * mount.x * scale;
         const aim = Math.atan2(p.y - mountY, p.x - mountX);
-        e.turret = turn(e.turret, aim, dt * ENEMIES.quarryCrawler.turretRate);
+        if (e.crawlerAttack?.weapon.kind !== 'arcCutter')
+            e.turret = turn(e.turret, aim, dt * ENEMIES.quarryCrawler.turretRate);
         if (e.crawlerPhase !== 'walking' || !e.crawlerEntered) return;
         if (!e.crawlerAttack) {
             const weapon = QUARRY_CRAWLER.weapons[e.crawlerWeapon];
@@ -13065,7 +14473,9 @@ function createCombat(runtime) {
                 (weapon.kind === 'capacitorRockets' ? Math.max(weapon.minFlightTime, distance(e, p) / weapon.speed) : 0);
             if (e.crawlerAttackUsed || e.crawlerTimer > duration || distance(e, p) > weapon.range) return;
             const dx = Math.cos(aim), dy = Math.sin(aim);
-            e.crawlerAttack = { weapon, x: mountX, y: mountY, endX: mountX + dx * weapon.range,
+            const offset = weapon.kind === 'arcCutter' ? mount.muzzle * scale : 0;
+            if (weapon.kind === 'arcCutter') e.turret = aim;
+            e.crawlerAttack = { weapon, x: mountX + dx * offset, y: mountY + dy * offset, endX: mountX + dx * weapon.range,
                 endY: mountY + dy * weapon.range, elapsed: 0, shots: 0 };
             e.crawlerAttackUsed = true;
             sound.play('alert', { position: e, gain: .65 });
@@ -13099,6 +14509,16 @@ function createCombat(runtime) {
                 segmentHitsCircle(attack.x, attack.y, attack.endX, attack.endY, p.x, p.y, weapon.width + 17)) {
                 attack.hitPlayer = true;
                 damagePlayer(weapon.damage);
+                if (game.state !== 'playing') return;
+            }
+            attack.enemyHits ??= new WeakSet();
+            for (const target of game.enemies) {
+                if (!muskieTarget(target) || attack.enemyHits.has(target)) continue;
+                if (!segmentHitsCircle(attack.x, attack.y, attack.endX, attack.endY,
+                    target.x, target.y, weapon.width + target.radius)) continue;
+                attack.enemyHits.add(target);
+                hitEnemy(target, weapon.damage, 'muskie', attack);
+                if (game.state !== 'playing') return;
             }
         }
         if (active >= weapon.active + (weapon.boltLife ?? 0)) {
@@ -13275,6 +14695,8 @@ function createCombat(runtime) {
         const move = movement(), speed = 270 * Math.pow(1.12, runtime.upgrades.engine || 0), response = 1 - Math.exp(-(Math.hypot(move.x, move.y) > .01 ? PLAYER_ACCELERATION : PLAYER_DECELERATION) * dt);
         if (p.dashTime <= 0) { p.vx += (move.x * speed - p.vx) * response; p.vy += (move.y * speed - p.vy) * response; }
         p.x = clamp(p.x + p.vx * dt, 34, W - 34); p.y = clamp(p.y + p.vy * dt, 104, H - 42);
+        updateMuskieMeltdown();
+        if (game.state !== 'playing') return;
         if ((p.x === 34 && p.vx < 0) || (p.x === W - 34 && p.vx > 0)) p.vx = 0;
         if ((p.y === 104 && p.vy < 0) || (p.y === H - 42 && p.vy > 0)) p.vy = 0;
         updateCamera(dt);
@@ -13317,7 +14739,7 @@ function createCombat(runtime) {
         sound.updateMinigun?.(p.minigunSpin, p.minigunFiring);
         if (p.rockets < p.maxRockets) { p.rocketTimer += dt; const delay = rocketRecharge(); if (p.rocketTimer >= delay) { p.rockets++; p.rocketTimer = 0; } } else p.rocketTimer = 0;
         if (game.testRange) {
-            if (game.enemies.filter(e => e.health > 0 && !e.escaped && !e.muskieDroneOwner).length < game.testRange.maxActive) { game.spawnTimer -= dt; if (game.spawnTimer <= 0) { runtime.spawnEnemy(game.testRange.enemy); game.spawnTimer = game.testRange.interval; } }
+            if (game.enemies.filter(e => e.health > 0 && !e.escaped && !e.muskieDrone).length < game.testRange.maxActive) { game.spawnTimer -= dt; if (game.spawnTimer <= 0) { runtime.spawnEnemy(game.testRange.enemy); game.spawnTimer = game.testRange.interval; } }
         } else if (game.mode === 'operation') runtime.updateWaveSpawns(dt);
         else if (game.spawnRemaining > 0) { game.spawnTimer -= dt; if (game.spawnTimer <= 0) { if (runtime.spawnEnemy()) game.spawnRemaining--; game.spawnTimer = game.plan.interval; } }
         const field = game.testRange ? { left: 0, top: 60, right: W, bottom: H } : { left: game.camera.x, top: game.camera.y + 60, right: game.camera.x + game.viewport.width / game.camera.zoom, bottom: game.camera.y + game.viewport.height / game.camera.zoom };
@@ -13342,7 +14764,6 @@ function createCombat(runtime) {
         const resolveMove = (e, vx, vy, dt) => groundMove(e, vx, vy, dt, coverProps);
         updateAirWingmen(game.enemies, p, game.time);
         for (const e of game.enemies) {
-            if (e.muskieDroneOwner && game.time >= e.muskieDroneExpiresAt) { e.escaped = true; continue; }
             if (e.health <= 0) continue; e.hit = Math.max(0, e.hit - dt);
             if (e.incendiaryBurnTime > 0) {
                 const burnDt = Math.min(dt, e.incendiaryBurnTime);
@@ -13368,9 +14789,14 @@ function createCombat(runtime) {
             const stats = ENEMIES[e.type], a = Math.atan2(p.y - e.y, p.x - e.x), goal = groundGoal(e, p);
             const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
             const previousCrawlerPhase = e.crawlerPhase, previousCrawlerStep = e.crawlerStep, previousCrawlerLift = e.crawlerLift;
+            const previousDozerPhase = e.dozerPhase;
             e.previousX = e.x; e.previousY = e.y;
             e.movingVehicle.move(e, { target: p, goal, enemies: game.enemies, bullets: game.bullets, time: game.time, dt, resolveMove, world: game.world, field, firingField, treadMarks: game.treadMarks, reduced, jetTraffic });
             if (e.escaped) continue;
+            if (e.type === 'quarryDozer') {
+                updateBastion(e, previousDozerPhase, dt, reduced);
+                if (game.state !== 'playing') return;
+            }
             updateEnemyFlares(e, dt);
             if (e.type === 'quarryCrawler') {
                 crushMuskieExplosives(e);
@@ -13378,6 +14804,7 @@ function createCombat(runtime) {
                 updateMuskieInterceptor(e, dt);
                 updateMuskieMotion(e, previousCrawlerPhase, previousCrawlerStep, previousCrawlerLift);
                 updateMuskieWeapon(e, dt);
+                if (game.state !== 'playing') return;
                 updateMuskieDrones(e);
                 if (game.state !== 'playing') return;
             }
@@ -13391,12 +14818,12 @@ function createCombat(runtime) {
                 ? distance(e, p) <= e.gun.firingRange
                 : e.x > weaponField.left && e.x < weaponField.right && e.y > weaponField.top && e.y < weaponField.bottom;
             if (e.gun && e.movingVehicle.canFire(e) && inFiringRange) shooters.push(e);
-            if (!e.jetScout && distance(e, p) < e.radius + 22) { if (e.movingVehicle.contactDetonation) hitEnemy(e, e.health); else damagePlayer(stats.contactDamage); }
+            if (!e.jetScout && e.type !== 'quarryDozer' && distance(e, p) < e.radius + 22) { if (e.movingVehicle.contactDetonation) hitEnemy(e, e.health); else damagePlayer(stats.contactDamage); }
             if (game.state !== 'playing') return;
         }
         shooters.sort((a, b) => distance(a, p) - distance(b, p));
         for (const e of shooters.slice(0, game.testRange ? shooters.length : MAX_ENEMY_SHOOTERS)) {
-            if (e.cooldown <= 0) fireEnemy(e);
+            if (e.health > 0 && e.cooldown <= 0) fireEnemy(e);
         }
         sound.updateEnemyAircraft?.(game.enemies, p, game.viewport.width);
         if (p.health <= p.maxHealth * .25) {
@@ -13457,6 +14884,23 @@ function createCombat(runtime) {
             if (b.kind === 'interceptor') continue;
             const playerHit = b.friendly ? null : segmentCircleHitTime(ox, oy, b.x, b.y, p.x, p.y, 17);
             const cover = b.friendly ? null : enemyShotCover(ox, oy, b, coverProps);
+            if (b.kind === 'muskieLaser') {
+                let nearest = Math.min(cover.time, playerHit ?? Infinity), target = null;
+                const fraction = dt > 0 ? stepDt / dt : 0;
+                for (const enemy of game.enemies) {
+                    if (!muskieTarget(enemy)) continue;
+                    const dx = (enemy.x - (enemy.previousX ?? enemy.x)) * fraction;
+                    const dy = (enemy.y - (enemy.previousY ?? enemy.y)) * fraction;
+                    const time = segmentCircleHitTime(ox + dx, oy + dy, b.x, b.y, enemy.x, enemy.y, enemy.radius + 2);
+                    if (time !== null && time < nearest) { nearest = time; target = enemy; }
+                }
+                if (target) {
+                    b.life = 0;
+                    hitEnemy(target, b.damage, 'muskie', { x: ox, y: oy });
+                    if (game.state !== 'playing') return;
+                    continue;
+                }
+            }
             const blocked = cover?.prop && cover.time <= (playerHit ?? Infinity);
             if (blocked) {
                 b.x = ox + (b.x - ox) * cover.time;
@@ -13487,12 +14931,17 @@ function createCombat(runtime) {
                 const prop = target ? null : game.props.find(q => !q.destroyed && segmentHitsCircle(ox, oy, b.x, b.y, q.x, q.y, q.radius + 2));
                 if (target) {
                     b.life = 0;
-                    if (b.kind === 'rocket') detonate(b, coreHit ? target : undefined);
+                    if (b.kind === 'rocket') {
+                        if (target.type === 'quarryDozer') detonate(b, undefined, target, { x: target.x - b.vx, y: target.y - b.vy });
+                        else detonate(b, coreHit ? target : undefined);
+                    }
                     else {
                         if (b.kind === 'gun') runtime.recordStatistics('cannonHits');
                         if (target.type === 'quarryCrawler' && !coreHit) burst(b.x, b.y, '#c7bcc1', 4, .25);
-                        hitEnemy(target, b.damage, b.kind === 'gun' ? 'cannon' : 'other', { x: target.x - b.vx, y: target.y - b.vy }, b.shot, coreHit);
-                        if (b.incendiary && target.type !== 'quarryCrawler' && target.health > 0) {
+                        const origin = { x: target.x - b.vx, y: target.y - b.vy };
+                        const healthBefore = target.health;
+                        hitEnemy(target, b.damage, b.kind === 'gun' ? 'cannon' : 'other', origin, b.shot, coreHit);
+                        if (b.incendiary && target.type !== 'quarryCrawler' && target.health > 0 && target.health < healthBefore) {
                             if (!(target.incendiaryBurnTime > 0)) target.incendiaryBurnTick = 0;
                             target.incendiaryBurnTime = POWERUPS.incendiary.burnDuration;
                             target.incendiaryShot = b.shot;
@@ -13526,7 +14975,7 @@ function createCombat(runtime) {
         }
         game.bullets = game.bullets.filter(b => b.life > 0);
         // Let the last aircraft finish falling before the wave can clear.
-        game.enemies = game.enemies.filter(e => !e.escaped && (e.health > 0 || e.jetCrash) && (!e.muskieDroneOwner || e.muskieDroneOwner.health > 0));
+        game.enemies = game.enemies.filter(e => !e.escaped && (e.health > 0 || e.jetCrash));
         for (const mark of game.treadMarks) mark.life -= dt; game.treadMarks = game.treadMarks.filter(mark => mark.life > 0);
         for (const warning of game.warnings) {
             warning.life -= dt;
@@ -13542,7 +14991,7 @@ function createCombat(runtime) {
                 game.specialBossPending = false; game.bullets = game.bullets.filter(b => b.friendly);
                 runtime.spawnEnemy('commander'); sound.play('alert'); sound.setMusicScene('boss');
                 runtime.announce(t('wave.bossTag'), t('wave.commanderTitle'), t('wave.commanderNote'), 4);
-            } else if (game.waveWait < 0) { game.waveWait = game.decals.some(d => d.specialBoss) ? Math.max(1.4, ...game.deathBursts.map(b => b.delay + b.life)) : 1.4; game.bullets = game.bullets.filter(b => b.friendly); const points = awardScore(game.wave * 100); float(t(game.mission ? 'sortie.cleared' : 'wave.cleared', { score: points }), p.x, p.y - 65, '#e5f1ac', true); }
+            } else if (game.waveWait < 0) { game.waveWait = bossClearDelay(); game.bullets = game.bullets.filter(b => b.friendly); const points = awardScore(game.wave * 100); float(t(game.mission ? 'sortie.cleared' : 'wave.cleared', { score: points }), p.x, p.y - 65, '#e5f1ac', true); }
             else { game.waveWait -= dt; if (game.waveWait <= 0) { runtime.completeWave(); return; } }
         }
         game.comboTimer -= dt; if (game.comboTimer <= 0) game.combo = 0;
@@ -13625,7 +15074,8 @@ function createUpgrades(runtime) {
     $('powerup-empty').hidden = p.health > 0 && (basic || effects.some(([, , time]) => time > 0));
     $('combo').hidden = multiplier < 2; $('combo-value').textContent = `×${multiplier}`;
     const boss = g.enemies.find(isBossEnemy); $('boss-hud').hidden = !boss || g.state === 'over';
-    if (boss) { $('boss-fill').style.width = `${clamp(boss.health / boss.maxHealth * 100, 0, 100)}%`; $('boss-label').textContent = t(boss.specialBoss ? 'hud.commander' : boss.type === 'otrera' ? 'hud.otrera' : boss.type === 'quarryCrawler' ? (boss.coreExposed ? 'hud.quarryCore' : 'hud.quarryCrawler') : 'hud.boss'); }
+    $('boss-hud').classList.toggle('shockwave-warning', boss?.dozerPhase === 'warning');
+    if (boss) { $('boss-fill').style.width = `${clamp(boss.health / boss.maxHealth * 100, 0, 100)}%`; $('boss-label').textContent = t(boss.specialBoss ? 'hud.commander' : boss.type === 'otrera' ? 'hud.otrera' : boss.type === 'quarryCrawler' ? (boss.coreExposed ? 'hud.quarryCore' : 'hud.quarryCrawler') : boss.type === 'quarryDozer' ? 'hud.quarryDozer' : 'hud.boss'); }
   }
   function completeWave() {
     runtime.completeStatisticsWave();
@@ -14203,8 +15653,8 @@ const STATISTICS_KEY = 'blackout.statistics';
 const STATISTICS_SESSION_KEY = 'blackout.session';
 const STATISTICS_METRICS = ['flightTime', 'barrelsDestroyed', 'cratesDestroyed', 'powerupsCollected', 'cannonShots', 'cannonHits', 'rocketsFired', 'missilesAvoided', 'damageTaken', 'completedWaves', 'damageFreeWaves', 'lowHealthWaves', 'cannonOnlyWaves', 'rocketOnlyWaves'];
 const STATISTICS_MAXIMA = ['score', 'highestWave', 'bestCannonStreak', 'bestRocketStreak', 'mostKillsWithOneShot'];
-const STATISTICS_ENEMIES = ['tank', 'drone', 'artillery', 'kamikaze', 'aa', 'rocketSemi', 'rocketCarrier', 'rocketCarrierHeavy', 'warpig', 'frmFighter', 'boss', 'commander', 'otrera', 'quarryCrawler'];
-const STATISTICS_ENEMY_NAMES = { rocketCarrier: 'ARM1', rocketCarrierHeavy: 'ARM2', quarryCrawler: 'MUSKIE' };
+const STATISTICS_ENEMIES = ['tank', 'drone', 'artillery', 'kamikaze', 'aa', 'rocketSemi', 'rocketCarrier', 'rocketCarrierHeavy', 'warpig', 'frmFighter', 'boss', 'commander', 'otrera', 'quarryCrawler', 'quarryDozer'];
+const STATISTICS_ENEMY_NAMES = { rocketCarrier: 'ARM1', rocketCarrierHeavy: 'ARM2', quarryCrawler: 'MUSKIE', quarryDozer: 'BASTION' };
 
 class StatisticsApiError extends Error {
     constructor(status) {

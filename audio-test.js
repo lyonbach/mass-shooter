@@ -25,11 +25,20 @@ const catalog = {
     rotor: ['Helicopter rotor', 'Engine', 'Continuous rotor loop. Stop manually or press Escape.'],
     warpigEngine: ['HM-AJ Warpig engine', 'Engine', 'Heavy twin-engine roar, low rumble and turbine whine. In-game aircraft add distance, panning and Doppler.'],
     frmFighterEngine: ['FRM Fighter engine', 'Engine', 'Brighter single-engine turbine with sharper air rush. Independently adjustable from the Warpig engine.'],
-    muskiePump: ['Muskie hydraulic load', 'Engine', 'A pulsing motor holds under load, then releases hydraulic pressure.'],
-    muskieStep: ['Muskie ground contact', 'Engine', 'A muted shoe plant or a heavier thud when the belly settles.'],
-    muskieOpen: ['Muskie shutters open', 'Engine', 'The latch releases and the core shutters slide open.'],
-    muskieClose: ['Muskie shutters close', 'Engine', 'The shutters slide shut and lock with a clunk.'],
-    muskieLaser: ['Muskie laser pulse', 'Weapons', 'A sharp, descending plasma snap for each pulse in the burst.']
+    bastionCharge: ['Bastion ram', 'Bastion', 'Rising coil whine and accelerating locks before the ram.'],
+    bastionLaunch: ['Bastion launch', 'Bastion', 'Drive surge and quickening track clatter during the ram.'],
+    bastionShieldHit: ['Bastion shield hit', 'Bastion', 'Helicopter gun shot layers tuned independently for shield impacts.'],
+    bastionSkid: ['Bastion skid', 'Bastion', 'Locked tracks grind over the ground as the hull slides to a stop.'],
+    bastionPulse: ['Bastion discharge', 'Bastion', 'Capacitor crack and low pressure wave from the forward shield.'],
+    bastionImpact: ['Bastion impact', 'Bastion', 'Heavy armor slams into terrain and the suspension rattles.'],
+    bastionVent: ['Bastion vents', 'Bastion', 'Paired pressure valves open as the capacitor cools.'],
+    muskiePump: ['Muskie hydraulic load', 'Muskie', 'Low diesel rumble and rising hydraulic whine as the shoes swing forward.'],
+    muskiePull: ['Muskie hull pull', 'Muskie', 'Metal strain as the shoes take the load, then a pressure hiss and locking clunk.'],
+    muskieBrake: ['Muskie parking brake', 'Muskie', 'A rising air discharge cuts off as the stationary hull locks in place.'],
+    muskieStep: ['Muskie ground contact', 'Muskie', 'A muted shoe plant or a heavier thud when the belly settles.'],
+    muskieOpen: ['Muskie shutters open', 'Muskie', 'The latch releases and the core shutters slide open.'],
+    muskieClose: ['Muskie shutters close', 'Muskie', 'The shutters slide shut and lock with a clunk.'],
+    muskieLaser: ['Muskie laser pulse', 'Muskie', 'A sharp, descending plasma snap for each pulse in the burst.']
 };
 const $ = id => document.getElementById(id);
 const { engine, rotor } = createAudioEngine();
@@ -43,6 +52,12 @@ const canvas = $('waveform'), pen = canvas.getContext('2d');
 engine.configure({ volume: 0.35, music: false });
 const current = () => engine.effect(selected);
 const label = key => catalog[key]?.[0] || key;
+const groups = new Map();
+for (const [key, [, group]] of Object.entries(catalog)) {
+    if (!groups.has(group)) groups.set(group, []);
+    groups.get(group).push(key);
+}
+for (const keys of groups.values()) keys.sort((a, b) => label(a).localeCompare(label(b), 'en'));
 
 function status(message, error = false) {
     $('status').textContent = message;
@@ -212,27 +227,31 @@ async function burst() {
 }
 function renderList() {
     const query = $('search').value.trim().toLowerCase();
-    const keys = Object.keys(catalog).filter(key => `${label(key)} ${key} ${engine.effect(key).constructor.name}`.toLowerCase().includes(query));
     $('effect-list').replaceChildren();
-    let group = '';
-    for (const key of keys) {
-        if (catalog[key][1] !== group) {
-            group = catalog[key][1];
-            const heading = document.createElement('h3');
-            heading.className = 'group-title'; heading.textContent = group;
-            $('effect-list').append(heading);
+    let count = 0;
+    for (const [group, keys] of groups) {
+        const matches = keys.filter(key => `${group} ${label(key)} ${key} ${engine.effect(key).constructor.name}`.toLowerCase().includes(query));
+        if (!matches.length) continue;
+        count += matches.length;
+        const heading = document.createElement('h3');
+        heading.className = 'group-title'; heading.textContent = `${group} (${matches.length})`;
+        $('effect-list').append(heading);
+        for (const key of matches) {
+            const button = document.createElement('button');
+            button.className = 'effect-button'; button.dataset.effect = key;
+            button.setAttribute('aria-pressed', String(key === selected));
+            button.textContent = label(key);
+            if (engine.effect(key) instanceof LoopingSound) {
+                const tag = document.createElement('span');
+                tag.textContent = 'LOOP'; button.append(tag);
+            }
+            button.addEventListener('click', () => select(key));
+            $('effect-list').append(button);
         }
-        const button = document.createElement('button');
-        button.className = 'effect-button'; button.dataset.effect = key;
-        button.setAttribute('aria-pressed', String(key === selected));
-        const name = document.createElement('span');
-        name.textContent = engine.effect(key) instanceof LoopingSound ? 'LOOP' : '';
-        button.append(document.createTextNode(label(key)), name);
-        button.addEventListener('click', () => select(key));
-        $('effect-list').append(button);
     }
-    $('effect-count').textContent = `${keys.length} / ${EFFECT_CLASSES.length}`;
-    $('no-results').hidden = keys.length > 0;
+    $('effect-list').scrollTop = 0;
+    $('effect-count').textContent = `${count} / ${EFFECT_CLASSES.length}`;
+    $('no-results').hidden = count > 0;
 }
 function select(key) {
     stopAll(false);
@@ -348,10 +367,11 @@ window.audioLabSnapshot = () => ({
     voicePans: [...current().voices].map(voice => voice.panner?.pan.value ?? 0),
     parameters: structuredClone(current().params), invalidFields: invalidDrafts.size
 });
-for (const [key, [name]] of Object.entries(catalog)) {
-    const option = document.createElement('option');
-    option.value = key; option.textContent = name;
-    $('mobile-effect').append(option);
+for (const [group, keys] of groups) {
+    const section = document.createElement('optgroup');
+    section.label = group;
+    for (const key of keys) section.append(new Option(label(key), key));
+    $('mobile-effect').append(section);
 }
 renderList(); select(selected);
 draw();
