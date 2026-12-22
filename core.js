@@ -53,7 +53,14 @@ export const QUARRY_CRAWLER = { wave: 45, driveTime: 7, rechargeTime: 4, hatchTi
     { kind: 'laserBolts', windup: .65, active: 1.05, range: 740, speed: 880, damage: 9, interval: .105, boltLife: .9 },
     { kind: 'capacitorRockets', windup: .75, active: .48, range: 740, speed: 660, damage: 26, width: 14, halfSpan: 115, minFlightTime: 1 / 3 }
   ] };
-export const isBossEnemy = enemy => ['boss', 'otrera', 'quarryCrawler', 'quarryDozer'].includes(enemy.type);
+export const PENTHESILEA = {
+  wave: 30, turbines: [[42,-47],[0,-64],[-45,-47],[42,47],[0,64],[-45,47]],
+  turbineRadius: 15, turbineHealth: .18, criticalLoss: 4, gunX: 24, gunY: 16, barrel: 19,
+  shieldRadius: 19, transferWarning: .85, separationTime: 3.6, rotorStart: 1.6,
+  gunPitch: .88, missiles: 6, missileDamage: 16, missileInterval: .23,
+  flares: { range: 540, chance: .95, count: 4, interval: .09, life: .65 }
+};
+export const isBossEnemy = enemy => ['boss', 'otrera', 'penthesilea', 'quarryCrawler', 'quarryDozer'].includes(enemy.type);
 export const regionalBoss = map => (map.tiles?.biome ?? map.layout) === 'forest' ? 'otrera' : 'boss';
 export const LEGACY_JET_TYPES = { a10: 'warpig', f16: 'frmFighter' };
 export const JETS = {
@@ -71,12 +78,31 @@ export function selectRocketTarget(enemies, origin) {
   let target = null, nearest = Infinity;
   for (const enemy of enemies) {
     if (enemy.health <= 0 || enemy.escaped) continue;
-    const d = distance(enemy, origin);
+    const turbine = selectTurbine(enemy, origin);
+    const d = distance(turbine?.lock ?? enemy, origin);
     if (d < nearest) { target = enemy; nearest = d; }
   }
   return target;
 }
+export function selectTurbine(enemy, origin, autoAim = false) {
+  if (!enemy?.turbines) return null;
+  let closest = null, nearest = autoAim ? distance(enemy, origin) : Infinity;
+  for (const turbine of enemy.turbines) {
+    if (turbine.disabled || turbine.shielded) continue;
+    const gap = distance(turbine.lock, origin);
+    if (gap < nearest && (autoAim || gap <= turbine.lock.radius + 8)) {
+      closest = turbine;
+      nearest = gap;
+    }
+  }
+  return closest;
+}
 export function armorDamageMultiplier(enemy,origin){
+  if(enemy.turbines)return .38;
+  if(enemy.unrestricted&&enemy.noseShield&&origin){
+    const dx=origin.x-enemy.x,dy=origin.y-enemy.y;
+    if(dx*Math.cos(enemy.angle)+dy*Math.sin(enemy.angle)>Math.hypot(dx,dy)*.72)return 0;
+  }
   if(enemy.type==='quarryDozer'&&origin){
     const dx=origin.x-enemy.x,dy=origin.y-enemy.y;
     const forward=dx*Math.cos(enemy.angle)+dy*Math.sin(enemy.angle);

@@ -1,4 +1,4 @@
-import { clamp, distance, turn, jetPassStage, ENEMIES, ARTILLERY, COMMANDER, JETS, OTRERA, QUARRY_CRAWLER, QUARRY_DOZER, bastionSkidDistance, otreraPhase } from '../core.js';
+import { clamp, distance, turn, jetPassStage, ENEMIES, ARTILLERY, COMMANDER, JETS, OTRERA, PENTHESILEA, QUARRY_CRAWLER, QUARRY_DOZER, bastionSkidDistance, otreraPhase } from '../core.js';
 import { TANK_TRACK_HALF_WIDTH, GOLIATH_TRACK_HALF_WIDTH, TREAD_MARK_SPACING, TREAD_MARK_LIFETIME, TREAD_MARK_LIMIT, JET_ATTACK_REST, JET_FLYBY_OFFSET, WINGMAN_ATTACK_DELAY } from './constants.js';
 
 function insideField(e,{world,field={left:0,top:60,right:world.width,bottom:world.height}}){
@@ -18,7 +18,7 @@ export function updateDroneVisual(e,dt,reduced=false){
 }
 
 export function updateAirWingmen(enemies,target,time){
-  const aircraft=enemies.filter(e=>e.health>0&&!e.escaped&&e.movingVehicle.airborne&&!e.movingVehicle.helicopter&&!e.jetScout);
+  const aircraft=enemies.filter(e=>e.health>0&&!e.escaped&&e.movingVehicle.airborne&&!e.movingVehicle.helicopter&&!e.turbines&&!e.jetScout);
   const active=new Set(aircraft),pairs=new Set();
   const finish=(pair,stagger=false)=>{
     for(const member of [pair.leader,pair.wingman]){
@@ -144,6 +144,98 @@ export class MovingVehicle {
     c.fillStyle='#14231655';c.fillRect(-22+6,-21+7,47,46);
     renderer.tankTracks(c,e,false,char);renderer.tankHull(c,false,char);
   }
+}
+
+class PenthesileaVehicle extends MovingVehicle {
+  constructor(stats){
+    super(stats);
+    this.airborne=true;this.antenna=false;this.directionalArmor=false;
+  }
+  initialize(e){
+    e.vx=0;e.vy=0;e.lostEngines=0;
+    e.imbalance=0;e.surge=0;
+    e.turbines=PENTHESILEA.turbines.map(([x,y],index)=>({
+      x,y,restY:Math.abs(y),damage:0,disabled:false,
+      lock:{...this.point(e,x,y),radius:PENTHESILEA.turbineRadius*this.scale,type:`Penthesilea / ${index+1}`}
+    }));
+    e.boost=0;e.yaw=0;e.shieldTimer=0;
+    this.distribute(e,0);
+  }
+  distribute(e,dt){
+    const running=e.turbines.filter(t=>!t.disabled);
+    e.shieldTimer-=dt;
+    if(e.shieldTimer<=0||e.powerOrder?.length!==running.length){
+      e.shieldTimer=4+Math.random()*2;
+      // A long-protected intake must cool even if it is badly damaged.
+      for(const t of running){
+        t.duty=t.powered?(t.duty||0)+1:0;
+        t.priority=t.damage/(e.maxHealth*PENTHESILEA.turbineHealth)
+          +Math.sign(t.y)*e.imbalance*.4-t.duty*1.5+Math.random()*.3;
+      }
+      e.powerOrder=running.sort((a,b)=>b.priority-a.priority);
+    }
+    const critical=running.length===3;
+    const overload=critical&&e.shieldTimer<1.5;
+    const capacity=overload?0:running.length-2-(e.bursts===3?2:0)-(e.boost>0?1:0);
+    for(const [i,t] of e.powerOrder.entries()){
+      t.powered=i<running.length-2;
+      t.shielded=i<capacity;
+      t.switching=t.shielded&&e.shieldTimer<PENTHESILEA.transferWarning+(critical?1.5:0);
+      t.flash=Math.max(0,(t.flash||0)-dt);
+    }
+  }
+  defensiveHeading(e,aim){
+    if(e.bursts===3||e.boost>.8)return aim;
+    let best=-Infinity,heading=aim;
+    for(const exposed of e.powerOrder){
+      if(exposed.shielded)continue;
+      for(const guard of e.powerOrder){
+        if(!guard.shielded)continue;
+        // Face the line between the two intakes directly into incoming fire.
+        const angle=aim-Math.atan2(guard.y-exposed.y,guard.x-exposed.x);
+        const score=Math.cos(angle-e.angle)+exposed.damage/e.maxHealth*4+(e.threatened===exposed?2:0);
+        if(score>best){best=score;heading=angle;}
+      }
+    }
+    return heading;
+  }
+  point(e,x,y){
+    const cos=Math.cos(e.angle),sin=Math.sin(e.angle);
+    return {x:e.x+(x*cos-y*sin)*this.scale,y:e.y+(x*sin+y*cos)*this.scale};
+  }
+  move(e,context){
+    const {target,time,dt,field,reduced}=context;
+    e.boost=Math.max(0,e.boost-dt);
+    if(time>e.threatUntil)e.threatened=null;
+    this.distribute(e,dt);
+    const aim=Math.atan2(target.y-e.y,target.x-e.x),d=distance(e,target);
+    const cos=Math.cos(aim),sin=Math.sin(aim),power=e.boost>0?1.45:1-e.lostEngines*.15;
+    const margin=Math.min(130,(field.bottom-field.top)*.2);
+    const entering=e.x<field.left+margin||e.x>field.right-margin||e.y<field.top+margin||e.y>field.bottom-margin;
+    const forward=clamp((d-this.stats.stopDistance)*.8,-e.speed*.6,e.speed);
+    const correction=e.imbalance*(18+12*Math.sin(time*2.4));
+    const lateral=this.stats.strafeSpeed*Math.sin(time*.53+e.seed)-correction;
+    const response=1-Math.exp(-dt*1.55*power);
+    const vx=entering?clamp((field.left+field.right)*.5-e.x,-e.speed,e.speed):cos*forward-sin*lateral;
+    const vy=entering?clamp((field.top+field.bottom)*.5-e.y,-e.speed,e.speed):sin*forward+cos*lateral;
+    e.vx+=(vx*power-e.vx)*response;e.vy+=(vy*power-e.vy)*response;
+    e.x+=e.vx*dt;e.y+=e.vy*dt;
+    e.surge*=Math.exp(-dt*2.5);
+    const heading=this.defensiveHeading(e,aim)-correction*.007;
+    const delta=Math.atan2(Math.sin(heading-e.angle),Math.cos(heading-e.angle));
+    const limit=this.stats.turnRate*power*(e.bursts===3?1.8:1);
+    e.yaw+=(clamp(delta*2.8,-limit,limit)-e.yaw)*(1-Math.exp(-dt*4));
+    e.angle+=(e.yaw+e.surge)*dt;
+    e.bank=clamp((e.vy*cos-e.vx*sin)/e.speed+e.surge-e.imbalance*.22,-1,1);
+    e.pitch=clamp((e.vx*cos+e.vy*sin)/e.speed,-1,1);
+    for(const turbine of e.turbines){
+      const side=Math.sign(turbine.y);
+      const flex=reduced?0:e.bank*side*2+e.pitch*Math.sign(turbine.x)*1.5;
+      turbine.y=side*(turbine.restY+flex);
+      Object.assign(turbine.lock,this.point(e,turbine.x,turbine.y));
+    }
+  }
+  draw(renderer,c,e,char,time,reduced){renderer.penthesilea(c,e,time,reduced);}
 }
 
 export class AAVehicle extends MovingVehicle {
@@ -579,7 +671,7 @@ class OtreraVehicle extends MovingVehicle {
 
   move(e,{target,time,dt,world,field,bullets}){
     const dx=target.x-e.x,dy=target.y-e.y,range=Math.hypot(dx,dy),heading=Math.atan2(dy,dx);
-    const phase=otreraPhase(e),critical=phase===2;
+    const phase=otreraPhase(e),critical=e.unrestricted||phase===2;
     const fx=Math.cos(heading),fy=Math.sin(heading),margin=e.radius+20;
     const fits=side=>e.x-fy*side*135>margin&&e.x-fy*side*135<world.width-margin&&
       e.y+fx*side*135>margin&&e.y+fx*side*135<world.height-margin;
@@ -607,8 +699,14 @@ class OtreraVehicle extends MovingVehicle {
         Math.abs(fy)>.01?(vertical-95)/Math.abs(fy):Infinity);
       standOff=Math.min(standOff,Math.max(145,visibleRadius));
     }
+    if(e.unrestricted){
+      e.passTime=(e.passTime+dt)%4.6;
+      standOff=Math.min(standOff,e.passTime<2.1?175:355);
+      e.noseShield=!breaking&&e.passTime<2.1;
+      e.shieldFlash=Math.max(0,e.shieldFlash-dt);
+    }
     const radial=clamp((range-standOff)/110,-1,1);
-    const lateral=e.orbitSide*(breaking?1.18:critical?.5:.63)*(1-Math.max(0,radial)*.65);
+    const lateral=e.orbitSide*(breaking?1.18:e.unrestricted?.84:critical?.5:.63)*(1-Math.max(0,radial)*.65);
     const response=1-Math.exp(-dt*(breaking?9:4));
     const vx=(e.vx??0)+((fx*radial-fy*lateral)*e.speed-(e.vx??0))*response;
     const vy=(e.vy??0)+((fy*radial+fx*lateral)*e.speed-(e.vy??0))*response;
@@ -636,6 +734,7 @@ export function createVehicle(type,specialBoss=false){
     case 'quarryCrawler':return new QuarryCrawlerVehicle(stats);
     case 'quarryDozer':return new BastionVehicle(stats);
     case 'otrera':return new OtreraVehicle(stats);
+    case 'penthesilea':return new PenthesileaVehicle(stats);
     case 'rocketSemi':return new RocketVehicle(stats);
     case 'drone':return new DroneVehicle(stats);
     case 'kamikaze':return new DroneVehicle(stats,{dart:true});

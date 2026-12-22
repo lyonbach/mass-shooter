@@ -1,4 +1,4 @@
-import { TAU, seededRandom, clamp, selectRocketTarget, jetPassStage, ENEMIES, COMMANDER, ARTILLERY, WEAPONS, JETS, OTRERA, QUARRY_CRAWLER, QUARRY_DOZER, bastionShield, bastionSkidDistance, isBossEnemy } from './core.js';
+import { TAU, seededRandom, clamp, selectRocketTarget, selectTurbine, jetPassStage, ENEMIES, COMMANDER, ARTILLERY, WEAPONS, JETS, OTRERA, PENTHESILEA, QUARRY_CRAWLER, QUARRY_DOZER, bastionShield, bastionSkidDistance, isBossEnemy } from './core.js';
 import { environmentFor, environmentGeometry, TIME_OF_DAY, WEATHER_VISUALS, PROP_TYPES } from './environment.js';
 import { drawMissionTerrain, drawMissionRoads, drawMissionBridgeGround, drawMissionBridgeDetails, drawRoadWear, fillRiverStrip } from './terrain.js';
 import { WRECK_TRANSITION_TIME, WRECK_COAST_TIME, WRECK_FIRE_TIME, ROCKET_NOZZLE_OFFSET, AA_MUZZLE_TIME, AA_FLASH_TIME, LAUNCHER_IGNITION_TIME, WEAPON_MUZZLE_TIME, FLARE_COOLDOWN } from './game/constants.js';
@@ -110,6 +110,7 @@ const WRECK_FIRE_POINTS = {
   warpig: [[-42, -13], [-42, 13], [-15, 0], [4, -23], [9, 24]],
   frmFighter: [[-40, 0], [-17, -3], [8, 2], [-19, -22], [-12, 24]],
   otrera: [[-42, 0], [-13, -7], [15, 5], [-8, -24], [5, 23]],
+  penthesilea: [[-23, 0], [0, -64], [0, 64], [21, 5], [-45, 47]],
   rocketSemi: [[-20, 0], [12, -3], [-8, -5], [2, 5], [20, 3]],
   rocketCarrier: [[-10, 0], [2, -4], [14, 4]],
   rocketCarrierHeavy: [[-8, -15], [12, -15], [-8, 15], [12, 15]],
@@ -120,7 +121,7 @@ const WRECK_FIRE_POINTS = {
 };
 const TARGET_VEHICLE_NAMES = {
   rocketSemi: 'MISSILE LAUNCHER', rocketCarrier: 'ARM1', rocketCarrierHeavy: 'ARM2', boss: 'GOLIATH', otrera: OTRERA.name.toUpperCase(),
-  quarryCrawler: 'MUSKIE', quarryDozer: 'BASTION'
+  quarryCrawler: 'MUSKIE', quarryDozer: 'BASTION', penthesilea: 'PENTHESILEA'
 };
 
 export function wreckFireState(d) {
@@ -883,15 +884,16 @@ export class Renderer {
   missileLocks(c, g) {
     const p = g.player, { camera, viewport } = g, targets = new Set();
     for (const b of g.bullets) {
-      if (b.friendly && b.kind === 'rocket' && !b.unguided && !b.decoyed && b.life > 0 && b.target?.health > 0 && !b.target.escaped) targets.add(b.target);
+      if (b.friendly && b.kind === 'rocket' && !b.unguided && !b.decoyed && b.life > 0 && b.target?.health > 0 && !b.target.escaped)
+        targets.add(b.turbine && !b.turbine.disabled ? b.turbine.lock : b.target);
     }
     const preview = p.basicRockets > 0 || p.rockets <= 0 ? null : selectRocketTarget(g.enemies, g.touch ? p : g.pointer);
     const active = new Set(targets);
-    if (preview) targets.add(preview);
+    if (preview) targets.add(selectTurbine(preview, g.touch ? p : g.pointer, g.touch)?.lock ?? preview);
     if (!preview && !g.touch) {
-      const hovered = selectRocketTarget(g.enemies.filter(e => Math.hypot(e.x - g.pointer.x, e.y - g.pointer.y) <=
+      const hovered = selectRocketTarget(g.enemies.filter(e => selectTurbine(e, g.pointer) || Math.hypot(e.x - g.pointer.x, e.y - g.pointer.y) <=
         (e.movingVehicle?.jet ? Math.max(e.radius, 58 * e.movingVehicle.scale) : e.radius)), g.pointer);
-      if (hovered) targets.add(hovered);
+      if (hovered) targets.add(selectTurbine(hovered, g.pointer)?.lock ?? hovered);
     }
     for (const target of targets) {
       const locked = active.has(target), color = locked ? '#dbea9b' : '#ffc17a';
@@ -1534,12 +1536,336 @@ export class Renderer {
     ellipse(c, 0, 0, 6, 6, '#233a30'); ellipse(c, 0, 0, 4, 4, '#60765a'); ellipse(c, -1, -1, 2, 2, '#d2dbb2');
     c.restore();
   }
+  penthesilea(c, e, t, reduced) {
+    const { gunX, gunY, barrel, turbineRadius } = PENTHESILEA;
+    const crash = e.jetCrash, deploy = crash?.airframe?.deploy || 0;
+    const wreck = e.wreck || e.jetCrash?.progress > .7, live = !wreck && e.health > 0;
+    const motion = live && !reduced && this.settings.effects;
+    const dark = '#141e22', steel = wreck ? '#505354' : '#a9b6b1';
+    const plate = wreck ? '#3e3936' : '#536562', rim = wreck ? '#655d54' : '#93a396';
+    const stripe = wreck ? '#644732' : '#dfa245';
+    const bolt = (x,y) => {
+      ellipse(c,x,y,1.35,1.35,dark);
+      ellipse(c,x-.18,y-.25,.78,.78,steel);
+    };
+    const cowling = c.createLinearGradient(-12,-12,12,12);
+    cowling.addColorStop(0,steel); cowling.addColorStop(.3,rim);
+    cowling.addColorStop(.55,plate); cowling.addColorStop(.95,dark);
+    const intake = c.createRadialGradient(0,0,2,0,0,12);
+    intake.addColorStop(0,'#47565b'); intake.addColorStop(.72,'#19252c'); intake.addColorStop(1,'#080f14');
+    c.save(); c.lineWidth = 1;
+    if (!e.wreck) {
+      const height = 1 - (crash?.progress ?? 0) + (motion ? Math.sin(t*2+e.seed)*.055 : 0);
+      c.save(); c.rotate(-e.angle); c.translate(14 * height, 21 * height); c.rotate(e.angle);
+      c.globalAlpha *= .3*(1-clamp(deploy*2.2,0,1)); c.fillStyle = '#0b161c'; c.beginPath();
+      c.ellipse(0,0,43,25,0,0,TAU);
+      for (const side of [-1,1]) {
+        c.moveTo(-28,side*8); c.lineTo(-52,side*24); c.lineTo(-24,side*18); c.closePath();
+      }
+      for (const {x,y,releaseAt} of e.turbines) {
+        if (crash && crash.age >= releaseAt) continue;
+        c.save(); c.translate(x*.46,0); c.rotate(Math.atan2(y,x*.54));
+        c.rect(0,-6,Math.hypot(x*.54,y),12); c.restore();
+        c.moveTo(x+16,y); c.arc(x,y,16,0,TAU);
+      }
+      for (const mount of e.mounts) {
+        c.save(); c.translate(gunX,mount.side*gunY); c.rotate(mount.angle-e.angle);
+        c.rect(0,-3,barrel,6); c.restore();
+      }
+      c.fill();
+      c.restore();
+    }
+    for (const [index, turbine] of e.turbines.entries()) {
+      const { x, y, disabled } = turbine, side = Math.sign(y);
+      const active = live && !disabled, root = x * .46;
+      const power = active && turbine.shielded ? (turbine.switching?'#ffda83':'#80f5ff') : '#344546';
+      const length = Math.hypot(x-root,y-side*13);
+      const fall = crash ? clamp((crash.age-turbine.releaseAt)/1.35,0,1) : 0;
+      if (fall >= 1) continue;
+      c.save();
+      if (fall) {
+        c.globalAlpha *= 1-fall;
+        if (!reduced) {
+          c.translate(x*fall*1.6,y*fall*1.6);
+          c.rotate(side*fall*1.3);
+          c.scale(1-fall*.55,1-fall*.55);
+        }
+      }
+      c.save(); c.translate(root,side*13); c.rotate(Math.atan2(y-side*13,x-root));
+      path(c,[[0,-9],[length,-5],[length,5],[0,9]],plate,dark);
+      c.fillStyle = dark; c.fillRect(4,-4,length-7,8);
+      for (const edge of [-1,1]) {
+        c.fillStyle = steel; c.fillRect(5,edge*3-1,length-8,2);
+        c.fillStyle = rim; c.fillRect(1,edge*6-.6,16,1.2);
+      }
+      const joint = length-16;
+      c.fillStyle = power; c.fillRect(5,-1,joint-5,2);
+      for (let i=17;i<length-21;i+=4) {
+        c.fillStyle=dark; c.fillRect(i,-4,1.7,8);
+        c.fillStyle=rim; c.fillRect(i,-4,.65,8);
+      }
+      c.beginPath(); c.moveTo(8,-5);
+      c.bezierCurveTo(15,-12,joint-5,-5,joint,-4);
+      c.strokeStyle=dark; c.lineWidth=2.6; c.stroke();
+      c.strokeStyle=disabled?plate:'#bf8051'; c.lineWidth=1; c.stroke();
+      const sleeve = 17 + (motion ? side*e.bank*2 : 0);
+      c.fillStyle=dark; c.fillRect(9,4,joint-9,4);
+      c.fillStyle=steel; c.fillRect(10,5,joint-10,1.5);
+      c.fillStyle=plate; c.fillRect(9,4,sleeve-9,3);
+      c.fillStyle=stripe; c.fillRect(sleeve-2,4,2,3);
+      path(c,[[0,-9],[9,-8],[14,-4],[14,4],[9,8],[0,9]],plate,dark);
+      bolt(9,-4); bolt(9,4);
+      c.fillStyle = stripe; c.fillRect(12,-6,3,12);
+      ellipse(c,length-16,0,6,6,dark); ellipse(c,length-16,0,4,4,rim);
+      ellipse(c,joint,0,2.7,2.7,dark);
+      ellipse(c,joint,0,1.8,1.8,power);
+      c.restore();
+      c.save(); c.translate(x,y);
+      const load = active ? Math.max(0,side*e.imbalance) : 0;
+      const tilt = motion && active ? e.pitch*.34 + side*e.bank*.24 + Math.sin(t*3+index)*.045 + load*.1 : 0;
+      if (active) {
+        const thrust = motion ? clamp(e.boost/1.35 + load*.3 + Math.abs(e.pitch)*.25,0,1) : 0;
+        const heat = 21 + thrust*11 + Math.abs(tilt)*10 + (motion ? Math.sin(t*23+index)*1.2 : 0);
+        const glow = c.createRadialGradient(-tilt*18,0,7,-tilt*18,0,heat);
+        glow.addColorStop(0,'#fff2bb'); glow.addColorStop(.45,'#ff963caa'); glow.addColorStop(1,'#ed642000');
+        ellipse(c,-tilt*18,0,heat,heat,glow);
+        if (thrust > .1) {
+          c.save(); c.globalAlpha *= thrust*.7; c.globalCompositeOperation='lighter';
+          c.translate(-e.pitch*13,-e.bank*13);
+          c.drawImage(this.playerGlowTexture(),-heat,-heat,heat*2,heat*2);
+          c.restore();
+        }
+      }
+      c.rotate(tilt); c.scale(1-Math.abs(tilt)*.34,1);
+      ellipse(c,0,0,turbineRadius+1,turbineRadius+1,dark);
+      ellipse(c,0,0,15,15,disabled?'#553e32':cowling);
+      ellipse(c,0,0,12.4,12.4,active?steel:dark);
+      ellipse(c,0,0,11.5,11.5,intake);
+      c.save();
+      if (motion && active) c.rotate(side*t*9+index);
+      for (let blade=0;blade<12;blade++) {
+        c.rotate(TAU/12);
+        path(c,[[2,0],[7,-2.4],[10,-2.7],[10.6,.4],[6,.2],[4,1]],active?rim:'#423d37');
+        if(active)path(c,[[4,-.6],[10,-2.7],[10,-1.7]],'#d8e5de');
+      }
+      c.restore();
+      ellipse(c,0,0,4,4,dark); ellipse(c,-.5,-.5,2.8,2.8,active?steel:'#291d19');
+      ellipse(c,0,0,1.4,1.4,plate);
+      for(const x of [-10,10])for(const y of [-9,9])bolt(x,y);
+      c.lineWidth=2;
+      for (const angle of [0,Math.PI]) {
+        c.beginPath(); c.arc(0,0,14,angle-.28,angle+.28); c.strokeStyle=stripe; c.stroke();
+        for (const offset of [-.12,.12]) {
+          c.beginPath(); c.arc(0,0,14,angle+offset-.04,angle+offset+.04); c.strokeStyle=dark; c.stroke();
+        }
+        c.beginPath(); c.arc(0,0,12.5,angle+.48,angle+1.18);
+        c.strokeStyle=disabled?'#301e19':'#9d624b'; c.lineWidth=1; c.stroke();
+        c.lineWidth=2;
+      }
+      if (active && turbine.damage) {
+        c.strokeStyle='#ff6336'; c.beginPath(); c.arc(0,0,15,0,TAU*turbine.damage/(e.maxHealth*PENTHESILEA.turbineHealth)); c.stroke();
+      }
+      if (active) {
+        const light=side<0?'#ff615a':'#8afbc6';
+        if(motion && (t+index*.07)%1.5<.13)ellipse(c,0,side*14,4,4,light+'66');
+        ellipse(c,0,side*14,1.6,1.2,light);
+      } else if (!wreck) {
+        c.rotate(index*2.3);
+        path(c,[[-12,5],[-4,-9],[2,-3],[9,-10],[5,4],[0,11]],'#211c1b','#8d4832');
+        path(c,[[-8,4],[-2,-3],[1,2],[5,-4],[1,6]],'#ba461e');
+        if(motion){
+          const flame=12+Math.sin(t*17+index)*3+Math.sin(t*29-index)*2;
+          c.drawImage(this.wreckFlameTexture(),-flame,-flame,flame*2,flame*2);
+        }
+      }
+      c.restore();
+      if (active && turbine.shielded) {
+        c.save(); c.translate(x,y);
+        const radius = PENTHESILEA.shieldRadius;
+        const warning = turbine.switching && (!motion || Math.sin(t*18)>0);
+        const field = c.createRadialGradient(0,0,6,0,0,radius);
+        field.addColorStop(0,'#55defb08'); field.addColorStop(.8,'#55defb33');
+        field.addColorStop(1,warning?'#ffd38b99':'#78efffaa');
+        ellipse(c,0,0,radius,radius,field);
+        c.strokeStyle=warning?'#ffe49a':'#8df6ff';
+        c.lineWidth=turbine.flash?3:1.6;
+        c.beginPath();c.arc(0,0,radius,0,TAU);c.stroke();
+        if (motion && turbine.flash>0) {
+          const strength=turbine.flash/.14, arc=1.5-strength*1.3;
+          c.rotate(turbine.hitAngle); c.globalAlpha*=strength;
+          c.strokeStyle='#efffff'; c.lineWidth=3;
+          c.beginPath(); c.arc(0,0,radius,-arc,arc); c.stroke();
+          c.lineWidth=1.5;
+          c.beginPath(); c.arc(radius,0,2+(1-strength)*18,Math.PI-.95,Math.PI+.95); c.stroke();
+        }
+        c.restore();
+      }
+      c.restore();
+    }
+    c.globalAlpha *= 1-clamp(deploy*2.2,0,1);
+    for(const side of [-1,1]){
+      c.save();c.scale(1,side);
+      path(c,[[-27,8],[-45,12],[-52,24],[-43,23],[-22,18]],plate,dark);
+      path(c,[[-44,13],[-49,22],[-46,22],[-41,13]],stripe);
+      path(c,[[-44,12],[-29,8],[-30,10],[-44,14]],steel);
+      c.restore();
+    }
+    const hull = [[-39,-12],[-23,-24],[15,-23],[36,-13],[43,0],[36,13],[15,23],[-23,24],[-39,12]];
+    this.vehicleSurface(c,hull,plate,dark,wreck);
+    path(c,hull,this.tankShade(c));
+    for (const side of [-1,1]) {
+      c.save(); c.scale(1,side);
+      if (!reduced) { c.translate(0,deploy*85); c.rotate(deploy*.8); }
+      path(c,[[-35,11],[-21,22],[14,21],[21,16],[8,8],[-25,7]],rim,dark);
+      for (const x of [-20,7]) {
+        c.fillStyle=dark; c.fillRect(x,8,3,14);
+        c.fillStyle=steel; c.fillRect(x+1,9,1,12);
+        bolt(x+1.5,20);
+      }
+      c.fillStyle=dark; c.fillRect(-20,8,28,11);
+      for (let i=0;i<3;i++) {
+        const x=-15+i*9;
+        ellipse(c,x,13,4,4,'#090f12');
+        if(live && (e.bursts===3 ? i*2+(side>0?1:0)>=e.round : e.bay===0)){
+          ellipse(c,x,13,3,3,steel); ellipse(c,x,13,2,2,'#9b3929');
+          ellipse(c,x-.5,12.5,.9,.9,'#ffdb93');
+        }
+      }
+      c.save(); c.translate(0,live?e.bay*8:0);
+      path(c,[[-21,8],[7,8],[11,13],[6,18],[-19,18]],plate,dark);
+      c.fillStyle=rim;c.fillRect(-19,9,24,1);
+      for(let x=-14;x<1;x+=5)path(c,[[x,11],[x+3,11],[x+1,15],[x-2,15]],stripe);
+      if (live && e.bay>.6) {
+        c.save(); c.translate(0,13); c.scale(1,side);
+        c.font='bold 4px monospace'; c.textAlign='center'; c.textBaseline='middle';
+        for (let i=0;i<3;i++) {
+          const x=-14+i*8;
+          c.fillStyle=dark; c.fillRect(x-2.5,-2.5,5,5);
+          c.fillStyle='#ede4c9'; c.fillText(String(i*2+(side>0?2:1)),x,0);
+        }
+        c.restore();
+      }
+      bolt(-18,13);bolt(5,13);c.restore();
+      path(c,[[-38,2],[-20,2],[-24,12],[-36,10]],dark);
+      path(c,[[-38,1],[-23,1],[-19,5],[-23,6],[-26,3],[-37,3]],plate,dark);
+      c.fillStyle=steel; c.fillRect(-36,1,8,.7);
+      bolt(-24,3);
+      for(let i=0;i<5;i++){
+        const x=-35+i*3;
+        path(c,[[x,3],[x+1.7,3],[x,9],[x-1.7,9]],rim);
+      }
+      c.restore();
+    }
+    for (const turbine of e.turbines) {
+      const {x,y,releaseAt} = turbine, side = Math.sign(y);
+      const open = crash ? clamp((crash.age-releaseAt+.26)/.26,0,1) : 0;
+      c.save(); c.translate(x*.46,side*13); c.rotate(Math.atan2(y-side*13,x*.54));
+      c.translate(10,0);
+      c.fillStyle=dark; c.fillRect(-4,-6,9,12);
+      c.fillStyle=open ? '#ff743b' : live ? '#a8e5c1' : plate; c.fillRect(-2,-1,6,2);
+      for (const edge of [-1,1]) {
+        c.save(); c.scale(1,edge); c.translate(-3,5); c.rotate(open*1.2);
+        path(c,[[-2,-2],[5,-2],[7,-4],[9,-4],[9,1],[0,2]],plate,dark);
+        c.fillStyle=steel; c.fillRect(0,-1.6,5,.7);
+        c.fillStyle=stripe; c.fillRect(6,-2,2,3);
+        bolt(0,0); c.restore();
+      }
+      c.restore();
+    }
+    path(c,[[-16,-8],[19,-10],[40,0],[19,10],[-16,8],[-22,0]],plate,dark);
+    path(c,[[-16,-7],[19,-9],[34,-2],[18,-6],[-15,-5]],rim);
+    path(c,[[-16,7],[19,9],[34,2],[18,6],[-15,5]],dark);
+    for(const y of [-4,4]){
+      bolt(-14,y);bolt(15,y);
+      c.fillStyle=live?'#ffab47':dark;c.fillRect(18,y-1,4,2);
+    }
+    ellipse(c,0,0,11,11,dark); ellipse(c,0,0,9,9,cowling);
+    ellipse(c,0,0,7,7,intake);
+    c.save(); if(motion)c.rotate(t*1.7);
+    c.fillStyle=dark;c.fillRect(-9,-3,18,6);c.fillStyle=steel;c.fillRect(-8,-2,16,1);
+    c.fillStyle=live?'#92e9da':plate;c.fillRect(-6,1,12,1);c.restore();
+    path(c,[[19,-7],[29,-5],[34,-2],[34,2],[29,5],[19,7],[22,0]],'#172e33','#c48772');
+    path(c,[[22,0],[34,-.5],[34,.5],[22,1]],rim);
+    c.fillStyle='#75aca9'; c.fillRect(24,-4,6,1); c.fillRect(24,3,6,1);
+    c.save(); c.translate(31,-7); c.rotate(.42);
+    path(c,[[-4,-2],[3,-2],[4,0],[3,2],[-4,2]],plate,dark);
+    bolt(-2.5,0);
+    ellipse(c,1,0,2.2,2.2,dark);
+    ellipse(c,1,0,1.6,1.6,wreck?'#342c2a':'#882a24');
+    // The beacon keeps its own cadence through the platform breakup.
+    if (!wreck) {
+      const phase = (t + e.seed) % 1.35;
+      const pulse = reduced ? .45 : Math.max(0,1-phase/.12)**2;
+      if (pulse > 0) {
+        c.globalAlpha *= pulse;
+        if (this.settings.effects) {
+          const glow = c.createRadialGradient(1,0,1,1,0,14);
+          glow.addColorStop(0,'#ff795aff'); glow.addColorStop(.35,'#ff30228c'); glow.addColorStop(1,'#ff201000');
+          c.globalCompositeOperation='lighter';
+          ellipse(c,1,0,14,14,glow);
+        }
+        ellipse(c,1,0,1.6,1.6,'#fff1df');
+      }
+    }
+    c.restore();
+    for(const mount of e.mounts){
+      if(motion && mount.ignition>0){
+        c.save(); c.translate(-15+mount.tube*9,mount.side*13);
+        c.rotate(mount.side*.55); c.translate(-30,0);
+        this.launcherIgnition(c,mount.ignition); c.restore();
+      }
+      c.save();c.translate(gunX,mount.side*gunY);c.rotate(mount.angle-e.angle);
+      const recoil=motion ? 3*(mount.flash/WEAPON_MUZZLE_TIME)**2 : 0;
+      c.save();c.translate(-recoil,0);
+      c.fillStyle=dark;c.fillRect(0,-2.6,barrel,5.2);
+      c.fillStyle=steel;c.fillRect(5,-1.8,barrel-7,1.4);
+      for(const x of [9,12,barrel-3]){c.fillStyle=plate;c.fillRect(x,-3,2,6);}
+      if(live && mount.heat>.1){
+        c.save(); c.globalAlpha*=mount.heat;
+        c.fillStyle='#ff9051'; c.fillRect(8,-1,barrel-8,2);
+        if(motion && mount.heat>.65)
+          this.smoke(c,{x:barrel+3,y:0,size:5,life:.5,maxLife:1,exhaust:true,smokeVariant:1},.35);
+        c.restore();
+      }
+      if(live && mount.flash>0){
+        if(motion){
+          c.save(); c.translate(barrel,0); c.scale(.65,.65);
+          this.muzzleEffect(c,mount.flash,0,16,.065,true); c.restore();
+        }
+        else path(c,[[barrel,-3],[barrel+11,0],[barrel,3]],'#fff4bb','#ff9c44');
+      }
+      c.restore();
+      ellipse(c,0,0,8,8,dark);ellipse(c,0,0,6.5,6.5,cowling);
+      path(c,[[-6,-3],[3,-5],[7,-3],[7,3],[3,5],[-6,3]],plate,dark);
+      c.fillStyle=rim;c.fillRect(-4,-3,8,1);bolt(-2,0);
+      c.restore();
+    }
+    c.restore();
+  }
+  separationFumes(c, e, frame, reduced) {
+    const density = clamp((e.jetCrash.age - PENTHESILEA.rotorStart + .45) / .45, 0, 1);
+    if (!density) return;
+    const wash = frame.deploy ** 2;
+    c.save(); c.translate(e.x, e.y); c.rotate(e.angle);
+    c.scale(frame.movingVehicle.scale, frame.movingVehicle.scale);
+    c.globalAlpha *= density * (1 - wash);
+    for (let i = 0; i < 12; i++) {
+      const angle = i * TAU / 12 + (reduced ? 0 : wash * .8);
+      const spread = reduced ? 0 : wash * (90 + i % 3 * 16);
+      this.smoke(c, {
+        x: -16 + Math.cos(angle) * (43 + spread), y: Math.sin(angle) * (13 + spread),
+        size: 40 + i % 3 * 6, life: .8 - wash * .45, maxLife: 1,
+        jetSmoke: i % 3 ? 'otreraDark' : 'jetGray', smokeVariant: i
+      });
+    }
+    c.restore();
+  }
   otrera(c, e, t, reduced) {
     const bank = reduced ? 0 : e.bank || 0, pitch = reduced ? 0 : e.pitch || 0;
     const descent = e.jetCrash?.progress ?? 0;
     const canCache = typeof (this.canvas.ownerDocument || (typeof document !== 'undefined' ? document : null))?.createElement === 'function';
     const hull = [[-70, -5], [-62, -10], [14, -10], [29, -7], [36, -3], [36, 3], [29, 7], [14, 10], [-62, 10], [-70, 5]];
-    const rotorHubs = [-52, 16], rotorScale = 1.1;
+    const deploy = e.deploy ?? 1, rotorHubs = [-52, 16], rotorScale = 1.1*deploy;
     c.save(); c.translate(11 * (1 - descent), 16 * (1 - descent)); c.rotate(e.angle);
     path(c, hull, '#0b170c4d');
     for (const x of rotorHubs) ellipse(c, x, 0, 29 * rotorScale, 15 * rotorScale, '#0b170c24');
@@ -1585,7 +1911,17 @@ export class Renderer {
     c.strokeStyle = '#c48772'; c.beginPath(); c.moveTo(22, 0); c.lineTo(34, 0); c.stroke();
     c.fillStyle = '#e0b286'; c.fillRect(-21, -8, 11, 2); c.fillRect(-21, 6, 11, 2);
 
-    const rotorTime = e.jetCrash ? t - e.jetCrash.age * descent * .35 : t;
+    if (e.unrestricted) {
+      for (const side of [-1,1]) for (const x of [-24,0,17]) {
+        ellipse(c,x,side*9,4,2.5,'#241c20');
+        ellipse(c,x,side*9,1.5,1.2,'#b07a50');
+      }
+      if (e.noseShield && !e.jetCrash) {
+        c.lineWidth=e.shieldFlash?4:2;c.strokeStyle=e.shieldFlash?'#efffff':'#82efff';
+        c.beginPath();c.arc(0,0,39,-.77,.77);c.stroke();
+      }
+    }
+    const rotorTime = e.jetCrash ? t - e.jetCrash.age * descent * .35 : deploy < 1 ? deploy*deploy : t;
     for (const [i, x] of rotorHubs.entries()) {
       ellipse(c, x, 0, 9, 8, '#432c3c');
       this.helicopterRotor(c, x, (reduced ? .3 : rotorTime * 43) * (i ? -1 : 1), rotorScale * 33 / 46, 3);
@@ -2878,13 +3214,13 @@ export class Renderer {
       } else if (e.incendiaryBurnTime > 0) this.objectFire(c, e, { level: .6, points: INCENDIARY_FIRE_POINTS }, t, scale);
       return;
     }
-    if (drone) { c.save(); c.translate(e.x + 5 * (1 - descent), e.y + 8 * (1 - descent)); c.rotate(e.visualHeading ?? e.angle); c.scale(scale, scale); ellipse(c, 0, 0, vehicle.jet ? 47 : 23, vehicle.jet ? 32 : 14, '#10231638'); ellipse(c, 0, 0, 16, 9, '#10231620'); c.restore(); }
+    if (drone && !e.turbines) { c.save(); c.translate(e.x + 5 * (1 - descent), e.y + 8 * (1 - descent)); c.rotate(e.visualHeading ?? e.angle); c.scale(scale, scale); ellipse(c, 0, 0, vehicle.jet ? 47 : 23, vehicle.jet ? 32 : 14, '#10231638'); ellipse(c, 0, 0, 16, 9, '#10231620'); c.restore(); }
     c.save(); c.translate(e.x, e.y); c.rotate(drone ? (e.visualHeading ?? e.angle) : e.angle);
     const char = e.charred; c.scale(scale, scale);
     let heading = e.angle;
     if (vehicle.jet) {
       if (!e.jetCrash) c.scale(1, 1 - Math.abs(reduced ? 0 : e.visualBank || 0) * .5);
-    } else if (drone) {
+    } else if (drone && !e.turbines) {
       const bank = reduced ? 0 : (e.visualBank || 0), pitch = reduced ? 0 : (e.visualPitch || 0);
       c.translate(pitch * 4, bank * 4 + (reduced ? 0 : Math.sin(t * 2 + (e.seed || 0)) * 1.2)); c.rotate(bank * .4); c.scale(1 - Math.abs(pitch) * .2, 1 - Math.abs(bank) * .3);
       heading = (e.visualHeading ?? e.angle) + bank * .4;
@@ -2898,10 +3234,21 @@ export class Renderer {
     if (e.hit > 0) { c.globalAlpha = clamp(e.hit * 5, 0, .65); ellipse(c, 0, 0, 22, 17, '#fff6c4'); c.globalAlpha = 1; }
     if (e.charge > .4) { c.strokeStyle = `rgba(243,151,94,${e.charge * .6})`; c.lineWidth = 1; c.beginPath(); c.arc(0, 0, 31, 0, TAU * e.charge); c.stroke(); }
     c.restore();
-    if (e.jetCrash) {
+    const airframe = e.jetCrash?.airframe;
+    if (airframe?.deploy > 0) {
+      const frameScale = airframe.movingVehicle.scale;
+      c.save(); c.translate(e.x,e.y); c.scale(frameScale,frameScale);
+      c.globalAlpha *= Math.min(1,airframe.deploy*4);
+      this.activeVehiclePaint = this.env?.vehiclePaintOverrides?.otrera;
+      this.otrera(c,airframe,t,reduced);
+      this.activeVehiclePaint = previousPaint;
+      c.restore();
+    }
+    if (e.jetCrash && !airframe?.deploy) {
       const points = WRECK_FIRE_POINTS[e.type].slice(0, 3).map(([x, y]) => ({ x, y, strength: .85 }));
       this.objectFire(c, e, { level: .85, points }, e.jetCrash.age, scale);
     }
+    if (airframe && this.settings.effects) this.separationFumes(c, e, airframe, reduced);
     if (e.specialBoss && !e.wreck && !char && e.health > 0 && e.damageFires?.length) this.objectFire(c, e, { level: .6, points: e.damageFires }, t, vehicle.scale);
     if (!e.wreck && !char && e.health > 0 && e.incendiaryBurnTime > 0) {
       this.objectFire(c, { ...e, angle: drone ? (e.visualHeading ?? e.angle) : e.angle }, { level: .6, points: INCENDIARY_FIRE_POINTS }, t, vehicle.scale);
@@ -3062,6 +3409,11 @@ export class Renderer {
     ellipse(c, -3, 0, d.size * .7, d.size * .4, '#080d0ba0');
     c.scale(d.wreckScale, d.wreckScale);
     const dark = '#202824', metal = '#48504a', edge = '#6b7064';
+    if (d.type === 'penthesilea') {
+      this.penthesilea(c,d,0,true);
+      c.restore();
+      return;
+    }
     if (d.type === 'otrera') {
       path(c, [[-63, -6], [-47, -10], [-12, -8], [-7, -3], [-16, 1], [-10, 7], [-54, 7]], '#392b31', metal);
       path(c, [[2, -7], [19, -10], [35, -4], [39, 3], [26, 9], [9, 8], [14, 2]], '#403337', metal);
@@ -3415,7 +3767,7 @@ export class Renderer {
     if (g.state === 'ready') { this.enemy(c, { x: camera.x + vw * .7 / zoom, y: camera.y + vh * .73 / zoom, angle: -2.2, type: 'tank', health: 3, maxHealth: 3 }, t); this.enemy(c, { x: camera.x + vw * .87 / zoom, y: camera.y + vh * .57 / zoom, angle: -2.5, type: 'tank', health: 3, maxHealth: 3 }, t); }
     for (const b of g.bullets) {
       if (b.kind === 'muskieLaser') this.drawMuskieLaser(c, b);
-      else if (b.kind === 'interceptor') {
+      else if (b.kind === 'interceptor' && !b.cannonRoundScale) {
         c.save(); c.translate(b.x, b.y); c.rotate(Math.atan2(b.vy, b.vx));
         const trail = c.createLinearGradient(-34, 0, -4, 0);
         trail.addColorStop(0, '#ffb15e00'); trail.addColorStop(1, b.friendly ? '#bcefffdd' : '#ffc16add');

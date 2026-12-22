@@ -7,15 +7,16 @@ export class Rotor extends LoopingSound {
     render({ voice, at, gain }) {
         const ctx = this.engine.ctx;
         voice.output.gain.value *= gain;
-        this.engine.bus('rotor').gain.setTargetAtTime(0.26, at, 0.2);
         // The lifecycle is shared with one-shots; these sources end on stop().
         const noise = ctx.createBufferSource(), pulse = ctx.createOscillator(), motor = ctx.createOscillator();
         const filter = ctx.createBiquadFilter(), body = ctx.createGain();
         const pulseGain = ctx.createGain(), air = ctx.createBiquadFilter(), airGain = ctx.createGain();
         const airPulse = ctx.createGain(), motorGain = ctx.createGain();
-        voice.output.disconnect();
-        voice.output.connect(voice.panner || this.engine.bus('rotor'));
-        if (voice.panner) { voice.panner.disconnect(); voice.panner.connect(this.engine.bus('rotor')); }
+        if (!this.spatial) {
+            this.engine.bus('rotor').gain.setTargetAtTime(0.26, at, 0.2);
+            const output = voice.panner || voice.output;
+            output.disconnect(); output.connect(this.engine.bus('rotor'));
+        }
         noise.buffer = this.engine.noiseBuffer; noise.loop = true;
         filter.type = 'lowpass'; filter.frequency.value = this.n('noiseCutoff');
         body.gain.value = this.n('bodyGain');
@@ -39,10 +40,20 @@ export class Rotor extends LoopingSound {
     stop() {
         super.stop();
         this.bladePulse = null; this.bladeAir = null;
-        if (this.engine.ctx) this.engine.bus('rotor').gain.setTargetAtTime(0, this.engine.ctx.currentTime, 0.03);
+        if (!this.spatial && this.engine.ctx) this.engine.bus('rotor').gain.setTargetAtTime(0, this.engine.ctx.currentTime, 0.03);
     }
 
-    update({ speed = 0, rotorUpgrade = 0 } = {}) {
+    update({ speed = 0, rotorUpgrade = 0, gain = 1, pan = 0, pitch = 1 } = {}) {
+        if (this.spatial) {
+            const voice = this.start({ gain, pan });
+            if (!voice) return;
+            const at = this.engine.ctx.currentTime;
+            voice.output.gain.setTargetAtTime(gain, at, .05);
+            voice.panner?.pan.setTargetAtTime(pan, at, .05);
+            this.bladePulse.frequency.setTargetAtTime(this.basePulse * pitch, at, .06);
+            this.bladeAir.frequency.setTargetAtTime(this.baseAir * pitch, at, .08);
+            return;
+        }
         if (!this.running || !this.engine.ctx) return;
         const t = this.engine.ctx.currentTime;
         this.bladePulse.frequency.setTargetAtTime(this.basePulse * Math.pow(1.12, rotorUpgrade), t, 0.06);

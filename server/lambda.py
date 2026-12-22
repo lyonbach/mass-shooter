@@ -34,7 +34,7 @@ STATISTICS_COUNTS = {
 }
 STATISTICS_AMOUNTS = {"flightTime", "damageTaken", "lowestHealthPercent"}
 STATISTICS_ENEMIES = {
-    "tank", "drone", "artillery", "kamikaze", "aa", "rocketSemi", "rocketCarrier", "rocketCarrierHeavy", "warpig", "frmFighter", "boss", "commander", "otrera", "quarryCrawler", "quarryDozer",
+    "tank", "drone", "artillery", "kamikaze", "aa", "rocketSemi", "rocketCarrier", "rocketCarrierHeavy", "warpig", "frmFighter", "boss", "commander", "otrera", "penthesilea", "quarryCrawler", "quarryDozer",
 }
 LEGACY_JET_TYPES = {"a10": "warpig", "f16": "frmFighter"}
 RANKED_SCORE_MULTIPLIERS = {"easy": 3, "normal": 4, "hard": 6}
@@ -48,7 +48,7 @@ RANKED_MAP_REINFORCEMENTS = [
 RANKED_ENEMY_POINTS = {
     "tank": 110, "drone": 140, "artillery": 200, "kamikaze": 160, "aa": 250,
     "rocketCarrier": 275, "rocketCarrierHeavy": 400, "rocketSemi": 300,
-    "boss": 2500, "commander": 2500, "otrera": 2500, "quarryCrawler": 2500, "quarryDozer": 2500, "warpig": 450, "frmFighter": 550,
+    "boss": 2500, "commander": 2500, "otrera": 2500, "penthesilea": 2500, "quarryCrawler": 2500, "quarryDozer": 2500, "warpig": 450, "frmFighter": 550,
 }
 
 PRIVATE_BADGE_IDS = {"badge_of_shame"}
@@ -497,10 +497,12 @@ def _plausible_ranked_run(data, permit, received_at):
     commander = kills.get("commander", 0)
     muskie = kills.get("quarryCrawler", 0)
     dozer = kills.get("quarryDozer", 0)
+    penthesilea = kills.get("penthesilea", 0)
     # Older clients could encounter Muskie at 35, but never alongside the new Crawler before 45.
     if (commander > int(highest >= 15) or max(muskie, dozer) > 1
             or muskie + dozer > int(highest >= 35) + int(highest >= 45)
-            or commander + muskie + dozer + kills.get("boss", 0) + kills.get("otrera", 0) > highest // 5):
+            or penthesilea > int(highest >= 30)
+            or commander + muskie + dozer + penthesilea + kills.get("boss", 0) + kills.get("otrera", 0) > highest // 5):
         return False
     maps = min(highest, len(RANKED_MAP_REINFORCEMENTS))
     factor = RANKED_SPAWN_FACTORS[data["difficulty"]]

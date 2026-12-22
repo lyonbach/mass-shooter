@@ -15,10 +15,10 @@ export class SoundEffect {
     }
     get voiceCount() { return this.voices.size; }
 
-    play({ pan = 0, gain = 1, at, position, spatial = this.spatial, randomize = this.randomize } = {}) {
+    play({ pan = 0, gain = 1, pitch = 1, at, position, spatial = this.spatial, randomize = this.randomize } = {}) {
         const { engine } = this;
         if (!engine.canSchedule || engine.muted || this.voiceCount >= this.maxVoices) return null;
-        if (![pan, gain, at ?? engine.ctx.currentTime].every(Number.isFinite) || gain < 0)
+        if (![pan, gain, pitch, at ?? engine.ctx.currentTime].every(Number.isFinite) || gain < 0 || pitch <= 0)
             throw new RangeError('Invalid playback options');
         const placement = spatial && position ? engine.spatialize(position) : { pan: spatial ? pan : 0, gain: 1 };
         const voice = new AudioVoice(engine, {
@@ -29,7 +29,7 @@ export class SoundEffect {
         this.sampleCache = new Map();
         this.playRandomize = randomize;
         try {
-            this.render({ pan: placement.pan, gain, at: Math.max(engine.ctx.currentTime, at ?? engine.ctx.currentTime), voice });
+            this.render({ pan: placement.pan, gain, pitch, at: Math.max(engine.ctx.currentTime, at ?? engine.ctx.currentTime), voice });
             voice.seal();
             return voice;
         } catch (error) { voice.stop(); throw error; }

@@ -73,16 +73,20 @@ export function createUpgrades(runtime) {
     $('basic-rockets-ammo-fill').style.width = `${p.basicRockets / POWERUPS.basicRockets.ammo * 100}%`;
     $('powerup-empty').hidden = p.health > 0 && (basic || effects.some(([, , time]) => time > 0));
     $('combo').hidden = multiplier < 2; $('combo-value').textContent = `×${multiplier}`;
-    const boss = g.enemies.find(isBossEnemy); $('boss-hud').hidden = !boss || g.state === 'over';
-    $('boss-hud').classList.toggle('shockwave-warning', boss?.dozerPhase === 'warning');
+    const boss = g.enemies.find(isBossEnemy), failure = boss?.jetCrash?.airframe;
+    $('boss-hud').hidden = !boss || g.state === 'over' || Boolean(failure && boss.jetCrash.age > 1.15);
+    $('boss-hud').classList.toggle('shockwave-warning', Boolean(failure) || boss?.dozerPhase === 'warning');
     if (boss) {
       $('boss-fill').style.width = `${clamp(boss.health / boss.maxHealth * 100, 0, 100)}%`;
       const label = boss.specialBoss ? 'hud.commander'
+        : failure ? 'hud.fortressFailure'
+        : boss.unrestricted ? 'hud.unrestricted'
         : boss.type === 'otrera' ? 'hud.otrera'
+        : boss.type === 'penthesilea' ? 'hud.penthesilea'
         : boss.type === 'quarryCrawler' ? (boss.coreExposed ? 'hud.quarryCore' : 'hud.quarryCrawler')
         : boss.type === 'quarryDozer' ? (bastionShield(boss) ? 'hud.quarryDozer' : 'hud.quarryShieldDown')
         : 'hud.boss';
-      $('boss-label').textContent = t(label);
+      $('boss-label').textContent = boss.turbines ? t(label, { engines: boss.turbines.length - boss.lostEngines }) : t(label);
     }
   }
   function completeWave() {
