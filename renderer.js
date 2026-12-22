@@ -421,7 +421,8 @@ export class Renderer {
     }
     this.terrain = (this.canvas.ownerDocument || document).createElement('canvas');
     this.terrain.width = Math.ceil(W); this.terrain.height = Math.ceil(H);
-    const c = this.terrain.getContext('2d');
+    // Prefer software rasterization for the dense forest bake, not the live gameplay canvas.
+    const c = this.terrain.getContext('2d', env.forest ? { willReadFrequently: true } : undefined);
     {
       const g = c.createLinearGradient(0, 0, W, H); g.addColorStop(0, this.map.colors[0]); g.addColorStop(.5, this.map.colors[1]); g.addColorStop(1, this.map.colors[2]); c.fillStyle = g; c.fillRect(0, 0, W, H);
       // Grain is baked into the terrain once rather than regenerated each frame.
