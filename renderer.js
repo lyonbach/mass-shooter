@@ -142,6 +142,8 @@ export function wreckFireState(d) {
   return { level, points };
 }
 
+const TREE_SPRITE = { size: 64, pad: 1.12, resolution: 2, variants: 16, cell: 384 };
+
 export class Renderer {
   constructor(canvas, settings) { this.canvas = canvas; this.ctx = canvas.getContext('2d', { alpha: false }); this.settings = settings; this.smokePuffs = new Map(); this.tankShades = new WeakMap(); this.abilityHudStates = new WeakMap(); this.jetApproachStates = new WeakMap(); }
   vehicleColor(tone, fallback, char = false) {
@@ -414,6 +416,7 @@ export class Renderer {
   }
   makeTerrain() {
     const W = this.world.width, H = this.world.height, r = seededRandom(this.map.seed);
+    this.swayingTrees = null;
     const env = this.env = environmentFor(this.map), geo = this.geometry = environmentGeometry(env, W, H, this.map.seed), density = env.density;
     if (this.map.tiles) {
       this.initializeMissionTerrain();
@@ -437,7 +440,7 @@ export class Renderer {
         c.globalAlpha = .12; ellipse(c, x, y, rx, ry, this.map.accent); c.globalAlpha = 1;
       }
     }
-    env.drawGround?.(c, { width: W, height: H, seed: this.map.seed, geometry: geo, environment: env });
+    env.drawGround?.(c, { width: W, height: H, seed: this.map.seed, geometry: geo, environment: env, shadow: TIME_OF_DAY[env.time].shadow });
     this.drawWater(c, geo); this.drawRoads(c, geo); this.drawBridges(c, geo);
     // Craters and scorched ground, kept clear of roads, water and bases.
     for (let i = 0, n = Math.round(14 * density.craters); i < n; i++) {
@@ -449,11 +452,14 @@ export class Renderer {
     for (let i = 0, n = Math.round(150 * density.rocks); i < n; i++) {
       const x = r() * W, y = r() * H, size = 2 + r() * 11;
       if (geo.blocked(x, y, { margin: size, roads: false })) continue;
+      const tone = env.tundra
+        ? { shadow: '#2b475433', base: '#5e6e73', light: '#eef5f5', detail: '#67777c', cover: '#f6fbfb70' }
+        : { shadow: '#24322630', base: '#46523a', light: '#7e8461', detail: '#4c583f', cover: '#35463250' };
       if (r() > .44) {
-        ellipse(c, x + 3, y + 4, size * 1.2, size * .65, '#24322630'); ellipse(c, x, y, size, size * .63, '#46523a'); ellipse(c, x - 2, y - 2, size * .62, size * .4, '#7e8461');
-        if (r() > .6) for (let j = 0; j < 2; j++) { const s = size * (.4 + r() * .3), ox = (r() - .5) * size * 2.4, oy = (r() - .5) * size; ellipse(c, x + ox + 2, y + oy + 2, s * 1.1, s * .6, '#24322630'); ellipse(c, x + ox, y + oy, s, s * .63, '#4c583f'); }
+        ellipse(c, x + 3, y + 4, size * 1.2, size * .65, tone.shadow); ellipse(c, x, y, size, size * .63, tone.base); ellipse(c, x - 2, y - 2, size * .62, size * .4, tone.light);
+        if (r() > .6) for (let j = 0; j < 2; j++) { const s = size * (.4 + r() * .3), ox = (r() - .5) * size * 2.4, oy = (r() - .5) * size; ellipse(c, x + ox + 2, y + oy + 2, s * 1.1, s * .6, tone.shadow); ellipse(c, x + ox, y + oy, s, s * .63, tone.detail); }
       }
-      else { for (let j = 0; j < 3; j++)ellipse(c, x + r() * 9, y + r() * 9, size * .5, size * .35, '#35463250'); }
+      else { for (let j = 0; j < 3; j++)ellipse(c, x + r() * 9, y + r() * 9, size * .5, size * .35, tone.cover); }
     }
     this.drawVegetation(c, geo, env, r);
     this.drawDryBridges(c, geo.dryBridges);
@@ -734,12 +740,66 @@ export class Renderer {
       if (woods.includes(kind) || geo.blocked(x, y, { margin: s })) continue;
       if (kind === 'deadtree') { c.strokeStyle = '#3a3126'; c.lineWidth = 1.6; c.beginPath(); for (let j = 0; j < 4; j++) { const a = j * 1.6 + r(), l = s * 1.2; c.moveTo(x, y); c.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l * .7); } c.stroke(); ellipse(c, x, y, 1.8, 1.4, '#2a231b'); }
       else if (kind === 'cactus') { c.strokeStyle = '#4f6d3a'; c.lineWidth = 2.4; c.lineCap = 'round'; c.beginPath(); c.moveTo(x, y + s * .4); c.lineTo(x, y - s * .5); c.moveTo(x - s * .5, y); c.lineTo(x - s * .5, y - s * .35); c.moveTo(x - s * .5, y); c.lineTo(x, y); c.stroke(); c.lineCap = 'butt'; }
+      else if (env.tundra) {
+        // Dwarf willow poking through the snow, viewed from above.
+        c.strokeStyle = '#4d4438'; c.lineWidth = 1.1; c.beginPath();
+        for (let j = 0; j < 6; j++) { const a = j * 1.05 + r() * .6, l = s * (.5 + r() * .6); c.moveTo(x, y); c.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); }
+        c.stroke(); ellipse(c, x - 1, y - 1, s * .32, s * .24, '#f4f9f9');
+      }
       else { for (let j = 0; j < 5; j++) { c.strokeStyle = j % 2 ? '#5d6b3f' : '#6e7a4b'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(x, y); c.lineTo(x + (j - 2) * s * .35, y - s * .8 + Math.abs(j - 2) * 2); c.stroke(); } }
     }
     for (const t of geo.trees) this.treeShadow(c, t, sh);
-    for (const t of geo.trees) this.treeCanopy(c, t);
+    // Tundra spruces sway in the wind, so only their shadows are baked; crowns are drawn live from sprites.
+    if (env.tundra) this.buildSwayingTrees(geo.trees);
+    else for (const t of geo.trees) this.treeCanopy(c, t);
+  }
+  buildSwayingTrees(trees) {
+    const doc = this.canvas.ownerDocument || document, half = TREE_SPRITE.size * TREE_SPRITE.pad, pixels = Math.ceil(half * 2 * TREE_SPRITE.resolution);
+    const sprites = Array.from({ length: TREE_SPRITE.variants }, (_, i) => {
+      const sprite = doc.createElement('canvas'); sprite.width = sprite.height = pixels;
+      const sc = sprite.getContext('2d'); sc.scale(TREE_SPRITE.resolution, TREE_SPRITE.resolution);
+      this.tundraSpruce(sc, { x: half, y: half, size: TREE_SPRITE.size, seed: (i + .37) / TREE_SPRITE.variants }, seededRandom(9127 + i * 7919));
+      return sprite;
+    });
+    const { width: W, height: H } = this.world, cell = TREE_SPRITE.cell, columns = Math.ceil(W / cell), cells = Array.from({ length: columns * Math.ceil(H / cell) }, () => []);
+    for (const tree of trees) {
+      const column = clamp(Math.floor(tree.x / cell), 0, columns - 1), row = clamp(Math.floor(tree.y / cell), 0, Math.ceil(H / cell) - 1);
+      cells[row * columns + column].push({ x: tree.x, y: tree.y, size: tree.size, sprite: sprites[Math.floor(tree.seed * sprites.length) % sprites.length], phase: tree.seed * TAU * 7 });
+    }
+    this.swayingTrees = { cells, columns, rows: Math.ceil(H / cell), half };
+  }
+  // Gust fronts roll across the forest along the wind, with a per-tree flutter on top.
+  drawSwayingTrees(c, g, t) {
+    const live = this.swayingTrees; if (!live) return;
+    const { camera, viewport } = g, zoom = camera.zoom || 1, margin = 90, cell = TREE_SPRITE.cell;
+    const left = camera.x - margin, top = camera.y - margin, right = camera.x + viewport.width / zoom + margin, bottom = camera.y + viewport.height / zoom + margin;
+    const still = !this.settings.effects || (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches);
+    const weather = this.env.weather, wind = weather.wind || [0, 0], speed = Math.hypot(wind[0], wind[1]);
+    const strength = still || !speed ? 0 : Math.min(1.4, speed / 70) * (.55 + .45 * (weather.intensity ?? .5));
+    const wx = speed ? wind[0] / speed : 0, wy = speed ? wind[1] / speed : 0;
+    const c0 = Math.max(0, Math.floor(left / cell)), c1 = Math.min(live.columns - 1, Math.floor(right / cell));
+    const r0 = Math.max(0, Math.floor(top / cell)), r1 = Math.min(live.rows - 1, Math.floor(bottom / cell));
+    for (let row = r0; row <= r1; row++) for (let column = c0; column <= c1; column++) {
+      for (const tree of live.cells[row * live.columns + column]) {
+        const reach = tree.size * TREE_SPRITE.pad;
+        if (tree.x + reach < left || tree.x - reach > right || tree.y + reach < top || tree.y - reach > bottom) continue;
+        const k = tree.size / TREE_SPRITE.size, extent = live.half * 2 * k;
+        if (!strength) { c.drawImage(tree.sprite, tree.x - live.half * k, tree.y - live.half * k, extent, extent); continue; }
+        const gust = .5 + .5 * Math.sin(t * .85 - (tree.x * wx + tree.y * wy) / 380);
+        const flutter = Math.sin(t * 2.7 + tree.phase) * .4 + Math.sin(t * 4.3 + tree.phase * 1.7) * .15;
+        // Axis-aligned offsets and scale keep drawImage on its fast path; rotation is several times slower.
+        const push = strength * tree.size * (.03 + .06 * gust) * (1 + flutter * gust), across = strength * tree.size * .018 * flutter;
+        const grow = 1 + strength * .018 * gust * flutter, size = extent * grow;
+        c.drawImage(tree.sprite, tree.x + wx * push - wy * across - size / 2, tree.y + wy * push + wx * across - size / 2, size, size);
+      }
+    }
   }
   treeShadow(c, t, sh) {
+    if (this.env?.tundra) {
+      const angle = Math.atan2(sh[1], sh[0]), reach = Math.hypot(sh[0], sh[1]) * t.size * .045;
+      c.fillStyle = '#21405026'; c.beginPath(); c.ellipse(t.x + Math.cos(angle) * reach, t.y + Math.sin(angle) * reach, t.size * .9 + reach * .5, t.size * .7, angle, 0, TAU); c.fill();
+      return;
+    }
     const len = Math.hypot(sh[0], sh[1]) / 10, ox = sh[0] * t.size * .06, oy = sh[1] * t.size * .06;
     c.fillStyle = '#0a140c40'; c.beginPath(); c.ellipse(t.x + ox, t.y + oy, t.size * (.95 + len * .1), t.size * .85, Math.atan2(sh[1], sh[0]), 0, TAU); c.fill();
   }
@@ -747,39 +807,7 @@ export class Renderer {
   treeCanopy(c, t) {
     const { x, y, size: s, seed } = t, rnd = seededRandom(Math.floor(seed * 1e6) + 1);
     if (t.kind === 'pine') {
-      if (this.env?.tundra) {
-        const lean = (rnd() - .5) * s * .1;
-        c.fillStyle = '#4c5a54'; c.fillRect(x - s * .07 + lean, y + s * .28, s * .14, s * .62);
-        const dark = ['#1d393b', '#284b4d', '#345c5d'], light = ['#4f7775', '#638b87', '#759895'];
-        for (let tier = 0; tier < 4; tier++) {
-          const bottom = y + s * (.42 - tier * .23), top = y - s * (.74 - tier * .2);
-          const half = s * (.58 - tier * .105), sway = lean * (1 - tier * .18);
-          const jagged = Array.from({ length: 13 }, (_, i) => {
-            const t = i / 12, side = i < 7 ? -1 : 1;
-            const px = x + sway + (i - 6) / 6 * half;
-            const py = top + Math.pow(Math.abs((i - 6) / 6), .72) * (bottom - top);
-            return [px, py + (i % 2 ? -s * .025 : s * .018) * side];
-          });
-          c.beginPath(); c.moveTo(x + sway, top);
-          c.lineTo(x + sway - half, bottom);
-          for (const point of jagged) c.lineTo(...point);
-          c.lineTo(x + sway + half, bottom); c.closePath();
-          c.fillStyle = dark[tier % dark.length]; c.fill();
-          c.strokeStyle = '#102b2f'; c.lineWidth = 1; c.stroke();
-          c.beginPath(); c.moveTo(x + sway - half * .94, bottom);
-          c.quadraticCurveTo(x + sway - half * .35, top + (bottom - top) * .32, x + sway, top);
-          c.lineTo(x + sway + half * .72, bottom - s * .04);
-          c.quadraticCurveTo(x + sway + half * .12, bottom - s * .13, x + sway - half * .94, bottom);
-          c.fillStyle = light[tier % light.length]; c.globalAlpha = .42; c.fill(); c.globalAlpha = 1;
-          c.beginPath(); c.moveTo(x + sway - half * .9, bottom - s * .015);
-          c.quadraticCurveTo(x + sway - half * .2, bottom - s * .13, x + sway, top + s * .04);
-          c.quadraticCurveTo(x + sway + half * .38, bottom - s * .09, x + sway + half * .86, bottom - s * .02);
-          c.lineTo(x + sway + half * .55, bottom - s * .01);
-          c.quadraticCurveTo(x + sway, bottom - s * .07, x + sway - half * .82, bottom + s * .01); c.closePath();
-          c.fillStyle = tier % 2 ? '#dcebed' : '#f2f8f5'; c.fill();
-        }
-        return;
-      }
+      if (this.env?.tundra) return this.tundraSpruce(c, t, rnd);
       const shades = ['#1f3a28', '#27492f', '#305a38', '#3c6c42'], tones = ['#16281c', '#1f3a28', '#27492f', '#305a38'];
       for (let layer = 0; layer < 4; layer++) {
         const radius = s * (1 - layer * .2), points = 12; c.beginPath();
@@ -797,6 +825,45 @@ export class Renderer {
     for (let i = 0; i < 5; i++) { const a = rnd() * TAU, d = rnd() * s * .35; ellipse(c, x - s * .22 + Math.cos(a) * d, y - s * .25 + Math.sin(a) * d, s * .2, s * .17, light[i % 2]); }
     for (let i = 0; i < 4; i++)ellipse(c, x - s * .3 + rnd() * s * .5, y - s * .35 + rnd() * s * .5, s * .07, s * .06, '#8fb468');
     for (let i = 0; i < 3; i++)ellipse(c, x + (rnd() - .3) * s * .9, y + (rnd() - .1) * s * .9, s * .1, s * .08, '#17301c');
+  }
+  // Seen from above a spruce is stacked whorls of needled branches; inner, higher whorls overlap the outer ones.
+  tundraSpruce(c, { x, y, size: s, seed }, rnd) {
+    const sh = TIME_OF_DAY[this.env.time].shadow, sl = Math.hypot(sh[0], sh[1]) || 1, lx = -sh[0] / sl, ly = -sh[1] / sl;
+    const whorls = [
+      [1, 15, ['#132a2c', '#193536', '#22463f']],
+      [.76, 13, ['#173435', '#20423f', '#2d5650']],
+      [.54, 11, ['#1c3d3c', '#294f4a', '#3b6860']],
+      [.32, 8, ['#24484a', '#335d56', '#4c7b70']]
+    ];
+    c.lineJoin = 'round';
+    for (const [w, [scale, count, palette]] of whorls.entries()) {
+      const radius = s * scale * (.94 + rnd() * .12), spin = seed * TAU + w * .37;
+      ellipse(c, x, y, radius * .62, radius * .62, palette[0]);
+      for (let i = 0; i < count; i++) {
+        const a = spin + i / count * TAU + (rnd() - .5) * .3, reach = radius * (.78 + rnd() * .3), half = radius * (.11 + rnd() * .04);
+        const ux = Math.cos(a), uy = Math.sin(a), px = -uy, py = ux, lit = ux * lx + uy * ly;
+        const at = (along, side) => [x + ux * reach * along + px * half * side, y + uy * reach * along + py * half * side];
+        // A branch is a narrow spray whose sides break into needle tips.
+        c.beginPath(); c.moveTo(...at(.18, -.9));
+        c.lineTo(...at(.45, -1)); c.lineTo(...at(.56, -1.7)); c.lineTo(...at(.6, -.85)); c.lineTo(...at(.76, -1.25)); c.lineTo(...at(.8, -.55));
+        c.lineTo(...at(1, 0));
+        c.lineTo(...at(.8, .55)); c.lineTo(...at(.76, 1.25)); c.lineTo(...at(.6, .85)); c.lineTo(...at(.56, 1.7)); c.lineTo(...at(.45, 1)); c.lineTo(...at(.18, .9));
+        c.closePath(); c.fillStyle = palette[lit > .35 ? 2 : lit > -.35 ? 1 : 0]; c.fill();
+        c.strokeStyle = '#0d2123aa'; c.lineWidth = .7; c.stroke();
+      }
+      // Snow settles in clumps on the upper face of each whorl, heavier on the sunlit side.
+      const clumps = Math.round(count * 1.1);
+      for (let i = 0; i < clumps; i++) {
+        const a = spin + rnd() * TAU, ux = Math.cos(a), uy = Math.sin(a), lit = ux * lx + uy * ly;
+        if (lit < -.5 && rnd() < .6) continue;
+        const d = radius * (.32 + rnd() * .38), len = radius * (.07 + rnd() * .09), wide = len * (.55 + rnd() * .3);
+        c.fillStyle = lit > -.1 ? '#f4f9f9' : '#c6d6dc';
+        c.beginPath(); c.ellipse(x + ux * d, y + uy * d, len, wide, a, 0, TAU); c.fill();
+        if (lit > .2) { c.fillStyle = '#ffffff'; c.beginPath(); c.ellipse(x + ux * d + lx * wide * .3, y + uy * d + ly * wide * .3, len * .55, wide * .5, a, 0, TAU); c.fill(); }
+      }
+    }
+    ellipse(c, x, y, s * .08, s * .08, '#1f3f3d');
+    ellipse(c, x + lx * s * .02, y + ly * s * .02, s * .05, s * .05, '#f3f8f8');
   }
   drawLighting(c, env, W, H, geo = this.geometry) {
     const tod = TIME_OF_DAY[env.time];
@@ -3771,6 +3838,7 @@ export class Renderer {
       }
       c.restore();
     }
+    this.drawSwayingTrees(c, g, t);
     for (const prop of g.props || []) this.prop(c, prop, t);
     for (const d of g.decals) {
       if (d.wreck) this.wreck(c, d);
