@@ -1,4 +1,5 @@
 import { SHARED_PROP_PLACEMENT } from '../shared/props.js';
+import { SHADOW_TINT, tpRect, tpHull, tpPoly, tpShadow, tpPoleShadow, tpBlob, tpLight, tpRoof, tpTracks, tpScorch } from '../shared/draw.js';
 
 function snowRubble(c, p, ellipse) {
   ellipse(c, 0, 0, p.radius * 1.08, p.radius * .72, '#1e333b44');
@@ -36,70 +37,6 @@ function crate(c, x, y, w, h, angle) {
   c.restore();
 }
 
-const SHADOW_TINT = '#1f3c4a44';
-
-function tpRect(x0, y0, x1, y1) { return [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]; }
-
-function tpHull(points) {
-  const sorted = [...points].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
-  const cross = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
-  const build = list => list.reduce((h, point) => {
-    while (h.length > 1 && cross(h[h.length - 2], h[h.length - 1], point) <= 0) h.pop();
-    h.push(point); return h;
-  }, []);
-  const lower = build(sorted), upper = build([...sorted].reverse());
-  return [...lower.slice(0, -1), ...upper.slice(0, -1)];
-}
-
-function tpPoly(c, points, fill) {
-  c.beginPath(); points.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.closePath();
-  c.fillStyle = fill; c.fill();
-}
-
-// Shadow cast by a vertical extrusion of `points` with the given height, along the sun's shadow vector.
-function tpShadow(c, points, [sx, sy], height) {
-  const k = height / 10;
-  tpPoly(c, tpHull([...points, ...points.map(([x, y]) => [x + sx * k, y + sy * k])]), SHADOW_TINT);
-}
-
-function tpPoleShadow(c, x, y, [sx, sy], height, width) {
-  const k = height / 10;
-  c.strokeStyle = SHADOW_TINT; c.lineCap = 'round'; c.lineWidth = width;
-  c.beginPath(); c.moveTo(x, y); c.lineTo(x + sx * k, y + sy * k); c.stroke(); c.lineCap = 'butt';
-}
-
-function tpSnow(c, x, y, rx, ry, seed, fill) {
-  c.beginPath();
-  for (let i = 0; i < 14; i++) {
-    const a = i / 14 * Math.PI * 2, wobble = 1 + Math.sin(seed * 3.1 + i * 2.3) * .13 + Math.sin(seed + i * 5.7) * .07;
-    const px = x + Math.cos(a) * rx * wobble, py = y + Math.sin(a) * ry * wobble;
-    i ? c.lineTo(px, py) : c.moveTo(px, py);
-  }
-  c.closePath(); c.fillStyle = fill; c.fill();
-}
-
-function tpLight([sx, sy]) { const len = Math.hypot(sx, sy) || 1; return [-sx / len, -sy / len]; }
-
-function tpRoof(c, x0, y0, x1, y1, shadow, { flash, edge, roof, inset = 3 }) {
-  const [sx, sy] = shadow;
-  c.fillStyle = edge; c.fillRect(x0, y0, x1 - x0, y1 - y0);
-  c.fillStyle = flash ? '#ffffff' : roof; c.fillRect(x0 + inset, y0 + inset, x1 - x0 - inset * 2, y1 - y0 - inset * 2);
-  c.fillStyle = '#5a7a8a40';
-  const bx = Math.min(Math.abs(sx) * .45, 6), by = Math.min(Math.abs(sy) * .45, 6);
-  c.fillRect(sx >= 0 ? x0 + inset : x1 - inset - bx, y0 + inset, bx, y1 - y0 - inset * 2);
-  c.fillRect(x0 + inset, sy >= 0 ? y0 + inset : y1 - inset - by, x1 - x0 - inset * 2, by);
-}
-
-function tpTracks(c, x0, y0, x1, y1) {
-  c.strokeStyle = '#8fa4ab38'; c.lineWidth = 3;
-  const nx = -(y1 - y0), ny = x1 - x0, len = Math.hypot(nx, ny) || 1, ox = nx / len * 4, oy = ny / len * 4;
-  c.beginPath(); c.moveTo(x0 + ox, y0 + oy); c.lineTo(x1 + ox, y1 + oy); c.moveTo(x0 - ox, y0 - oy); c.lineTo(x1 - ox, y1 - oy); c.stroke();
-}
-
-function tpScorch(c, ellipse, rx, ry) {
-  ellipse(c, 0, 0, rx, ry, '#2a2a2666'); ellipse(c, rx * .1, -ry * .05, rx * .7, ry * .65, '#17151488');
-}
-
 export const TUNDRA_PROPS = {
   types: {
     tundraRadioStation: {
@@ -118,7 +55,7 @@ export const TUNDRA_PROPS = {
         c.stroke();
         for (const [ax, ay] of anchors) ellipse(c, ax, ay, 2, 2, '#2a363b');
         tpRoof(c, -38, -24, 16, 24, shadow, { flash, edge: '#4f646b', roof: '#e7efee' });
-        tpSnow(c, -6, 4, 14, 9, p.id, '#f8fcfc');
+        tpBlob(c, -6, 4, 14, 9, p.id, '#f8fcfc');
         tpShadow(c, tpRect(-30, -16, -16, -6), shadow, 4);
         c.fillStyle = flash ? '#ffffff' : '#8e9fa3'; c.fillRect(-30, -16, 14, 10);
         ellipse(c, -23, -11, 4, 4, '#33444a');
@@ -129,7 +66,7 @@ export const TUNDRA_PROPS = {
         ellipse(c, 6 + shadow[0] * .3, -8 + shadow[1] * .3, 6.5, 6.5, SHADOW_TINT);
         ellipse(c, 6, -8, 6.5, 6.5, '#b8c6c8'); ellipse(c, 6 + lx * 1.6, -8 + ly * 1.6, 4.6, 4.6, '#e9f0f0'); ellipse(c, 6, -8, 1.3, 1.3, '#3c4d53');
         tpRoof(c, 20, -6, 36, 12, shadow, { flash, edge: '#46523f', roof: '#7d8a68', inset: 2 });
-        tpSnow(c, 28, 3, 6, 6, p.id + 3, '#eef4f2');
+        tpBlob(c, 28, 3, 6, 6, p.id + 3, '#eef4f2');
         ellipse(c, 38, -2, 4, 2.4, '#2a2d2a55');
         c.strokeStyle = '#26343a'; c.lineWidth = 1.4; c.beginPath(); c.moveTo(16, -12); c.quadraticCurveTo(22, -14, mx, my); c.stroke();
         c.strokeStyle = flash ? '#ffffff' : '#cfd9d9'; c.lineWidth = 1.2;
@@ -147,7 +84,7 @@ export const TUNDRA_PROPS = {
       drawDestroyed(c, p, { ellipse, path }) {
         snowRubble(c, p, ellipse); tpScorch(c, ellipse, 40, 30);
         path(c, [[-38, -18], [-12, -24], [4, -10], [14, 18], [-20, 24], [-36, 10]], '#56696f', '#2e4148');
-        tpSnow(c, -14, -2, 12, 8, p.id, '#dce7e6');
+        tpBlob(c, -14, -2, 12, 8, p.id, '#dce7e6');
         c.strokeStyle = '#2b3a40'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(-30, -8); c.lineTo(0, 6); c.moveTo(-22, 14); c.lineTo(-4, -16); c.stroke();
         c.strokeStyle = '#aebcbc'; c.lineWidth = 1.2; c.beginPath();
         for (let i = 0; i < 6; i++) { const x = 18 + i * 5; c.moveTo(x, -20 + i * 6); c.lineTo(x + 6, -16 + i * 6); c.moveTo(x, -20 + i * 6); c.lineTo(x + 3, -14 + i * 6); }
@@ -181,7 +118,7 @@ export const TUNDRA_PROPS = {
           c.strokeStyle = '#d4662f'; c.lineWidth = 3; c.beginPath();
           const a = Math.atan2(ly, lx); c.arc(x, y, 16, a - .5, a + .5); c.stroke();
           c.strokeStyle = '#8197a055'; c.lineWidth = 1; c.beginPath(); c.arc(x, y, 11, 0, Math.PI * 2); c.stroke();
-          tpSnow(c, x - lx * 2, y - ly * 2, 10, 9, p.id + i * 7, '#f7fbfbdd');
+          tpBlob(c, x - lx * 2, y - ly * 2, 10, 9, p.id + i * 7, '#f7fbfbdd');
           c.fillStyle = '#4b5c62'; c.fillRect(x - 2.5, y - 2.5, 5, 5);
           ellipse(c, x + (i ? -9 : 9), y - 9, 1.8, 1.8, '#36464c');
           const rx = x + (i ? 17 : -17);
@@ -189,7 +126,7 @@ export const TUNDRA_PROPS = {
           c.strokeStyle = '#b8c6c8'; c.lineWidth = .7; c.beginPath(); for (let k = -5; k < 6; k += 2.5) { c.moveTo(rx - 2, y + k); c.lineTo(rx + 2, y + k); } c.stroke();
         }
         if (damaged) {
-          tpSnow(c, 6, 14, 16, 6, p.id, '#1714128a');
+          tpBlob(c, 6, 14, 16, 6, p.id, '#1714128a');
           c.strokeStyle = '#2b3438'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(-28, -10); c.lineTo(-20, -4); c.lineTo(-25, 4); c.stroke();
         }
       },
@@ -218,14 +155,14 @@ export const TUNDRA_PROPS = {
         c.beginPath(); c.moveTo(-22, -6); c.lineTo(-9, -9); c.lineTo(-6, 4); c.lineTo(-19, 7); c.closePath();
         c.fillStyle = '#151b1c'; c.fill();
         c.strokeStyle = '#3f4a40'; c.lineWidth = 1; c.beginPath(); c.moveTo(-14, -8); c.lineTo(-12, 6); c.stroke();
-        tpSnow(c, 0, 2, 12, 9, p.id, '#eef4f3');
-        tpSnow(c, -28, -4, 6, 7, p.id + 2, '#e3ecec');
+        tpBlob(c, 0, 2, 12, 9, p.id, '#eef4f3');
+        tpBlob(c, -28, -4, 6, 7, p.id + 2, '#e3ecec');
         c.beginPath(); c.moveTo(17, -13); c.lineTo(33, -13); c.lineTo(38, -9); c.lineTo(38, 9); c.lineTo(33, 13); c.lineTo(17, 13); c.closePath();
         c.fillStyle = flash ? '#ffffff' : '#4b5946'; c.fill(); c.strokeStyle = '#26302a'; c.stroke();
         c.fillStyle = '#5d6b55'; c.fillRect(19, -10, 12, 20);
         c.fillStyle = '#7b98a2'; c.fillRect(31, -10, 4, 20);
         c.strokeStyle = '#dfeaec88'; c.lineWidth = .8; c.beginPath(); c.moveTo(32, -8); c.lineTo(34, -2); c.moveTo(32, 3); c.lineTo(34, 8); c.stroke();
-        tpSnow(c, 25, 0, 5, 7, p.id + 5, '#f4f8f8');
+        tpBlob(c, 25, 0, 5, 7, p.id + 5, '#f4f8f8');
         c.fillStyle = '#1e272a'; c.fillRect(30, -15, 3, 2); c.fillRect(30, 13, 3, 2);
         ellipse(c, 16, -11, 1.8, 1.8, '#202829');
         c.beginPath(); c.moveTo(-40, -15); c.quadraticCurveTo(-30, -28, -6, -26); c.quadraticCurveTo(18, -27, 34, -17);
@@ -240,7 +177,7 @@ export const TUNDRA_PROPS = {
         c.strokeStyle = '#4b5246'; c.lineWidth = 1.6; c.beginPath(); for (let x = -30; x < 12; x += 9) { c.moveTo(x, -12); c.lineTo(x + 2, 12); } c.stroke();
         c.fillStyle = '#343c36'; c.fillRect(17, -11, 18, 22);
         c.restore();
-        tpSnow(c, -6, -14, 18, 5, p.id, '#dce7e6');
+        tpBlob(c, -6, -14, 18, 5, p.id, '#dce7e6');
       }
     },
     tundraIceHangar: {
@@ -273,8 +210,8 @@ export const TUNDRA_PROPS = {
         c.fillStyle = '#e0a13c'; for (const y of [-22, 19]) c.fillRect(56, y, 5, 3);
         c.fillStyle = '#34444a'; c.fillRect(-28, litTop ? 34 : -37, 8, 3);
         ellipse(c, -16, litTop ? 36 : -36, 1.6, 1.6, '#ffd37a');
-        tpSnow(c, -44, litTop ? 37 : -37, 14, 4, p.id, '#eef4f4');
-        tpSnow(c, 20, litTop ? 37 : -37, 18, 4, p.id + 4, '#eef4f4');
+        tpBlob(c, -44, litTop ? 37 : -37, 14, 4, p.id, '#eef4f4');
+        tpBlob(c, 20, litTop ? 37 : -37, 18, 4, p.id + 4, '#eef4f4');
         if (damaged) {
           ellipse(c, 14, -8, 10, 7, '#1a2327');
           c.strokeStyle = '#506369'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(6, -13); c.lineTo(6, -2); c.moveTo(14, -14); c.lineTo(14, -1); c.moveTo(22, -12); c.lineTo(22, -3); c.stroke();
@@ -286,7 +223,7 @@ export const TUNDRA_PROPS = {
         for (let x = -50; x < 54; x += 12) { c.moveTo(x, -30 + Math.sin(x) * 4); c.quadraticCurveTo(x + 6, 0, x + Math.cos(x) * 5, 30); } c.stroke();
         c.beginPath(); c.moveTo(-54, -18); c.lineTo(-10, -30); c.lineTo(18, -6); c.lineTo(-6, 16); c.lineTo(-46, 12); c.closePath();
         c.fillStyle = '#7d9096'; c.fill();
-        tpSnow(c, -26, -6, 18, 10, p.id, '#e6efed');
+        tpBlob(c, -26, -6, 18, 10, p.id, '#e6efed');
         c.fillStyle = '#2a3a40'; c.fillRect(50, -18, 6, 14); c.fillRect(52, 4, 4, 14);
       }
     },
@@ -352,7 +289,7 @@ export const TUNDRA_PROPS = {
         const [lx, ly] = tpLight(shadow), spin = time * 1.1 + p.id * 1.7;
         tpShadow(c, tpRect(-22, -22, 22, 22), shadow, 14);
         tpRoof(c, -22, -22, 22, 22, shadow, { flash, edge: '#46565c', roof: '#7d8f95', inset: 2.5 });
-        tpSnow(c, -10, -12, 8, 5, p.id, '#e8f0f0'); tpSnow(c, 12, 12, 7, 5, p.id + 3, '#e8f0f0');
+        tpBlob(c, -10, -12, 8, 5, p.id, '#e8f0f0'); tpBlob(c, 12, 12, 7, 5, p.id + 3, '#e8f0f0');
         c.strokeStyle = '#3c4f55'; c.lineWidth = .9; c.strokeRect(-19, -19, 38, 38);
         for (const x of [-19, 0, 19]) for (const y of [-19, 19]) { ellipse(c, x, y, 1.3, 1.3, '#2c3a3f'); ellipse(c, y, x, 1.3, 1.3, '#2c3a3f'); }
         c.fillStyle = '#7c8e93'; c.fillRect(-17, 9, 10, 8); c.fillStyle = '#3b4a50'; c.fillRect(-15, 11, 3, 4);
@@ -378,7 +315,7 @@ export const TUNDRA_PROPS = {
         c.beginPath(); c.moveTo(-17, -3); c.quadraticCurveTo(0, -12, 17, -3); c.quadraticCurveTo(0, 5, -17, -3);
         c.fillStyle = '#8b9b9d'; c.fill(); c.strokeStyle = '#3c4f55'; c.stroke();
         c.restore();
-        tpSnow(c, -10, -10, 9, 6, p.id, '#dce8e6');
+        tpBlob(c, -10, -10, 9, 6, p.id, '#dce8e6');
       }
     },
     tundraDrillingCamp: {
@@ -399,10 +336,10 @@ export const TUNDRA_PROPS = {
         tpPoleShadow(c, -54, -36, shadow, 40, 3);
         c.fillStyle = '#5b6a70'; c.fillRect(-62, 10, 32, 28);
         for (const y of [12, 25]) { c.fillStyle = flash ? '#ffffff' : '#7a8d93'; c.fillRect(-60, y, 28, 11); ellipse(c, -38, y + 5.5, 2.4, 2.4, '#3a4a50'); }
-        tpSnow(c, -50, 18, 8, 4, p.id, '#eef4f4');
+        tpBlob(c, -50, 18, 8, 4, p.id, '#eef4f4');
         tpRoof(c, 22, 12, 60, 30, shadow, { flash, edge: '#6b3c25', roof: '#b8643a', inset: 1.5 });
         c.strokeStyle = '#8a4a2b'; c.lineWidth = 1; c.beginPath(); for (let x = 26; x < 58; x += 3.5) { c.moveTo(x, 14); c.lineTo(x, 28); } c.stroke();
-        tpSnow(c, 44, 20, 12, 5, p.id + 2, '#f2f7f7');
+        tpBlob(c, 44, 20, 12, 5, p.id + 2, '#f2f7f7');
         ellipse(c, 64, 16, 5, 3, '#2a2d2a55');
         c.lineCap = 'round';
         for (let i = 0; i < 6; i++) {
@@ -411,7 +348,7 @@ export const TUNDRA_PROPS = {
           c.strokeStyle = i % 2 ? '#7d6a55' : '#8f7a62'; c.lineWidth = 3; c.beginPath(); c.moveTo(22, y); c.lineTo(60, y); c.stroke();
         }
         c.lineCap = 'butt';
-        tpSnow(c, 40, -32, 14, 5, p.id + 4, '#f3f8f8dd');
+        tpBlob(c, 40, -32, 14, 5, p.id + 4, '#f3f8f8dd');
         c.fillStyle = '#4a4540'; c.fillRect(24, -42, 3, 24); c.fillRect(56, -42, 3, 24);
         c.strokeStyle = '#2f3a3e'; c.lineWidth = 2; c.beginPath(); c.moveTo(-30, 22); c.lineTo(dx - 6, dy + base); c.moveTo(22, 20); c.lineTo(dx + base, dy + 6); c.stroke();
         c.fillStyle = '#3b4448'; c.fillRect(dx - base - 3, dy - base - 3, base * 2 + 6, base * 2 + 6);
@@ -430,7 +367,7 @@ export const TUNDRA_PROPS = {
         c.stroke();
         ellipse(c, cx, cy, 2, 2, '#f1bf5c');
         c.fillStyle = '#3a4448'; c.fillRect(dx + base + 2, dy - 10, 12, 14);
-        tpSnow(c, dx + base + 8, dy - 3, 5, 5, p.id + 6, '#eef4f4');
+        tpBlob(c, dx + base + 8, dy - 3, 5, 5, p.id + 6, '#eef4f4');
         ellipse(c, -54, -36, 3.2, 3.2, '#2e3539');
         const flicker = 1 + Math.sin(time * 13 + p.id) * .18 + Math.sin(time * 21) * .1;
         ellipse(c, -54, -36, 8 * flicker, 8 * flicker, '#ff8a2e33');
@@ -450,7 +387,7 @@ export const TUNDRA_PROPS = {
         c.strokeStyle = '#4d4134'; c.lineWidth = 3; c.lineCap = 'round'; c.beginPath();
         for (let i = 0; i < 5; i++) { c.moveTo(18 + i * 3, -42 + i * 5); c.lineTo(58 - i * 4, -28 + i * 6); }
         c.stroke(); c.lineCap = 'butt';
-        tpSnow(c, -20, 26, 16, 6, p.id, '#dce7e6');
+        tpBlob(c, -20, 26, 16, 6, p.id, '#dce7e6');
       }
     }
   },

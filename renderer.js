@@ -6,6 +6,7 @@ import { createVehicle } from './game/vehicles.js';
 import { createGun } from './game/guns.js';
 import { POWERUPS, PICKUP_HOOK_TIME, basicRocketTubeOffset } from './game/powerups.js';
 import { t } from './i18n.js';
+import { tpShadow, tpLiftedShadow } from './biomes/shared/draw.js';
 
 const path = (c, points, fill, stroke) => {
   c.beginPath(); points.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.closePath();
@@ -172,6 +173,32 @@ export class Renderer {
       fill = pattern;
     } else if (paint) fill = paint[tone];
     path(c, points, fill, stroke);
+  }
+  // Sun shadow (in local units) and unit light direction for a vehicle drawn rotated by `angle` at `scale`.
+  localSun(angle, scale = 1) {
+    const [wx, wy] = TIME_OF_DAY[this.env?.time]?.shadow ?? [6, 8], cos = Math.cos(angle), sin = Math.sin(angle);
+    const sx = (wx * cos + wy * sin) / scale, sy = (wy * cos - wx * sin) / scale, len = Math.hypot(sx, sy) || 1;
+    return { shadow: [sx, sy], light: [-sx / len, -sy / len] };
+  }
+  // Armor sheen that brightens the sunward side of a hull instead of a fixed top edge.
+  sunShade(c, [lx, ly], reach) {
+    const shade = c.createLinearGradient(lx * reach, ly * reach, -lx * reach, -ly * reach);
+    shade.addColorStop(0, '#fff4d42c'); shade.addColorStop(.45, '#ffffff00'); shade.addColorStop(1, '#10101860');
+    return shade;
+  }
+  // Soot, scorched ground and cooling embers under a destroyed boss hull.
+  bossScorch(c, rx, ry, age, seed) {
+    const random = seededRandom(1 + Math.floor((seed ?? 0) * 100000));
+    ellipse(c, 0, 0, rx * .9, ry * .85, '#120e0e40');
+    for (let i = 0; i < 16; i++) {
+      const a = random() * TAU, d = .55 + random() * .6, size = .18 + random() * .22;
+      ellipse(c, Math.cos(a) * rx * d, Math.sin(a) * ry * d, rx * size, ry * size * (.6 + random() * .5), '#100c0c38');
+    }
+    const glow = clamp(1 - (age ?? 99) / 14, 0, 1);
+    if (glow > 0) for (let i = 0; i < 6; i++) {
+      const a = random() * TAU, d = 1 + random() * .12;
+      ellipse(c, Math.cos(a) * rx * d, Math.sin(a) * ry * d, 1.6, 1.1, `rgba(255,${120 + i * 15},60,${glow * .85})`);
+    }
   }
   tankShade(c) {
     let shade = this.tankShades.get(c);
@@ -2270,8 +2297,11 @@ export class Renderer {
       ellipse(c,x,y,radius * .63,radius * .63,rim);
       ellipse(c,x,y,radius * .3,radius * .3,dark);
     };
+    const { shadow: sun, light } = this.localSun(e.angle, e.movingVehicle?.scale ?? ENEMIES.quarryDozer.scale);
     c.save(); c.lineWidth = .8;
-    ellipse(c, 3, 5, 50, 35, '#11181044');
+    if (char) this.bossScorch(c, 50, 38, e.age, e.seed);
+    tpShadow(c, [[-44,-33],[38,-33],[45,-12],[47,0],[45,12],[38,33],[-44,33]], sun, 9, '#10140e55');
+    tpShadow(c, [[-42,-13],[-32,-22],[18,-21],[39,-11],[43,0],[39,11],[18,21],[-32,22],[-42,13]], sun, 16, '#10140e3a');
     for (const side of [-1,1]) {
       c.fillStyle = plate; c.fillRect(-12, side * 26 - 4, 21, 8);
       fastener(-2,side * 26,3.4);
@@ -2283,7 +2313,7 @@ export class Renderer {
         c.save(); c.translate(left + 18, 26 * side);
         c.rotate((left < 0 ? -1 : 1) * (e.trackSteer ?? 0));
         c.translate(-18, 0);
-        c.fillStyle = '#10160f88'; c.fillRect(1, -6, 36, 17);
+        c.fillStyle = '#10160f66'; c.fillRect(1 + sun[0] * .35, -8 + sun[1] * .35, 36, 16);
         const phase = side < 0 ? e.leftTrackPhase : e.rightTrackPhase;
         this.trackBelt(c, char, phase ?? e.trackPhase ?? 0, 0, 36, -8, 16);
         c.translate(0, vibration - compression * .42 * side);
@@ -2308,9 +2338,12 @@ export class Renderer {
     }
     const hull = [[-42,-13],[-32,-22],[18,-21],[39,-11],[43,0],[39,11],[18,21],[-32,22],[-42,13]];
     c.save(); c.translate(-load, travel * .5 * Math.sin(time * 12));
-    this.vehicleSurface(c, hull, armor, '#18251c', char); path(c, hull, this.tankShade(c));
-    path(c, [[-42,-13],[-32,-22],[18,-21],[39,-11],[18,-18],[-31,-19]], '#fff5cc38');
-    path(c, [[-42,13],[-32,22],[18,21],[39,11],[18,17],[-31,18]], '#10181066');
+    this.vehicleSurface(c, hull, armor, '#18251c', char); path(c, hull, this.sunShade(c, light, 40));
+    const litRim = light[1] < 0 ? -1 : 1, rimGlow = `#fff5cc${Math.round(24 + Math.abs(light[1]) * 40).toString(16)}`;
+    path(c, [[-42,13 * litRim],[-32,22 * litRim],[18,21 * litRim],[39,11 * litRim],[18,18 * litRim],[-31,19 * litRim]], rimGlow);
+    path(c, [[-42,-13 * litRim],[-32,-22 * litRim],[18,-21 * litRim],[39,-11 * litRim],[18,-17 * litRim],[-31,-18 * litRim]], '#10181066');
+    if (light[0] > .2) path(c, [[39,-11],[43,0],[39,11],[37,0]], '#fff5cc30');
+    else if (light[0] < -.2) path(c, [[-42,-13],[-40,0],[-42,13],[-44,0]], '#fff5cc30');
     path(c, [[24,-10],[38,-11],[44,-3],[44,3],[38,11],[24,10]], plate, dark);
     for (const x of [34,37,40]) {
       c.fillStyle = dark; c.fillRect(x,-5,1.8,10);
@@ -2398,6 +2431,8 @@ export class Renderer {
     for (const side of [-1,1]) {
       this.bastionBooster(c, side, Math.max(thrust, windup * windup), animated ? thrust : 0, time, armor, rim, dark, char);
     }
+    ellipse(c,-5 + sun[0] * .5,sun[1] * .5,10,10,'#0e130d55');
+    tpShadow(c,[[9,-10],[21,-10],[24,-7],[24,7],[21,10],[9,10]],sun,4,'#0e130d44');
     ellipse(c,-5,0,10,10,dark); ellipse(c,-5,0,8,8,armor);
     for (let i = 0; i < 12; i++) {
       const a = i * TAU / 12;
@@ -2421,6 +2456,15 @@ export class Renderer {
       c.fillStyle = armor; c.fillRect(12,-8 + i * 3,9,2);
       if (live) {
         c.fillStyle = energy; c.fillRect(12,-8 + i * 3,9 * clamp(charge * 6 - i,0,1),2);
+      }
+    }
+    if (char) {
+      path(c,[[10,-9],[17,-11],[21,-3],[14,1]],'#0d0b0a');
+      path(c,[[25,-14],[33,-16],[35,-10],[27,-8]],'#2b2a24',dark);
+      for (const [x, y, w] of [[-30,-16,22],[-6,10,18],[4,-17,16]]) {
+        const soot = c.createLinearGradient(x,y,x + w,y);
+        soot.addColorStop(0,'#0b090900'); soot.addColorStop(.5,'#0b0909a0'); soot.addColorStop(1,'#0b090900');
+        c.fillStyle = soot; c.fillRect(x,y - 2,w,4);
       }
     }
     c.restore();
@@ -2551,12 +2595,16 @@ export class Renderer {
       ellipse(c, x, y, radius * .45, radius * .45, dark);
       ellipse(c, x - radius * .19, y - radius * .28, radius * .24, radius * .16, glint);
     };
+    const { shadow: sun, light } = this.localSun(e.angle, 1 / unit);
     c.save(); c.lineWidth = contour;
-    c.fillStyle = '#281c2b55'; c.fillRect(-39 + clearance * 5, -25 + clearance * 5, 86, 60);
+    if (char) this.bossScorch(c, 52, 40, e.age, e.seed);
+    // The body rides above the walking shoes, so its shadow lengthens as the hull lifts.
+    tpLiftedShadow(c, hull, sun, 11 + clearance * 7, '#20141f4d');
+    const shoeSun = [sun[0] * shoeCos + sun[1] * shoeSin, sun[1] * shoeCos - sun[0] * shoeSin];
     c.save(); c.rotate(shoeAngle);
     for (const side of [-1, 1]) {
       const y = shoeY + side * (shoeOffset - shoeLift * .45);
-      ellipse(c, shoeX + 4, shoeY + side * (shoeOffset + 1) + 5, (front - rear) / 2, 8, '#21192477');
+      tpShadow(c, [[shoeX + rear, y - 7], [shoeX + front, y - 7], [shoeX + front, y + 7], [shoeX + rear, y + 7]], shoeSun, 3 + shoeLift * 1.4, '#21192466');
       path(c, [[-10, side * 18], [9, side * 18], [shoeX + 7, y], [shoeX - 7, y]], dark, rim);
       const heel = shoeX + rear, toe = shoeX + front;
       path(c, [[heel, y - 6], [heel + 7, y - shoeHalfWidth], [toe - 8, y - shoeHalfWidth], [toe, y - 5],
@@ -2602,7 +2650,10 @@ export class Renderer {
     }
     c.restore();
     path(c, hull, armor, dark);
-    path(c, hull, this.tankShade(c));
+    path(c, hull, this.sunShade(c, light, 30));
+    if (char) {
+      for (const [x, y, rx, ry] of [[-6, -18, 9, 4], [24, 9, 7, 5], [-28, 18, 8, 3]]) ellipse(c, x, y, rx, ry, '#0b08097a');
+    }
     path(c, [[-39, -13], [-35, -15], [-24, -15], [-22, -12], [-22, 12], [-24, 15], [-35, 15], [-39, 13]], dark, rim);
     for (const y of [-14, 14]) {
       for (const x of [-35, -25]) pivot(x, y, .95);
@@ -2775,6 +2826,7 @@ export class Renderer {
     }
     c.restore();
     const mountX = QUARRY_CRAWLER.weaponMount.x;
+    ellipse(c, mountX + sun[0] * .45, sun[1] * .45, 14.5, 14.5, '#1c121a55');
     ellipse(c, mountX, 0, 14.5, 14.5, dark);
     ellipse(c, mountX, 0, 13.8, 13.8, steel);
     for (const side of [-1, 1]) {
@@ -2782,10 +2834,10 @@ export class Renderer {
       ellipse(c, portX, portY, 2, 2, dark);
       hose(side < 0 ? 21 : 19, side * 14, portX, portY, -5, side < 0 ? '#cd774a' : '#7599a4');
     }
-    this.drawMuskieTurret(c, e, attack, armor, rim, dark, reduced || !this.settings.effects);
+    this.drawMuskieTurret(c, e, attack, armor, rim, dark, reduced || !this.settings.effects, sun);
     c.restore();
   }
-  drawMuskieTurret(c, e, attack, armor, rim, dark, reduced) {
+  drawMuskieTurret(c, e, attack, armor, rim, dark, reduced, sun = [3, 4]) {
     const { x, muzzle: tip, barrels } = QUARRY_CRAWLER.weaponMount;
     const kind = attack?.weapon.kind, rockets = kind === 'capacitorRockets';
     const elapsed = attack ? attack.elapsed - attack.weapon.windup : 0;
@@ -2797,10 +2849,16 @@ export class Renderer {
     const color = rockets ? '#70f5c5' : lasers ? '#ffa4ef' : '#83eaff';
     c.save();
     c.translate(x, 0);
-    c.rotate((e.turret ?? e.angle) - e.angle);
+    const yaw = (e.turret ?? e.angle) - e.angle, yawCos = Math.cos(yaw), yawSin = Math.sin(yaw);
+    const turretSun = [sun[0] * yawCos + sun[1] * yawSin, sun[1] * yawCos - sun[0] * yawSin];
+    c.rotate(yaw);
+    // Barrels and housing sit above the hull deck and throw a sun-matched shadow onto it.
+    tpLiftedShadow(c, [[6, barrels[0] - 4], [tip, barrels[0] - 4], [tip, barrels.at(-1) + 4], [6, barrels.at(-1) + 4]], turretSun, 6, '#1c121a4a');
+    tpLiftedShadow(c, [[-7, -10], [10, -11], [14, -7], [14, 7], [10, 11], [-7, 10]], turretSun, 5, '#1c121a40');
     ellipse(c, 0, 0, 12, 13, dark);
     path(c, [[-7, -10], [10, -11], [14, -7], [14, 7], [10, 11], [-7, 10]], armor, rim);
-    path(c, [[-6, -8], [9, -9], [12, -6], [9, -4], [-6, -5]], '#fff0d133');
+    const turretLit = Math.hypot(...turretSun) ? -Math.sign(turretSun[1] || 1) : -1;
+    path(c, [[-6, 8 * turretLit], [9, 9 * turretLit], [12, 6 * turretLit], [9, 4 * turretLit], [-6, 5 * turretLit]], '#fff0d133');
     const powered = !e.wreck && e.health > 0;
     c.fillStyle = dark; c.fillRect(-6, -4.5, 10, 9);
     for (let y = -3.5; y <= 3.5; y += 1.6) {
