@@ -421,8 +421,8 @@ export class Renderer {
     }
     this.terrain = (this.canvas.ownerDocument || document).createElement('canvas');
     this.terrain.width = Math.ceil(W); this.terrain.height = Math.ceil(H);
-    // Prefer software rasterization for the dense forest bake, not the live gameplay canvas.
-    const c = this.terrain.getContext('2d', env.forest ? { willReadFrequently: true } : undefined);
+    // Prefer software rasterization for dense canopy and snowfield bakes, not the live gameplay canvas.
+    const c = this.terrain.getContext('2d', (env.forest || env.tundra) ? { willReadFrequently: true } : undefined);
     {
       const g = c.createLinearGradient(0, 0, W, H); g.addColorStop(0, this.map.colors[0]); g.addColorStop(.5, this.map.colors[1]); g.addColorStop(1, this.map.colors[2]); c.fillStyle = g; c.fillRect(0, 0, W, H);
       // Grain is baked into the terrain once rather than regenerated each frame.
@@ -747,6 +747,39 @@ export class Renderer {
   treeCanopy(c, t) {
     const { x, y, size: s, seed } = t, rnd = seededRandom(Math.floor(seed * 1e6) + 1);
     if (t.kind === 'pine') {
+      if (this.env?.tundra) {
+        const lean = (rnd() - .5) * s * .1;
+        c.fillStyle = '#4c5a54'; c.fillRect(x - s * .07 + lean, y + s * .28, s * .14, s * .62);
+        const dark = ['#1d393b', '#284b4d', '#345c5d'], light = ['#4f7775', '#638b87', '#759895'];
+        for (let tier = 0; tier < 4; tier++) {
+          const bottom = y + s * (.42 - tier * .23), top = y - s * (.74 - tier * .2);
+          const half = s * (.58 - tier * .105), sway = lean * (1 - tier * .18);
+          const jagged = Array.from({ length: 13 }, (_, i) => {
+            const t = i / 12, side = i < 7 ? -1 : 1;
+            const px = x + sway + (i - 6) / 6 * half;
+            const py = top + Math.pow(Math.abs((i - 6) / 6), .72) * (bottom - top);
+            return [px, py + (i % 2 ? -s * .025 : s * .018) * side];
+          });
+          c.beginPath(); c.moveTo(x + sway, top);
+          c.lineTo(x + sway - half, bottom);
+          for (const point of jagged) c.lineTo(...point);
+          c.lineTo(x + sway + half, bottom); c.closePath();
+          c.fillStyle = dark[tier % dark.length]; c.fill();
+          c.strokeStyle = '#102b2f'; c.lineWidth = 1; c.stroke();
+          c.beginPath(); c.moveTo(x + sway - half * .94, bottom);
+          c.quadraticCurveTo(x + sway - half * .35, top + (bottom - top) * .32, x + sway, top);
+          c.lineTo(x + sway + half * .72, bottom - s * .04);
+          c.quadraticCurveTo(x + sway + half * .12, bottom - s * .13, x + sway - half * .94, bottom);
+          c.fillStyle = light[tier % light.length]; c.globalAlpha = .42; c.fill(); c.globalAlpha = 1;
+          c.beginPath(); c.moveTo(x + sway - half * .9, bottom - s * .015);
+          c.quadraticCurveTo(x + sway - half * .2, bottom - s * .13, x + sway, top + s * .04);
+          c.quadraticCurveTo(x + sway + half * .38, bottom - s * .09, x + sway + half * .86, bottom - s * .02);
+          c.lineTo(x + sway + half * .55, bottom - s * .01);
+          c.quadraticCurveTo(x + sway, bottom - s * .07, x + sway - half * .82, bottom + s * .01); c.closePath();
+          c.fillStyle = tier % 2 ? '#dcebed' : '#f2f8f5'; c.fill();
+        }
+        return;
+      }
       const shades = ['#1f3a28', '#27492f', '#305a38', '#3c6c42'], tones = ['#16281c', '#1f3a28', '#27492f', '#305a38'];
       for (let layer = 0; layer < 4; layer++) {
         const radius = s * (1 - layer * .2), points = 12; c.beginPath();

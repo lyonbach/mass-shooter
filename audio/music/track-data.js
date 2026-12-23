@@ -14,6 +14,9 @@ export const MUSIC_TRACKS = {
     ],
     "canyon": [
       "audio/music/Enemy Waves.mp3"
+    ],
+    "tundra": [
+      "audio/music/Enemy Waves.mp3"
     ]
   }
 };

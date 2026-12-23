@@ -1071,5 +1071,365 @@ export const LEVEL_DATA = [
       "batchSize": 5,
       "maxActive": 28
     }
+  },
+  {
+    "name": "FROZEN FRONT",
+    "layout": "tundra",
+    "seed": 49231,
+    "colors": [
+      "#9aafb1",
+      "#718a91",
+      "#435f68"
+    ],
+    "accent": "#d8e8e8",
+    "environment": {
+      "time": "day",
+      "weather": {
+        "type": "blizzard",
+        "intensity": 0.7
+      }
+    },
+    "reinforcements": {
+      "count": 64,
+      "interval": 2,
+      "batchSize": 5,
+      "maxActive": 28
+    }
+  },
+  {
+    "name": "PINE BARRIER",
+    "layout": "tundra",
+    "seed": 50503,
+    "colors": [
+      "#a7b8b6",
+      "#708b91",
+      "#395962"
+    ],
+    "accent": "#e4f0ed",
+    "environment": {
+      "time": "dawn",
+      "weather": {
+        "type": "fog",
+        "intensity": 0.7
+      }
+    },
+    "reinforcements": {
+      "count": 64,
+      "interval": 2,
+      "batchSize": 5,
+      "maxActive": 28
+    }
+  },
+  {
+    "name": "WHITE HORIZON",
+    "layout": "tundra",
+    "seed": 51821,
+    "colors": [
+      "#8fa5aa",
+      "#607c85",
+      "#334f5e"
+    ],
+    "accent": "#d7e8eb",
+    "environment": {
+      "time": "day",
+      "weather": {
+        "type": "blizzard",
+        "intensity": 0.7
+      }
+    },
+    "reinforcements": {
+      "count": 68,
+      "interval": 2,
+      "batchSize": 5,
+      "maxActive": 28
+    }
+  },
+  {
+    "name": "POLAR NIGHT",
+    "layout": "tundra",
+    "seed": 53149,
+    "colors": [
+      "#536f7c",
+      "#334f60",
+      "#182f3d"
+    ],
+    "accent": "#9ec8da",
+    "environment": {
+      "time": "night",
+      "weather": {
+        "type": "blizzard",
+        "intensity": 0.7
+      }
+    },
+    "reinforcements": {
+      "count": 68,
+      "interval": 2,
+      "batchSize": 5,
+      "maxActive": 28
+    }
+  },
+  {
+    "name": "ICE RIDGE",
+    "layout": "tundra",
+    "seed": 54437,
+    "colors": [
+      "#9bafb0",
+      "#728c91",
+      "#405c66"
+    ],
+    "accent": "#e1eeec",
+    "environment": {
+      "time": "dusk",
+      "weather": {
+        "type": "blizzard",
+        "intensity": 0.7
+      }
+    },
+    "reinforcements": {
+      "count": 70,
+      "interval": 2,
+      "batchSize": 5,
+      "maxActive": 28
+    }
+  },
+  {
+    "name": "FROZEN VALLEY",
+    "layout": "tundra",
+    "seed": 55721,
+    "colors": [
+      "#a9bab8",
+      "#7a9598",
+      "#405e67"
+    ],
+    "accent": "#e8f2ef",
+    "environment": {
+      "time": "day",
+      "weather": {
+        "type": "blizzard",
+        "intensity": 0.7
+      }
+    },
+    "reinforcements": {
+      "count": 70,
+      "interval": 2,
+      "batchSize": 5,
+      "maxActive": 28
+    }
+  },
+  {
+    "name": "WHITEOUT PASS",
+    "layout": "tundra",
+    "seed": 57089,
+    "colors": [
+      "#b3c2c0",
+      "#81999d",
+      "#49636c"
+    ],
+    "accent": "#eef7f4",
+    "environment": {
+      "time": "dawn",
+      "weather": {
+        "type": "blizzard",
+        "intensity": 0.7
+      }
+    },
+    "reinforcements": {
+      "count": 72,
+      "interval": 2,
+      "batchSize": 5,
+      "maxActive": 28
+    }
+  },
+  {
+    "name": "SNOW GHOST",
+    "layout": "tundra",
+    "seed": 58369,
+    "colors": [
+      "#718b94",
+      "#4f6c78",
+      "#2a4554"
+    ],
+    "accent": "#b5d4df",
+    "environment": {
+      "time": "night",
+      "weather": {
+        "type": "fog",
+        "intensity": 0.7
+      }
+    },
+    "reinforcements": {
+      "count": 72,
+      "interval": 2,
+      "batchSize": 5,
+      "maxActive": 28
+    }
+  },
+  {
+    "name": "RADIO SILENCE",
+    "layout": "tundra",
+    "seed": 59671,
+    "colors": [
+      "#8fa6aa",
+      "#617f88",
+      "#354f5c"
+    ],
+    "accent": "#d3e5e8",
+    "environment": {
+      "time": "dusk",
+      "weather": {
+        "type": "blizzard",
+        "intensity": 0.7
+      }
+    },
+    "reinforcements": {
+      "count": 74,
+      "interval": 2,
+      "batchSize": 5,
+      "maxActive": 28
+    }
+  },
+  {
+    "name": "GLACIER RUN",
+    "layout": "tundra",
+    "seed": 60943,
+    "colors": [
+      "#a4b9bb",
+      "#738f98",
+      "#405f6a"
+    ],
+    "accent": "#dcecee",
+    "environment": {
+      "time": "day",
+      "weather": {
+        "type": "blizzard",
+        "intensity": 0.7
+      }
+    },
+    "reinforcements": {
+      "count": 74,
+      "interval": 2,
+      "batchSize": 5,
+      "maxActive": 28
+    }
+  },
+  {
+    "name": "DEEP FREEZE",
+    "layout": "tundra",
+    "seed": 62219,
+    "colors": [
+      "#607c8b",
+      "#395868",
+      "#203a49"
+    ],
+    "accent": "#a9cfe0",
+    "environment": {
+      "time": "night",
+      "weather": {
+        "type": "blizzard",
+        "intensity": 0.7
+      }
+    },
+    "reinforcements": {
+      "count": 76,
+      "interval": 2,
+      "batchSize": 5,
+      "maxActive": 28
+    }
+  },
+  {
+    "name": "NORTH CROSSING",
+    "layout": "tundra",
+    "seed": 63517,
+    "colors": [
+      "#b4c2be",
+      "#81989a",
+      "#48636a"
+    ],
+    "accent": "#edf5f2",
+    "environment": {
+      "time": "dawn",
+      "weather": {
+        "type": "blizzard",
+        "intensity": 0.7
+      }
+    },
+    "reinforcements": {
+      "count": 76,
+      "interval": 2,
+      "batchSize": 5,
+      "maxActive": 28
+    }
+  },
+  {
+    "name": "ZERO HOUR",
+    "layout": "tundra",
+    "seed": 64813,
+    "colors": [
+      "#829ca5",
+      "#577381",
+      "#2d4959"
+    ],
+    "accent": "#bad9e3",
+    "environment": {
+      "time": "dusk",
+      "weather": {
+        "type": "fog",
+        "intensity": 0.7
+      }
+    },
+    "reinforcements": {
+      "count": 78,
+      "interval": 2,
+      "batchSize": 5,
+      "maxActive": 28
+    }
+  },
+  {
+    "name": "ICEBOUND",
+    "layout": "tundra",
+    "seed": 66109,
+    "colors": [
+      "#9fb6b9",
+      "#6d8a94",
+      "#3b5967"
+    ],
+    "accent": "#d9ebed",
+    "environment": {
+      "time": "day",
+      "weather": {
+        "type": "blizzard",
+        "intensity": 0.7
+      }
+    },
+    "reinforcements": {
+      "count": 78,
+      "interval": 2,
+      "batchSize": 5,
+      "maxActive": 28
+    }
+  },
+  {
+    "name": "LAST THAW",
+    "layout": "tundra",
+    "seed": 67409,
+    "colors": [
+      "#647f8c",
+      "#3f5c6b",
+      "#223e4d"
+    ],
+    "accent": "#a8cddd",
+    "environment": {
+      "time": "night",
+      "weather": {
+        "type": "blizzard",
+        "intensity": 0.7
+      }
+    },
+    "reinforcements": {
+      "count": 80,
+      "interval": 2,
+      "batchSize": 5,
+      "maxActive": 28
+    }
   }
 ];

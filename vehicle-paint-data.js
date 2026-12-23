@@ -71,5 +71,16 @@ export const VEHICLE_PAINT_DATA = {
       "light": "#c0c9cc",
       "camouflage": false
     }
+  },
+  "tundra": {
+    "default": {
+      "armor": "#aebfc0",
+      "dark": "#566a70",
+      "light": "#edf4f0",
+      "patch1": "#71898d",
+      "patch2": "#d1dcda",
+      "camouflage": true,
+      "hazard": false
+    }
   }
 };

@@ -14,7 +14,7 @@ export const TIME_OF_DAY = {
   dusk: { tint: '#ff7a4a', tintAlpha: .15, vignette: .36, shadow: [16, 9] },
   night: { tint: '#050b18', tintAlpha: .58, sceneAlpha: .35, vignette: .62, shadow: [4, 5] }
 };
-export const WEATHER_TYPES = ['none', 'dust', 'fog', 'rain'];
+export const WEATHER_TYPES = ['none', 'dust', 'fog', 'rain', 'overcast', 'blizzard'];
 export const WEATHER_VISUALS = {
   fog: { density: 18, opacity: .48, veilAlpha: .16 },
   rain: { density: 820, opacity: .32, speed: 920, length: 46 }
@@ -351,7 +351,7 @@ export function environmentGeometry(env, W, H, seed = 1) {
       return { left: prop.x - radius, top: prop.y - radius, right: prop.x + radius, bottom: prop.y + radius };
     });
     const r = seededRandom((seed ^ 0x51ed270b) >>> 0), amount = env.density.vegetation;
-    const allowMapEdge = Boolean(env.forest);
+    const allowMapEdge = Boolean(env.forest || env.tundra);
     const add = (x, y, size) => {
       if (blocked(x, y, { margin: size, allowMapEdge })) return;
       const roll = r(), chance = env.forest?.broadleafChance;
@@ -363,7 +363,7 @@ export function environmentGeometry(env, W, H, seed = 1) {
       if (blocked(x, y, { margin: size, allowMapEdge })) return;
       if (compoundIndex.near(x, y, crown).some(k => Math.hypot(x - k.x, y - k.y) < COMPOUND_CLEARANCE * k.scale + crown)) return;
       if (clearings.near(x, y, crown).some(p => Math.hypot(x - p.x, y - p.y) < PROP_TYPES[p.type].placementRadius + crown)) return;
-      trees.push({ x, y, size, kind, seed: treeSeed, radius: size * (env.forest ? .8 : .6), crown });
+      trees.push({ x, y, size, kind, seed: treeSeed, radius: size * ((env.forest || env.tundra) ? .8 : .6), crown });
     };
     if (env.forest) {
       const spacing = env.forest.spacing;
@@ -374,6 +374,21 @@ export function environmentGeometry(env, W, H, seed = 1) {
           const x = left + (.5 + (r() - .5) * .3) * cellWidth;
           const y = top + (.5 + (r() - .5) * .3) * cellHeight;
           add(x, y, spacing * (.72 + r() * .2));
+        }
+      }
+    } else if (env.tundra) {
+      const groveRandom = seededRandom((seed ^ 0x3d4a21) >>> 0), groves = Array.from({ length: 22 }, () => ({
+        x: groveRandom() * W, y: groveRandom() * H, rx: 340 + groveRandom() * 420, ry: 280 + groveRandom() * 360
+      }));
+      const spacing = 82;
+      for (let row = 0; row * spacing < H; row++) {
+        for (let column = 0; column * spacing < W; column++) {
+          const x = column * spacing + (r() - .5) * spacing * .5;
+          const y = row * spacing + (r() - .5) * spacing * .5;
+          const inGrove = groves.some(grove =>
+            ((x - grove.x) / grove.rx) ** 2 + ((y - grove.y) / grove.ry) ** 2 < 1);
+          if (!inGrove || r() < .15) continue;
+          add(x, y, spacing * (.45 + r() * .28));
         }
       }
     } else {

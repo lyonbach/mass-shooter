@@ -66,22 +66,24 @@ animation loop. No settings are saved or applied to the game.
 
 ## Environment
 
-`environment.js` describes a battlefield independently of the game mode. `environmentFor(map)` merges base defaults, the layout defaults (`desert`, `forest`, `canyon`) and an optional `map.environment` override, so waves, missions and generators can all supply their own spec:
+`environment.js` describes a battlefield independently of the game mode. `environmentFor(map)` merges base defaults, the layout defaults (`desert`, `forest`, `canyon`, `tundra`) and an optional `map.environment` override, so waves, missions and generators can all supply their own spec:
 
 ```js
-{ time: 'day|dawn|dusk|night', weather: { type: 'none|dust|fog|rain', intensity: 0..1, wind: [x, y] },
+{ time: 'day|dawn|dusk|night', weather: { type: 'none|dust|fog|rain|overcast|blizzard', intensity: 0..1, wind: [x, y] },
   density: { rocks, vegetation, craters, props }, vegetation: ['scrub', 'tree', 'pine', 'deadtree', 'cactus'],
   landing: [x, y], compounds: [[x, y, scale]], roads: [{ pts, curve, width, shoulder, surface, edge, centre }],
   rivers: [{ pts, width }], lakes: [[x, y, rx, ry, rotation]] }
 ```
 
-Coordinates are fractions of the world size. Roads that cross rivers get bridges automatically; ground enemies cannot enter water and route to a bridge, while drones and kamikazes fly over. `generateProps` places seeded destructible props (crates, barrels, sandbags). Explosive barrels and petrol pumps damage nearby enemies, chain-damage other props, and hurt the helicopter within blast range. Player blast damage uses normal difficulty scaling and brief hit protection, preventing instant damage stacking from a chain reaction. Wave mode still takes its levels from `levels.csv`, whose optional `time` (`day|dawn|dusk|night`) and `weather` (`none|dust|fog|rain`) columns override the layout defaults when filled in (e.g. `NIGHT WATCH` is a rainy night).
+Coordinates are fractions of the world size. Roads that cross rivers get bridges automatically; ground enemies cannot enter water and route to a bridge, while drones and kamikazes fly over. `generateProps` places seeded destructible props (crates, barrels, sandbags). Explosive barrels and petrol pumps damage nearby enemies, chain-damage other props, and hurt the helicopter within blast range. Player blast damage uses normal difficulty scaling and brief hit protection, preventing instant damage stacking from a chain reaction. Wave mode still takes its levels from `levels.csv`, whose optional `time` (`day|dawn|dusk|night`) and `weather` (`none|dust|fog|rain|overcast|blizzard`) columns override the layout defaults when filled in (e.g. `NIGHT WATCH` is a rainy night).
 
 Shared weather appearance is tuned in `environment.js` through `WEATHER_VISUALS` and `TIME_OF_DAY`. Fog uses map-seeded, world-anchored banks and a continuous haze. The banks form a cached seamless field that drifts with both wind axes, independent of camera movement, zoom and viewport size; zero wind leaves them stationary. Rain has three times the previous streak density, with longer, faster and brighter drops. Night lighting darkens both terrain and dynamic world objects, while HUD text, warnings and aiming indicators remain undimmed. Night fog uses a darker blue-gray palette instead of whitening the battlefield. Weather types, configured intensity and scheduling are unchanged. Weather overlays still respect the effects setting and freeze their motion with reduced motion; night darkness remains active independently of effects quality. These settings apply to all biomes in both Wave and Mission modes.
 
 ### Biome content
 
-Each biome has its own folder under `biomes/`: `desert/`, `forest/` and `canyon/`. Its `config.js` owns the default environment and main-road route; `props.js` owns custom prop definitions and placement settings. `biomes/shared/props.js` provides reusable crates, barrels, sandbags and the default placement mix. Rendering, collision checks, damage, lighting and weather stay shared. `levels.csv` still selects the layout and supplies per-level colors, lighting, weather and Wave pacing.
+Each biome has its own folder under `biomes/`: `desert/`, `forest/`, `canyon/` and `tundra/`. Its `config.js` owns the default environment and main-road route; `props.js` owns custom prop definitions and placement settings. `biomes/shared/props.js` provides reusable crates, barrels, sandbags and the default placement mix. Rendering, collision checks, damage, lighting and weather stay shared. `levels.csv` still selects the layout and supplies per-level colors, lighting, weather and Wave pacing.
+
+Tundra uses dense seeded pine groves rather than uniform coverage, so heavy forest pockets alternate with open valleys and blizzard visibility. Frozen channels cut through snow banks, while collidable ridges create raised-looking barriers with wind-packed caps. The tundra atmosphere uses hundreds of fast diagonal snowflakes plus a pale veil; effects off disables this moving layer but keeps the snow-covered terrain.
 
 Vehicle palettes live in `vehicle-paint.csv`. A `default` type sets a biome's shared palette; an enemy type such as `kamikaze` overrides it, with blank cells inheriting that biome's defaults. `armor`, `dark` and `light` control the main paint tones; `patch1` and `patch2` color the camouflage shapes kept in `biomes/<biome>/vehicles.js`. Set `camouflage=false` for solid paint and `hazard=true` for dark kamikaze hull bands. Kamikazes retain their biome camouflage (olive paint in Canyon) with amber warning lights configured through `beacon`, `beaconCore` and `beaconGlow`. They shine steadily at a distance and flash twice per second within 400 world units of the helicopter; tune `beaconFlashRange` (zero disables flashing) and `beaconFlashRate` (flashes per second). Reduced-motion mode keeps the lights steady; disabling effects removes the soft glow but keeps the warning lights and proximity flashing. Colors accept `#RRGGBB` or `#RRGGBBAA`; flags accept `true` or `false`. Biomes without a default row retain the renderer's original colors for unlisted enemies. Overrides affect living enemies, not wrecks, and apply to both Wave and Mission maps. Run `npm run build` after edits to regenerate `vehicle-paint-data.js` and the offline bundle; invalid colors, flags, types, duplicate rows and incomplete palettes fail the build.
 
@@ -159,7 +161,7 @@ Within 120 world units, automatic harpoons hook the nearest usable pickups, up t
 
 ## Wave tuning
 
-Edit the pacing columns in `levels.csv` and run `npm run build`. Each data row configures its corresponding Wave, starting at wave 1. Waves 1–15 use Desert, waves 16–30 use Forest with varied seeds, lighting and weather, and Canyon starts at wave 31.
+Edit the pacing columns in `levels.csv` and run `npm run build`. Each data row configures its corresponding Wave, starting at wave 1. Waves 1–15 use Desert, waves 16–30 use Forest with varied seeds, lighting and weather, Canyon covers waves 31–45, and Tundra covers waves 46–60.
 
 Each Wave receives a fresh random terrain seed, including on a new run or retry. This varies trees, props and terrain detail without modifying the CSV templates; biome order, roads, pond locations, lighting and enemy pacing still follow their configured layouts. The CSV seed remains available for fixed previews and Test Range. Mission generation keeps its separate seed handling.
 

@@ -44,3 +44,18 @@ DONT,canyon,38197,#b87570,#885563,#51496a,#f1a995,day,none,60,2,5,28
 THINK,canyon,39503,#b87571,#885564,#51497a,#f1a996,dusk,none,60,2,5,28
 YOU,canyon,41813,#b87572,#885565,#51498a,#f1a997,dawn,rain,64,2,5,28
 CAN,canyon,43133,#b87573,#885566,#51499a,#f1a998,dusk,none,64,2,5,28
+FROZEN FRONT,tundra,49231,#9aafb1,#718a91,#435f68,#d8e8e8,day,blizzard,64,2,5,28
+PINE BARRIER,tundra,50503,#a7b8b6,#708b91,#395962,#e4f0ed,dawn,fog,64,2,5,28
+WHITE HORIZON,tundra,51821,#8fa5aa,#607c85,#334f5e,#d7e8eb,day,blizzard,68,2,5,28
+POLAR NIGHT,tundra,53149,#536f7c,#334f60,#182f3d,#9ec8da,night,blizzard,68,2,5,28
+ICE RIDGE,tundra,54437,#9bafb0,#728c91,#405c66,#e1eeec,dusk,blizzard,70,2,5,28
+FROZEN VALLEY,tundra,55721,#a9bab8,#7a9598,#405e67,#e8f2ef,day,blizzard,70,2,5,28
+WHITEOUT PASS,tundra,57089,#b3c2c0,#81999d,#49636c,#eef7f4,dawn,blizzard,72,2,5,28
+SNOW GHOST,tundra,58369,#718b94,#4f6c78,#2a4554,#b5d4df,night,fog,72,2,5,28
+RADIO SILENCE,tundra,59671,#8fa6aa,#617f88,#354f5c,#d3e5e8,dusk,blizzard,74,2,5,28
+GLACIER RUN,tundra,60943,#a4b9bb,#738f98,#405f6a,#dcecee,day,blizzard,74,2,5,28
+DEEP FREEZE,tundra,62219,#607c8b,#395868,#203a49,#a9cfe0,night,blizzard,76,2,5,28
+NORTH CROSSING,tundra,63517,#b4c2be,#81989a,#48636a,#edf5f2,dawn,blizzard,76,2,5,28
+ZERO HOUR,tundra,64813,#829ca5,#577381,#2d4959,#bad9e3,dusk,fog,78,2,5,28
+ICEBOUND,tundra,66109,#9fb6b9,#6d8a94,#3b5967,#d9ebed,day,blizzard,78,2,5,28
+LAST THAW,tundra,67409,#647f8c,#3f5c6b,#223e4d,#a8cddd,night,blizzard,80,2,5,28
