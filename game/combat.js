@@ -4,6 +4,7 @@ import { FLARE_RANGE, FLARE_COOLDOWN, FLARE_DEFLECTION_CHANCE, MISSILE_ALARM_INT
 import { MUZZLE_FUME_OFFSET, HELICOPTER_FUME_INTERVAL, HELICOPTER_FUME_OFFSET, WEAPON_MUZZLE_TIME, LAUNCHER_IGNITION_TIME } from './constants.js';
 import { ENEMY_FIRE_MARGIN, ENEMY_ROCKET_FIRE_MARGIN, MAX_ENEMY_SHOOTERS, MISSILE_INTERCEPT_RADIUS, JET_FLARES, JET_ATTACK_REST, MUSKIE_FLARES, MUSKIE_INTERCEPTOR, MISSILE_INTERCEPTOR, INTERCEPTOR_LAUNCH_SOUND_DELAY, INTERCEPTOR_BLAST_SOUND_DELAY, TREAD_MARK_LIMIT } from './constants.js';
 import { POWERUPS, POWERUP_DROPS, basicRocketTubeOffset } from './powerups.js';
+import { corridorGoal, sustainUnlimitedPowerup } from './test-range.js';
 import { updateAirWingmen, updateJetFlights } from './vehicles.js';
 import { QUARRY_DOZER, PENTHESILEA, TUNDRA_UNITS, KARI, kariStage, selectTurbine } from '../core.js';
 
@@ -488,6 +489,8 @@ export function createCombat(runtime) {
     }
 
     function groundGoal(e, target) {
+        const entry = corridorGoal(e, game.world);
+        if (entry) return entry;
         const w = game.geometry;
         if (!w || flying(e) || !w.bridges.length || !crossesWater(e, target)) return target;
         let best = null, bestCost = Infinity;
@@ -1107,6 +1110,7 @@ export function createCombat(runtime) {
 
     function update(dt) {
         const p = game.player, W = game.world.width, H = game.world.height;
+        sustainUnlimitedPowerup(game);
         game.time += dt; game.shake = Math.max(0, game.shake - dt * 35);
         runtime.updateStatistics(dt);
         p.empTime = Math.max(0, p.empTime - dt); p.empImmunity = Math.max(0, p.empImmunity - dt); updateRadio(dt);
@@ -1171,12 +1175,12 @@ export function createCombat(runtime) {
             if (game.enemies.filter(e => (e.health > 0 || (e.turbines && e.jetCrash)) && !e.escaped && !(e.muskieDrone || e.kariDrone)).length < game.testRange.maxActive) { game.spawnTimer -= dt; if (game.spawnTimer <= 0) { runtime.spawnEnemy(game.testRange.enemy); game.spawnTimer = game.testRange.interval; } }
         } else if (game.mode === 'operation') runtime.updateWaveSpawns(dt);
         else if (game.spawnRemaining > 0) { game.spawnTimer -= dt; if (game.spawnTimer <= 0) { if (runtime.spawnEnemy()) game.spawnRemaining--; game.spawnTimer = game.plan.interval; } }
-        const field = game.testRange ? { left: 0, top: 60, right: W, bottom: H } : { left: game.camera.x, top: game.camera.y + 60, right: game.camera.x + game.viewport.width / game.camera.zoom, bottom: game.camera.y + game.viewport.height / game.camera.zoom };
-        const firingField = game.testRange ? field : {
+        const field = { left: game.camera.x, top: game.camera.y + 60, right: game.camera.x + game.viewport.width / game.camera.zoom, bottom: game.camera.y + game.viewport.height / game.camera.zoom };
+        const firingField = {
             left: Math.max(0, field.left - ENEMY_FIRE_MARGIN), top: Math.max(0, field.top - ENEMY_FIRE_MARGIN),
             right: Math.min(W, field.right + ENEMY_FIRE_MARGIN), bottom: Math.min(H, field.bottom + ENEMY_FIRE_MARGIN)
         };
-        const rocketFiringField = game.testRange ? field : {
+        const rocketFiringField = {
             left: Math.max(0, field.left - ENEMY_ROCKET_FIRE_MARGIN), top: Math.max(0, field.top - ENEMY_ROCKET_FIRE_MARGIN),
             right: Math.min(W, field.right + ENEMY_ROCKET_FIRE_MARGIN), bottom: Math.min(H, field.bottom + ENEMY_ROCKET_FIRE_MARGIN)
         };
@@ -1190,7 +1194,12 @@ export function createCombat(runtime) {
         }
         const shooters = [];
         const coverProps = game.props.filter(prop => !prop.destroyed && PROP_TYPES[prop.type].cover);
-        const resolveMove = (e, vx, vy, dt) => groundMove(e, vx, vy, dt, coverProps);
+        const resolveMove = (e, vx, vy, dt) => {
+            // Hovercraft steer by the player alone, so guide them out of a corridor here.
+            const entry = e.movingVehicle.hover && !(e.kariFans && kariStage(e) === 2) ? corridorGoal(e, game.world) : null;
+            if (entry) { const d = Math.max(1, distance(e, entry)); vx = (entry.x - e.x) / d * e.speed; vy = (entry.y - e.y) / d * e.speed; }
+            return groundMove(e, vx, vy, dt, coverProps);
+        };
         updateAirWingmen(game.enemies, p, game.time);
         updateJetFlights(game.enemies, p, game.time, jetTraffic, flight => radioCall(`flight${flight.tactic[0].toUpperCase()}${flight.tactic.slice(1)}`));
         for (const e of game.enemies) {

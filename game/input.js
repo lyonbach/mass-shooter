@@ -31,6 +31,9 @@ export function createInput(runtime) {
   });
   $('test-range-open').addEventListener('click', () => { $('test-range').hidden = false; $('start').hidden = true; $('test-range-open').hidden = true; $('intro-panel').querySelector('.intro-note').hidden = true; });
   $('test-range-close').addEventListener('click', () => { $('test-range').hidden = true; $('start').hidden = false; $('intro-panel').querySelector('.intro-note').hidden = false; runtime.updateSettingsUI(); });
+  const syncUnlimited = () => { $('test-unlimited').disabled = !$('test-powerup').value; };
+  $('test-powerup').addEventListener('change', syncUnlimited);
+  $('test-range-open').addEventListener('click', syncUnlimited);
   $('test-range-start').addEventListener('click', () => runtime.start('test'));
   $('resume').addEventListener('click', runtime.resume); $('pause').addEventListener('click', runtime.pause);
   $('boss-debrief-continue').addEventListener('click', () => { if (g.state === 'debrief' && !dialog.open) runtime.showUpgrades(); });

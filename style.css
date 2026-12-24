@@ -2092,6 +2092,29 @@ dialog .primary-button {
     font: 8px var(--mono)
 }
 
+.test-grid .test-switch {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 10px;
+    border: 1px solid #536443;
+    background: #182214
+}
+
+.test-switch input {
+    right: 10px
+}
+
+.test-switch:has(input:disabled),
+.test-switch input:disabled {
+    cursor: default
+}
+
+.test-switch:has(input:disabled) span {
+    opacity: .5
+}
+
 .test-upgrades-title {
     margin-top: 15px;
     color: var(--lime)

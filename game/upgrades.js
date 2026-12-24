@@ -63,13 +63,14 @@ export function createUpgrades(runtime) {
     })).join(' | ');
     $('pickup-hud').hidden = hooked.length === 0;
     const effects = [['shield', 'shield', p.shieldTime], ['rapid-fire', 'rapidFire', p.rapidFireTime], ['double-cannon', 'doubleCannon', p.doubleCannonTime], ['incendiary', 'incendiary', p.incendiaryTime], ['minigun', 'minigun', p.minigunTime]];
+    const unlimited = g.testRange?.unlimited ? g.testRange.powerup : null;
     for (const [id, type, time] of effects) {
       $(`${id}-status`).hidden = time <= 0 || p.health <= 0;
-      $(`${id}-timer`).textContent = `${time.toFixed(1)} s`;
+      $(`${id}-timer`).textContent = unlimited === type ? '∞' : `${time.toFixed(1)} s`;
       $(`${id}-duration-fill`).style.width = `${clamp(time / POWERUPS[type].duration, 0, 1) * 100}%`;
     }
     $('basic-rockets-status').hidden = !basic || p.health <= 0;
-    $('basic-rockets-count').textContent = `${p.basicRockets} / ${POWERUPS.basicRockets.ammo}`;
+    $('basic-rockets-count').textContent = unlimited === 'basicRockets' ? '∞' : `${p.basicRockets} / ${POWERUPS.basicRockets.ammo}`;
     $('basic-rockets-ammo-fill').style.width = `${p.basicRockets / POWERUPS.basicRockets.ammo * 100}%`;
     $('powerup-empty').hidden = p.health > 0 && (basic || effects.some(([, , time]) => time > 0));
     $('combo').hidden = multiplier < 2; $('combo-value').textContent = `×${multiplier}`;

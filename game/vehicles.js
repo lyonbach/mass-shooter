@@ -694,7 +694,7 @@ class LynxVehicle extends MovingVehicle {
 
 // Banshee HVR: rides a skirt, so heading lags velocity and it slides around the target.
 class BansheeVehicle extends MovingVehicle {
-  constructor(stats){super(stats);this.tracked=false;this.antenna=false;this.directionalArmor=false;}
+  constructor(stats){super(stats);this.hover=true;this.tracked=false;this.antenna=false;this.directionalArmor=false;}
   initialize(e){e.orbitDirection=Math.random()<.5?-1:1;e.orbitFlip=3+Math.random()*4;e.vx=e.vy=0;e.wakeDistance=0;}
   move(e,{target,enemies,dt,resolveMove,treadMarks,world,field}){
     const stats=this.stats,dx=target.x-e.x,dy=target.y-e.y,dist=Math.max(1,Math.hypot(dx,dy)),nx=dx/dist,ny=dy/dist;
@@ -728,7 +728,7 @@ class BansheeVehicle extends MovingVehicle {
 
 // Kári: hunts on wide drifting arcs; for a Gale it yaws its stern onto the target and runs both fans flat out.
 class KariVehicle extends MovingVehicle {
-  constructor(stats){super(stats);this.tracked=false;this.antenna=false;this.directionalArmor=false;}
+  constructor(stats){super(stats);this.hover=true;this.tracked=false;this.antenna=false;this.directionalArmor=false;}
   initialize(e){
     e.kariFans=KARI.fans.map(([x,y])=>({x,y,damage:0,disabled:false,flash:0,lock:{x:e.x,y:e.y,radius:KARI.fanRadius*this.scale}}));
     e.kariState='hunt';e.kariTimer=KARI.gale.first;e.orbitDirection=Math.random()<.5?-1:1;e.orbitFlip=6+Math.random()*4;

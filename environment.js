@@ -358,6 +358,12 @@ export function environmentGeometry(env, W, H, seed = 1) {
     });
     const r = seededRandom((seed ^ 0x51ed270b) >>> 0), amount = env.density.vegetation;
     const allowMapEdge = Boolean(env.forest || env.tundra);
+    // An open rounded rectangle in the middle, plus tree-free corridors along every road.
+    const inClearing = (x, y, margin) => {
+      const { halfWidth, halfHeight, corridor } = env.clearing, corner = 90;
+      const dx = Math.max(0, Math.abs(x - W / 2) - W * halfWidth + corner), dy = Math.max(0, Math.abs(y - H / 2) - H * halfHeight + corner);
+      return Math.hypot(dx, dy) < corner + margin || roads.some(road => distanceToPoints(road.points, x, y) < corridor + margin);
+    };
     const add = (x, y, size) => {
       if (blocked(x, y, { margin: size, allowMapEdge })) return;
       const roll = r(), chance = env.forest?.broadleafChance;
@@ -366,6 +372,7 @@ export function environmentGeometry(env, W, H, seed = 1) {
       const treeSeed = r();
       if (kind === 'tree') size *= env.forest?.broadleafScale ?? 1;
       const crown = size * 1.06;
+      if (env.clearing && inClearing(x, y, size * .8)) return;
       if (blocked(x, y, { margin: size, allowMapEdge }) || onDryBasin(x, y, size * .7)) return;
       if (compoundIndex.near(x, y, crown).some(k => Math.hypot(x - k.x, y - k.y) < COMPOUND_CLEARANCE * k.scale + crown)) return;
       if (clearings.near(x, y, crown).some(p => Math.hypot(x - p.x, y - p.y) < PROP_TYPES[p.type].placementRadius + crown)) return;

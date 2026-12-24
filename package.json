@@ -1,6 +1,6 @@
 {
   "name": "mass-shooter",
-  "version": "0.13.0",
+  "version": "0.14.0",
   "private": true,
   "type": "module",
   "description": "Mass Shooter - A dependency-free tactical helicopter shooter. One of mass shooter games.",

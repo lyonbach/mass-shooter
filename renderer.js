@@ -945,7 +945,7 @@ export class Renderer {
     drawPickupIcon(c, item.type, definition.color);
     c.restore();
   }
-  activePowerups(c, player, camera, viewport) {
+  activePowerups(c, player, camera, viewport, unlimited = null) {
     const active = [
       ['shield', player.shieldTime], ['rapidFire', player.rapidFireTime],
       ['doubleCannon', player.doubleCannonTime], ['basicRockets', player.basicRockets], ['incendiary', player.incendiaryTime], ['minigun', player.minigunTime]
@@ -964,7 +964,7 @@ export class Renderer {
       c.strokeStyle = `${definition.color}55`; c.lineWidth = 3; c.stroke();
       c.strokeStyle = definition.color; c.beginPath(); c.arc(0, 0, 18, -Math.PI / 2, -Math.PI / 2 + TAU * clamp(value / (ammo ? definition.ammo : definition.duration), 0, 1)); c.stroke();
       drawPickupIcon(c, type, definition.color);
-      c.fillStyle = '#f1f6c3'; c.font = 'bold 10px monospace'; c.textAlign = 'center'; c.fillText(ammo ? `${value}/${definition.ammo}` : `${value.toFixed(1)}s`, 0, 30);
+      c.fillStyle = '#f1f6c3'; c.font = 'bold 10px monospace'; c.textAlign = 'center'; c.fillText(unlimited === type ? '∞' : ammo ? `${value}/${definition.ammo}` : `${value.toFixed(1)}s`, 0, 30);
       c.restore();
     }
   }
@@ -4496,7 +4496,7 @@ export class Renderer {
     this.damageStatic(c, g, t);
     this.empOverlay(c, g, t);
     this.whiteoutOverlay(c, g, t);
-    if (g.player.health > 0) this.activePowerups(c, g.player, camera, g.viewport);
+    if (g.player.health > 0) this.activePowerups(c, g.player, camera, g.viewport, g.testRange?.unlimited ? g.testRange.powerup : null);
     for (const f of g.floaters) { c.globalAlpha = clamp(f.life, 0, 1); c.font = `bold ${f.big ? 19 : 12}px monospace`; c.fillStyle = f.color; c.textAlign = 'center'; c.fillText(f.text, f.x, f.y); } c.globalAlpha = 1;
     // Enemy arrival indicators give the pilot time to react.
     if (g.state === 'playing' && !(g.player.empTime > 0)) for (const e of g.enemies) {

@@ -2,7 +2,7 @@
 
 A polished, top-down helicopter survival shooter. Fly the AH-07 Nighthawk through increasingly difficult enemy waves, choose upgrades between sorties, and face the Goliath command vehicle every fifth wave.
 
-Wave maps use a fixed 4800×4800 world, equivalent to 12×12 tiles at 400 world units each. Window resizing changes the visible area, not the battlefield size. Existing Wave layouts are retained; Test Range remains viewport-sized.
+Wave maps use a fixed 4800×4800 world, equivalent to 12×12 tiles at 400 world units each. Window resizing changes the visible area, not the battlefield size. Existing Wave layouts are retained; Test Range uses its own forest map of 2×2 screens: a one-screen clearing surrounded by trees, with four corridors through which ground enemies enter from offscreen. Tune it in `game/test-range.js`.
 
 ## Play locally
 
@@ -138,7 +138,7 @@ After each regular Wave-mode wave, the debrief shows that wave's score, flight t
 
 Defeated enemies have a 30% drop chance, destroyed crates 50%, and bosses always drop one pickup. At half health or above, each of the eight types is equally likely. Below half health, the repair share increases linearly from 12.5% to 50% at quarter health, staying at 50% below that; the other seven types share the remaining chance equally. The bias uses current health as a fraction of maximum health when the pickup drops, including at jet impact. Tune `POWERUP_DROPS` and `POWERUP_REPAIR_BIAS` in `game/powerups.js`. Drops last 25 seconds; Test Range drops remain disabled.
 
-Test Range has a **Power-up** selector listing all pickup types. The selected pickup spawns beside the helicopter on launch or restart; hover still to hook and activate it normally. Repair and rocket refills wait until needed. Choose **None** for no supplied pickup; random drops remain disabled.
+Test Range has a **Power-up** selector listing all pickup types. The selected pickup spawns beside the helicopter on launch or restart; hover still to hook and activate it normally. Repair and rocket refills wait until needed. Turn on **Unlimited power-up** to have the selected power-up active from the start and never run out. Choose **None** for no supplied pickup; random drops remain disabled.
 
 | Pickup | Effect |
 | --- | --- |
@@ -163,7 +163,7 @@ Within 120 world units, automatic harpoons hook the nearest usable pickups, up t
 
 Edit the pacing columns in `levels.csv` and run `npm run build`. Each data row configures its corresponding Wave, starting at wave 1. Waves 1–15 use Desert, waves 16–30 use Forest with varied seeds, lighting and weather, Canyon covers waves 31–45, and Tundra covers waves 46–60.
 
-Each Wave receives a fresh random terrain seed, including on a new run or retry. This varies trees, props and terrain detail without modifying the CSV templates; biome order, roads, pond locations, lighting and enemy pacing still follow their configured layouts. The CSV seed remains available for fixed previews and Test Range. Mission generation keeps its separate seed handling.
+Each Wave receives a fresh random terrain seed, including on a new run or retry. This varies trees, props and terrain detail without modifying the CSV templates; biome order, roads, pond locations, lighting and enemy pacing still follow their configured layouts. The CSV seed remains available for fixed previews; Test Range has its own fixed seed. Mission generation keeps its separate seed handling.
 
 | Column | Meaning |
 | --- | --- |
@@ -182,7 +182,7 @@ Fill all four pacing fields or leave all four blank. Counts support 0-2,000, int
 
 Normal budgets rise from 12 on wave 1 to 60 on wave 14. Waves 5 and 10 add 14 and 22 escorts alongside the Goliath; wave 15 sends 60 regular enemies before the Commander. Active limits rise from 12 to 20 to 28, with groups of 3, 4 and 5 respectively. At most two AA guns and two artillery units are active together; further scheduled spawns of either type become tanks.
 
-Enemies can fire from up to 300 world units beyond the camera's combat bounds, clipped to the map edges; rocket semis use a longer 450-unit margin. Jets use the 300-unit margin without map-edge clipping, including in Test Range, so their attack runs can begin over the edge of the battlefield; their projectiles persist for their normal lifetime outside the map. Artillery can deploy in the extended area while retaining its normal 800-unit stopping distance. The Commander's entry phase still requires entering the visible combat area. Other Test Range enemies retain visible-only firing. Tune the offscreen margins with `ENEMY_FIRE_MARGIN` and `ENEMY_ROCKET_FIRE_MARGIN` in `game/constants.js`, then rebuild.
+Enemies can fire from up to 300 world units beyond the camera's combat bounds, clipped to the map edges; rocket semis use a longer 450-unit margin. Jets use the 300-unit margin without map-edge clipping, including in Test Range, so their attack runs can begin over the edge of the battlefield; their projectiles persist for their normal lifetime outside the map. Artillery can deploy in the extended area while retaining its normal 800-unit stopping distance. The Commander's entry phase still requires entering the visible combat area. Test Range uses the same margins. Tune the offscreen margins with `ENEMY_FIRE_MARGIN` and `ENEMY_ROCKET_FIRE_MARGIN` in `game/constants.js`, then rebuild.
 
 Map layouts repeat after the final CSV row, but early-wave pacing does not repeat. Blank pacing rows and waves beyond the sheet use a Normal budget of `4 + wave * 4`, or `4 + wave * 2` for ordinary Goliath waves, with groups of five every two seconds and an active limit of 28. Existing enemy unlocks, health, damage and Mission/Test Range pacing are unchanged.
 

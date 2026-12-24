@@ -1,13 +1,14 @@
 import { TAU, jetFlightChance, jetFlightTactic, enemyType, earlyJetEncounter, mapForWave, wavePlan, regionalBoss, MAPS, ENEMIES, COMMANDER, JETS, OTRERA, PENTHESILEA, QUARRY_CRAWLER, QUARRY_DOZER, KARI } from '../core.js';
 import { SCREEN_SMOKE_CHANCE } from './constants.js';
 import { createVehicle, formJetFlight } from './vehicles.js';
+import { corridorSpawnPoint } from './test-range.js';
 import { createGun } from './guns.js';
 export function createWaves(runtime){
   const {g,settings,renderer,sound,$,pad,t}=runtime;
   const announce=(...args)=>runtime.announce(...args);
 function enemySpawnBounds(radius){
-  const margin=radius*1.6+48,left=g.testRange?0:g.camera.x,top=g.testRange?0:g.camera.y;
-  const width=g.testRange?g.world.width:g.viewport.width/g.camera.zoom,height=g.testRange?g.world.height:g.viewport.height/g.camera.zoom;
+  const margin=radius*1.6+48,left=g.camera.x,top=g.camera.y;
+  const width=g.viewport.width/g.camera.zoom,height=g.viewport.height/g.camera.zoom;
   return {left:left-margin,top:top-margin,right:left+width+margin,bottom:top+height+margin};
 }
 function prepareJetWave(random=Math.random){
@@ -156,9 +157,14 @@ function spawnEnemy(forced,entrySide){
   if((reinforcement||(forest&&!forced&&!encounter))&&JETS[type]&&g.enemies.filter(enemy=>enemy.health>0&&enemy.type===type).length>=JETS[type].maxActive)type=fallback;
   const stats=ENEMIES[type],movingVehicle=createVehicle(type,specialBoss);
   const radius=specialBoss?COMMANDER.radius:stats.radius;
-  const p=g.player,left=g.testRange?0:g.camera.x,top=g.testRange?0:g.camera.y;
-  const width=g.testRange?g.world.width:g.viewport.width/g.camera.zoom,height=g.testRange?g.world.height:g.viewport.height/g.camera.zoom;let x,y;
-  if(g.mission&&!JETS[type]){
+  const p=g.player,left=g.camera.x,top=g.camera.y;
+  const width=g.viewport.width/g.camera.zoom,height=g.viewport.height/g.camera.zoom;let x,y;
+  const corridor=Boolean(g.testRange)&&!movingVehicle.airborne;
+  if(corridor){
+    const point=corridorSpawnPoint(g,enemySpawnBounds(radius),radius);
+    if(!point)return null;
+    ({x,y}=point);
+  }else if(g.mission&&!JETS[type]){
     const point=runtime.missionSpawnPoint(radius,movingVehicle.airborne,movingVehicle.helicopter);
     if(!point)return null;
     ({x,y}=point);
@@ -195,6 +201,7 @@ function spawnEnemy(forced,entrySide){
     g.map={...g.map,environment:{...g.map.environment,time:'night'}};renderer.setMap(g.map);
   }
   const enemy=createEnemy(type,x,y);
+  enemy.inCorridor=corridor;
   if(JETS[type]){
     enemy.jetScout=Boolean(encounter);
     enemy.jetPassLimit=enemy.jetScout?1:Math.max(1,Math.floor(g.wave/5))*JETS[type].stages.length;
