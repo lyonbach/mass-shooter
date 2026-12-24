@@ -1178,5 +1178,106 @@ export const SOUND_DATA = {
       "spread": 0,
       "unit": "gain"
     }
+  },
+  "empCrackle": {
+    "spatial": false,
+    "maxVoices": 2,
+    "duration": {
+      "value": 0.7,
+      "spread": 0.1,
+      "unit": "duration"
+    },
+    "crackleGain": {
+      "value": 0.35,
+      "spread": 0.1,
+      "unit": "gain"
+    },
+    "humHz": {
+      "value": 180,
+      "spread": 0.08,
+      "unit": "hertz"
+    },
+    "humGain": {
+      "value": 0.06,
+      "spread": 0,
+      "unit": "gain"
+    }
+  },
+  "staticLock": {
+    "spatial": true,
+    "maxVoices": 4,
+    "pitch": {
+      "value": 1200,
+      "spread": 0.03,
+      "unit": "hertz"
+    },
+    "beepGain": {
+      "value": 0.07,
+      "spread": 0,
+      "unit": "gain"
+    }
+  },
+  "kariGale": {
+    "spatial": true,
+    "maxVoices": 1,
+    "spool": {
+      "value": 1.4,
+      "spread": 0,
+      "unit": "duration"
+    },
+    "duration": {
+      "value": 2.8,
+      "spread": 0,
+      "unit": "duration"
+    },
+    "whineHz": {
+      "value": 1100,
+      "spread": 0.05,
+      "unit": "hertz"
+    },
+    "whineGain": {
+      "value": 0.05,
+      "spread": 0,
+      "unit": "gain"
+    },
+    "windGain": {
+      "value": 0.4,
+      "spread": 0.1,
+      "unit": "gain"
+    }
+  },
+  "interceptor": {
+    "spatial": true,
+    "maxVoices": 4,
+    "duration": {
+      "value": 0.5,
+      "spread": 0.08,
+      "unit": "duration"
+    },
+    "crackGain": {
+      "value": 0.8,
+      "spread": 0.1,
+      "unit": "gain"
+    },
+    "thumpHz": {
+      "value": 170,
+      "spread": 0.05,
+      "unit": "hertz"
+    },
+    "thumpGain": {
+      "value": 0.4,
+      "spread": 0,
+      "unit": "gain"
+    },
+    "tearHz": {
+      "value": 4200,
+      "spread": 0.08,
+      "unit": "hertz"
+    },
+    "tearGain": {
+      "value": 0.6,
+      "spread": 0.1,
+      "unit": "gain"
+    }
   }
 };

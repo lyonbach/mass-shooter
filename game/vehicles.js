@@ -1,4 +1,4 @@
-import { clamp, distance, turn, jetPassStage, ENEMIES, ARTILLERY, COMMANDER, JETS, OTRERA, PENTHESILEA, QUARRY_CRAWLER, QUARRY_DOZER, bastionSkidDistance, otreraPhase } from '../core.js';
+import { clamp, distance, turn, jetPassStage, ENEMIES, TUNDRA_UNITS, JET_FLIGHTS, ARTILLERY, COMMANDER, JETS, OTRERA, PENTHESILEA, QUARRY_CRAWLER, QUARRY_DOZER, KARI, kariStage, bastionSkidDistance, otreraPhase } from '../core.js';
 import { TANK_TRACK_HALF_WIDTH, GOLIATH_TRACK_HALF_WIDTH, TREAD_MARK_SPACING, TREAD_MARK_LIFETIME, TREAD_MARK_LIMIT, JET_ATTACK_REST, JET_FLYBY_OFFSET, WINGMAN_ATTACK_DELAY } from './constants.js';
 
 function insideField(e,{world,field={left:0,top:60,right:world.width,bottom:world.height}}){
@@ -18,7 +18,7 @@ export function updateDroneVisual(e,dt,reduced=false){
 }
 
 export function updateAirWingmen(enemies,target,time){
-  const aircraft=enemies.filter(e=>e.health>0&&!e.escaped&&e.movingVehicle.airborne&&!e.movingVehicle.helicopter&&!e.turbines&&!e.jetScout);
+  const aircraft=enemies.filter(e=>e.health>0&&!e.escaped&&e.movingVehicle.airborne&&!e.movingVehicle.helicopter&&!e.movingVehicle.solo&&!e.turbines&&!e.jetScout&&!e.flight);
   const active=new Set(aircraft),pairs=new Set();
   const finish=(pair,stagger=false)=>{
     for(const member of [pair.leader,pair.wingman]){
@@ -87,6 +87,96 @@ export function updateAirWingmen(enemies,target,time){
   }
 }
 
+const flightArmed=(e,pass)=>['cannon','missiles'].includes(jetPassStage(e,pass));
+const flightStriking=e=>['turn','attack'].includes(e.jetPhase);
+
+export function formJetFlight(lead,wing,tactic,side){
+  const flight={lead,wing,tactic,side,state:'form',formedAt:0};
+  lead.flight=flight;wing.flight=flight;
+  return flight;
+}
+
+// Two-ship jet flights: the wingman holds an echelon slot, then the pair executes its tactic as one traffic slot.
+export function updateJetFlights(enemies,target,time,jetTraffic,onTactic){
+  const flights=new Set();
+  for(const e of enemies)if(e.flight){
+    flights.add(e.flight);
+    delete e.wingmanGoal;delete e.wingmanSpeed;delete e.flightPace;delete e.flightOffset;
+  }
+  const alive=e=>e.health>0&&!e.escaped&&enemies.includes(e);
+  const release=()=>{jetTraffic.attacker=null;jetTraffic.readyAt=time+JET_ATTACK_REST;};
+  const slot=(lead,wing,aside,behind)=>{
+    const fx=Math.cos(lead.angle),fy=Math.sin(lead.angle),side=lead.flight.side;
+    const x=lead.x-fx*behind-fy*aside*side,y=lead.y-fy*behind+fx*aside*side;
+    const along=(x-wing.x)*fx+(y-wing.y)*fy;
+    wing.wingmanGoal={x:x+fx*JET_FLIGHTS.lookAhead,y:y+fy*JET_FLIGHTS.lookAhead};
+    const leadSpeed=lead.speed*(lead.flightPace??1);
+    wing.wingmanSpeed=clamp(leadSpeed*(1+clamp(along/600,-.25,.35)),wing.speed*.6,wing.speed*1.35);
+    wing.jetPhase=lead.jetPhase;wing.jetPass=lead.jetPass;
+  };
+  for(const flight of flights){
+    const members=[flight.lead,flight.wing];
+    if(!members.every(alive)){
+      for(const e of members){
+        delete e.flight;delete e.wingmanGoal;delete e.wingmanSpeed;e.wingmanFinished=true;
+        if(alive(e)&&!flightStriking(e)&&jetTraffic.attacker===e)release();
+        if(alive(e)&&e.jetPhase==='hold')e.jetPhase='outbound';
+      }
+      if(members.includes(jetTraffic.attacker)&&!members.some(e=>alive(e)&&flightStriking(e)))release();
+      continue;
+    }
+    const {lead,wing}=flight;
+    if(flight.state==='form'){
+      lead.flightPace=.92;
+      slot(lead,wing,JET_FLIGHTS.aside,JET_FLIGHTS.behind);
+      if(lead.jetPhase!=='hold')continue;
+      if(!flightArmed(lead,lead.jetPass+1)){lead.jetPhase='turn';continue;}
+      const regrouped=distance(wing,wing.wingmanGoal)<500||time-flight.formedAt>JET_FLIGHTS.regroupTimeout;
+      if(jetTraffic.attacker||time<jetTraffic.readyAt||!regrouped)continue;
+      jetTraffic.attacker=lead;flight.startedAt=time;
+      onTactic?.(flight);
+      if(flight.tactic==='pincer'){
+        flight.state='split';
+        const dx=lead.x-target.x,dy=lead.y-target.y,length=Math.max(1,Math.hypot(dx,dy)),reach=Math.max(length,1100);
+        flight.splitX=-dx/length*reach;flight.splitY=-dy/length*reach;
+        flight.flankX=-dy/length*reach*flight.side;flight.flankY=dx/length*reach*flight.side;flight.flanked=false;
+      }else{
+        flight.state='strike';lead.jetPhase='turn';
+        if(flight.tactic==='pair')wing.jetPhase='turn';
+      }
+    }
+    if(flight.state==='split'){
+      // Swing wide around the target's flank instead of overflying it.
+      const flank={x:target.x+flight.flankX,y:target.y+flight.flankY};
+      if(!flight.flanked&&distance(wing,flank)<500)flight.flanked=true;
+      const goal=flight.flanked?{x:target.x+flight.splitX,y:target.y+flight.splitY}:flank;
+      wing.wingmanGoal=goal;wing.wingmanSpeed=wing.speed*1.15;wing.jetPhase='hold';
+      const across=((wing.x-target.x)*flight.splitX+(wing.y-target.y)*flight.splitY)/(flight.splitX**2+flight.splitY**2);
+      if((flight.flanked&&across>.7)||time-flight.startedAt>JET_FLIGHTS.pincerTimeout){
+        flight.state='strike';lead.jetPhase='turn';wing.jetPhase='turn';
+        delete wing.wingmanGoal;delete wing.wingmanSpeed;
+      }else continue;
+    }
+    if(flight.state==='strike'){
+      if(flight.tactic==='cover'){
+        slot(lead,wing,JET_FLIGHTS.coverAside,60);
+      }else{
+        lead.flightOffset=-JET_FLIGHTS.lane*flight.side;wing.flightOffset=JET_FLIGHTS.lane*flight.side;
+        if(flight.tactic==='pincer'&&lead.jetPhase==='attack'&&wing.jetPhase==='attack'){
+          const a=distance(lead,target),b=distance(wing,target),far=Math.max(a,b,1);
+          lead.flightPace=clamp(a/far,.75,1);wing.flightPace=clamp(b/far,.75,1);
+        }
+      }
+      if(members.some(flightStriking))continue;
+      if(jetTraffic.attacker===lead)release();
+      const pass=Math.max(lead.jetPass,wing.jetPass);lead.jetPass=pass;wing.jetPass=pass;
+      flight.state='form';flight.formedAt=time;
+      if(flight.tactic==='cover'){flight.lead=wing;flight.wing=lead;flight.side*=-1;}
+      if(flight.lead.jetPhase==='depart')flight.wing.jetPhase='depart';
+    }
+  }
+}
+
 export class MovingVehicle {
   constructor(stats){
     this.stats=stats;this.scale=stats.scale;this.airborne=false;this.directionalArmor=true;this.antenna=true;this.contactDetonation=false;
@@ -134,7 +224,7 @@ export class MovingVehicle {
       e.treadDistance=(e.treadDistance||0)+Math.max(Math.abs(leftTrackDistance),Math.abs(rightTrackDistance));
       if(e.treadDistance>=TREAD_MARK_SPACING){
         e.treadDistance%=TREAD_MARK_SPACING;
-        treadMarks.push({x:e.x,y:e.y,angle:e.angle,life:TREAD_MARK_LIFETIME,maxLife:TREAD_MARK_LIFETIME,trackOffset:this.trackOffset,trackLength:this.trackLength,trackWidth:this.trackWidth,skid:e.tracksLocked});
+        treadMarks.push({x:e.x,y:e.y,angle:e.angle,life:TREAD_MARK_LIFETIME,maxLife:TREAD_MARK_LIFETIME,trackOffset:this.trackOffset,trackLength:this.trackLength,trackWidth:this.trackWidth,skid:e.tracksLocked,kind:this.markKind});
         if(treadMarks.length>TREAD_MARK_LIMIT)treadMarks.shift();
       }
     }
@@ -596,6 +686,199 @@ export class DroneVehicle extends MovingVehicle {
   draw(renderer,c,e,char,t,reduced,target){renderer.drone(c,e,t,reduced,this.contactDetonation,target);}
 }
 
+// Lynx SKT-2: front skis steer, rear track pair drives, so it leaves grooves ahead of tread pads.
+class LynxVehicle extends MovingVehicle {
+  constructor(stats){super(stats);this.trackOffset=12;this.trackLength=12;this.trackWidth=5;this.markKind='lynx';}
+  draw(renderer,c,e,char){renderer.lynxHull(c,e,char);}
+}
+
+// Banshee HVR: rides a skirt, so heading lags velocity and it slides around the target.
+class BansheeVehicle extends MovingVehicle {
+  constructor(stats){super(stats);this.tracked=false;this.antenna=false;this.directionalArmor=false;}
+  initialize(e){e.orbitDirection=Math.random()<.5?-1:1;e.orbitFlip=3+Math.random()*4;e.vx=e.vy=0;e.wakeDistance=0;}
+  move(e,{target,enemies,dt,resolveMove,treadMarks,world,field}){
+    const stats=this.stats,dx=target.x-e.x,dy=target.y-e.y,dist=Math.max(1,Math.hypot(dx,dy)),nx=dx/dist,ny=dy/dist;
+    e.orbitFlip-=dt;
+    if(e.orbitFlip<=0){e.orbitDirection*=-1;e.orbitFlip=3+Math.random()*4;}
+    const radial=clamp((dist-stats.stopDistance)/120,-1,1),tangent=insideField(e,{world,field})?TUNDRA_UNITS.banshee.orbitSpeed:0;
+    let tx=(nx*radial-ny*e.orbitDirection*tangent)*e.speed,ty=(ny*radial+nx*e.orbitDirection*tangent)*e.speed;
+    for(const other of enemies){
+      if(e===other||other.health<=0)continue;
+      const d=distance(e,other),min=e.radius+other.radius+9;
+      if(d>0&&d<min){tx+=(e.x-other.x)/d*(min-d)*1.5;ty+=(e.y-other.y)/d*(min-d)*1.5;}
+    }
+    const grip=1-Math.exp(-1.7*dt);
+    e.vx+=(tx-e.vx)*grip;e.vy+=(ty-e.vy)*grip;
+    const previousX=e.x,previousY=e.y;
+    [e.vx,e.vy]=resolveMove(e,e.vx,e.vy,dt);
+    e.x+=e.vx*dt;e.y+=e.vy*dt;
+    const speed=Math.hypot(e.vx,e.vy);
+    if(speed>8)e.angle=turn(e.angle,Math.atan2(e.vy,e.vx),dt*stats.turnRate*.5);
+    e.drift=clamp(Math.atan2(Math.sin(Math.atan2(e.vy,e.vx)-e.angle),Math.cos(Math.atan2(e.vy,e.vx)-e.angle))*clamp(speed/60,0,1),-1,1);
+    e.hoverSpeed=speed;
+    e.wakeDistance+=Math.hypot(e.x-previousX,e.y-previousY);
+    if(e.wakeDistance>=22){
+      e.wakeDistance%=22;
+      treadMarks.push({x:e.x,y:e.y,angle:Math.atan2(e.vy,e.vx),life:TREAD_MARK_LIFETIME*.6,maxLife:TREAD_MARK_LIFETIME*.6,kind:'hover'});
+      if(treadMarks.length>TREAD_MARK_LIMIT)treadMarks.shift();
+    }
+  }
+  draw(renderer,c,e,char,t,reduced){renderer.bansheeHull(c,e,char,t,reduced);}
+}
+
+// Kári: hunts on wide drifting arcs; for a Gale it yaws its stern onto the target and runs both fans flat out.
+class KariVehicle extends MovingVehicle {
+  constructor(stats){super(stats);this.tracked=false;this.antenna=false;this.directionalArmor=false;}
+  initialize(e){
+    e.kariFans=KARI.fans.map(([x,y])=>({x,y,damage:0,disabled:false,flash:0,lock:{x:e.x,y:e.y,radius:KARI.fanRadius*this.scale}}));
+    e.kariState='hunt';e.kariTimer=KARI.gale.first;e.orbitDirection=Math.random()<.5?-1:1;e.orbitFlip=6+Math.random()*4;
+    e.vx=e.vy=0;e.wakeDistance=0;e.fanSpin=.5;e.fanPhase=0;e.liftSpin=1;e.liftPhase=0;
+    e.interceptorPods=KARI.interceptors.map(([x,y])=>({x,y,aim:0,flash:0}));e.interceptorCooldown=0;e.galePower=0;e.droneTimer=KARI.drones.first;e.missileTimer=KARI.missiles.first;e.missilePod=0;
+    this.updateFans(e);
+  }
+  enter(e,state,timer){e.kariState=state;e.kariTimer=timer;}
+  updateFans(e){
+    const cos=Math.cos(e.angle),sin=Math.sin(e.angle);
+    for(const fan of e.kariFans){
+      const x=fan.x*this.scale,y=fan.y*this.scale;
+      fan.lock.x=e.x+x*cos-y*sin;fan.lock.y=e.y+x*sin+y*cos;
+    }
+  }
+  canFire(e){return kariStage(e)===2||e.kariState==='hunt'||e.kariState==='recover';}
+  move(e,{target,enemies,dt,resolveMove,treadMarks,world,field,time}){
+    const stats=this.stats,gale=KARI.gale,stage=kariStage(e);
+    const dx=target.x-e.x,dy=target.y-e.y,dist=Math.max(1,Math.hypot(dx,dy)),nx=dx/dist,ny=dy/dist,away=Math.atan2(-dy,-dx);
+    const inField=insideField(e,{world,field});
+    e.kariTimer-=dt;
+    for(const fan of e.kariFans)fan.flash=Math.max(0,fan.flash-dt);
+    for(const pod of e.interceptorPods){pod.flash=Math.max(0,pod.flash-dt);if(e.interceptorCooldown<2)pod.aim=turn(pod.aim,0,dt*1.5);}
+    if(stage===2&&e.kariState!=='hunt')this.enter(e,'hunt',Infinity);
+    let wanted=null,turnRate=stats.turnRate*.5,power=.5,drive=1;
+    switch(e.kariState){
+      case 'hunt':
+        if(stage<2&&e.kariTimer<=0&&inField&&dist<gale.range*.85)this.enter(e,'align',gale.align);
+        break;
+      case 'align':
+        wanted=away;turnRate=gale.alignTurn;power=.7;drive=.3;
+        if(Math.abs(Math.atan2(Math.sin(away-e.angle),Math.cos(away-e.angle)))<.12||e.kariTimer<=0)this.enter(e,'spool',gale.spool);
+        break;
+      case 'spool':
+        wanted=away;turnRate=gale.alignTurn*.6;power=.7+.3*(1-e.kariTimer/gale.spool);drive=.2;
+        if(e.kariTimer<=0)this.enter(e,'gale',gale.blow);
+        break;
+      case 'gale':
+        wanted=away;turnRate=gale.blowTurn;power=1;drive=0;
+        if(e.kariTimer<=0)this.enter(e,'recover',gale.recover);
+        break;
+      case 'recover':
+        power=.6;drive=.6;
+        if(e.kariTimer<=0)this.enter(e,'hunt',gale.interval[stage]??Infinity);
+        break;
+    }
+    e.galePower=e.kariState==='gale'?1:e.kariState==='spool'?1-e.kariTimer/gale.spool:Math.max(0,e.galePower-dt*1.5);
+    e.orbitFlip-=dt;
+    if(e.orbitFlip<=0){e.orbitDirection*=-1;e.orbitFlip=6+Math.random()*5;}
+    const speed=e.speed;
+    const radial=clamp((dist-stats.stopDistance)/160,-1,1),tangent=inField?KARI.orbitSpeed:0;
+    let tx=(nx*radial-ny*e.orbitDirection*tangent)*speed*drive,ty=(ny*radial+nx*e.orbitDirection*tangent)*speed*drive;
+    // Fan thrust shoves the hull away from whatever it is blowing at.
+    if(e.kariState==='gale'){tx+=Math.cos(e.angle)*e.speed*.55;ty+=Math.sin(e.angle)*e.speed*.55;}
+    for(const other of enemies){
+      if(e===other||other.health<=0||other.movingVehicle?.airborne)continue;
+      const d=distance(e,other),min=e.radius+other.radius+9;
+      if(d>0&&d<min){tx+=(e.x-other.x)/d*(min-d)*1.5;ty+=(e.y-other.y)/d*(min-d)*1.5;}
+    }
+    // Without fans the skirt collapses: the hull skids to a stop and never moves or turns again.
+    if(stage===2)tx=ty=0;
+    const grip=1-Math.exp(-(stage===2?8:1.1)*dt);
+    e.vx+=(tx-e.vx)*grip;e.vy+=(ty-e.vy)*grip;
+    const previousX=e.x,previousY=e.y;
+    if(stage===2&&Math.hypot(e.vx,e.vy)<4)e.vx=e.vy=0;
+    else [e.vx,e.vy]=resolveMove(e,e.vx,e.vy,dt);
+    e.x+=e.vx*dt;e.y+=e.vy*dt;
+    const moved=Math.hypot(e.vx,e.vy);
+    if(wanted!==null)e.angle=turn(e.angle,wanted,dt*turnRate);
+    else if(stage<2&&moved>8)e.angle=turn(e.angle,Math.atan2(e.vy,e.vx),dt*turnRate);
+    if(stage===1){
+      // One fan left: asymmetric thrust yaws the hull toward the dead side.
+      const deadSide=Math.sign(e.kariFans.find(fan=>fan.disabled).y);
+      e.angle+=(deadSide*KARI.lurch.yaw*power+Math.sin(time*KARI.lurch.rate+e.seed)*KARI.lurch.wobble)*dt*(wanted===null?1:.4);
+    }
+    e.drift=clamp(Math.atan2(Math.sin(Math.atan2(e.vy,e.vx)-e.angle),Math.cos(Math.atan2(e.vy,e.vx)-e.angle))*clamp(moved/50,0,1),-1,1);
+    e.hoverSpeed=moved;
+    e.fanSpin+=(power-e.fanSpin)*(1-Math.exp(-3*dt));
+    e.fanPhase=(e.fanPhase+e.fanSpin*dt*32)%(Math.PI*2);
+    e.liftSpin+=((stage===2?.12:1)-e.liftSpin)*(1-Math.exp(-1.2*dt));
+    e.liftPhase=(e.liftPhase+e.liftSpin*dt*17)%(Math.PI*2);
+    this.updateFans(e);
+    e.wakeDistance+=Math.hypot(e.x-previousX,e.y-previousY);
+    if(e.wakeDistance>=40){
+      e.wakeDistance%=40;
+      treadMarks.push({x:e.x,y:e.y,angle:stage===2?e.angle:Math.atan2(e.vy,e.vx),life:TREAD_MARK_LIFETIME*(stage===2?1:.6),maxLife:TREAD_MARK_LIFETIME*(stage===2?1:.6),kind:stage===2?'kariGrind':'hover',scale:this.scale*2.5});
+      if(treadMarks.length>TREAD_MARK_LIMIT)treadMarks.shift();
+    }
+  }
+  draw(renderer,c,e,char,t,reduced){renderer.kariHull(c,e,char,t,reduced);}
+}
+
+// Static: approach, charge, fire EMP, lock on, then commit to one straight dive.
+class StaticVehicle extends DroneVehicle {
+  constructor(stats){super(stats,{dart:true});this.solo=true;}
+  initialize(e){e.staticPhase='approach';e.staticTimer=0;}
+  enter(e,phase,timer=0){e.staticPhase=phase;e.staticTimer=timer;}
+  canFire(e){return e.staticPhase==='charge';}
+  move(e,context){
+    const {target,enemies,dt,reduced,world,field}=context,unit=TUNDRA_UNITS.static;
+    const dx=target.x-e.x,dy=target.y-e.y,dist=Math.max(1,Math.hypot(dx,dy));
+    e.staticTimer-=dt;
+    let tx=0,ty=0,response=4;
+    switch(e.staticPhase){
+      case 'approach':
+        tx=dx/dist*e.speed;ty=dy/dist*e.speed;
+        if(dist<unit.approachRange&&insideField(e,{world,field})){this.enter(e,'charge',unit.charge);e.cooldown=unit.charge;}
+        break;
+      case 'charge':case 'lock':
+        response=5;
+        // A held charge (shooter cap or off the firing field) must not freeze the drone forever.
+        if(e.staticPhase==='charge'&&e.staticTimer<-1.5)this.enter(e,'lock',unit.lock);
+        if(e.staticPhase==='lock'&&e.staticTimer<=0){
+          e.diveX=dx/dist;e.diveY=dy/dist;
+          this.enter(e,'dive',unit.diveTime);
+          e.vx=e.diveX*unit.diveSpeed;e.vy=e.diveY*unit.diveSpeed;
+        }
+        break;
+      case 'dive':
+        tx=e.diveX*unit.diveSpeed;ty=e.diveY*unit.diveSpeed;response=0;
+        if(e.staticTimer<=0)this.enter(e,'retry',unit.retryTime);
+        break;
+      case 'retry':
+        tx=dx/dist*e.speed*unit.retrySpeed;ty=dy/dist*e.speed*unit.retrySpeed;response=1.6;
+        if(e.staticTimer<=0){
+          if(dist<unit.approachRange&&insideField(e,{world,field}))this.enter(e,'lock',unit.lock);
+          else this.enter(e,'approach');
+        }
+        break;
+    }
+    if(e.staticPhase!=='dive'){
+      for(const other of enemies){
+        if(e===other||other.health<=0||!other.movingVehicle?.airborne)continue;
+        const d=distance(e,other),min=e.radius+other.radius+12;
+        if(d>0&&d<min){tx+=(e.x-other.x)/d*(min-d)*2;ty+=(e.y-other.y)/d*(min-d)*2;}
+      }
+    }
+    if(response>0){const blend=1-Math.exp(-response*dt);e.vx=(e.vx||0)+(tx-(e.vx||0))*blend;e.vy=(e.vy||0)+(ty-(e.vy||0))*blend;}
+    else{e.vx=tx;e.vy=ty;}
+    e.x+=e.vx*dt;e.y+=e.vy*dt;
+    updateDroneVisual(e,dt,reduced);
+    if(e.staticPhase==='charge'||e.staticPhase==='lock'){
+      const aim=Math.atan2(dy,dx);
+      e.visualHeading=turn(e.visualHeading??aim,aim,dt*8);
+    }
+    e.angle=e.visualHeading??e.angle;
+  }
+  draw(renderer,c,e,char,t,reduced){renderer.staticDrone(c,e,t,reduced);}
+}
+
 export class JetVehicle extends MovingVehicle {
   constructor(stats){
     super(stats);this.airborne=true;this.jet=true;this.antenna=false;this.directionalArmor=false;
@@ -607,7 +890,12 @@ export class JetVehicle extends MovingVehicle {
   }
 
   passTarget(e,target,pass){
-    if(['cannon','missiles'].includes(jetPassStage(e,pass)))return {x:target.x+(target.vx||0)*.25,y:target.y+(target.vy||0)*.25};
+    if(['cannon','missiles'].includes(jetPassStage(e,pass))){
+      const x=target.x+(target.vx||0)*.25,y=target.y+(target.vy||0)*.25;
+      if(!e.flightOffset)return {x,y};
+      const dx=x-e.x,dy=y-e.y,length=Math.max(1,Math.hypot(dx,dy));
+      return {x:x-dy/length*e.flightOffset,y:y+dx/length*e.flightOffset};
+    }
     if(e.jetAimPass!==pass){
       const dx=target.x-e.x,dy=target.y-e.y,length=Math.max(1,Math.hypot(dx,dy));
       const offset=JET_FLYBY_OFFSET*(Math.sin(e.seed)<0?-1:1);
@@ -623,14 +911,15 @@ export class JetVehicle extends MovingVehicle {
     if(initial)e.angle=Math.atan2(point.y-e.y,point.x-e.x);
     const dx=point.x-e.x,dy=point.y-e.y;
     if(!e.wingmanGoal&&e.jetPhase==='attack'&&dx*Math.cos(e.angle)+dy*Math.sin(e.angle)<0){
-      if(jetTraffic.attacker===e){jetTraffic.attacker=null;jetTraffic.readyAt=time+JET_ATTACK_REST;}
+      if(jetTraffic.attacker===e&&!e.flight){jetTraffic.attacker=null;jetTraffic.readyAt=time+JET_ATTACK_REST;}
       e.jetPhase=e.jetPass>=e.jetPassLimit?'depart':'outbound';
     }
     // Leave room for the whole turning circle before beginning the return pass.
     const padding=220+2*e.speed/this.stats.turnRate;
     const outside=e.x<field.left-padding||e.x>field.right+padding||e.y<field.top-padding||e.y>field.bottom+padding;
     if(e.jetPhase==='depart'&&outside&&distance(e,target)>Math.max(1800,(field.right-field.left)*1.7)){e.escaped=true;return;}
-    if((e.jetPhase==='outbound'&&outside)||e.jetPhase==='hold'){
+    if(e.flight){if(e.jetPhase==='outbound'&&outside)e.jetPhase='hold';}
+    else if((e.jetPhase==='outbound'&&outside)||e.jetPhase==='hold'){
       const armed=['cannon','missiles'].includes(jetPassStage(e,e.jetPass+1));
       if(armed&&(jetTraffic.attacker||time<jetTraffic.readyAt))e.jetPhase='hold';
       else{
@@ -638,17 +927,17 @@ export class JetVehicle extends MovingVehicle {
         e.jetPhase='turn';
       }
     }
-    const approach=['outbound','hold','turn'].includes(e.jetPhase)?this.passTarget(e,target,e.jetPass+1):point;
+    const approach=e.wingmanGoal??(['outbound','hold','turn'].includes(e.jetPhase)?this.passTarget(e,target,e.jetPass+1):point);
     const aim=Math.atan2(approach.y-e.y,approach.x-e.x);
     const delta=Math.atan2(Math.sin(aim-e.angle),Math.cos(aim-e.angle));
-    const holding=e.jetPhase==='hold',holdDirection=Math.sin(e.seed)<0?-1:1;
+    const holding=e.jetPhase==='hold'&&!e.wingmanGoal,holdDirection=Math.sin(e.seed)<0?-1:1;
     const rate=e.jetScout?0:e.wingmanGoal||e.jetPhase==='turn'||holding?this.stats.turnRate:e.jetPhase==='attack'?.25:0;
     const bank=holding?holdDirection:clamp(delta*2,-1,1);
     const rotation=holding?holdDirection*rate*dt:clamp(delta,-rate*dt,rate*dt);
     e.jetTurnRate=dt>0?rotation/dt:0;
     e.angle+=rotation;
-    if(e.jetPhase==='turn'&&Math.abs(delta)<.12){e.jetPhase='attack';e.jetPass++;}
-    const speed=e.wingmanSpeed??e.speed;
+    if(e.jetPhase==='turn'&&!e.wingmanGoal&&Math.abs(delta)<.12){e.jetPhase='attack';e.jetPass++;}
+    const speed=e.wingmanSpeed??e.speed*(e.flightPace??1);
     e.vx=Math.cos(e.angle)*speed;e.vy=Math.sin(e.angle)*speed;
     e.x+=e.vx*dt;e.y+=e.vy*dt;e.visualHeading=e.angle;
     const desired=reduced||!rate?0:bank*.5;
@@ -738,6 +1027,10 @@ export function createVehicle(type,specialBoss=false){
     case 'rocketSemi':return new RocketVehicle(stats);
     case 'drone':return new DroneVehicle(stats);
     case 'kamikaze':return new DroneVehicle(stats,{dart:true});
+    case 'skiTank':return new LynxVehicle(stats);
+    case 'hovercraft':return new BansheeVehicle(stats);
+    case 'kari':return new KariVehicle(stats);
+    case 'empDrone':return new StaticVehicle(stats);
     case 'warpig':case 'frmFighter':return new JetVehicle(stats);
     default:throw new RangeError(`Unknown vehicle type: ${type}`);
   }

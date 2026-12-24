@@ -2,6 +2,14 @@ import { createAudioEngine, Minigun, WarpigEngine, FrmFighterEngine, Rotor } fro
 import { MusicPlayer } from './audio/music/player.js';
 import { MissileExhaust } from './audio/effects/rocket.js';
 
+// fireHz follows each gun's burst interval; gain 1 matches the player's own minigun.
+const HOVERCRAFT_MINIGUNS = {
+    kari: { gain: 2, motor: .9, motorPitch: .8, fireHz: 18 },
+    hovercraft: { gain: .9, motor: .6, motorPitch: 1.1, fireHz: 18 }
+};
+
+const WARPIG_MINIGUN_MOTOR = .5;
+
 // Compatibility facade: the game can keep sound.play(name, pan, gain).
 export class SoundEngine {
     constructor(settings, options = {}) {
@@ -13,6 +21,7 @@ export class SoundEngine {
         this.musicBiome = null;
         this.musicWave = 1;
         this.enemyAircraft = new Map();
+        this.enemyMiniguns = new Map();
         this.missileExhaust = new Map();
     }
     get ctx() { return this.engine.ctx; }
@@ -63,6 +72,8 @@ export class SoundEngine {
         this.setSeparation(false);
         for (const sounds of this.enemyAircraft.values()) { sounds.jet.stop(); sounds.minigun?.stop(); }
         this.enemyAircraft.clear();
+        for (const minigun of this.enemyMiniguns.values()) minigun.stop();
+        this.enemyMiniguns.clear();
     }
     stopMissileExhaust() {
         for (const effect of this.missileExhaust.values()) effect.stop();
@@ -108,6 +119,7 @@ export class SoundEngine {
     }
     updateEnemyAircraft(enemies, listener, width) {
         if (!this.active || this.settings.muted) { this.stopEnemyAircraft(); return; }
+        this.updateEnemyMiniguns(enemies, listener, width);
         this.setSeparation(enemies.some(e => e.jetCrash?.airframe));
         const range = Math.max(1600, width * 1.5);
         const audible = new Set(enemies.map(e => e.jetCrash?.airframe ?? e).filter(e => e.health > 0 && !e.escaped && (e.movingVehicle.jet || e.turbines || e.type === 'otrera')
@@ -121,7 +133,8 @@ export class SoundEngine {
             if (!sounds) {
                 const Engine = enemy.type === 'otrera' ? Rotor : enemy.type === 'warpig' || enemy.turbines ? WarpigEngine : FrmFighterEngine;
                 const recipe = this.engine.effect(Engine.key);
-                sounds = { jet: new Engine(this.engine, { spatial: Engine === Rotor || recipe.spatial, maxVoices: recipe.maxVoices, ...recipe.params }), minigun: enemy.type === 'warpig' && !enemy.jetScout ? new Minigun(this.engine) : null };
+                const { motorGain } = this.engine.effect('minigun').params;
+                sounds = { jet: new Engine(this.engine, { spatial: Engine === Rotor || recipe.spatial, maxVoices: recipe.maxVoices, ...recipe.params }), minigun: enemy.type === 'warpig' && !enemy.jetScout ? new Minigun(this.engine, { motorGain: { ...motorGain, value: motorGain.value * WARPIG_MINIGUN_MOTOR } }) : null };
                 this.enemyAircraft.set(enemy, sounds);
             }
             const dx = enemy.x - listener.x, dy = enemy.y - listener.y, distance = Math.hypot(dx, dy);
@@ -139,6 +152,30 @@ export class SoundEngine {
             } else sounds.jet.update({ pan, gain: gain * (attacker ? .85 : 1.15), pitch: doppler * (attacker ? .82 : 1.12) });
             const gunGain = Math.max(0, 1 - distance / width) * .65;
             sounds.minigun?.update({ spin: gunGain > 0 ? enemy.jetSpin : 0, firing: enemy.jetFiring, pan, gain: gunGain });
+        }
+    }
+    // Hovercraft miniguns: motor and fire loop, separate from the aircraft voices above.
+    updateEnemyMiniguns(enemies, listener, width) {
+        for (const [enemy, minigun] of this.enemyMiniguns) if (enemy.health <= 0 || !enemies.includes(enemy)) {
+            minigun.stop(); this.enemyMiniguns.delete(enemy);
+        }
+        for (const enemy of enemies) {
+            const tuning = HOVERCRAFT_MINIGUNS[enemy.type];
+            if (!tuning || enemy.health <= 0) continue;
+            let minigun = this.enemyMiniguns.get(enemy);
+            if (!minigun) {
+                const { params } = this.engine.effect('minigun');
+                minigun = new Minigun(this.engine, { motorHz: { ...params.motorHz, value: params.motorHz.value * tuning.motorPitch },
+                    motorGain: { ...params.motorGain, value: params.motorGain.value * tuning.motor },
+                    fireHz: { ...params.fireHz, value: tuning.fireHz } });
+                this.enemyMiniguns.set(enemy, minigun);
+            }
+            const dx = enemy.x - listener.x, gain = Math.max(0, 1 - Math.hypot(dx, enemy.y - listener.y) / width) * tuning.gain;
+            const guns = enemy.kariGuns ?? [{ spin: enemy.minigunSpin ?? 0, clear: true }];
+            // A burst stays open while the gun is masked or out of range; the cooldown shows rounds are really leaving.
+            const firing = enemy.burstRemaining > 0 && enemy.cooldown > -.05 && guns.some(gun => gun.clear && gun.spin >= .98);
+            minigun.update({ spin: gain > 0 ? Math.max(...guns.map(gun => gun.spin)) : 0, firing,
+                pan: Math.max(-1, Math.min(1, dx / (width * .35))), gain });
         }
     }
     setMusicScene(scene, biome = this.musicBiome, wave = this.musicWave) {

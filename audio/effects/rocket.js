@@ -1,5 +1,5 @@
 import { LoopingSound, SoundEffect } from '../core/effect.js';
-import { Tone, Noise } from '../core/primitives.js';
+import { Tone, Noise, mechanicalNoise } from '../core/primitives.js';
 import { ROCKET_IGNITION_DELAY } from '../../core.js';
 
 export class Rocket extends SoundEffect {
@@ -23,6 +23,18 @@ export class Missile extends SoundEffect {
         new Tone(this.engine, { voice, freq: 115 * pitch, end: 40 * pitch, duration: 0.07, gain: gain * this.n('snapSubGain'), type: 'sine', time: at });
         new Noise(this.engine, { voice, duration: 1.15 * duration, gain: gain * this.n('whooshGain'), frequency: 1500 * pitch, pan, time: whooshAt });
         new Noise(this.engine, { voice, duration: 0.95 * duration, gain: gain * this.n('whooshTailGain'), frequency: 650 * pitch, pan, time: whooshAt });
+    }
+}
+
+// Hypersonic interceptor: a hard supersonic crack, then a very short tearing whoosh that falls away.
+export class Interceptor extends SoundEffect {
+    static key = 'interceptor';
+    render({ at, voice, gain, pitch }) {
+        const duration = this.n('duration'), crack = gain * this.n('crackGain'), tear = this.n('tearHz') * pitch;
+        new Noise(this.engine, { voice, time: at, duration: .05, frequency: 7000, gain: crack });
+        new Noise(this.engine, { voice, time: at + .035, duration: .07, frequency: 3200, gain: crack * .6 });
+        new Tone(this.engine, { voice, time: at, duration: .16, freq: this.n('thumpHz') * pitch, end: 38, gain: gain * this.n('thumpGain') });
+        mechanicalNoise(voice, at + .01, duration, tear, tear * .16, gain * this.n('tearGain'), .04, .9);
     }
 }
 

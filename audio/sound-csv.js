@@ -38,7 +38,11 @@ export const SOUND_PARAMETERS = {
     muskieStep: 'duration subHz bodyGain crunchGain crunchCutoff',
     muskieOpen: muskieHatchParams,
     muskieClose: muskieHatchParams,
-    muskieLaser: 'duration pitch pulseGain sparkGain'
+    muskieLaser: 'duration pitch pulseGain sparkGain',
+    empCrackle: 'duration crackleGain humHz humGain',
+    staticLock: 'pitch beepGain',
+    kariGale: 'spool duration whineHz whineGain windGain',
+    interceptor: 'duration crackGain thumpHz thumpGain tearHz tearGain'
 };
 
 export function validateParameter(name, { value, spread, unit }, effect) {

@@ -2,10 +2,12 @@ import { environmentFor, environmentGeometry, generateProps, PROP_TYPES } from '
 import { TAU, clamp, distance, turn, predictIntercept, segmentHitsCircle, segmentCircleHitTime, armorDamageMultiplier, selectRocketTarget, isBossEnemy, ENEMIES, WEAPONS, COMMANDER, OTRERA, QUARRY_CRAWLER, otreraPhase, ROCKET_IGNITION_DELAY } from '../core.js';
 import { FLARE_RANGE, FLARE_COOLDOWN, FLARE_DEFLECTION_CHANCE, MISSILE_ALARM_INTERVAL, PLAYER_ACCELERATION, PLAYER_BANK_RESPONSE, PLAYER_DECELERATION, PLAYER_TOUCH_TURN_RATE, PLAYER_TURN_RATE, PLAYER_CANNON_TURN_RATE, ROCKET_RAIL_FORWARD, ROCKET_RAIL_OFFSET, ROCKET_NOZZLE_OFFSET, ROCKET_TRAIL_SPACING, ROCKET_TRAIL_LOW_SPACING, ROCKET_TRAIL_STEP_LIMIT, WRECK_SMOKE_TIME, WRECK_FIRE_TIME, WRECK_STOP_SPEED } from './constants.js';
 import { MUZZLE_FUME_OFFSET, HELICOPTER_FUME_INTERVAL, HELICOPTER_FUME_OFFSET, WEAPON_MUZZLE_TIME, LAUNCHER_IGNITION_TIME } from './constants.js';
-import { ENEMY_FIRE_MARGIN, ENEMY_ROCKET_FIRE_MARGIN, MAX_ENEMY_SHOOTERS, MISSILE_INTERCEPT_RADIUS, JET_FLARES, JET_ATTACK_REST, MUSKIE_FLARES, MUSKIE_INTERCEPTOR, MISSILE_INTERCEPTOR, TREAD_MARK_LIMIT } from './constants.js';
+import { ENEMY_FIRE_MARGIN, ENEMY_ROCKET_FIRE_MARGIN, MAX_ENEMY_SHOOTERS, MISSILE_INTERCEPT_RADIUS, JET_FLARES, JET_ATTACK_REST, MUSKIE_FLARES, MUSKIE_INTERCEPTOR, MISSILE_INTERCEPTOR, INTERCEPTOR_LAUNCH_SOUND_DELAY, INTERCEPTOR_BLAST_SOUND_DELAY, TREAD_MARK_LIMIT } from './constants.js';
 import { POWERUPS, POWERUP_DROPS, basicRocketTubeOffset } from './powerups.js';
-import { updateAirWingmen } from './vehicles.js';
-import { QUARRY_DOZER, PENTHESILEA, selectTurbine } from '../core.js';
+import { updateAirWingmen, updateJetFlights } from './vehicles.js';
+import { QUARRY_DOZER, PENTHESILEA, TUNDRA_UNITS, KARI, kariStage, selectTurbine } from '../core.js';
+
+const TUNDRA_RADIO_SIGHTINGS = { skiTank: 'skiTankSeen', hovercraft: 'hovercraftSeen', empDrone: 'empDroneSeen', kari: 'kariSeen' };
 
 export { updateDroneVisual } from './vehicles.js';
 export function createCombat(runtime) {
@@ -82,10 +84,47 @@ export function createCombat(runtime) {
         p.vx = Math.cos(a) * 850; p.vy = Math.sin(a) * 850; p.dashTime = .22; p.invulnerable = .55; p.dashCooldown = 3.5 * Math.pow(.87, runtime.upgrades.engine || 0);
         burst(p.x, p.y, '#b2c382', 12, .6); sound.play('dash');
     }
+    function applyEmp(x, y) {
+        const p = game.player;
+        burst(x, y, '#8fd8ff', 34, 1.2); burst(x, y, '#e8f8ff', 14, .7);
+        if (p.empImmunity > 0 || p.shieldTime > 0 || game.state !== 'playing') return;
+        p.empTime = TUNDRA_UNITS.static.empTime; p.empImmunity = p.empTime + TUNDRA_UNITS.static.empImmunity;
+        game.shake = Math.max(game.shake, 9); sound.play('empCrackle');
+        float(t('emp.hit'), p.x, p.y - 58, '#8fd8ff', true);
+    }
+    // Helper radio: first sightings queue as banners, attack callouts float near the player.
+    function radioCall(key) {
+        const p = game.player;
+        if (key.endsWith('Seen')) {
+            if (p.radioSeen[key]) return; p.radioSeen[key] = true; p.radioQueue.push(key); return;
+        }
+        if ((p.radioCooldown[key] || 0) > 0) return;
+        p.radioCooldown[key] = 8;
+        float(t(`radio.${key}`), p.x, p.y - 74, '#9fe8ff', true);
+    }
+    function updateRadio(dt) {
+        const p = game.player;
+        for (const key in p.radioCooldown) p.radioCooldown[key] -= dt;
+        if (p.radioQueue.length && game.bannerTime <= 0) {
+            const key = p.radioQueue.shift();
+            runtime.announce(t('radio.tag'), t(`radio.${key}Title`), t(`radio.${key}`), 3.6);
+        }
+    }
+    function tundraRadio(e, inField) {
+        const sighting = TUNDRA_RADIO_SIGHTINGS[e.type]; if (!sighting) return;
+        if (inField) radioCall(sighting);
+        if (e.type === 'hovercraft' && e.bansheeSpinning && inField) radioCall('hovercraftSpin');
+        if (e.type === 'empDrone' && e.staticPhase !== e.radioPhase) {
+            if (e.staticPhase === 'dive' && game.player.empTime > 0) radioCall('empDroneDive');
+            e.radioPhase = e.staticPhase;
+        }
+    }
     function movement() {
         let x = Number(keys.has('KeyD') || keys.has('ArrowRight')) - Number(keys.has('KeyA') || keys.has('ArrowLeft')) + runtime.joystick.x;
         let y = Number(keys.has('KeyS') || keys.has('ArrowDown')) - Number(keys.has('KeyW') || keys.has('ArrowUp')) + runtime.joystick.y;
-        const length = Math.hypot(x, y); if (length > 1) { x /= length; y /= length; } return { x, y };
+        const length = Math.hypot(x, y); if (length > 1) { x /= length; y /= length; }
+        if (game.player.empTime > 0) { x = -x; y = -y; }
+        return { x, y };
     }
     function updateCamera(dt, instant = false) {
         const { width: W, height: H } = game.world, camera = game.camera, p = game.player;
@@ -104,7 +143,7 @@ export function createCombat(runtime) {
     }
     function turbineHit(e, ox, oy, b, padding) {
         let first = null;
-        for (const turbine of e.turbines) {
+        for (const turbine of e.turbines ?? e.kariFans) {
             if (turbine.disabled) continue;
             const point = turbine.lock;
             const radius = turbine.shielded ? PENTHESILEA.shieldRadius * e.movingVehicle.scale : point.radius;
@@ -136,6 +175,107 @@ export function createCombat(runtime) {
         }
     }
 
+    function damageKariFan(e, fan, damage) {
+        if (fan.disabled || e.health <= 0) return;
+        fan.damage += damage; fan.flash = .12;
+        burst(fan.lock.x, fan.lock.y, '#ffb664', 4, .35);
+        if (fan.damage < e.maxHealth * KARI.fanHealth) return;
+        fan.disabled = true;
+        explosion(fan.lock.x, fan.lock.y, 78, .7, .5);
+        game.shake = Math.max(game.shake, 12);
+        const stage = kariStage(e);
+        if (stage === 2) { e.vx *= .3; e.vy *= .3; e.groundedAt = game.time; }
+        game.player.radioQueue.push(stage === 1 ? 'kariFanOne' : 'kariFanTwo');
+    }
+    // Gale cone from the stern (or the surviving fan): pushes the pilot, whites out the view, throws rockets off.
+    function updateKari(e, dt, reduced) {
+        const p = game.player, stage = kariStage(e), gale = KARI.gale, scale = e.movingVehicle.scale;
+        if (e.kariState !== e.radioState) {
+            if (e.kariState === 'spool') { radioCall('kariGale'); sound.play('kariGale', positionalAudio(e)); }
+            e.radioState = e.kariState;
+        }
+        const fans = e.kariFans.filter(fan => !fan.disabled), axis = e.angle + Math.PI, ax = Math.cos(axis), ay = Math.sin(axis);
+        if (fans.length && (e.kariState === 'spool' || e.kariState === 'gale') && settings.effects) {
+            const blowing = e.kariState === 'gale', rate = blowing ? (reduced ? 30 : 75) : 14;
+            e.snowTimer = (e.snowTimer || 0) - dt * rate;
+            while (e.snowTimer < 0 && game.particles.length < 640) {
+                e.snowTimer += 1;
+                const fan = fans[Math.floor(Math.random() * fans.length)], spread = (Math.random() - .5) * 2 * gale.halfAngle[stage] * (blowing ? .9 : .5);
+                const speed = blowing ? 520 + Math.random() * 280 : 60 + Math.random() * 80, a = axis + spread, life = blowing ? gale.range / speed : .5;
+                game.particles.push({ x: fan.lock.x + (Math.random() - .5) * 20, y: fan.lock.y + (Math.random() - .5) * 20, vx: Math.cos(a) * speed, vy: Math.sin(a) * speed,
+                    life, maxLife: life, color: Math.random() < .75 ? '#f4f9ff' : '#c9dbe6', size: 1.2 + Math.random() * (blowing ? 2.2 : 1.2), gale: true });
+            }
+        }
+        if (e.kariState === 'gale' && fans.length) {
+            const origin = stage === 1 ? fans[0].lock : { x: e.x + ax * -KARI.sternX * scale, y: e.y + ay * -KARI.sternX * scale };
+            const inCone = (x, y) => {
+                const dx = x - origin.x, dy = y - origin.y, along = dx * ax + dy * ay;
+                if (along <= 0 || along > gale.range) return 0;
+                return Math.abs(Math.atan2(dx * -ay + dy * ax, along)) < gale.halfAngle[stage] ? 1 - along / gale.range * .55 : 0;
+            };
+            const strength = inCone(p.x, p.y);
+            if (strength > 0 && game.state === 'playing') {
+                p.windX = (p.windX || 0) + ax * gale.push[stage] * strength; p.windY = (p.windY || 0) + ay * gale.push[stage] * strength;
+                p.whiteout = Math.min(1, (p.whiteout || 0) + dt * gale.whiteout);
+            }
+            for (const b of game.bullets) {
+                if (!b.friendly || b.kind !== 'rocket' || b.life <= 0 || (b.launchDelay > 0)) continue;
+                const force = inCone(b.x, b.y);
+                if (!force) continue;
+                if (!b.galeDeflected) { b.galeDeflected = true; b.unguided = true; b.target = null; b.turbine = null; radioCall('kariDeflect'); }
+                b.vx += ax * gale.rocketPush * force * dt; b.vy += ay * gale.rocketPush * force * dt;
+            }
+        }
+        if (stage < 2) kariSuction(e, dt, reduced);
+        if (stage === 2) {
+            e.missileTimer -= dt;
+            if (e.missileTimer <= 0) { e.missileTimer += KARI.missiles.interval; launchKariMissile(e); }
+            e.droneTimer -= dt;
+            const drones = game.enemies.filter(other => other.kariDrone && other.health > 0).length;
+            if (e.droneTimer <= 0 && drones < KARI.drones.cap) {
+                e.droneTimer = KARI.drones.interval;
+                const x = e.x + Math.cos(e.angle) * KARI.bayX * scale, y = e.y + Math.sin(e.angle) * KARI.bayX * scale;
+                runtime.spawnKariDrone(x, y);
+                burst(x, y, '#8fd8ff', 10, .5); sound.play('missile', positionalAudio(e).pan, positionalAudio(e).gain * .7);
+                radioCall('kariDrones');
+            }
+        }
+    }
+
+    // The lift fan drags on a helicopter passing over or close to the hull. Applied on the next player step.
+    function kariSuction(e, dt, reduced) {
+        const p = game.player, { inner, range, slow } = KARI.suction, scale = e.movingVehicle.scale, cos = Math.cos(e.angle), sin = Math.sin(e.angle);
+        const x = e.x + (KARI.liftFan[0] * cos - KARI.liftFan[1] * sin) * scale, y = e.y + (KARI.liftFan[0] * sin + KARI.liftFan[1] * cos) * scale;
+        const gap = Math.hypot(p.x - x, p.y - y), strength = clamp((range - gap) / (range - inner), 0, 1);
+        if (!strength || p.health <= 0) return;
+        p.suction = Math.max(p.suction || 0, slow * strength);
+        if (!settings.effects) return;
+        e.suctionTimer = (e.suctionTimer || 0) - dt * (reduced ? 12 : 55) * strength;
+        while (e.suctionTimer < 0 && game.particles.length < 640) {
+            e.suctionTimer += 1;
+            const px = p.x + (Math.random() - .5) * 90, py = p.y + (Math.random() - .5) * 90, distanceToFan = Math.max(1, Math.hypot(x - px, y - py));
+            const speed = 260 + Math.random() * 160, life = Math.min(.7, distanceToFan / speed);
+            game.particles.push({ x: px, y: py, vx: (x - px) / distanceToFan * speed, vy: (y - py) / distanceToFan * speed,
+                life, maxLife: life, color: Math.random() < .7 ? '#f4f9ff' : '#c9dbe6', size: 1 + Math.random() * 1.4, gale: true });
+        }
+    }
+
+    function launchKariMissile(e) {
+        const p = game.player, scale = e.movingVehicle.scale, cos = Math.cos(e.angle), sin = Math.sin(e.angle), pod = e.interceptorPods[e.missilePod ^= 1];
+        const podX = e.x + (pod.x * cos - pod.y * sin) * scale, podY = e.y + (pod.x * sin + pod.y * cos) * scale, aim = Math.atan2(p.y - podY, p.x - podX);
+        const x = podX + Math.cos(aim) * KARI.interceptorTube * scale, y = podY + Math.sin(aim) * KARI.interceptorTube * scale;
+        const { speed, maxSpeed, acceleration, turn, life, damage } = KARI.missiles;
+        game.bullets.push({ x, y, vx: Math.cos(aim) * speed, vy: Math.sin(aim) * speed, friendly: false, kind: 'enemyRocket', maxSpeed, acceleration, turn, life, damage, trail: 0 });
+        pod.aim = aim - e.angle; pod.flash = WEAPON_MUZZLE_TIME;
+        runtime.interceptorLaunch(x, y, aim);
+        sound.play('missile', positionalAudio({ x, y }));
+    }
+
+    // Shots from behind the fan line reach the fans even though the hull circle overlaps them.
+    function kariRearShot(e, x, y) {
+        return (x - e.x) * Math.cos(e.angle) + (y - e.y) * Math.sin(e.angle) < KARI.fans[0][0] * e.movingVehicle.scale;
+    }
+
     function separateFortress(e) {
         e.health = 0;
         runtime.startJetCrash(e, false);
@@ -143,6 +283,14 @@ export function createCombat(runtime) {
 
     function hitEnemy(e, damage, source = 'other', origin, shot, coreHit = false) {
         if (e.health <= 0 || e.escaped || (e.type === 'quarryCrawler' && (!e.coreExposed || !coreHit))) return;
+        // Kári's hull is sealed until both fans are dead; the shot that grounds it does not carry over.
+        if (e.kariFans && (kariStage(e) < 2 || e.groundedAt === game.time)) {
+            if (!coreHit && origin) {
+                const a = Math.atan2(origin.y - e.y, origin.x - e.x);
+                burst(e.x + Math.cos(a) * e.radius * .6, e.y + Math.sin(a) * e.radius * .6, '#dfe9ee', 4, .25);
+            }
+            return;
+        }
         const damageTaken = damage * armorDamageMultiplier(e, origin);
         if (damageTaken === 0 && (e.type === 'quarryDozer' || e.unrestricted)) {
             const a = Math.atan2(origin.y - e.y, origin.x - e.x);
@@ -179,7 +327,7 @@ export function createCombat(runtime) {
             const boss = isBossEnemy(e);
             if (boss) game.bossDefeated = true;
             delete e.aaMuzzle; delete e.launchIgnition; delete e.weaponMuzzle; delete e.commanderMuzzle;
-            if (!e.muskieDrone) {
+            if (!(e.muskieDrone || e.kariDrone)) {
                 game.kills++; game.combo = game.comboTimer > 0 ? game.combo + 1 : 1; game.comboTimer = 4;
                 runtime.recordStatistics('kill', e.specialBoss ? 'commander' : e.unrestricted ? 'penthesilea' : e.type);
                 if (shot) runtime.recordStatistics('mostKillsWithOneShot', ++shot.kills);
@@ -190,11 +338,12 @@ export function createCombat(runtime) {
             const stats = ENEMIES[e.type];
             const carrier = e.type === 'rocketCarrier' || e.type === 'rocketCarrierHeavy';
             const crashes = e.movingVehicle.jet || e.movingVehicle.helicopter || e.type === 'penthesilea';
-            const allowDrop = source !== 'muskie' && !e.muskieDrone;
+            const allowDrop = source !== 'muskie' && !(e.muskieDrone || e.kariDrone);
             if (crashes) runtime.startJetCrash(e, allowDrop);
             else if (e.type === 'quarryCrawler') startMuskieMeltdown(e);
             else if (!carrier) {
                 if (cannonWreck && !e.specialBoss) runtime.destructionSound(e.x, e.y);
+                else if (e.type === 'empDrone') { explosion(e.x, e.y, stats.deathExplosion, .5, .8, 'emp'); burst(e.x, e.y, '#8fd8ff', 26, 1.1); }
                 else explosion(e.x, e.y, stats.deathExplosion, e.specialBoss ? BOSS_EXPLOSION_LIFE * 2 : boss ? BOSS_EXPLOSION_LIFE : undefined);
             }
             if (e.specialBoss) {
@@ -203,13 +352,14 @@ export function createCombat(runtime) {
                     const x = ((i % 5 - 2) * 24 + (Math.random() - .5) * 8) * COMMANDER.scale, y = ((Math.floor(i / 5) - 1) * 24 + (Math.random() - .5) * 8) * COMMANDER.scale;
                     game.deathBursts.push({ x: e.x + x * Math.cos(e.angle) - y * Math.sin(e.angle), y: e.y + x * Math.sin(e.angle) + y * Math.cos(e.angle), size: largeBursts.has(i) ? 72 + Math.random() * 28 : 24 + Math.random() * 18, life: 1.3, delay: .16 + i * .13 });
                 }
-            } else if (e.type === 'boss' && !cannonWreck) {
-                for (let i = 0; i < 5; i++) {
-                    const a = Math.random() * TAU, distance = 10 + Math.random() * 38;
+            } else if ((e.type === 'boss' || e.type === 'kari') && !cannonWreck) {
+                const kari = e.type === 'kari';
+                for (let i = 0; i < (kari ? 9 : 5); i++) {
+                    const a = Math.random() * TAU, distance = 10 + Math.random() * (kari ? 90 : 38);
                     game.deathBursts.push({ x: e.x + Math.cos(a) * distance, y: e.y + Math.sin(a) * distance, size: 58 + Math.random() * 28, life: BOSS_EXPLOSION_LIFE, delay: (.1 + i * .12 + Math.random() * .05) * 2 });
                 }
             }
-            if (e.type === 'kamikaze' && distance(e, game.player) < stats.explosionRadius + 17) {
+            if ((e.type === 'kamikaze' || e.type === 'empDrone') && distance(e, game.player) < stats.explosionRadius + 17) {
                 damagePlayer(e.muskieDrone ? QUARRY_CRAWLER.drones.damage : stats.projectileDamage);
             }
             if (boss) sound.setMusicScene('waves');
@@ -394,6 +544,11 @@ export function createCombat(runtime) {
         }
         for (const e of game.enemies) {
             const d = distance(e, b);
+            if (e.kariFans && e.health > 0) for (const fan of e.kariFans) {
+                const gap = distance(fan.lock, b);
+                // Tight radius: a blast on the bow or deck must not wear the fans down.
+                if (gap < 50 + fan.lock.radius) damageKariFan(e, fan, b.damage * (1 - clamp(gap / 130, 0, .6)));
+            }
             if (d < 135 + e.radius) hitEnemy(e, b.damage * (1 - clamp(d / 230, 0, .65)), 'rocket', e === directTarget ? directOrigin : b, b.shot, e === coreTarget);
         }
         game.bullets.forEach(other => { if (!other.friendly && distance(other, b) < 135) other.life = 0; });
@@ -488,22 +643,29 @@ export function createCombat(runtime) {
         b.vx = Math.cos(angle) * speed; b.vy = Math.sin(angle) * speed;
     }
 
+    // The interceptor outruns its own noise, so its sounds are scheduled slightly after what the player sees.
+    const soundTimeAfter = delay => sound.ctx ? sound.ctx.currentTime + delay : undefined;
+
     function launchInterceptor(origin, target, friendly, cannon = false) {
         if (!interceptorTarget(target, friendly)) return false;
         const b = { x: origin.x, y: origin.y, target, friendly, kind: 'interceptor', life: MISSILE_INTERCEPTOR.life };
         aimInterceptor(b);
         game.bullets.push(b);
-        burst(b.x, b.y, '#ffe1a3', 5, .25);
         if (cannon) {
+            burst(b.x, b.y, '#ffe1a3', 5, .25);
             b.cannonRoundScale = 1;
             sound.play('shot', { ...positionalAudio(origin), pitch: PENTHESILEA.gunPitch });
-        } else sound.play('rocket', positionalAudio(origin));
+        } else {
+            runtime.interceptorLaunch(b.x, b.y, Math.atan2(b.vy, b.vx));
+            sound.play('interceptor', { ...positionalAudio(origin), at: soundTimeAfter(INTERCEPTOR_LAUNCH_SOUND_DELAY) });
+        }
         return true;
     }
 
     function updateBossInterceptor(e, dt) {
         e.interceptorCooldown = Math.max(0, (e.interceptorCooldown ?? 0) - dt);
-        if (e.interceptorCooldown > 0 || (e.turbines ? e.bursts === 3 : !e.coreExposed)) return;
+        // Kári holds fire during a Gale: the wind already covers its stern, leaving its flanks open.
+        if (e.interceptorCooldown > 0 || (e.turbines ? e.bursts === 3 : e.kariFans ? e.kariState === 'gale' : !e.coreExposed)) return;
         let target = null, nearest = MUSKIE_INTERCEPTOR.range;
         for (const b of game.bullets) {
             if (!interceptorTarget(b, false)) continue;
@@ -525,6 +687,15 @@ export function createCombat(runtime) {
             launchInterceptor(point, target, false, true);
             e.interceptorCooldown = 2.8;
             e.defending = .48;
+            return;
+        }
+        if (e.kariFans) {
+            const pod = e.interceptorPods.find(({ y }) => Math.sign(y) === side), scale = e.movingVehicle.scale, cos = Math.cos(e.angle), sin = Math.sin(e.angle);
+            const x = e.x + (pod.x * cos - pod.y * sin) * scale, y = e.y + (pod.x * sin + pod.y * cos) * scale, aim = Math.atan2(target.y - y, target.x - x);
+            const reach = KARI.interceptorTube * scale;
+            if (!launchInterceptor({ x: x + Math.cos(aim) * reach, y: y + Math.sin(aim) * reach }, target, false)) return;
+            pod.aim = aim - e.angle; pod.flash = WEAPON_MUZZLE_TIME;
+            e.interceptorCooldown = MUSKIE_INTERCEPTOR.cooldown;
             return;
         }
         const origin = { x: e.x - 26 * Math.cos(e.angle) - side * 29 * Math.sin(e.angle),
@@ -910,7 +1081,8 @@ export function createCombat(runtime) {
             const missile = target.b;
             if (b.life <= 0 || missile.life <= 0) continue;
             b.life = 0; missile.life = 0;
-            runtime.missileContact(target.ox + (missile.x - target.ox) * time, target.oy + (missile.y - target.oy) * time);
+            runtime.interceptBlast(target.ox + (missile.x - target.ox) * time, target.oy + (missile.y - target.oy) * time,
+                soundTimeAfter(INTERCEPTOR_BLAST_SOUND_DELAY));
         }
     }
 
@@ -937,6 +1109,7 @@ export function createCombat(runtime) {
         const p = game.player, W = game.world.width, H = game.world.height;
         game.time += dt; game.shake = Math.max(0, game.shake - dt * 35);
         runtime.updateStatistics(dt);
+        p.empTime = Math.max(0, p.empTime - dt); p.empImmunity = Math.max(0, p.empImmunity - dt); updateRadio(dt);
         p.shieldTime = Math.max(0, p.shieldTime - dt); p.rapidFireTime = Math.max(0, p.rapidFireTime - dt);
         p.doubleCannonTime = Math.max(0, p.doubleCannonTime - dt);
         p.incendiaryTime = Math.max(0, p.incendiaryTime - dt);
@@ -944,7 +1117,9 @@ export function createCombat(runtime) {
         p.cooldown -= dt; p.invulnerable -= dt; p.dashTime -= dt; p.dashCooldown = Math.max(0, p.dashCooldown - dt); p.flareCooldown = Math.max(0, p.flareCooldown - dt); p.missileAlarm -= dt; p.rocketCooldown -= dt; p.muzzle -= dt; p.muzzleSmoke = Math.max(0, (p.muzzleSmoke || 0) - dt);
         const move = movement(), speed = 270 * Math.pow(1.12, runtime.upgrades.engine || 0), response = 1 - Math.exp(-(Math.hypot(move.x, move.y) > .01 ? PLAYER_ACCELERATION : PLAYER_DECELERATION) * dt);
         if (p.dashTime <= 0) { p.vx += (move.x * speed - p.vx) * response; p.vy += (move.y * speed - p.vy) * response; }
-        p.x = clamp(p.x + p.vx * dt, 34, W - 34); p.y = clamp(p.y + p.vy * dt, 104, H - 42);
+        const drag = 1 - (p.suction || 0);
+        p.x = clamp(p.x + (p.vx * drag + (p.windX || 0)) * dt, 34, W - 34); p.y = clamp(p.y + (p.vy * drag + (p.windY || 0)) * dt, 104, H - 42);
+        p.windX = p.windY = p.suction = 0; p.whiteout = Math.max(0, (p.whiteout || 0) - dt * .9);
         updateMuskieMeltdown();
         if (game.state !== 'playing') return;
         if ((p.x === 34 && p.vx < 0) || (p.x === W - 34 && p.vx > 0)) p.vx = 0;
@@ -993,7 +1168,7 @@ export function createCombat(runtime) {
         sound.updateMinigun?.(p.minigunSpin, p.minigunFiring);
         if (p.rockets < p.maxRockets) { p.rocketTimer += dt; const delay = rocketRecharge(); if (p.rocketTimer >= delay) { p.rockets++; p.rocketTimer = 0; } } else p.rocketTimer = 0;
         if (game.testRange) {
-            if (game.enemies.filter(e => (e.health > 0 || (e.turbines && e.jetCrash)) && !e.escaped && !e.muskieDrone).length < game.testRange.maxActive) { game.spawnTimer -= dt; if (game.spawnTimer <= 0) { runtime.spawnEnemy(game.testRange.enemy); game.spawnTimer = game.testRange.interval; } }
+            if (game.enemies.filter(e => (e.health > 0 || (e.turbines && e.jetCrash)) && !e.escaped && !(e.muskieDrone || e.kariDrone)).length < game.testRange.maxActive) { game.spawnTimer -= dt; if (game.spawnTimer <= 0) { runtime.spawnEnemy(game.testRange.enemy); game.spawnTimer = game.testRange.interval; } }
         } else if (game.mode === 'operation') runtime.updateWaveSpawns(dt);
         else if (game.spawnRemaining > 0) { game.spawnTimer -= dt; if (game.spawnTimer <= 0) { if (runtime.spawnEnemy()) game.spawnRemaining--; game.spawnTimer = game.plan.interval; } }
         const field = game.testRange ? { left: 0, top: 60, right: W, bottom: H } : { left: game.camera.x, top: game.camera.y + 60, right: game.camera.x + game.viewport.width / game.camera.zoom, bottom: game.camera.y + game.viewport.height / game.camera.zoom };
@@ -1017,6 +1192,7 @@ export function createCombat(runtime) {
         const coverProps = game.props.filter(prop => !prop.destroyed && PROP_TYPES[prop.type].cover);
         const resolveMove = (e, vx, vy, dt) => groundMove(e, vx, vy, dt, coverProps);
         updateAirWingmen(game.enemies, p, game.time);
+        updateJetFlights(game.enemies, p, game.time, jetTraffic, flight => radioCall(`flight${flight.tactic[0].toUpperCase()}${flight.tactic.slice(1)}`));
         for (const e of game.enemies) {
             if (e.health <= 0) continue; e.hit = Math.max(0, e.hit - dt);
             if (e.incendiaryBurnTime > 0) {
@@ -1052,8 +1228,9 @@ export function createCombat(runtime) {
                 if (game.state !== 'playing') return;
                 if (e.health <= 0) continue;
             }
+            if (e.kariFans) updateKari(e, dt, reduced);
             updateEnemyFlares(e, dt);
-            if (e.turbines) updateBossInterceptor(e, dt);
+            if (e.turbines || e.kariFans) updateBossInterceptor(e, dt);
             if (e.type === 'quarryCrawler') {
                 crushMuskieExplosives(e);
                 if (game.state !== 'playing') return;
@@ -1074,6 +1251,7 @@ export function createCombat(runtime) {
                 ? distance(e, p) <= e.gun.firingRange
                 : e.x > weaponField.left && e.x < weaponField.right && e.y > weaponField.top && e.y < weaponField.bottom;
             if (e.gun && e.movingVehicle.canFire(e) && inFiringRange) shooters.push(e);
+            tundraRadio(e, e.x > firingField.left && e.x < firingField.right && e.y > firingField.top && e.y < firingField.bottom);
             if (!e.jetScout && e.type !== 'quarryDozer' && distance(e, p) < e.radius + 22) { if (e.movingVehicle.contactDetonation) hitEnemy(e, e.health); else damagePlayer(stats.contactDamage); }
             if (game.state !== 'playing') return;
         }
@@ -1180,7 +1358,7 @@ export function createCombat(runtime) {
                     const fraction = dt > 0 ? stepDt / dt : 0;
                     const dx = e.movingVehicle.jet ? (e.x - e.previousX) * fraction : 0;
                     const dy = e.movingVehicle.jet ? (e.y - e.previousY) * fraction : 0;
-                    const turbine = e.turbines && turbineHit(e, ox, oy, b, padding);
+                    const turbine = (e.turbines || e.kariFans) && turbineHit(e, ox, oy, b, padding);
                     const hull = segmentCircleHitTime(ox + dx, oy + dy, b.x, b.y, e.x, e.y, e.radius + padding);
                     if (turbine || hull !== null) {
                         const openCore = e.type === 'quarryCrawler' && e.coreExposed;
@@ -1194,7 +1372,7 @@ export function createCombat(runtime) {
                         const d = Math.hypot(e.x - ox, e.y - oy);
                         if (d < nearest) {
                             target = e; nearest = d; coreHit = hitsCore;
-                            engineHit = turbine && (hull === null || turbine.time < hull) ? turbine : null;
+                            engineHit = turbine && (hull === null || turbine.time < hull || (e.kariFans && kariRearShot(e, ox, oy))) ? turbine : null;
                         }
                     }
                 }
@@ -1211,7 +1389,8 @@ export function createCombat(runtime) {
                         if (b.kind === 'gun') runtime.recordStatistics('cannonHits');
                         continue;
                     }
-                    if (engineHit) damageTurbine(target, engineHit, b);
+                    if (engineHit && target.kariFans) { coreHit = true; if (b.kind !== 'rocket') damageKariFan(target, engineHit.turbine, b.damage); }
+                    else if (engineHit) damageTurbine(target, engineHit, b);
                     if (b.kind === 'rocket') {
                         if (target.type === 'quarryDozer' || target.unrestricted) detonate(b, undefined, target, { x: target.x - b.vx, y: target.y - b.vy });
                         else detonate(b, coreHit ? target : undefined);
@@ -1246,6 +1425,7 @@ export function createCombat(runtime) {
                     const x = ox + (b.x - ox) * playerHit, y = oy + (b.y - oy) * playerHit;
                     if (b.kind === 'heavyShell') explosion(x, y, 55, .45);
                     else runtime.missileContact(x, y);
+                    if (b.emp) applyEmp(x, y);
                 }
                 b.life = 0; damagePlayer(b.damage, b.kind); if (game.state !== 'playing') return;
             } else if (b.life <= 0 && (b.kind === 'enemyRocket' || b.kind === 'enemyUnguidedRocket') &&
@@ -1279,5 +1459,5 @@ export function createCombat(runtime) {
         if (game.bannerTime > 0) { game.bannerTime -= dt; if (game.bannerTime <= 0) $('announcement').classList.remove('visible'); }
         game.hudTimer -= dt; if (game.hudTimer <= 0) { runtime.updateHud(); game.hudTimer = .08; }
     }
-    return { buildProps, refreshGeometry, damageProp, gun, rocketRecharge, launchRocket, launchInterceptor, dash, movement, updateCamera, hitEnemy, damagePlayer, detonate, fireEnemy, incomingMissile, deployFlares, update };
+    return { buildProps, refreshGeometry, damageProp, gun, rocketRecharge, launchRocket, launchInterceptor, dash, movement, updateCamera, hitEnemy, damagePlayer, detonate, fireEnemy, incomingMissile, deployFlares, radioCall, update };
 }

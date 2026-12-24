@@ -109,6 +109,31 @@ export function createEntities(runtime) {
       g.particles.push({ x, y, vx: (i - 1) * 18, vy: -18, life: .8, maxLife: .8, smoke: true, smokeVariant: i, size: 10 });
     }
   }
+  // An interceptor meets its rocket in the air: a real fireball, but no splash damage. The report arrives late.
+  function interceptBlast(x, y, soundAt) {
+    const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    g.explosions.push({ x, y, size: 66, life: .5, maxLife: .5 }, { x, y, size: 50, life: .7, maxLife: .7, style: 'fuel' });
+    missileContact(x, y);
+    burst(x, y, '#f9c57f', reduced ? 8 : 26, .9);
+    burst(x, y, '#28342a', reduced ? 3 : 9, .4, true);
+    if (!reduced) { fireSplinters(x, y, 70); g.shake = Math.max(g.shake, 5); }
+    sound.play('explode', { position: { x, y }, gain: .7, pitch: 1.25, at: soundAt });
+  }
+  // Launch flash at the tube, sparks along the shot and backblast smoke behind it.
+  function interceptorLaunch(x, y, angle) {
+    const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const limit = settings.effects ? 650 : 180, full = settings.effects && !reduced, cos = Math.cos(angle), sin = Math.sin(angle);
+    const add = particle => { if (g.particles.length < limit) g.particles.push({ x, y, maxLife: particle.life, ...particle }); };
+    add({ vx: 0, vy: 0, life: .16, contactFlash: true, reduced, size: reduced ? 12 : 24 });
+    for (let i = 0; i < (full ? 10 : 3); i++) {
+      const a = angle + (Math.random() - .5) * .7, speed = 220 + Math.random() * 320;
+      add({ vx: Math.cos(a) * speed, vy: Math.sin(a) * speed, life: .12 + Math.random() * .16, color: i % 2 ? '#fff0ad' : '#ff9b59', size: 1 + Math.random() * 1.4, fireSplinter: true });
+    }
+    for (let i = 0; i < (full ? 6 : 1); i++) {
+      const back = 30 + Math.random() * 70, drift = (Math.random() - .5) * 50;
+      add({ vx: -cos * back - sin * drift, vy: -sin * back + cos * drift, life: .7 + Math.random() * .5, smoke: true, smokeVariant: i % 3, size: 6 + Math.random() * 6 });
+    }
+  }
   function float(text, x, y, color = '#e2eda9', big = false) { g.floaters.push({ text, x, y, life: 1.2, color, big }); }
   function emitWreckSmoke(source) {
     const limit = settings.effects ? 650 : 180;
@@ -429,7 +454,7 @@ export function createEntities(runtime) {
     }
     g.wreckSmoke = g.wreckSmoke.filter(source => source.life > 0 && (!source.wreck || g.decals.includes(source.wreck)) && (!source.prop || g.props.includes(source.prop)));
     for (const p of g.particles) {
-      const drag = p.screenSmoke ? .12 : p.persistent ? 0.35 : p.smoke ? 1.5 : 3;
+      const drag = p.screenSmoke ? .12 : p.persistent ? 0.35 : p.gale ? .25 : p.smoke ? 1.5 : 3;
       const flareDrift = p.flare ? Math.sin(g.time * 15 + p.flarePhase) * p.flareWobble : 0;
       p.x += (p.vx + flareDrift) * dt; p.y += (p.vy + flareDrift * .55) * dt; p.vx *= Math.exp(-dt * drag); p.vy *= Math.exp(-dt * drag); p.life -= dt;
     }
@@ -437,5 +462,5 @@ export function createEntities(runtime) {
     for (const e of g.explosions) e.life -= dt; g.explosions = g.explosions.filter(e => e.life > 0);
     for (const f of g.floaters) { f.y -= dt * 30; f.life -= dt; } g.floaters = g.floaters.filter(f => f.life > 0);
   }
-  return { burst, propDebrisBurst, fireSplinters, destructionSound, explosion, fuelExplosion, flakBurst, missileContact, float, emitWreckSmoke, emitScreenSmoke, startJetCrash, updateEffects };
+  return { burst, propDebrisBurst, fireSplinters, destructionSound, explosion, fuelExplosion, flakBurst, missileContact, interceptBlast, interceptorLaunch, float, emitWreckSmoke, emitScreenSmoke, startJetCrash, updateEffects };
 }

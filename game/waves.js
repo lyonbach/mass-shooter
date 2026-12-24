@@ -1,6 +1,6 @@
-import { TAU, enemyType, earlyJetEncounter, mapForWave, wavePlan, regionalBoss, MAPS, ENEMIES, COMMANDER, JETS, OTRERA, PENTHESILEA, QUARRY_CRAWLER, QUARRY_DOZER } from '../core.js';
+import { TAU, jetFlightChance, jetFlightTactic, enemyType, earlyJetEncounter, mapForWave, wavePlan, regionalBoss, MAPS, ENEMIES, COMMANDER, JETS, OTRERA, PENTHESILEA, QUARRY_CRAWLER, QUARRY_DOZER, KARI } from '../core.js';
 import { SCREEN_SMOKE_CHANCE } from './constants.js';
-import { createVehicle } from './vehicles.js';
+import { createVehicle, formJetFlight } from './vehicles.js';
 import { createGun } from './guns.js';
 export function createWaves(runtime){
   const {g,settings,renderer,sound,$,pad,t}=runtime;
@@ -38,12 +38,16 @@ function beginWaveAttempt(){
   g.spawnRemaining=g.plan.count;g.spawnIndex=0;g.spawnTimer=2.4;g.waveWait=-1;
   runtime.startStatisticsWave();
   g.specialBossPending=g.plan.specialBoss;
+  // Kári fights over one big frozen lake with only a few trees around it.
+  if(!g.mission&&(g.map.tiles?.biome??g.map.layout)==='tundra'&&g.wave===KARI.wave&&g.plan.boss&&!g.plan.specialBoss)
+    g.map={...g.map,environment:{...g.map.environment,...KARI.arena}};
   g.decals=[];g.treadMarks=[];g.wreckSmoke=[];g.particles=g.particles.filter(particle=>!particle.smoke);renderer.setMap(g.map);runtime.buildProps();
   renderer.mapLabel=t(`map.${g.map.layout}`);$('sector-name').textContent=renderer.mapLabel;
   $('wave').innerHTML=`${t('hud.wave')} <b>${pad(g.wave,2)}</b>`;
   const biome=g.map.tiles?.biome??g.map.layout;
   const namedBoss=biome==='forest'&&g.wave===PENTHESILEA.wave?'penthesilea':
-    biome==='canyon'?(g.wave===QUARRY_CRAWLER.wave?'quarryCrawler':g.wave===QUARRY_DOZER.wave?'quarryDozer':null):null;
+    biome==='canyon'?(g.wave===QUARRY_CRAWLER.wave?'quarryCrawler':g.wave===QUARRY_DOZER.wave?'quarryDozer':null):
+    biome==='tundra'&&g.wave===KARI.wave?'kari':null;
   const boss=g.plan.boss&&!g.plan.specialBoss?(namedBoss??regionalBoss(g.map)):null,otrera=boss==='otrera';
   if(otrera)g.plan.otreraArrival=g.kills+Math.ceil(g.plan.count*OTRERA.arrivalFraction);
   const immediateBoss=boss&&!otrera;
@@ -73,11 +77,11 @@ function updateWaveSpawns(dt){
   if(g.spawnRemaining<=0)return;
   g.spawnTimer=Math.max(0,g.spawnTimer-dt);
   if(g.spawnTimer>0)return;
-  const active=g.enemies.filter(enemy=>enemy.health>0&&!enemy.muskieDrone).length;
+  const active=g.enemies.filter(enemy=>enemy.health>0&&!(enemy.muskieDrone||enemy.kariDrone)).length;
   const count=Math.min(g.plan.batchSize,g.spawnRemaining,Math.max(0,g.plan.maxActive-active));
   if(!count)return;
   const side=Math.floor(Math.random()*4);
-  for(let i=0;i<count;i++){
+  for(let i=0;i<count&&g.spawnRemaining>0;i++){
     if(!spawnEnemy(undefined,(side+i)%4))break;
     g.spawnRemaining--;
   }
@@ -109,10 +113,36 @@ function spawnMuskieDrone(x,y){
   drone.movingVehicle.initialize(drone);
   g.enemies.push(drone);
 }
+function spawnKariDrone(x,y){
+  const drone=createEnemy('empDrone',x,y);
+  drone.kariDrone=true;
+  equipEnemy(drone,createVehicle(drone.type));
+  g.enemies.push(drone);
+  return drone;
+}
+function spawnJetWingman(lead){
+  const testRange=Boolean(g.testRange);
+  const active=g.enemies.filter(enemy=>enemy.health>0&&!enemy.escaped&&!(enemy.muskieDrone||enemy.kariDrone));
+  if(testRange?active.length>=g.testRange.maxActive||Math.random()<.5:
+    Math.random()>=jetFlightChance(g.wave,settings.difficulty)||g.spawnRemaining<=1)return null;
+  // A flight may exceed the type cap by its wingman, but only one flight per type at a time.
+  if(active.some(enemy=>enemy.flight&&enemy.type===lead.type))return null;
+  if(!testRange&&active.filter(enemy=>enemy.type===lead.type).length>JETS[lead.type].maxActive)return null;
+  const p=g.player,angle=Math.atan2(p.y-lead.y,p.x-lead.x),side=Math.random()<.5?-1:1;
+  const fx=Math.cos(angle),fy=Math.sin(angle);
+  const wing=createEnemy(lead.type,lead.x-fx*170-fy*150*side,lead.y-fy*170+fx*150*side);
+  wing.angle=angle;lead.angle=angle;wing.jetScout=false;wing.jetPassLimit=lead.jetPassLimit;
+  equipEnemy(wing,createVehicle(lead.type));
+  g.enemies.push(wing);
+  if(!testRange)g.spawnRemaining--;
+  const tactic=testRange?['cover','pair','pincer'][Math.floor(Math.random()*3)]:jetFlightTactic(g.wave,settings.difficulty);
+  formJetFlight(lead,wing,tactic,side);
+  return wing;
+}
 function spawnEnemy(forced,entrySide){
   const specialBoss=forced==='commander';
   const biome=!g.testRange?(g.map.tiles?.biome??g.map.layout):undefined;
-  const forest=biome==='forest',fallback=forest?'drone':'tank';
+  const forest=biome==='forest',fallback=forest?'drone':biome==='tundra'?'skiTank':'tank';
   const reinforcement=g.mode==='operation'&&!g.testRange&&!forced;
   const surpriseJet=!g.testRange?g.plan.surpriseJet:null;
   const encounter=!forced&&surpriseJet?.index===g.spawnIndex?surpriseJet:null;
@@ -122,6 +152,7 @@ function spawnEnemy(forced,entrySide){
   const regularJet=!forced&&!encounter&&!g.testRange&&!g.mission?.spawnTypes;
   if(regularJet&&JETS[type]&&g.jetWave?.allowed===false)type=fallback;
   if(reinforcement&&['aa','artillery','rocketCarrier','rocketCarrierHeavy'].includes(type)&&g.enemies.filter(enemy=>enemy.health>0&&enemy.type===type).length>=2)type=fallback;
+  if(!forced&&type==='empDrone'&&g.enemies.filter(enemy=>enemy.health>0&&enemy.type===type).length>=3)type=fallback;
   if((reinforcement||(forest&&!forced&&!encounter))&&JETS[type]&&g.enemies.filter(enemy=>enemy.health>0&&enemy.type===type).length>=JETS[type].maxActive)type=fallback;
   const stats=ENEMIES[type],movingVehicle=createVehicle(type,specialBoss);
   const radius=specialBoss?COMMANDER.radius:stats.radius;
@@ -180,8 +211,9 @@ function spawnEnemy(forced,entrySide){
   }
   equipEnemy(enemy,movingVehicle);
   g.enemies.push(enemy);
+  if(JETS[type]&&!enemy.jetScout&&(regularJet||g.testRange))spawnJetWingman(enemy);
   if(regularJet&&JETS[type])g.jetWave.appeared=true;
   if(!forced)g.spawnIndex++;return enemy;
 }
-  return {nextWave,retryWave,spawnEnemy,spawnMuskieDrone,createAirframe,enemySpawnBounds,updateWaveSpawns,updateOtreraArrival,prepareJetWave};
+  return {nextWave,retryWave,spawnEnemy,spawnMuskieDrone,spawnKariDrone,createAirframe,enemySpawnBounds,updateWaveSpawns,updateOtreraArrival,prepareJetWave};
 }

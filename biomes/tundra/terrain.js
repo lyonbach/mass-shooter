@@ -236,15 +236,28 @@ export function drawTundraGround(c, { width: W, height: H, seed, geometry, envir
     const ice = c.createRadialGradient(-pond.rx * .3, -pond.ry * .3, 0, 0, 0, pond.rx);
     ice.addColorStop(0, '#d9eff2'); ice.addColorStop(.7, '#93bfcb'); ice.addColorStop(1, '#78a5b3');
     c.fillStyle = ice; c.beginPath(); c.ellipse(0, 0, pond.rx, pond.ry, 0, 0, TAU); c.fill();
+    // Detail grows with area so a boss-sized lake is not a bare gradient; regular ponds keep their old draw.
+    const detail = Math.max(1, pond.rx * pond.ry / 110000), reach = Math.sqrt(detail);
+    if (detail > 1.5) {
+      c.strokeStyle = '#4f788855'; c.lineWidth = 2;
+      for (let i = 0; i < Math.round(detail * 3); i++) {
+        let a = random() * TAU, r = .1 + random() * .5, x = Math.cos(a) * pond.rx * r, y = Math.sin(a) * pond.ry * r;
+        c.beginPath(); c.moveTo(x, y);
+        for (let j = 0; j < 7; j++) { a += (random() - .5) * .9; x += Math.cos(a) * 60; y += Math.sin(a) * 60; c.lineTo(x, y); }
+        c.stroke();
+      }
+      c.strokeStyle = '#e9f6fa66'; c.lineWidth = 1;
+      for (let ring = .35; ring < 1; ring += .22) { c.beginPath(); c.ellipse(0, 0, pond.rx * ring, pond.ry * ring, 0, 0, TAU); c.stroke(); }
+    }
     c.strokeStyle = '#f4fdffaa'; c.lineWidth = 1.2;
-    for (let i = 0; i < 10; i++) {
+    for (let i = 0; i < Math.round(10 * detail); i++) {
       let x = (random() - .5) * pond.rx * 1.4, y = (random() - .5) * pond.ry;
       c.beginPath(); c.moveTo(x, y);
-      for (let j = 0; j < 3; j++) { x += (random() - .3) * 30; y += (random() - .6) * 20; c.lineTo(x, y); }
+      for (let j = 0; j < 3; j++) { x += (random() - .3) * 30 * reach; y += (random() - .6) * 20 * reach; c.lineTo(x, y); }
       c.stroke();
     }
     c.fillStyle = '#ffffffb0';
-    for (let i = 0; i < 6; i++) { c.beginPath(); c.ellipse((random() - .5) * pond.rx * 1.2, (random() - .5) * pond.ry, 12 + random() * 26, 3 + random() * 6, .1, 0, TAU); c.fill(); }
+    for (let i = 0; i < Math.round(6 * detail); i++) { c.beginPath(); c.ellipse((random() - .5) * pond.rx * 1.2, (random() - .5) * pond.ry, 12 + random() * 26, 3 + random() * 6, .1, 0, TAU); c.fill(); }
     c.restore();
   }
   for (const bed of geometry.dryBeds) drawIceChannel(c, bed, random);

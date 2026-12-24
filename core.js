@@ -35,6 +35,24 @@ export const QUARRY_DOZER = {
   capacity: 28, shieldAngle: Math.PI / 4, warning: .65, discharge: .8, overheat: 2.8,
   waveAngle: Math.PI / 3, waveDamage: 32, bonusDamage: 40, waveFade: .34
 };
+// Kári: huge Tundra hovercraft. Fans are the weak points; turned on the player they blow a Gale.
+// Local hull units; the vehicle scale applies. Stage = fans lost (0, 1, 2).
+export const KARI = {
+  wave: 50, fans: [[-58, -25], [-58, 25]], fanRadius: 17, fanHealth: .14, liftFan: [-4, 0], liftRadius: 16, bayX: -37, interceptors: [[24, -25], [24, 25]], interceptorTube: 10, sponsons: [[6, -41], [6, 41]], barrel: 26,
+  sternX: -72, sweep: .3, sweepRate: 2.4, gunArc: [-.5, 2.7], spinUp: .7, spinDown: .5,
+  orbitSpeed: .7,
+  suction: { inner: 110, range: 230, slow: .5 },
+  missiles: { first: 1, interval: 2, speed: 200, maxSpeed: 470, acceleration: 260, turn: 2, life: 5, damage: 16 },
+  gale: { first: 5, interval: [9, 6], align: 2.4, spool: 1.4, blow: 2.8, recover: 1.3, range: 950, halfAngle: [.36, .24],
+    push: [250, 220], rocketPush: 1600, alignTurn: 1.15, blowTurn: .3, whiteout: 3.5 },
+  lurch: { yaw: .35, wobble: .5, rate: 1.6 },
+  drones: { first: 1.5, interval: 6.5, cap: 3 },
+  arena: {
+    dryPonds: [[.5, .5, .2, .14, .25]], dryBeds: [], roads: [], groveCount: 7,
+    compounds: [[.13, .16, .62], [.87, .19, .58], [.14, .85, .55], [.86, .84, .6]]
+  }
+};
+export const kariStage = enemy => enemy.kariFans ? enemy.kariFans.filter(fan => fan.disabled).length : 0;
 export function bastionSkidDistance(t) {
   return QUARRY_DOZER.chargeSpeed*QUARRY_DOZER.brakeTime*(.35*t*t+.1*t*t*t);
 }
@@ -60,13 +78,33 @@ export const PENTHESILEA = {
   gunPitch: .88, missiles: 6, missileDamage: 16, missileInterval: .23,
   flares: { range: 540, chance: .95, count: 4, interval: .09, life: .65 }
 };
-export const isBossEnemy = enemy => ['boss', 'otrera', 'penthesilea', 'quarryCrawler', 'quarryDozer'].includes(enemy.type);
+export const isBossEnemy = enemy => ['boss', 'otrera', 'penthesilea', 'quarryCrawler', 'quarryDozer', 'kari'].includes(enemy.type);
 export const regionalBoss = map => (map.tiles?.biome ?? map.layout) === 'forest' ? 'otrera' : 'boss';
 export const LEGACY_JET_TYPES = { a10: 'warpig', f16: 'frmFighter' };
 export const JETS = {
   warpig: { name: 'HM-AJ Warpig', stages: ['acquire', 'cannon', 'missiles'], attackRange: 1200, missileRange: 750, missileLife: 4.5, missileCount: 1, missileDamage: 18, missileInterval: .18, spinUp: .6, maxActive: 2 },
   frmFighter: { name: 'FRM Fighter', stages: ['acquire', 'missiles', 'distract'], attackRange: 1600, missileRange: 825, missileLife: 4.5, missileCount: 2, missileDamage: 20, missileInterval: .16, rocketBursts: 2, maxActive: 1 }
 };
+// Jets can arrive as a two-ship flight. Tactics escalate with the wave: cover -> pair strike -> pincer.
+export const JET_FLIGHTS = {
+  chance: { base: .2, perWave: .03, max: .65, difficulty: { easy: -.1, normal: 0, hard: .1 } },
+  tactics: [
+    { until: 6, pool: ['cover'] },
+    { until: 11, pool: ['cover', 'pair'] },
+    { until: 16, pool: ['cover', 'pair', 'pincer'] },
+    { until: Infinity, pool: ['pair', 'pincer'] }
+  ],
+  behind: 170, aside: 150, coverAside: 480, lane: 110, lookAhead: 200, pincerTimeout: 8, regroupTimeout: 6
+};
+export function jetFlightChance(wave, difficulty = 'normal') {
+  const config = JET_FLIGHTS.chance;
+  return clamp(config.base + wave * config.perWave + (config.difficulty[difficulty] ?? 0), 0, config.max);
+}
+export function jetFlightTactic(wave, difficulty = 'normal', random = Math.random) {
+  const shifted = wave + ({ easy: -2, normal: 0, hard: 3 }[difficulty] ?? 0);
+  const { pool } = JET_FLIGHTS.tactics.find(tier => shifted < tier.until);
+  return pool[Math.floor(random() * pool.length)];
+}
 export function jetPassStage(enemy, pass = enemy.jetPass ?? 1) {
   return enemy.jetScout ? 'acquire' : JETS[enemy.type].stages[(pass - 1) % JETS[enemy.type].stages.length];
 }
@@ -85,9 +123,10 @@ export function selectRocketTarget(enemies, origin) {
   return target;
 }
 export function selectTurbine(enemy, origin, autoAim = false) {
-  if (!enemy?.turbines) return null;
+  const parts = enemy?.turbines ?? enemy?.kariFans;
+  if (!parts) return null;
   let closest = null, nearest = autoAim ? distance(enemy, origin) : Infinity;
-  for (const turbine of enemy.turbines) {
+  for (const turbine of parts) {
     if (turbine.disabled || turbine.shielded) continue;
     const gap = distance(turbine.lock, origin);
     if (gap < nearest && (autoAim || gap <= turbine.lock.radius + 8)) {
@@ -170,7 +209,22 @@ export function wavePlan(wave, difficulty = 'normal', reinforcements = null) {
   }
   return plan;
 }
+// Tundra-only units. CSV rows hold the primary weapon; these hold their secondary behaviour.
+export const TUNDRA_UNITS = {
+  lynx: { missileEvery: [5, 6], missileTell: .7, missileDamage: 18, missileSpeed: 170, missileLife: 7 },
+  static: { approachRange: 330, charge: .8, lock: .4, diveSpeed: 560, diveTime: 1.15, retryTime: 1.6, retrySpeed: .45, empTime: 2.5, empImmunity: 2.5 },
+  banshee: { spinUp: .75, spinDown: .5, orbitSpeed: .8 }
+};
+const TUNDRA_SPAWNS = ['skiTank','empDrone','skiTank','drone','skiTank','empDrone','aa','skiTank','kamikaze','empDrone','skiTank','artillery','skiTank','rocketSemi'];
 export function enemyType(wave, index, biome) {
+  if (biome === 'tundra') {
+    for (const type of ['frmFighter','warpig','hovercraft']) {
+      const stats=ENEMIES[type];
+      if (stats.spawnModulo && wave >= stats.spawnWave && index % stats.spawnModulo === stats.spawnRemainder) return type;
+    }
+    const type = TUNDRA_SPAWNS[index % TUNDRA_SPAWNS.length];
+    return wave >= ENEMIES[type].spawnWave ? type : 'skiTank';
+  }
   if (biome === 'forest') {
     const types = ['drone','kamikaze','warpig','aa','drone','frmFighter','rocketCarrier','warpig','artillery','rocketCarrierHeavy','warpig','kamikaze','frmFighter','rocketSemi'];
     const type = types[index % types.length];

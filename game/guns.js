@@ -1,4 +1,4 @@
-import { TAU, clamp, turn, ENEMIES, WEAPONS, ARTILLERY, COMMANDER, JETS, OTRERA, PENTHESILEA, QUARRY_DOZER, otreraPhase, distance, jetPassStage, predictIntercept } from '../core.js';
+import { TAU, clamp, turn, ENEMIES, WEAPONS, ARTILLERY, COMMANDER, JETS, OTRERA, PENTHESILEA, QUARRY_DOZER, TUNDRA_UNITS, KARI, kariStage, otreraPhase, distance, jetPassStage, predictIntercept } from '../core.js';
 import { AA_MUZZLE_TIME, WEAPON_MUZZLE_TIME, LAUNCHER_IGNITION_TIME, PLAYER_CANNON_TURN_RATE } from './constants.js';
 import { POWERUPS, basicRocketTubeOffset } from './powerups.js';
 
@@ -27,7 +27,7 @@ export class Gun {
   fireShot(e,{g},angle){
     const stats=this.stats,speed=stats.projectileSpeed+Math.min(g.wave*stats.projectileSpeedPerWave,stats.projectileSpeedCap);
     const point=this.position(e,this.tip);
-    g.bullets.push({...point,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,life:stats.projectileLife,friendly:false,kind:this.projectileKind,damage:stats.projectileDamage,turn:stats.rocketTurn,acceleration:stats.rocketAcceleration,maxSpeed:stats.rocketMaxSpeed,trail:0,jetProjectile:Boolean(e.movingVehicle?.jet)});
+    g.bullets.push({...point,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,life:stats.projectileLife,friendly:false,kind:this.projectileKind,damage:stats.projectileDamage,turn:stats.rocketTurn,acceleration:stats.rocketAcceleration,maxSpeed:stats.rocketMaxSpeed,trail:0,jetProjectile:Boolean(e.movingVehicle?.jet),minigunRound:Boolean(this.minigun)});
   }
 
   interval(e,{g}){
@@ -270,7 +270,7 @@ export class CommanderGun extends Gun {
 }
 
 export class JetGun extends Gun {
-  constructor(stats){super(stats,{tip:49,muzzleTip:51});}
+  constructor(stats){super(stats,{tip:49,muzzleTip:51});this.minigun=true;}
 
   initialize(e){
     e.jetGunPass=e.jetPass;e.jetShots=0;e.jetMissiles=0;e.jetGunClock=0;e.jetMissileClock=0;
@@ -333,7 +333,7 @@ export class JetGun extends Gun {
   }
 
   draw(renderer,c,e,char,{reduced=false}={}){
-    if(!char&&e.health>0&&e.weaponMuzzle&&!reduced)renderer.muzzleEffect(c,e.weaponMuzzle,51,9,.075);
+    if(!char&&e.health>0&&e.weaponMuzzle&&!reduced)renderer.scaledMuzzleFire(c,e.weaponMuzzle,51,.75,.075);
     if(!char&&e.health>0&&e.launchIgnition>0){
       c.save();c.translate(e.jetLaunchForward-30,e.jetLaunchSide);
       renderer.launcherIgnition(c,e.launchIgnition,reduced);c.restore();
@@ -484,6 +484,149 @@ class PenthesileaGun extends Gun {
   draw(){}
 }
 
+// Lynx SKT-2: short tracer bursts; every few volleys the side pod launches one homing missile instead.
+class LynxGun extends Gun {
+  constructor(stats){super(stats,{forward:-2,tip:25,muzzleTip:27,recoil:1.2,flashSize:5});this.projectileKind='enemyRifle';}
+  initialize(e){e.burstRemaining=0;e.lynxVolleys=0;this.nextMissile(e);}
+  nextMissile(e){const [low,high]=TUNDRA_UNITS.lynx.missileEvery;e.lynxMissileAt=low+Math.floor(Math.random()*(high-low+1));}
+  missileReady(e){return !e.burstRemaining&&e.lynxVolleys+1>=e.lynxMissileAt;}
+  update(e,aim,dt){
+    super.update(e,aim,dt);e.charge=0;
+    const tell=TUNDRA_UNITS.lynx.missileTell;
+    e.lynxMissileTell=this.missileReady(e)&&e.cooldown<tell?clamp(1-e.cooldown/tell,0,1):0;
+  }
+  fire(e,runtime,audio){
+    if(e.health<=0)return;
+    const {g,sound}=runtime,stats=this.stats,unit=TUNDRA_UNITS.lynx;
+    if(this.missileReady(e)){
+      const point=this.position(e,6,e.turret,-9),angle=e.turret;
+      g.bullets.push({...point,vx:Math.cos(angle)*unit.missileSpeed,vy:Math.sin(angle)*unit.missileSpeed,life:unit.missileLife,friendly:false,kind:'enemyRocket',
+        damage:unit.missileDamage,turn:stats.rocketTurn,acceleration:stats.rocketAcceleration,maxSpeed:stats.rocketMaxSpeed,trail:0});
+      e.launchIgnition=LAUNCHER_IGNITION_TIME;e.lynxVolleys=0;e.lynxMissileTell=0;this.nextMissile(e);
+      e.cooldown=this.interval(e,runtime)*stats[`${runtime.settings.difficulty}Interval`];
+      sound.play('missile',audio.pan,audio.gain);runtime.radioCall?.('skiTankMissile');
+      return;
+    }
+    if(!e.burstRemaining)e.burstRemaining=stats.shotCount;
+    this.startMuzzle(e);
+    this.fireShot(e,runtime,e.turret+(Math.random()-.5)*stats.spread);
+    e.burstRemaining--;
+    if(!e.burstRemaining)e.lynxVolleys++;
+    e.cooldown=e.burstRemaining?stats.burstInterval:this.interval(e,runtime);
+    const point=this.position(e,this.muzzleTip);
+    runtime.burst(point.x,point.y,'#ffe1a0',2,.18);
+    sound.play('shot',audio.pan,audio.gain*.55);
+  }
+  drawWeapon(renderer,c,e,char,{reduced}){renderer.lynxTurret(c,e,char,reduced);}
+}
+
+// Banshee HVR: a rotary gun that has to spin up before the stream, giving a readable tell.
+class BansheeGun extends Gun {
+  constructor(stats){super(stats,{forward:6,tip:24,muzzleTip:26,recoil:0,flashSize:5});this.projectileKind='enemyRifle';this.minigun=true;}
+  initialize(e){e.burstRemaining=0;e.minigunSpin=0;e.barrelPhase=0;}
+  update(e,aim,dt){
+    super.update(e,aim,dt);e.charge=0;
+    const unit=TUNDRA_UNITS.banshee,wanted=e.burstRemaining>0||e.cooldown<unit.spinUp;
+    const previous=e.minigunSpin;
+    e.minigunSpin=clamp(e.minigunSpin+(wanted?dt/unit.spinUp:-dt/unit.spinDown),0,1);
+    e.barrelPhase=(e.barrelPhase+e.minigunSpin*dt*38)%TAU;
+    e.bansheeSpinning=wanted&&previous<1&&e.minigunSpin>0;
+  }
+  fire(e,runtime,audio){
+    if(e.health<=0||e.minigunSpin<.98)return;
+    const {sound}=runtime,stats=this.stats;
+    if(!e.burstRemaining)e.burstRemaining=stats.shotCount;
+    this.startMuzzle(e);
+    this.fireShot(e,runtime,e.turret+(Math.random()-.5)*stats.spread);
+    e.burstRemaining--;
+    e.cooldown=e.burstRemaining?stats.burstInterval:this.interval(e,runtime)*stats[`${runtime.settings.difficulty}Interval`];
+    const point=this.position(e,this.muzzleTip);
+    runtime.burst(point.x,point.y,'#ffe1a0',1,.2);
+    if(e.burstRemaining%2===0)sound.play('shot',audio.pan,audio.gain*.4);
+  }
+  drawWeapon(renderer,c,e,char,{reduced}){renderer.bansheeGun(c,e,char,reduced);}
+}
+
+// Kári: twin sponson miniguns. One sweeps per burst at first; both once a fan is lost; wild once it grinds.
+class KariGun extends Gun {
+  constructor(stats){super(stats,{recoil:0,flashSize:5});this.projectileKind='enemyRifle';}
+  initialize(e){
+    e.kariGuns=KARI.sponsons.map(([x,y])=>({x,y,side:Math.sign(y),aim:e.angle,spin:0,phase:0,muzzle:0,clear:false}));
+    e.kariActive=0;e.burstRemaining=0;e.sweepPhase=0;
+  }
+  mount(e,gun,tip=0){
+    const scale=e.movingVehicle.scale,cos=Math.cos(e.angle),sin=Math.sin(e.angle),x=gun.x*scale,y=gun.y*scale;
+    return {x:e.x+x*cos-y*sin+Math.cos(gun.aim)*tip,y:e.y+x*sin+y*cos+Math.sin(gun.aim)*tip};
+  }
+  firing(e,index){return kariStage(e)>0||index===e.kariActive;}
+  update(e,aim,dt,target){
+    e.turret=aim;e.cooldown-=dt;e.charge=0;
+    if(!e.movingVehicle.canFire(e))e.burstRemaining=0;
+    const stage=kariStage(e),wanted=e.burstRemaining>0||e.cooldown<KARI.spinUp;
+    if(e.burstRemaining>0)e.sweepPhase+=dt*KARI.sweepRate*(stage===2?1.6:1);
+    for(const [index,gun] of e.kariGuns.entries()){
+      const base=this.mount(e,gun),toward=Math.atan2(target.y-base.y,target.x-base.x);
+      const sweep=e.burstRemaining>0?Math.sin(e.sweepPhase+index*1.7)*KARI.sweep*(stage===2?1.6:1):0;
+      const local=Math.atan2(Math.sin(toward+sweep-e.angle),Math.cos(toward+sweep-e.angle))*gun.side;
+      gun.clear=local>=KARI.gunArc[0]&&local<=KARI.gunArc[1];
+      const clamped=e.angle+clamp(local,KARI.gunArc[0],KARI.gunArc[1])*gun.side;
+      gun.aim=turn(gun.aim,clamped,dt*this.stats.turretRate);
+      const spinning=wanted&&this.firing(e,index);
+      gun.spin=clamp(gun.spin+(spinning?dt/KARI.spinUp:-dt/KARI.spinDown),0,1);
+      gun.phase=(gun.phase+gun.spin*dt*38)%TAU;
+      gun.muzzle=Math.max(0,gun.muzzle-dt);
+    }
+  }
+  fire(e,runtime,audio){
+    if(e.health<=0)return;
+    const {sound}=runtime,stats=this.stats,stage=kariStage(e);
+    const guns=e.kariGuns.filter((gun,index)=>this.firing(e,index)&&gun.spin>=.98);
+    if(!guns.length)return;
+    if(!e.burstRemaining){e.burstRemaining=Math.round(stats.shotCount*(stage===2?1.5:1));e.sweepPhase=Math.random()*TAU;}
+    for(const gun of guns){
+      if(!gun.clear)continue;
+      const point=this.mount(e,gun,KARI.barrel*e.movingVehicle.scale);
+      this.fireShotFrom(e,runtime,point,gun.aim+(Math.random()-.5)*stats.spread*(stage===2?2.2:1));
+      gun.muzzle=WEAPON_MUZZLE_TIME;
+      runtime.burst(point.x,point.y,'#ffe1a0',1,.2);
+    }
+    e.burstRemaining--;
+    if(e.burstRemaining>0)e.cooldown=stats.burstInterval;
+    else{e.kariActive^=1;e.cooldown=this.interval(e,runtime)*stats[`${runtime.settings.difficulty}Interval`];}
+    if(e.burstRemaining%2===0)sound.play('shot',audio.pan,audio.gain*1.1);
+  }
+  fireShotFrom(e,{g},point,angle){
+    const stats=this.stats;
+    g.bullets.push({...point,vx:Math.cos(angle)*stats.projectileSpeed,vy:Math.sin(angle)*stats.projectileSpeed,life:stats.projectileLife,friendly:false,kind:this.projectileKind,damage:stats.projectileDamage,trail:0,minigunRound:true});
+  }
+  draw(renderer,c,e,char,{reduced=false}={}){
+    for(const gun of e.kariGuns??[]){
+      c.save();c.translate(gun.x,gun.y);c.rotate(gun.aim-e.angle);renderer.kariSponson(c,e,gun,char,reduced);c.restore();
+    }
+  }
+}
+
+// Static: one very fast EMP missile at the end of the charge; the vehicle then locks and dives.
+class StaticGun extends Gun {
+  constructor(stats){super(stats,{forward:0,tip:10,muzzleTip:10,recoil:0,flashSize:0});this.projectileKind='enemyRocket';}
+  update(e,aim,dt){
+    e.turret=aim;e.cooldown-=dt;e.charge=0;
+    for(const key of ['weaponMuzzle','launchIgnition'])if(e[key]>0){e[key]-=dt;if(e[key]<=0)delete e[key];}
+  }
+  fire(e,runtime,audio){
+    if(e.health<=0||e.staticPhase!=='charge')return;
+    const {g,sound}=runtime,stats=this.stats,point=this.position(e,this.tip),angle=e.turret;
+    g.bullets.push({...point,vx:Math.cos(angle)*stats.projectileSpeed,vy:Math.sin(angle)*stats.projectileSpeed,life:stats.projectileLife,friendly:false,kind:'enemyRocket',emp:true,
+      damage:6,turn:stats.rocketTurn,acceleration:stats.rocketAcceleration,maxSpeed:stats.rocketMaxSpeed,trail:0});
+    e.launchIgnition=LAUNCHER_IGNITION_TIME;e.cooldown=Infinity;
+    e.movingVehicle.enter(e,'lock',TUNDRA_UNITS.static.lock);
+    runtime.burst(point.x,point.y,'#9fe6ff',6,.35);
+    sound.play('missile',audio.pan,audio.gain*.8);
+    sound.play('staticLock',audio.pan,audio.gain);
+  }
+  draw(){}
+}
+
 export function createGun(type,specialBoss=false){
   const stats=ENEMIES[type];
   if(specialBoss)return new CommanderGun(stats);
@@ -501,6 +644,10 @@ export function createGun(type,specialBoss=false){
     case 'rocketCarrierHeavy':return new RocketCarrierGun(stats,true);
     case 'drone':return new DroneGun(stats);
     case 'kamikaze':return null;
+    case 'skiTank':return new LynxGun(stats);
+    case 'hovercraft':return new BansheeGun(stats);
+    case 'kari':return new KariGun(stats);
+    case 'empDrone':return new StaticGun(stats);
     case 'warpig':case 'frmFighter':return new JetGun(stats);
     default:throw new RangeError(`Unknown gun type: ${type}`);
   }

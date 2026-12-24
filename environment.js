@@ -265,6 +265,12 @@ export function environmentGeometry(env, W, H, seed = 1) {
       const cos = Math.cos(pond.rotation), sin = Math.sin(pond.rotation), dx = x - pond.x, dy = y - pond.y;
       return ((dx * cos + dy * sin) / (pond.rx * 1.14 + 12)) ** 2 + ((dy * cos - dx * sin) / (pond.ry * 1.14 + 12)) ** 2 < 1;
     });
+  // Frozen/dry basins stay drivable, but nothing should grow on them.
+  const onDryBasin = (x, y, margin) => dryIndex.near(x, y, margin + 16).some(segment => riverSegmentContains(segment, x, y, margin + 16)) ||
+    dryPonds.some(pond => {
+      const cos = Math.cos(pond.rotation), sin = Math.sin(pond.rotation), dx = x - pond.x, dy = y - pond.y;
+      return ((dx * cos + dy * sin) / (pond.rx * 1.14 + 12 + margin)) ** 2 + ((dy * cos - dx * sin) / (pond.ry * 1.14 + 12 + margin)) ** 2 < 1;
+    });
   const dryBridges = dryBeds.length || dryPonds.length ? roads.flatMap(road => dryRoadBridges(road, inDryBed)) : [];
   const compoundIndex = geometryBuckets(compounds, compound => {
     const radius = COMPOUND_CLEARANCE * compound.scale;
@@ -360,7 +366,7 @@ export function environmentGeometry(env, W, H, seed = 1) {
       const treeSeed = r();
       if (kind === 'tree') size *= env.forest?.broadleafScale ?? 1;
       const crown = size * 1.06;
-      if (blocked(x, y, { margin: size, allowMapEdge })) return;
+      if (blocked(x, y, { margin: size, allowMapEdge }) || onDryBasin(x, y, size * .7)) return;
       if (compoundIndex.near(x, y, crown).some(k => Math.hypot(x - k.x, y - k.y) < COMPOUND_CLEARANCE * k.scale + crown)) return;
       if (clearings.near(x, y, crown).some(p => Math.hypot(x - p.x, y - p.y) < PROP_TYPES[p.type].placementRadius + crown)) return;
       trees.push({ x, y, size, kind, seed: treeSeed, radius: size * ((env.forest || env.tundra) ? .8 : .6), crown });
@@ -377,7 +383,7 @@ export function environmentGeometry(env, W, H, seed = 1) {
         }
       }
     } else if (env.tundra) {
-      const groveRandom = seededRandom((seed ^ 0x3d4a21) >>> 0), groves = Array.from({ length: 22 }, () => ({
+      const groveRandom = seededRandom((seed ^ 0x3d4a21) >>> 0), groves = Array.from({ length: env.groveCount ?? 22 }, () => ({
         x: groveRandom() * W, y: groveRandom() * H, rx: 340 + groveRandom() * 420, ry: 280 + groveRandom() * 360
       }));
       const spacing = 82;

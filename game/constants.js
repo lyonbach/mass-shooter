@@ -6,6 +6,7 @@ export const JET_FLARES={range:420,count:2,interval:.2,cooldown:8,life:.85,chanc
 export const MUSKIE_FLARES={...JET_FLARES,range:340,cooldown:11,chance:1};
 export const MUSKIE_INTERCEPTOR={range:440,cooldown:3.4};
 export const MISSILE_INTERCEPTOR={speed:1450,life:.65,radius:12};
+export const INTERCEPTOR_LAUNCH_SOUND_DELAY=.09,INTERCEPTOR_BLAST_SOUND_DELAY=.14;
 export const JET_GRAY_SMOKE_HEALTH=.5,JET_BLACK_SMOKE_HEALTH=.15,JET_CRASH_TIME=1.5;
 export const JET_ATTACK_REST=12,JET_FLYBY_OFFSET=450;
 export const WINGMAN_ATTACK_DELAY=2;

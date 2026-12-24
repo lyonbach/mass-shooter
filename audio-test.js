@@ -8,6 +8,7 @@ const catalog = {
     minigun: ['Minigun', 'Weapons', 'Motor spin-up for 0.6 seconds, then continuous 75-round-per-second fire. Stop manually or press Escape.'],
     enemy: ['Enemy shot', 'Weapons', 'Enemy gunfire, isolated from the battlefield.'],
     aa: ['Anti-aircraft shot', 'Weapons', 'The anti-aircraft firing sound.'],
+    interceptor: ['Hypersonic interceptor', 'Weapons', 'Supersonic crack and a short tearing whoosh. The game plays it slightly after the launch.'],
     rocket: ['Rocket launch', 'Weapons', 'Launch snap followed by delayed engine ignition.'],
     missile: ['Missile launch', 'Weapons', 'Missile launch with a delayed propulsion layer.'],
     hit: ['Impact', 'Combat', 'A projectile striking its target.'],
