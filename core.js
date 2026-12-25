@@ -211,7 +211,10 @@ export function wavePlan(wave, difficulty = 'normal', reinforcements = null) {
 }
 // Tundra-only units. CSV rows hold the primary weapon; these hold their secondary behaviour.
 export const TUNDRA_UNITS = {
-  lynx: { missileEvery: [5, 6], missileTell: .7, missileDamage: 18, missileSpeed: 170, missileLife: 7 },
+  lynx: { missileEvery: [5, 6], missileTell: .7, missileDamage: 18, missileSpeed: 170, missileLife: 7,
+    // Car handling: distances in px, angles in radians. Smaller maxSteer or longer wheelbase = wider turns.
+    drive: { wheelbase: 26, rearAxle: 14, maxSteer: .55, steerRate: 2.4, acceleration: 60, brake: 130, cornerBraking: .35, snowSlip: .12,
+      orbitBand: 130, orbitSpeed: .85, avoidRange: 45, lookAhead: [28, 62], pathInterval: .12, reverseTime: .9, reverseSpeed: .6, stuckLimit: 4 } },
   static: { approachRange: 330, charge: .8, lock: .4, diveSpeed: 560, diveTime: 1.15, retryTime: 1.6, retrySpeed: .45, empTime: 2.5, empImmunity: 2.5 },
   banshee: { spinUp: .75, spinDown: .5, orbitSpeed: .8 }
 };

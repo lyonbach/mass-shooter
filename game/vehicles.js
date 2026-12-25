@@ -212,21 +212,24 @@ export class MovingVehicle {
     if(this.airborne)updateDroneVisual(e,dt,reduced);
     const heading=Math.hypot(vx,vy)>3?Math.atan2(vy,vx):a;
     if(this.canTurn(e,moving))e.angle=turn(e.angle,heading,dt*stats.turnRate*this.turnMultiplier);
-    if(!this.airborne&&this.tracked!==false){
-      const forwardDistance=(vx*Math.cos(previousAngle)+vy*Math.sin(previousAngle))*dt;
-      const turnDistance=Math.atan2(Math.sin(e.angle-previousAngle),Math.cos(e.angle-previousAngle))*this.trackOffset;
-      const leftTrackDistance=forwardDistance+turnDistance,rightTrackDistance=forwardDistance-turnDistance;
-      if(!e.tracksLocked){
-        e.leftTrackPhase=((e.leftTrackPhase||0)+leftTrackDistance/this.scale)%6;
-        e.rightTrackPhase=((e.rightTrackPhase||0)+rightTrackDistance/this.scale)%6;
-        e.trackPhase=((e.trackPhase||0)+forwardDistance/this.scale)%6;
-      }
-      e.treadDistance=(e.treadDistance||0)+Math.max(Math.abs(leftTrackDistance),Math.abs(rightTrackDistance));
-      if(e.treadDistance>=TREAD_MARK_SPACING){
-        e.treadDistance%=TREAD_MARK_SPACING;
-        treadMarks.push({x:e.x,y:e.y,angle:e.angle,life:TREAD_MARK_LIFETIME,maxLife:TREAD_MARK_LIFETIME,trackOffset:this.trackOffset,trackLength:this.trackLength,trackWidth:this.trackWidth,skid:e.tracksLocked,kind:this.markKind});
-        if(treadMarks.length>TREAD_MARK_LIMIT)treadMarks.shift();
-      }
+    if(!this.airborne&&this.tracked!==false)this.layTracks(e,previousAngle,dt,treadMarks);
+  }
+
+  layTracks(e,previousAngle,dt,treadMarks){
+    const {vx,vy}=e;
+    const forwardDistance=(vx*Math.cos(previousAngle)+vy*Math.sin(previousAngle))*dt;
+    const turnDistance=Math.atan2(Math.sin(e.angle-previousAngle),Math.cos(e.angle-previousAngle))*this.trackOffset;
+    const leftTrackDistance=forwardDistance+turnDistance,rightTrackDistance=forwardDistance-turnDistance;
+    if(!e.tracksLocked){
+      e.leftTrackPhase=((e.leftTrackPhase||0)+leftTrackDistance/this.scale)%6;
+      e.rightTrackPhase=((e.rightTrackPhase||0)+rightTrackDistance/this.scale)%6;
+      e.trackPhase=((e.trackPhase||0)+forwardDistance/this.scale)%6;
+    }
+    e.treadDistance=(e.treadDistance||0)+Math.max(Math.abs(leftTrackDistance),Math.abs(rightTrackDistance));
+    if(e.treadDistance>=TREAD_MARK_SPACING){
+      e.treadDistance%=TREAD_MARK_SPACING;
+      treadMarks.push({x:e.x,y:e.y,angle:e.angle,life:TREAD_MARK_LIFETIME,maxLife:TREAD_MARK_LIFETIME,trackOffset:this.trackOffset,trackLength:this.trackLength,trackWidth:this.trackWidth,skid:e.tracksLocked,kind:this.markKind,steer:e.steer});
+      if(treadMarks.length>TREAD_MARK_LIMIT)treadMarks.shift();
     }
   }
 
@@ -686,9 +689,86 @@ export class DroneVehicle extends MovingVehicle {
   draw(renderer,c,e,char,t,reduced,target){renderer.drone(c,e,t,reduced,this.contactDetonation,target);}
 }
 
-// Lynx SKT-2: front skis steer, rear track pair drives, so it leaves grooves ahead of tread pads.
+// Lynx SKT-2: drives like a car. The skis steer, the rear tracks push, and the hull only turns while it rolls.
 class LynxVehicle extends MovingVehicle {
   constructor(stats){super(stats);this.trackOffset=12;this.trackLength=12;this.trackWidth=5;this.markKind='lynx';}
+  initialize(e){
+    e.steer=0;e.driveSpeed=0;e.slide=0;e.reverseTime=0;e.reverseRest=0;e.stuckTime=0;e.pathTimer=0;
+    e.driveHeading=e.angle;e.orbitDirection=Math.random()<.5?-1:1;
+  }
+  // Far away it drives at the target, near its stop distance it circles, too close it turns out.
+  chooseHeading(e,{target,goal,enemies,resolveMove,world}){
+    const drive=TUNDRA_UNITS.lynx.drive,dist=distance(e,target);
+    let heading=Math.atan2(goal.y-e.y,goal.x-e.x);
+    if(goal===target){
+      const side=Math.sin(e.angle-heading);
+      if(Math.abs(side)>.35)e.orbitDirection=Math.sign(side);
+      heading+=e.orbitDirection*Math.PI/2*(1-clamp((dist-this.stats.stopDistance)/drive.orbitBand,-.6,1));
+    }
+    let hx=Math.cos(heading),hy=Math.sin(heading);
+    for(const other of enemies){
+      if(other===e||other.health<=0||other.movingVehicle?.airborne)continue;
+      const gap=distance(e,other),reach=e.radius+other.radius+drive.avoidRange;
+      if(gap>0&&gap<reach){const push=1.6*(1-gap/reach);hx+=(e.x-other.x)/gap*push;hy+=(e.y-other.y)/gap*push;}
+    }
+    heading=Math.atan2(hy,hx);
+    const m=e.radius,inside=(x,y)=>x>m&&x<world.width-m&&y>m&&y<world.height-m,bounded=inside(e.x,e.y),detour=e.detour;
+    const open=angle=>drive.lookAhead.every(reach=>{
+      const dx=Math.cos(angle)*reach,dy=Math.sin(angle)*reach;
+      if(bounded&&!inside(e.x+dx,e.y+dy))return false;
+      const [x,y]=resolveMove(e,dx,dy,1);
+      return x===dx&&y===dy;
+    });
+    // Try the wanted heading first, then ever wider ones, starting on the side the nose already points to.
+    const near=Math.sign(Math.sin(e.angle-heading))||1;
+    for(const offset of [0,.45,-.45,.9,-.9,1.4,-1.4,2,-2])if(open(heading+offset*near)){heading+=offset*near;break;}
+    e.detour=detour;
+    return heading;
+  }
+  move(e,context){
+    const {target,goal,enemies,dt,resolveMove,treadMarks}=context,drive=TUNDRA_UNITS.lynx.drive,previousAngle=e.angle;
+    e.pathTimer-=dt;
+    if(e.pathTimer<=0){e.pathTimer=drive.pathInterval;e.driveHeading=this.chooseHeading(e,context);}
+    const error=Math.atan2(Math.sin(e.driveHeading-e.angle),Math.cos(e.driveHeading-e.angle));
+    e.reverseRest=Math.max(0,e.reverseRest-dt);e.reverseTime=Math.max(0,e.reverseTime-dt);
+    if(!e.reverseTime&&!e.reverseRest&&Math.abs(error)>2.3&&Math.abs(e.driveSpeed)<15){e.reverseTime=drive.reverseTime;e.reverseRest=drive.reverseTime+1.5;}
+    const reversing=e.reverseTime>0,wanted=clamp(error*1.6,-drive.maxSteer,drive.maxSteer)*(reversing?-1:1);
+    e.steer+=clamp(wanted-e.steer,-drive.steerRate*dt,drive.steerRate*dt);
+    const cruise=reversing?-e.speed*drive.reverseSpeed
+      :e.speed*(goal===target&&distance(e,target)<this.stats.stopDistance+40?drive.orbitSpeed:1)*(1-drive.cornerBraking*Math.abs(e.steer)/drive.maxSteer);
+    const rate=cruise*e.driveSpeed<0||Math.abs(cruise)<Math.abs(e.driveSpeed)?drive.brake:drive.acceleration;
+    e.driveSpeed+=clamp(cruise-e.driveSpeed,-rate*dt,rate*dt);
+    const yaw=e.driveSpeed/drive.wheelbase*Math.tan(e.steer);
+    e.angle=Math.atan2(Math.sin(e.angle+yaw*dt),Math.cos(e.angle+yaw*dt));
+    // The rear tracks follow the hull, so the centre swings around them; on snow it also drifts outward a little.
+    e.slide+=(-yaw*Math.abs(e.driveSpeed)*drive.snowSlip-e.slide)*(1-Math.exp(-5*dt));
+    const cos=Math.cos(e.angle),sin=Math.sin(e.angle),side=yaw*drive.rearAxle+e.slide;
+    let vx=cos*e.driveSpeed-sin*side,vy=sin*e.driveSpeed+cos*side;
+    for(const other of enemies){
+      if(other===e||other.health<=0)continue;
+      const gap=distance(e,other),min=e.radius+other.radius;
+      if(gap>0&&gap<min){vx+=(e.x-other.x)/gap*(min-gap)*3;vy+=(e.y-other.y)/gap*(min-gap)*3;}
+    }
+    const [mx,my]=resolveMove(e,vx,vy,dt);
+    if(mx===vx&&my===vy)e.stuckTime=Math.max(0,e.stuckTime-dt*.5);
+    else{
+      e.stuckTime+=dt;
+      const along=(mx*cos+my*sin)*Math.sign(e.driveSpeed);
+      if(along>Math.abs(e.driveSpeed)*.5){vx=mx;vy=my;e.driveSpeed*=Math.exp(-2*dt);}
+      else if(e.stuckTime>drive.stuckLimit&&Math.hypot(mx,my)>1){
+        // Truly wedged: let the tracks scrape sideways for a moment, then try driving again.
+        vx=mx;vy=my;
+        if(e.stuckTime>drive.stuckLimit+1){e.stuckTime=0;e.reverseTime=reversing?0:drive.reverseTime;}
+      }
+      else{
+        // Nose or tail against something solid: stop and change direction, like a three-point turn.
+        vx=vy=0;e.slide=0;e.driveSpeed=0;e.pathTimer=0;e.angle=previousAngle;
+        e.reverseTime=reversing?0:drive.reverseTime;e.reverseRest=e.reverseTime+1.5;
+      }
+    }
+    e.vx=vx;e.vy=vy;e.x+=vx*dt;e.y+=vy*dt;
+    this.layTracks(e,previousAngle,dt,treadMarks);
+  }
   draw(renderer,c,e,char){renderer.lynxHull(c,e,char);}
 }
 

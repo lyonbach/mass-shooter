@@ -2258,16 +2258,21 @@ export class Renderer {
   lynxHull(c, e, char) {
     const armor = this.vehicleColor('armor', char ? '#3d4436' : '#8c9288', char), dark = this.vehicleColor('dark', char ? '#232a22' : '#4d5552', char), light = this.vehicleColor('light', char ? '#5a5e4e' : '#c4cac4', char);
     const { shadow: [sx, sy], light: sun } = this.localSun(e.angle, e.movingVehicle?.scale ?? 1);
+    const steer = e.steer || 0;
     const hull = [[-21, -9], [-7, -10], [13, -7], [20, -3], [20, 3], [13, 7], [-7, 10], [-21, 9]];
     c.save(); c.translate(sx * .7, sy * .7);
-    path(c, hull, '#14202a38'); c.fillStyle = '#14202a30'; c.fillRect(-23, -15, 18, 30); c.fillRect(0, -13.6, 26, 3.2); c.fillRect(0, 10.4, 26, 3.2);
+    path(c, hull, '#14202a38'); c.fillStyle = '#14202a30'; c.fillRect(-23, -15, 18, 30);
+    for (const side of [-1, 1]) { c.save(); c.translate(12, side * 12); c.rotate(steer); c.fillRect(-12, -1.6, 26, 3.2); c.restore(); }
     c.restore();
     this.trackBelt(c, char, e.leftTrackPhase ?? e.trackPhase ?? 0, -23, -5, -15, 6);
     this.trackBelt(c, char, e.rightTrackPhase ?? e.trackPhase ?? 0, -23, -5, 9, 6);
     for (const side of [-1, 1]) {
       c.fillStyle = dark; c.fillRect(2, side * 9 - 1, 9, 2); c.fillRect(13, side * 9 - 1, 4, 2);
-      path(c, [[0, side * 12 - 1.6], [23, side * 12 - 1.6], [27, side * 12], [23, side * 12 + 1.6], [0, side * 12 + 1.6]], char ? '#2d322a' : '#3a4046', '#11161a');
-      c.fillStyle = char ? '#55594a' : '#9aa4ad'; c.fillRect(1, side * 12 - 1.2, 21, .8);
+      c.save(); c.translate(12, side * 12); c.rotate(steer);
+      path(c, [[-12, -1.6], [11, -1.6], [15, 0], [11, 1.6], [-12, 1.6]], char ? '#2d322a' : '#3a4046', '#11161a');
+      c.fillStyle = char ? '#55594a' : '#9aa4ad'; c.fillRect(-11, -1.2, 21, .8);
+      ellipse(c, 0, 0, 1.7, 1.7, dark); ellipse(c, 0, 0, .8, .8, light);
+      c.restore();
     }
     this.vehicleSurface(c, hull, armor, char ? '#141b14' : '#e9eef055', char);
     path(c, hull, this.sunShade(c, sun, 22));
@@ -4384,7 +4389,7 @@ export class Renderer {
       } else if (mark.kind === 'lynx' && !mark.skid) {
         const offset = mark.trackOffset, width = mark.trackWidth;
         c.fillStyle = '#111812'; c.fillRect(-20, -offset - width / 2, 12, width); c.fillRect(-20, offset - width / 2, 12, width);
-        c.fillStyle = '#2a3238'; c.fillRect(4, -offset - 1, 18, 1.6); c.fillRect(4, offset - .6, 18, 1.6);
+        c.fillStyle = '#2a3238'; for (const side of [-offset, offset]) { c.save(); c.translate(12, side); c.rotate(mark.steer || 0); c.fillRect(-9, -.8, 18, 1.6); c.restore(); }
       } else if (mark.skid) {
         for (const y of [-mark.trackOffset, mark.trackOffset]) {
           c.fillStyle = '#241811'; c.fillRect(-11, y - mark.trackWidth / 2, 22, mark.trackWidth);
