@@ -93,7 +93,30 @@ Story beats (proposed):
 - Wave 60, Borealis: the searchlights sweep the shore, so being caught in the light fits the isolation theme. Celine says little. After it falls, the engineers' memory-systems file is recovered; it mentions the player's build in passing. Celine does not comment, and the link goes quiet.
 - Waves 51-59 carry story hints and the failing radio only.
 
-Open: whether the memory file is found in the engineers' lab or after Borealis; whether the link fails because of the cold or because the Remnant cuts it; Celine's lines for each boss.
+### Celine's lines (proposed)
+
+Each boss gets shorter lines than the one before. Celine calls the player "Nighthawk" only at the first Kari and "pilot" afterwards.
+
+Kari, wave 50:
+
+- Spawn: "Kari unit. Sealed hull. The fans are the weak point."
+- Link flickers: "Nighthawk, you're breaking up. Keep... keep going."
+- Debrief: "Good. That's one."
+
+Kari, wave 55:
+
+- Spawn: "Another one."
+- Debrief: "Copy." She does not explain the sealed hull; it is the chapter's single pain hint.
+
+Borealis, wave 60:
+
+- Spawn: "Borealis. Weapons only. The hull won't break."
+- Searchlight catches the player (said once): "Stay out of the light."
+- Five weapons destroyed: static, then "Pilot... can you..."
+- Engine armor opens: Celine is silent.
+- After it falls: "Memory file recovered." She says nothing else.
+
+Open: whether the memory file is found in the engineers' lab or after Borealis; whether the link fails because of the cold or because the Remnant cuts it.
 
 ## Ocean and oil platform (draft)
 
