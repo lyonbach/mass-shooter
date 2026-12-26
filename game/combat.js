@@ -1,5 +1,6 @@
 import { environmentFor, environmentGeometry, generateProps, PROP_TYPES } from '../environment.js';
 import { TAU, clamp, distance, turn, predictIntercept, segmentHitsCircle, segmentCircleHitTime, armorDamageMultiplier, selectRocketTarget, isBossEnemy, ENEMIES, WEAPONS, COMMANDER, OTRERA, QUARRY_CRAWLER, otreraPhase, ROCKET_IGNITION_DELAY, lobbedShellAt } from '../core.js';
+import { seaRoute } from '../biomes/ocean/platform.js';
 import { FLARE_RANGE, FLARE_COOLDOWN, FLARE_DEFLECTION_CHANCE, MISSILE_ALARM_INTERVAL, PLAYER_ACCELERATION, PLAYER_BANK_RESPONSE, PLAYER_DECELERATION, PLAYER_TOUCH_TURN_RATE, PLAYER_TURN_RATE, PLAYER_CANNON_TURN_RATE, ROCKET_RAIL_FORWARD, ROCKET_RAIL_OFFSET, ROCKET_NOZZLE_OFFSET, ROCKET_TRAIL_SPACING, ROCKET_TRAIL_LOW_SPACING, ROCKET_TRAIL_STEP_LIMIT, WRECK_SMOKE_TIME, WRECK_FIRE_TIME, WRECK_STOP_SPEED } from './constants.js';
 import { SHELL_MARK_LIFETIME, SHELL_MARK_LIMIT, MUZZLE_FUME_OFFSET, HELICOPTER_FUME_INTERVAL, HELICOPTER_FUME_OFFSET, WEAPON_MUZZLE_TIME, LAUNCHER_IGNITION_TIME } from './constants.js';
 import { ENEMY_FIRE_MARGIN, ENEMY_ROCKET_FIRE_MARGIN, MAX_ENEMY_SHOOTERS, MISSILE_INTERCEPT_RADIUS, JET_FLARES, JET_ATTACK_REST, MUSKIE_FLARES, MUSKIE_INTERCEPTOR, MISSILE_INTERCEPTOR, INTERCEPTOR_LAUNCH_SOUND_DELAY, INTERCEPTOR_BLAST_SOUND_DELAY, TREAD_MARK_LIMIT } from './constants.js';
@@ -370,7 +371,11 @@ export function createCombat(runtime) {
                 damagePlayer(e.muskieDrone ? QUARRY_CRAWLER.drones.damage : stats.projectileDamage);
             }
             if (boss) sound.setMusicScene('waves');
-            if (ground) {
+            if (e.movingVehicle.amphibious && game.geometry?.afloat(e.x, e.y)) {
+                // Open water swallows the wreck.
+                if (cannonWreck) explosion(e.x, e.y, stats.deathExplosion);
+                burst(e.x, e.y, '#e6f4f7', 26, .9); burst(e.x, e.y, '#9fc6d2', 16, .7);
+            } else if (ground) {
                 let vx = cannonWreck && e.movingVehicle.tracked !== false ? (e.vx || 0) : 0;
                 let vy = cannonWreck && e.movingVehicle.tracked !== false ? (e.vy || 0) : 0;
                 const stopped = Math.hypot(vx, vy) <= WRECK_STOP_SPEED;
@@ -502,7 +507,9 @@ export function createCombat(runtime) {
         const entry = corridorGoal(e, game.world);
         if (entry) return entry;
         const w = game.geometry;
-        if (!w || flying(e) || !w.bridges.length || !crossesWater(e, target)) return target;
+        if (!w || flying(e)) return target;
+        if (w.sea?.links.length) return seaRoute(w.sea, e, target);
+        if (!w.bridges.length || !crossesWater(e, target)) return target;
         let best = null, bestCost = Infinity;
         for (const b of w.bridges) { const cost = distance(e, b) + distance(b, target); if (cost < bestCost) { best = b; bestCost = cost; } }
         const half = best.length / 2, ends = [-1, 1].map(k => ({ x: best.x + Math.cos(best.angle) * half * k, y: best.y + Math.sin(best.angle) * half * k }));
@@ -517,11 +524,14 @@ export function createCombat(runtime) {
         const treeAt = (x, y) => w.treeAt(x, y, r);
         // Clearance zones around obstacles: full margin, 60% and the bare footprint. A unit already inside a
         // zone may only move without entering the next, deeper one, so it can slide along walls and back out.
-        const at = (x, y, k) => w.inWater(x, y, r * k) || w.treeAt(x, y, r * k) || w.inBuilding(x, y, bm * k);
+        // The moored BOREALIS keeps hovercraft ashore.
+        const amphibious = e.movingVehicle.amphibious && !game.enemies.some(other => other.shipParts);
+        const wet = (x, y, margin) => amphibious ? w.hoverBlocked(x, y, margin * 3.2) : w.inWater(x, y, margin);
+        const at = (x, y, k) => wet(x, y, r * k) || w.treeAt(x, y, r * k) || w.inBuilding(x, y, bm * k);
         const zone = at(e.x, e.y, 1) ? (at(e.x, e.y, .6) ? (at(e.x, e.y, 0) ? 3 : 2) : 1) : 0;
         // Distance outside the nearest building footprint; used so a unit pressed into a wall may only back away or slide.
         const gap = (x, y) => w.buildings.reduce((best, b) => { const cos = Math.cos(-b.angle), sin = Math.sin(-b.angle), dx = x - b.x, dy = y - b.y; return Math.min(best, Math.max(Math.abs(dx * cos - dy * sin) - b.hw, Math.abs(dx * sin + dy * cos) - b.hh)); }, Infinity);
-        const wallOnly = zone === 2 && !w.inWater(e.x, e.y, r * .6) && !w.treeAt(e.x, e.y, r * .6), here = wallOnly ? gap(e.x, e.y) : 0;
+        const wallOnly = zone === 2 && !wet(e.x, e.y, r * .6) && !w.treeAt(e.x, e.y, r * .6), here = wallOnly ? gap(e.x, e.y) : 0;
         const coverAt = (x, y) => coverProps.find(prop => {
             if (prop.destroyed || (e.type === 'quarryCrawler' && PROP_TYPES[prop.type].explosive)) return false;
             const radius = prop.radius + r, dx = e.x - prop.x, dy = e.y - prop.y;
@@ -1264,7 +1274,7 @@ export function createCombat(runtime) {
             const previousCrawlerPhase = e.crawlerPhase, previousCrawlerStep = e.crawlerStep, previousCrawlerLift = e.crawlerLift;
             const previousDozerPhase = e.dozerPhase;
             e.previousX = e.x; e.previousY = e.y;
-            e.movingVehicle.move(e, { target: p, goal, enemies: game.enemies, bullets: game.bullets, time: game.time, dt, resolveMove, world: game.world, field, firingField, treadMarks: game.treadMarks, reduced, jetTraffic });
+            e.movingVehicle.move(e, { target: p, goal, enemies: game.enemies, bullets: game.bullets, time: game.time, dt, resolveMove, world: game.world, geometry: game.geometry, field, firingField, treadMarks: game.treadMarks, reduced, jetTraffic });
             if (e.escaped) continue;
             if (e.type === 'quarryDozer') {
                 updateBastion(e, previousDozerPhase, dt, reduced);

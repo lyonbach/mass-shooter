@@ -42,7 +42,14 @@ function placeOnShore(){
   Object.assign(g.pointer,{x:p.x,y:p.y-150});
   runtime.updateCamera(0,true);
 }
+// Helper lines still waiting belong to the previous wave. A first sighting that was never shown may be announced again.
+function clearRadioQueue(){
+  const p=g.player;
+  for(const key of p.radioQueue)delete p.radioSeen[key];
+  p.radioQueue=[];
+}
 function beginWaveAttempt(){
+  clearRadioQueue();
   g.spawnRemaining=g.plan.count;g.spawnIndex=0;g.spawnTimer=2.4;g.waveWait=-1;
   runtime.startStatisticsWave();
   g.specialBossPending=g.plan.specialBoss;
@@ -149,12 +156,12 @@ function spawnJetWingman(lead){
 function spawnEnemy(forced,entrySide){
   const specialBoss=forced==='commander';
   const biome=!g.testRange?(g.map.tiles?.biome??g.map.layout):undefined;
-  const forest=biome==='forest',fallback=forest?'drone':biome==='tundra'?'skiTank':'tank';
+  const forest=biome==='forest',fallback=forest?'drone':biome==='tundra'?'skiTank':biome==='ocean'?(g.map.site==='coast'?'skiTank':'drone'):'tank';
   const reinforcement=g.mode==='operation'&&!g.testRange&&!forced;
   const surpriseJet=!g.testRange?g.plan.surpriseJet:null;
   const encounter=!forced&&surpriseJet?.index===g.spawnIndex?surpriseJet:null;
   const regularIndex=g.spawnIndex-(surpriseJet&&g.spawnIndex>surpriseJet.index?1:0);
-  let type=specialBoss?'boss':forced||encounter?.type||(g.mission?.spawnTypes?g.mission.spawnTypes[regularIndex]:enemyType(g.wave,regularIndex,biome));
+  let type=specialBoss?'boss':forced||encounter?.type||(g.mission?.spawnTypes?g.mission.spawnTypes[regularIndex]:enemyType(g.wave,regularIndex,biome,g.map.site));
   if(forest&&type==='tank')type='drone';
   const regularJet=!forced&&!encounter&&!g.testRange&&!g.mission?.spawnTypes;
   if(regularJet&&JETS[type]&&g.jetWave?.allowed===false)type=fallback;
@@ -184,8 +191,9 @@ function spawnEnemy(forced,entrySide){
   const random=g.mission?.random??Math.random;
   // Spawn just beyond the camera rather than at distant map edges to keep wave pacing.
   const onRock=()=>!movingVehicle.airborne&&g.geometry?.rockHit(x,y,x,y,radius);
+  const amphibious=movingVehicle.amphibious&&!g.enemies.some(enemy=>enemy.shipParts);
   const spawnClear=()=>Math.hypot(x-p.x,y-p.y)>(g.testRange?.distance??300)&&
-    (JETS[type]||movingVehicle.helicopter||(!g.geometry?.inWater(x,y,30)&&!g.geometry?.inBuilding(x,y,radius+22)))&&
+    (JETS[type]||movingVehicle.helicopter||(biome==='ocean'&&movingVehicle.airborne)||(!(amphibious?g.geometry?.hoverBlocked(x,y,60):g.geometry?.inWater(x,y,30))&&!g.geometry?.inBuilding(x,y,radius+22)))&&
     (movingVehicle.airborne||!g.geometry?.treeAt(x,y,radius*.5))&&!onRock();
   let valid=false,side;
   for(let attempt=0;attempt<32;attempt++){
@@ -198,6 +206,8 @@ function spawnEnemy(forced,entrySide){
       valid=true;break;
     }
   }
+  // Nothing solid beyond this edge of the screen: send a flyer instead.
+  if(!valid&&biome==='ocean'&&!movingVehicle.airborne){if(!forced)g.spawnIndex++;return spawnEnemy('drone',entrySide);}
   if((reinforcement||(renderer.env.forest&&!movingVehicle.airborne))&&!valid)return null;
   // Forced bosses must still arrive if the sampled camera edges land on sandstone.
   if(!valid&&onRock()){

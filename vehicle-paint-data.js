@@ -82,5 +82,16 @@ export const VEHICLE_PAINT_DATA = {
       "camouflage": true,
       "hazard": false
     }
+  },
+  "ocean": {
+    "default": {
+      "armor": "#aebfc0",
+      "dark": "#566a70",
+      "light": "#edf4f0",
+      "patch1": "#71898d",
+      "patch2": "#d1dcda",
+      "camouflage": true,
+      "hazard": false
+    }
   }
 };

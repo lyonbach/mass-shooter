@@ -127,7 +127,8 @@ export const PENTHESILEA = {
   flares: { range: 540, chance: .95, count: 4, interval: .09, life: .65 }
 };
 export const isBossEnemy = enemy => ['boss', 'otrera', 'penthesilea', 'quarryCrawler', 'quarryDozer', 'kari', 'borealis'].includes(enemy.type);
-export const regionalBoss = map => (map.tiles?.biome ?? map.layout) === 'forest' ? 'otrera' : 'boss';
+// The ocean borrows Otrera until its own bosses arrive: Goliath cannot swim.
+export const regionalBoss = map => ['forest', 'ocean'].includes(map.tiles?.biome ?? map.layout) ? 'otrera' : 'boss';
 export const LEGACY_JET_TYPES = { a10: 'warpig', f16: 'frmFighter' };
 export const JETS = {
   warpig: { name: 'HM-AJ Warpig', stages: ['acquire', 'cannon', 'missiles'], attackRange: 1200, missileRange: 750, missileLife: 4.5, missileCount: 1, missileDamage: 18, missileInterval: .18, spinUp: .6, maxActive: 2 },
@@ -269,7 +270,17 @@ export const TUNDRA_UNITS = {
   banshee: { spinUp: .75, spinDown: .5, orbitSpeed: .8 }
 };
 const TUNDRA_SPAWNS = ['skiTank','empDrone','skiTank','drone','skiTank','empDrone','aa','skiTank','kamikaze','empDrone','skiTank','artillery','skiTank','rocketSemi'];
-export function enemyType(wave, index, biome) {
+// Placeholder crews until the boats, submarines and mines join. On open water only the hovercraft can drive.
+const OCEAN_SPAWNS = {
+  platforms: ['drone','skiTank','empDrone','aa','warpig','kamikaze','skiTank','hovercraft','frmFighter','artillery','empDrone','kamikaze'],
+  open: ['drone','hovercraft','warpig','kamikaze','empDrone','frmFighter','hovercraft','kamikaze','warpig','drone']
+};
+export function enemyType(wave, index, biome, site) {
+  if (biome === 'ocean') {
+    const spawns = OCEAN_SPAWNS[site];
+    if (spawns) return spawns[index % spawns.length];
+    biome = 'tundra';
+  }
   if (biome === 'tundra') {
     for (const type of ['frmFighter','warpig','hovercraft']) {
       const stats=ENEMIES[type];

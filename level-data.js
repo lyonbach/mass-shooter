@@ -1431,5 +1431,380 @@ export const LEVEL_DATA = [
       "batchSize": 5,
       "maxActive": 28
     }
+  },
+  {
+    "name": "FROZEN SHORE",
+    "layout": "ocean",
+    "site": "coast",
+    "seed": 68711,
+    "colors": [
+      "#9fb4ba",
+      "#75909a",
+      "#46616d"
+    ],
+    "accent": "#d9e9ed",
+    "environment": {
+      "time": "day",
+      "weather": {
+        "type": "overcast",
+        "intensity": 0.3
+      }
+    },
+    "reinforcements": {
+      "count": 64,
+      "interval": 2,
+      "batchSize": 5,
+      "maxActive": 28
+    }
+  },
+  {
+    "name": "SILENT PIER",
+    "layout": "ocean",
+    "site": "coast",
+    "seed": 70012,
+    "colors": [
+      "#9fb4ba",
+      "#75909a",
+      "#46616d"
+    ],
+    "accent": "#d9e9ed",
+    "environment": {
+      "time": "dawn",
+      "weather": {
+        "type": "overcast",
+        "intensity": 0.4
+      }
+    },
+    "reinforcements": {
+      "count": 66,
+      "interval": 2,
+      "batchSize": 5,
+      "maxActive": 28
+    }
+  },
+  {
+    "name": "LAST COAST",
+    "layout": "ocean",
+    "site": "coast",
+    "seed": 71313,
+    "colors": [
+      "#9fb4ba",
+      "#75909a",
+      "#46616d"
+    ],
+    "accent": "#d9e9ed",
+    "environment": {
+      "time": "dusk",
+      "weather": {
+        "type": "blizzard",
+        "intensity": 0.4
+      }
+    },
+    "reinforcements": {
+      "count": 68,
+      "interval": 2,
+      "batchSize": 5,
+      "maxActive": 28
+    }
+  },
+  {
+    "name": "RIG NINE",
+    "layout": "ocean",
+    "site": "platforms",
+    "seed": 72614,
+    "colors": [
+      "#9fb4ba",
+      "#75909a",
+      "#46616d"
+    ],
+    "accent": "#d9e9ed",
+    "environment": {
+      "time": "day",
+      "weather": {
+        "type": "overcast",
+        "intensity": 0.5
+      }
+    },
+    "reinforcements": {
+      "count": 68,
+      "interval": 2,
+      "batchSize": 5,
+      "maxActive": 28
+    }
+  },
+  {
+    "name": "COLD STEEL",
+    "layout": "ocean",
+    "site": "platforms",
+    "seed": 73915,
+    "colors": [
+      "#9fb4ba",
+      "#75909a",
+      "#46616d"
+    ],
+    "accent": "#d9e9ed",
+    "environment": {
+      "time": "dawn",
+      "weather": {
+        "type": "blizzard",
+        "intensity": 0.35
+      }
+    },
+    "reinforcements": {
+      "count": 70,
+      "interval": 2,
+      "batchSize": 5,
+      "maxActive": 28
+    }
+  },
+  {
+    "name": "IRON ISLANDS",
+    "layout": "ocean",
+    "site": "platforms",
+    "seed": 75216,
+    "colors": [
+      "#9fb4ba",
+      "#75909a",
+      "#46616d"
+    ],
+    "accent": "#d9e9ed",
+    "environment": {
+      "time": "day",
+      "weather": {
+        "type": "fog",
+        "intensity": 0.6
+      }
+    },
+    "reinforcements": {
+      "count": 70,
+      "interval": 2,
+      "batchSize": 5,
+      "maxActive": 28
+    }
+  },
+  {
+    "name": "BLACK WATER",
+    "layout": "ocean",
+    "site": "platforms",
+    "seed": 76517,
+    "colors": [
+      "#9fb4ba",
+      "#75909a",
+      "#46616d"
+    ],
+    "accent": "#d9e9ed",
+    "environment": {
+      "time": "night",
+      "weather": {
+        "type": "blizzard",
+        "intensity": 0.4
+      }
+    },
+    "reinforcements": {
+      "count": 72,
+      "interval": 2,
+      "batchSize": 5,
+      "maxActive": 28
+    }
+  },
+  {
+    "name": "FLARE STACK",
+    "layout": "ocean",
+    "site": "platforms",
+    "seed": 77818,
+    "colors": [
+      "#9fb4ba",
+      "#75909a",
+      "#46616d"
+    ],
+    "accent": "#d9e9ed",
+    "environment": {
+      "time": "dusk",
+      "weather": {
+        "type": "blizzard",
+        "intensity": 0.5
+      }
+    },
+    "reinforcements": {
+      "count": 72,
+      "interval": 2,
+      "batchSize": 5,
+      "maxActive": 28
+    }
+  },
+  {
+    "name": "DEEP NORTH",
+    "layout": "ocean",
+    "site": "platforms",
+    "seed": 79119,
+    "colors": [
+      "#9fb4ba",
+      "#75909a",
+      "#46616d"
+    ],
+    "accent": "#d9e9ed",
+    "environment": {
+      "time": "day",
+      "weather": {
+        "type": "blizzard",
+        "intensity": 0.55
+      }
+    },
+    "reinforcements": {
+      "count": 74,
+      "interval": 2,
+      "batchSize": 5,
+      "maxActive": 28
+    }
+  },
+  {
+    "name": "DEAD RECKONING",
+    "layout": "ocean",
+    "site": "platforms",
+    "seed": 80420,
+    "colors": [
+      "#9fb4ba",
+      "#75909a",
+      "#46616d"
+    ],
+    "accent": "#d9e9ed",
+    "environment": {
+      "time": "night",
+      "weather": {
+        "type": "blizzard",
+        "intensity": 0.6
+      }
+    },
+    "reinforcements": {
+      "count": 74,
+      "interval": 2,
+      "batchSize": 5,
+      "maxActive": 28
+    }
+  },
+  {
+    "name": "SIGNAL LOST",
+    "layout": "ocean",
+    "site": "platforms",
+    "seed": 81721,
+    "colors": [
+      "#9fb4ba",
+      "#75909a",
+      "#46616d"
+    ],
+    "accent": "#d9e9ed",
+    "environment": {
+      "time": "dusk",
+      "weather": {
+        "type": "blizzard",
+        "intensity": 0.65
+      }
+    },
+    "reinforcements": {
+      "count": 76,
+      "interval": 2,
+      "batchSize": 5,
+      "maxActive": 28
+    }
+  },
+  {
+    "name": "LAST PLATFORM",
+    "layout": "ocean",
+    "site": "platforms",
+    "seed": 83022,
+    "colors": [
+      "#9fb4ba",
+      "#75909a",
+      "#46616d"
+    ],
+    "accent": "#d9e9ed",
+    "environment": {
+      "time": "day",
+      "weather": {
+        "type": "blizzard",
+        "intensity": 0.75
+      }
+    },
+    "reinforcements": {
+      "count": 76,
+      "interval": 2,
+      "batchSize": 5,
+      "maxActive": 28
+    }
+  },
+  {
+    "name": "OPEN WATER",
+    "layout": "ocean",
+    "site": "open",
+    "seed": 84323,
+    "colors": [
+      "#9fb4ba",
+      "#75909a",
+      "#46616d"
+    ],
+    "accent": "#d9e9ed",
+    "environment": {
+      "time": "day",
+      "weather": {
+        "type": "blizzard",
+        "intensity": 0.8
+      }
+    },
+    "reinforcements": {
+      "count": 78,
+      "interval": 2,
+      "batchSize": 5,
+      "maxActive": 28
+    }
+  },
+  {
+    "name": "EYE OF THE STORM",
+    "layout": "ocean",
+    "site": "open",
+    "seed": 85624,
+    "colors": [
+      "#9fb4ba",
+      "#75909a",
+      "#46616d"
+    ],
+    "accent": "#d9e9ed",
+    "environment": {
+      "time": "dusk",
+      "weather": {
+        "type": "blizzard",
+        "intensity": 0.9
+      }
+    },
+    "reinforcements": {
+      "count": 78,
+      "interval": 2,
+      "batchSize": 5,
+      "maxActive": 28
+    }
+  },
+  {
+    "name": "OFFSHORE",
+    "layout": "ocean",
+    "site": "open",
+    "seed": 86925,
+    "colors": [
+      "#9fb4ba",
+      "#75909a",
+      "#46616d"
+    ],
+    "accent": "#d9e9ed",
+    "environment": {
+      "time": "night",
+      "weather": {
+        "type": "blizzard",
+        "intensity": 1
+      }
+    },
+    "reinforcements": {
+      "count": 80,
+      "interval": 2,
+      "batchSize": 5,
+      "maxActive": 28
+    }
   }
 ];

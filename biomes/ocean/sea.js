@@ -1,13 +1,15 @@
 // The ocean is shared by every map: `environment.sea` floods the top edge down to `shore` (share of the world height).
+// `open` floods the whole map instead. `decks` adds oil platforms (see platform.js), `storm` (0..1) roughens the water.
 // `quay` straightens the middle of the coast into a harbor wall of that half length.
 import { TAU, clamp, seededRandom, borealisHalfWidth, BOREALIS } from '../../core.js';
 import { tpPoly, tpRect, tpShadow, tpLiftedShadow, tpPoleShadow } from '../shared/draw.js';
+import { drawDecks, drawDeckLights, drawPileFoam, insideDeck, onSeaLink, seaDeckGeometry } from './platform.js';
 
 const FLOE_CELL = 172, SWELL_CELL = 96, HARBOR_DEPTH = 330;
 const CONTAINER_COLORS = ['#7d4436', '#3f5f70', '#8a7440', '#4c6350', '#6d7478', '#5d4a5e'];
 
 export function seaGeometry(spec, W, H, seed) {
-  const random = seededRandom((seed ^ 0x6f1d2c3b) >>> 0), shore = spec.shore * H, quay = spec.quay ?? 0, middle = W / 2;
+  const random = seededRandom((seed ^ 0x6f1d2c3b) >>> 0), open = Boolean(spec.open), shore = open ? H : spec.shore * H, quay = spec.quay ?? 0, middle = W / 2;
   const phases = [random() * TAU, random() * TAU, random() * TAU];
   const edge = x => {
     const wild = quay ? clamp((Math.abs(x - middle) - quay) / 300, 0, 1) : 1, ease = wild * wild * (3 - 2 * wild);
@@ -21,8 +23,11 @@ export function seaGeometry(spec, W, H, seed) {
     }
     cranes.push({ x: middle + side * 560, y: shore + 52, side });
   }
-  const reserved = (x, y, margin) => y < edge(x) + margin + 10 || (quay > 0 && Math.abs(x - middle) < quay + margin && y < shore + HARBOR_DEPTH + margin);
-  return { shore, quay, middle, edge, cargo, cranes, reserved, seed };
+  const isSea = (x, y, margin = 0) => open || y < edge(x) + margin;
+  const { decks, links } = spec.decks ? seaDeckGeometry(spec.decks, W, H, random, edge) : { decks: [], links: [] };
+  const onDeck = (x, y, margin = 0) => decks.some(deck => insideDeck(deck, x, y, margin)), onLink = (x, y) => links.some(link => onSeaLink(link, x, y));
+  const reserved = (x, y, margin) => onLink(x, y) || (isSea(x, y, margin + 10) && !onDeck(x, y, margin + 26)) || (quay > 0 && Math.abs(x - middle) < quay + margin && y < shore + HARBOR_DEPTH + margin);
+  return { shore, quay, middle, edge, cargo, cranes, reserved, seed, open, storm: spec.storm ?? 0, decks, links, isSea, onDeck, onLink, solids: decks.flatMap(deck => deck.solids) };
 }
 
 function traceCoast(c, sea, left, right, offset = 0) {
@@ -36,6 +41,7 @@ function fillSea(c, sea, left, right, offset, color) {
 
 // Static water, coast and harbor, baked into the terrain tiles.
 export function drawSea(c, sea, W, shadow) {
+  if (sea.open) { drawOpenSea(c, sea, W, shadow); return; }
   const { shore, quay, middle } = sea, random = seededRandom((sea.seed ^ 0x2b7e1516) >>> 0);
   c.save();
   // Wet snow hems the natural coast.
@@ -53,6 +59,36 @@ export function drawSea(c, sea, W, shadow) {
     tpPoly(c, plate, '#c9dce4', '#f3fafc', 1.2);
   }
   if (quay) drawHarbor(c, sea, shadow, random);
+  if (sea.decks.length) drawDecks(c, sea, shadow, random);
+  c.restore();
+}
+
+const blendTone = (a, b, t) => `rgb(${a.map((value, i) => Math.round(value + (b[i] - value) * t)).join(',')})`;
+
+function drawOpenSea(c, sea, W, shadow) {
+  const H = sea.shore, { storm } = sea, random = seededRandom((sea.seed ^ 0x2b7e1516) >>> 0);
+  c.save();
+  const depth = c.createLinearGradient(0, 0, W, H);
+  depth.addColorStop(0, blendTone([35, 82, 99], [20, 46, 60], storm)); depth.addColorStop(.5, blendTone([25, 65, 82], [14, 36, 49], storm)); depth.addColorStop(1, blendTone([31, 75, 91], [18, 43, 56], storm));
+  c.fillStyle = depth; c.fillRect(0, 0, W, H);
+  // Broad depth and current patches break up the plain water.
+  for (let i = 0; i < 90; i++) {
+    const x = random() * W, y = random() * H, r = 180 + random() * 420, tone = i % 3 ? '7,27,38' : '86,146,160', patch = c.createRadialGradient(0, 0, 0, 0, 0, r);
+    patch.addColorStop(0, `rgba(${tone},${i % 3 ? .3 : .16})`); patch.addColorStop(1, `rgba(${tone},0)`);
+    c.save(); c.translate(x, y); c.rotate(.3 + random() * .5); c.scale(1.6, .6); c.fillStyle = patch; c.fillRect(-r, -r, r * 2, r * 2); c.restore();
+  }
+  c.lineCap = 'round';
+  for (let i = 0; i < 2600; i++) {
+    const x = random() * W, y = random() * H, length = 14 + random() * 60; c.strokeStyle = i % 2 ? '#0a2835' : '#7db0bd'; c.globalAlpha = .07 + random() * .1; c.lineWidth = 1 + random() * 2;
+    c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + length / 2, y - 5, x + length, y + length * .22); c.stroke();
+  }
+  // Long wind-blown foam lanes appear as the storm builds.
+  for (let i = 0; i < storm * 420; i++) {
+    let x = random() * W, y = random() * H; c.strokeStyle = '#cfe5ea'; c.globalAlpha = .05 + random() * .12 * storm; c.lineWidth = 1 + random() * 3; c.beginPath(); c.moveTo(x, y);
+    for (let k = 0; k < 5; k++) { x += 34 + random() * 40; y += 3 + random() * 20; c.lineTo(x, y); } c.stroke();
+  }
+  c.globalAlpha = 1;
+  drawDecks(c, sea, shadow, random);
   c.restore();
 }
 
@@ -114,15 +150,36 @@ export function drawSeaSurface(renderer, c, g, time) {
   const sea = renderer.geometry?.sea; if (!sea) return;
   const { camera, viewport, world } = g, zoom = camera.zoom || 1, left = Math.max(0, camera.x - 60), right = Math.min(world.width, camera.x + viewport.width / zoom + 60);
   const top = Math.max(0, camera.y - 60), bottom = camera.y + viewport.height / zoom + 60;
-  if (top > sea.shore + 110) return;
+  if (!sea.open && top > sea.shore + 110) return;
   if (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches) time = 0;
-  c.save(); c.beginPath(); c.moveTo(left, -40); traceCoast(c, sea, left, right); c.lineTo(right + 20, -40); c.closePath(); c.clip();
+  const { storm } = sea, view = { left, right, top, bottom }, floor = sea.open ? world.height : sea.shore + 100;
+  c.save(); c.beginPath();
+  if (sea.open) c.rect(left, top, right - left, bottom - top);
+  else { c.moveTo(left, -40); traceCoast(c, sea, left, right); c.lineTo(right + 20, -40); c.closePath(); }
+  c.clip();
+  if (sea.decks.length) {
+    // Everything that moves on the water passes under the decks and bridges.
+    c.beginPath(); c.rect(left, top - 80, right - left, bottom - top + 160);
+    for (const { x, y, w, h } of sea.decks) { const l = x - w / 2, t = y - h / 2; [[l + 34, t], [l, t + 34], [l, t + h - 34], [l + 34, t + h], [l + w - 34, t + h], [l + w, t + h - 34], [l + w, t + 34], [l + w - 34, t]].forEach(([px, py], i) => i ? c.lineTo(px, py) : c.moveTo(px, py)); c.closePath(); }
+    c.clip('evenodd');
+    c.beginPath(); c.rect(left, top - 80, right - left, bottom - top + 160);
+    for (const { x, y, vertical, length, width } of sea.links) { const w = vertical ? width + 12 : length, h = vertical ? length : width + 12; c.rect(x - w / 2, y - h / 2, w, h); }
+    c.clip('evenodd');
+    c.beginPath(); c.rect(left, top - 80, right - left, bottom - top + 160);
+    for (const deck of sea.decks) for (const { x, y, size } of deck.legs) c.rect(x - size, y - size, size * 2, size * 2);
+    c.clip('evenodd');
+    c.beginPath(); c.rect(left, top - 80, right - left, bottom - top + 160);
+    for (const { x, y, w, flare } of sea.decks) for (const dy of [-150, 150]) { const bx = x + (flare ? -flare.side : 1) * (w / 2 + 19); c.moveTo(bx + 15, y + dy); c.ellipse(bx, y + dy, 15, 41, 0, 0, TAU); }
+    for (const { flare } of sea.decks) if (flare) { const { x, y, base } = flare, start = Math.min(x, base) - (x < base ? 9 : 0); c.rect(start, y - 14, Math.abs(x - base) + 9, 28); }
+    c.clip('evenodd');
+  }
+  if (renderer.settings.effects && storm > .05) drawRollers(c, view, storm, time);
   if (renderer.settings.effects) {
     c.lineCap = 'round';
     const bands = [[], [], []];
-    for (let i = Math.floor(left / SWELL_CELL); i * SWELL_CELL < right; i++) for (let j = Math.floor(top / 48); j * 48 < Math.min(bottom, sea.shore + 100); j++) {
+    for (let i = Math.floor(left / SWELL_CELL); i * SWELL_CELL < right; i++) for (let j = Math.floor(top / 48); j * 48 < Math.min(bottom, floor); j++) {
       const phase = (time / (2.8 + floeHash(i, j, 3) * 2.4) + floeHash(i, j, 4)) % 1, fade = Math.sin(phase * Math.PI);
-      bands[Math.min(2, Math.floor(fade * 3))].push([i * SWELL_CELL + floeHash(i, j, 1) * SWELL_CELL + phase * 13, j * 48 + floeHash(i, j, 2) * 44 + phase * 9, 11 + floeHash(i, j, 5) * 24]);
+      bands[Math.min(2, Math.floor(fade * 3))].push([i * SWELL_CELL + floeHash(i, j, 1) * SWELL_CELL + phase * 13, j * 48 + floeHash(i, j, 2) * 44 + phase * 9, (11 + floeHash(i, j, 5) * 24) * (1 + storm * .7)]);
     }
     bands.forEach((band, i) => {
       for (const [color, shift, width] of [['#06202c', 3, 3.4], ['#a6cfd8', 0, 1.3]]) {
@@ -131,17 +188,19 @@ export function drawSeaSurface(renderer, c, g, time) {
         c.stroke();
       }
     });
+    if (storm > .3) drawWhitecaps(c, view, storm, time);
+    if (sea.decks.length) drawPileFoam(c, sea, view, time);
   }
-  for (let i = 0; i < 3; i++) {
+  if (!sea.open) for (let i = 0; i < 3; i++) {
     const pulse = (time * .16 + i / 3) % 1;
     c.globalAlpha = Math.sin(pulse * Math.PI) * .5; c.strokeStyle = '#d9eef2'; c.lineWidth = 2 + pulse * 2.5;
     c.beginPath(); traceCoast(c, sea, left, right, -30 + pulse * 30); c.stroke();
   }
   const ship = g.enemies.find(enemy => enemy.shipParts), drift = time * 5;
-  for (let i = Math.floor((left - drift) / FLOE_CELL) - 1; i * FLOE_CELL + drift < right + 60; i++) for (let j = -1; j * FLOE_CELL < Math.min(bottom, sea.shore + 90); j++) {
-    if (floeHash(i, j, 11) < .24) continue;
+  for (let i = Math.floor((left - drift) / FLOE_CELL) - 1; i * FLOE_CELL + drift < right + 60; i++) for (let j = -1; j * FLOE_CELL < Math.min(bottom, floor); j++) {
+    if (floeHash(i, j, 11) < (sea.open ? .7 : .24)) continue;
     const size = 17 + floeHash(i, j, 12) ** 2 * 48, x = (i + .2 + floeHash(i, j, 13) * .6) * FLOE_CELL + drift;
-    let y = (j + .2 + floeHash(i, j, 14) * .6) * FLOE_CELL + Math.sin(time * .35 + i * 2.1 + j) * 4;
+    let y = (j + .2 + floeHash(i, j, 14) * .6) * FLOE_CELL + Math.sin(time * (.35 + storm * .5) + i * 2.1 + j) * (4 + storm * 9);
     if (ship) {
       const dx = x - ship.x, limit = BOREALIS.halfLength - 1, beyond = Math.max(0, Math.abs(dx) - limit);
       if (beyond < size) {
@@ -149,17 +208,88 @@ export function drawSeaSurface(renderer, c, g, time) {
         if (Math.abs(dy) < reach) y = ship.y + (dy < 0 ? -reach : reach);
       }
     }
-    const alpha = clamp((sea.edge(x) - size * .75 - y) / 26, 0, 1);
+    const alpha = sea.open ? 1 : clamp((sea.edge(x) - size * .75 - y) / 26, 0, 1);
     if (alpha <= 0 || y < top - 80 || y > bottom + 40) continue;
     const turn = floeHash(i, j, 15) * TAU + Math.sin(time * .1 + i) * .12;
-    const shape = Array.from({ length: 8 }, (_, k) => { const a = turn + k / 8 * TAU, r = size * (.74 + floeHash(i * 8 + k, j, 16) * .32); return [Math.cos(a) * r, Math.sin(a) * r * .82]; });
-    c.save(); c.translate(x, y); c.globalAlpha = alpha;
-    tpPoly(c, shape.map(([px, py]) => [px * 1.07 + 3, py * 1.07 + 6]), '#071d2880');
-    tpPoly(c, shape.map(([px, py]) => [px * 1.05, py * 1.05 + 2.5]), '#6fa3b4');
-    tpPoly(c, shape, '#cfdfe6', '#f2fafc', 1.3);
-    tpPoly(c, shape.map(([px, py]) => [px * .62 - size * .06, py * .6 - size * .07]), '#e6f0f3');
-    if (size > 34) { c.strokeStyle = '#8fb3c1'; c.lineWidth = 1.1; c.beginPath(); c.moveTo(shape[0][0] * .9, shape[0][1] * .9); c.lineTo(size * .08, -size * .1); c.lineTo(shape[4][0] * .8, shape[4][1] * .8); c.stroke(); }
+    const flat = .58 + floeHash(i, j, 17) * .34, corners = 11, shape = Array.from({ length: corners }, (_, k) => {
+      const a = (k + floeHash(i * 13 + k, j, 18) * .7) / corners * TAU, r = size * (.72 + floeHash(i * 13 + k, j, 16) * .36), px = Math.cos(a) * r * 1.1, py = Math.sin(a) * r * flat;
+      return [px * Math.cos(turn) - py * Math.sin(turn), px * Math.sin(turn) + py * Math.cos(turn)];
+    }), at = (scale, dx = 0, dy = 0) => shape.map(([px, py]) => [px * scale + dx, py * scale + dy]);
+    c.save(); c.translate(x, y);
+    // Ice below the waterline glows turquoise; storm swell washes over the edge.
+    c.globalAlpha = alpha * .3; tpPoly(c, at(1.24, 2, 6), '#5fb3c0'); c.globalAlpha = alpha * .45; tpPoly(c, at(1.12, 1, 5), '#4e9fb0'); c.globalAlpha = alpha;
+    if (storm > .3) { const wash = Math.sin(time * 1.3 + i * 3 + j) * .5 + .5; c.globalAlpha = alpha * wash * storm * .7; tpPoly(c, at(1.12 + wash * .06, 2, 2), null, '#e6f5f8', 2.5); c.globalAlpha = alpha; }
+    tpPoly(c, at(1.02, .5, 3.5), '#5d93a6'); tpPoly(c, at(1.01, 0, 1.6), '#98bfcd'); tpPoly(c, shape, '#cbdce4', '#f5fbfc', 1.2);
+    // Rounded snow cover, lit from the upper left.
+    const cover = (scale, shift, color) => { const path = at(scale, -size * shift, -size * shift), mid = k => [(path[k % corners][0] + path[(k + 1) % corners][0]) / 2, (path[k % corners][1] + path[(k + 1) % corners][1]) / 2]; c.fillStyle = color; c.beginPath(); c.moveTo(...mid(corners - 1)); for (let k = 0; k < corners; k++) c.quadraticCurveTo(...path[k], ...mid(k)); c.fill(); };
+    cover(.8, .02, '#dce8ed'); cover(.55, .08, '#f3f8fa');
+    if (size > 30) { c.strokeStyle = '#6fa2b5'; c.lineWidth = 1.3; c.beginPath(); c.moveTo(...shape[0]); c.lineTo(shape[0][0] * .45, shape[0][1] * .3 + 4); c.lineTo(size * .06, -size * .06); c.lineTo(...shape[6]); c.moveTo(size * .06, -size * .06); c.lineTo(shape[3][0] * .7, shape[3][1] * .7); c.stroke(); }
+    if (size > 24) for (let k = 0; k < 4; k++) { const a = turn + k * 1.7, d = size * (1.25 + floeHash(i + k, j, 19) * .4), q = 2.5 + floeHash(i, j + k, 20) * 4, bx = Math.cos(a) * d, by = Math.sin(a) * d * .8; tpPoly(c, [[bx - q, by], [bx - q * .3, by - q * .8], [bx + q, by - q * .3], [bx + q * .6, by + q * .7]], '#d5e4ea', '#7fb0c0', .8); }
     c.restore();
   }
   c.restore();
+  if (sea.decks.length) drawDeckLights(c, sea, view, time, renderer.env, renderer.settings.effects);
+}
+
+let foamSprites = null;
+// Lacy foam crescents: dense along the breaking edge (bottom), torn open where the wave has passed (top).
+function foamSprite(index) {
+  foamSprites ??= Array.from({ length: 5 }, (_, n) => {
+    const canvas = document.createElement('canvas'), w = canvas.width = 260, h = canvas.height = 110, f = canvas.getContext('2d'), random = seededRandom(7919 * (n + 3));
+    const edge = u => h - 16 - 26 * Math.abs(u) ** 1.8 - Math.sin(u * 5 + n) * 5;
+    f.fillStyle = '#f2fafb';
+    for (let i = 0; i < 1100; i++) {
+      const u = random() * 2 - 1, v = random() ** 2.6, taper = (1 - u * u) ** .7, r = (1 - v) * 4.6 * taper + .5; f.globalAlpha = (1 - v) ** 1.2 * .5 * taper + .03;
+      f.beginPath(); f.arc(w / 2 + u * (w / 2 - 12) - v * 16, edge(u) - v * 70 * taper, r, 0, TAU); f.fill();
+    }
+    f.globalCompositeOperation = 'destination-out';
+    for (let i = 0; i < 150; i++) { const u = random() * 2 - 1, v = .1 + random() * .9; f.globalAlpha = .35 + random() * .6; f.beginPath(); f.ellipse(w / 2 + u * (w / 2 - 14) - v * 16, edge(u) - v * 66, 3 + random() * 8 * v, 1.5 + random() * 4, .2, 0, TAU); f.fill(); }
+    return canvas;
+  });
+  return foamSprites[index % 5];
+}
+function stampFoam(c, x, y, width, angle, alpha, index) {
+  c.save(); c.translate(x, y); c.rotate(angle); c.globalAlpha = alpha; const height = width * 110 / 260; c.drawImage(foamSprite(index), -width / 2, -height * .84, width, height); c.restore();
+}
+
+// Long storm waves: a lit back, a foaming crest and a dark trough travelling with the wind.
+function drawRollers(c, { left, right, top, bottom }, storm, time) {
+  const spacing = 250, slope = .34, travel = time * (34 + storm * 52), step = 40, from = Math.floor(left / step) * step - step;
+  c.lineCap = 'butt'; c.lineJoin = 'round';
+  for (let n = Math.floor((top - right * slope - travel) / spacing) - 1; n * spacing + travel < bottom - left * slope + 80; n++) {
+    const crest = x => n * spacing + travel + x * slope + Math.sin(x / 210 + n * 1.9 + time * .3) * 26 + Math.sin(x / 83 + n * 4.1) * 9;
+    // A swell rises and dies along its length instead of running as one endless band.
+    const body = (offset, thick, sign) => {
+      const near = [], far = [];
+      for (let x = from; x <= right + step; x += step) { const lift = .45 + .55 * Math.sin(x / 330 + n * 2.7 - time * .12) ** 2, y = crest(x); near.push([x, y + sign * offset]); far.push([x, y + sign * (offset + thick * lift)]); }
+      c.beginPath(); near.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); far.reverse().forEach(([x, y]) => c.lineTo(x, y)); c.fill();
+    };
+    c.fillStyle = '#020f17'; c.globalAlpha = .035 + storm * .075; for (const thick of [26, 46, 68, 92]) body(0, thick * (.6 + storm * .4), 1);
+    c.fillStyle = '#6fb4c2'; c.globalAlpha = .02 + storm * .045; for (const thick of [18, 36, 60, 90]) body(0, thick * (.6 + storm * .4), -1);
+    if (storm < .4) continue;
+    const foam = (storm - .4) / .6, cell = 105;
+    c.strokeStyle = '#c7e6ec'; c.globalAlpha = .1 + foam * .16; c.lineWidth = 1.6; c.beginPath(); for (let x = from; x <= right + step; x += step) x === from ? c.moveTo(x, crest(x)) : c.lineTo(x, crest(x)); c.stroke();
+    for (let i = Math.floor(left / cell) - 1; i * cell < right + cell; i++) {
+      const cycle = time / 5 + floeHash(i, n, 31), life = Math.sin(cycle % 1 * Math.PI), roll = floeHash(i + Math.floor(cycle) * 7, n, 32);
+      if (roll > .3 + foam * .55) continue;
+      const x = (i + floeHash(i, n, 33)) * cell, y = crest(x); if (y < top - 60 || y > bottom + 80) continue;
+      stampFoam(c, x, y + 5, (90 + floeHash(i, n, 34) * 120) * (.7 + foam * .4), Math.atan2(crest(x + 20) - crest(x - 20), 40), life * (.5 + foam * .45), i + n * 3 + 500);
+    }
+  }
+  c.globalAlpha = 1;
+}
+
+// Small breakers between the big waves: thin see-through streaks with foam torn off by the wind.
+function drawWhitecaps(c, { left, right, top, bottom }, storm, time) {
+  const cell = 150, foam = new Path2D(), torn = new Path2D();
+  for (let i = Math.floor(left / cell) - 1; i * cell < right; i++) for (let j = Math.floor(top / cell) - 1; j * cell < bottom; j++) {
+    if (floeHash(i, j, 21) > storm * .8) continue;
+    const cycle = time / (2.6 + floeHash(i, j, 22) * 2) + floeHash(i, j, 23), phase = cycle % 1, turn = Math.floor(cycle), swell = Math.sin(phase * Math.PI);
+    if (swell < .15) continue;
+    const x = (i + floeHash(i + turn, j, 24)) * cell + phase * 46, y = (j + floeHash(i, j + turn, 25)) * cell + phase * 34, half = (16 + floeHash(i, j, 26) * 34) * swell;
+    foam.moveTo(x - half, y + 2 - half * .3); foam.quadraticCurveTo(x + half * .15, y - 9 * swell, x + half, y + 3 + half * .3);
+    for (let k = 0; k < 4; k++) { const from = x - half + k / 3 * half * 1.8; torn.moveTo(from, y - half * .2 + k * half * .16 - 4); torn.lineTo(from - (10 + k * 5) * swell, y - half * .3 + k * half * .16 - 12 * swell); }
+  }
+  c.lineCap = 'round'; c.strokeStyle = '#eef8fa'; c.globalAlpha = .35 + storm * .35; c.lineWidth = 2.6 + storm * 1.6; c.stroke(foam);
+  c.globalAlpha = .16 + storm * .2; c.lineWidth = 1.4; c.stroke(torn); c.globalAlpha = 1;
 }

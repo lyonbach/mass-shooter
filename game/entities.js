@@ -367,6 +367,13 @@ export function createEntities(runtime) {
     if (crash.progress < 1) return;
     const size = ENEMIES[e.type].deathExplosion;
     if (!g.geometry?.crownsNear(e.x, e.y).length) explosion(e.x, e.y, size);
+    // Open water swallows the wreck.
+    if (g.geometry?.sea && g.geometry.inWater(e.x, e.y)) {
+      burst(e.x, e.y, '#e6f4f7', 26, .9); burst(e.x, e.y, '#9fc6d2', 16, .7);
+      if (e.jetCrash.allowDrop) runtime.dropPowerup(e, isBossEnemy(e) ? POWERUP_DROPS.boss : POWERUP_DROPS.enemy);
+      e.jetCrash = null;
+      return;
+    }
     const wreck = { x: e.x, y: e.y, angle: e.angle, size: size * .5, type: e.type, seed: e.seed,
       wreck: true, jetWreck: true, age: 0, burnTime: WRECK_FIRE_TIME, wreckScale: e.movingVehicle.scale * .5 };
     g.decals.push(wreck);

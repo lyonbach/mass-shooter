@@ -149,6 +149,10 @@ export function wreckFireState(d) {
 
 const TREE_SPRITE = { size: 64, pad: 1.12, resolution: 2, variants: 16, cell: 384 };
 
+const CROSSHAIR = {
+  day: { glow: '#ff1e14', edge: '#5c040033', core: '#ff3020' },
+  night: { glow: '#1eff5a', edge: '#00380f33', core: '#6bff8e' }
+};
 export class Renderer {
   constructor(canvas, settings) { this.canvas = canvas; this.ctx = canvas.getContext('2d', { alpha: false }); this.settings = settings; this.smokePuffs = new Map(); this.tankShades = new WeakMap(); this.abilityHudStates = new WeakMap(); this.jetApproachStates = new WeakMap(); }
   vehicleColor(tone, fallback, char = false) {
@@ -557,7 +561,7 @@ export class Renderer {
     this.drawVegetation(c, geo, env, r);
     this.drawDryBridges(c, geo.dryBridges);
     // Concrete landing area.
-    this.drawLanding(c, geo.landing);
+    if (!geo.sea?.open) this.drawLanding(c, geo.landing);
     for (const k of geo.compounds) this.compound(c, k.x, k.y, k.scale);
     this.drawLighting(c, env, W, H);
   }
@@ -965,7 +969,7 @@ export class Renderer {
     if (env.time === 'night' || env.time === 'dusk') {
       const lamp = (x, y, r) => { const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, env.time === 'night' ? '#ffd98a88' : '#ffd98a44'); g.addColorStop(1, '#ffd98a00'); c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2); };
       for (const k of geo.compounds) for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) lamp(k.x + sx * 100 * k.scale, k.y + sy * 80 * k.scale, 70 * k.scale + 20);
-      const l = geo.landing; for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) lamp(l.x + sx * 80, l.y + sy * 75, 60);
+      const l = geo.landing; if (!geo.sea?.open) for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) lamp(l.x + sx * 80, l.y + sy * 75, 60);
     }
     const v = c.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .35, W / 2, H / 2, Math.hypot(W, H) * .55);
     v.addColorStop(0, '#00000000'); v.addColorStop(1, `rgba(4,8,6,${tod.vignette})`); c.fillStyle = v; c.fillRect(0, 0, W, H);
@@ -4439,6 +4443,13 @@ export class Renderer {
         c.scale(mark.scale ?? 1, mark.scale ?? 1); c.globalAlpha *= .6;
         ellipse(c, 0, 0, 15, 12, '#9aa7b030');
         c.fillStyle = '#56636c'; for (const y of [-11, -4, 5, 12]) c.fillRect(-9, y, 18, .5);
+      } else if (mark.kind === 'wake') {
+        const left = clamp(mark.life / mark.maxLife, 0, 1), spread = 13 + (1 - left) * 22, wobble = Math.sin(mark.x * .31 + mark.y * .17) * 7;
+        c.strokeStyle = '#eef8fa'; c.lineCap = 'butt';
+        c.globalAlpha = left * .1; c.lineWidth = spread * 1.7; c.beginPath(); c.moveTo(-11, 0); c.lineTo(11, 0); c.stroke();
+        c.lineCap = 'round'; c.globalAlpha = left * .42; c.lineWidth = 1 + left * 2.4;
+        c.beginPath(); for (const side of [-1, 1]) { c.moveTo(-13, side * (spread + 2)); c.lineTo(11, side * (spread - 2)); } c.stroke();
+        c.globalAlpha = left * .4; c.lineWidth = 1.5; c.beginPath(); c.moveTo(-8, wobble); c.lineTo(5, wobble - 1); c.moveTo(0, -wobble * .6); c.lineTo(9, -wobble * .6 + 1); c.stroke();
       } else if (mark.kind === 'hover') {
         c.scale(mark.scale ?? 1, mark.scale ?? 1);
         c.globalAlpha *= .3; ellipse(c, 0, 0, 16, 17, '#9aa7b0');
@@ -4483,8 +4494,14 @@ export class Renderer {
       const fadingWave = e.dozerPhase === 'overheat' && e.dozerTimer > QUARRY_DOZER.overheat - QUARRY_DOZER.waveFade;
       if (e.health > 0 && (e.dozerPhase === 'windup' || e.dozerPhase === 'warning' || e.dozerPhase === 'discharge' || fadingWave)) this.drawBastionAttack(c, e, reducedBossEffects);
     }
+    const seaLinks = this.geometry?.sea?.links;
     for (const e of g.enemies) {
-      this.enemy(c, e, t, g.player);
+      if (seaLinks?.length && e.movingVehicle?.amphibious) {
+        // Hovercraft slide under the sea bridges.
+        c.save(); c.beginPath(); c.rect(e.x - 160, e.y - 160, 320, 320);
+        for (const { x, y, vertical, length, width } of seaLinks) { const w = vertical ? width + 12 : length, h = vertical ? length : width + 12; c.rect(x - w / 2, y - h / 2, w, h); }
+        c.clip('evenodd'); this.enemy(c, e, t, g.player); c.restore();
+      } else this.enemy(c, e, t, g.player);
       if (e.crawlerAttack && e.health > 0) this.drawMuskieAttack(c, e, reducedBossEffects);
     }
     for (const p of g.particles) if (p.screenSmoke) this.screenSmoke(c, p, SCREEN_SMOKE_RENDER.front);
@@ -4592,7 +4609,13 @@ export class Renderer {
       this.missileWarnings(c, g);
     }
     if (g.state === 'playing' && !g.touch) {
-      const x = (g.pointer.x - camera.x) * zoom, y = (g.pointer.y - camera.y) * zoom; c.save(); c.translate(x, y); c.strokeStyle = '#f1f6c3bb'; c.lineWidth = 1; c.beginPath(); c.arc(0, 0, 12, 0, TAU); c.moveTo(-21, 0); c.lineTo(-7, 0); c.moveTo(7, 0); c.lineTo(21, 0); c.moveTo(0, -21); c.lineTo(0, -7); c.moveTo(0, 7); c.lineTo(0, 21); c.stroke(); ellipse(c, 0, 0, 1.5, 1.5, '#f6f7c5'); c.restore();
+      const x = (g.pointer.x - camera.x) * zoom, y = (g.pointer.y - camera.y) * zoom, colour = this.env?.time === 'night' ? CROSSHAIR.night : CROSSHAIR.day;
+      c.save(); c.translate(x, y); c.lineCap = 'round';
+      c.beginPath(); c.arc(0, 0, 12, 0, TAU);
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { c.moveTo(dx * 7, dy * 7); c.lineTo(dx * 21, dy * 21); }
+      // Wide soft strokes instead of a canvas shadow; they stay visible on snow and sand. Stacked, the lines are about 70% opaque.
+      for (const [width, style] of [[11, `${colour.glow}18`], [7, `${colour.glow}30`], [4, colour.edge], [2, `${colour.core}7a`]]) { c.lineWidth = width; c.strokeStyle = style; c.stroke(); }
+      ellipse(c, 0, 0, 5, 5, `${colour.glow}3a`); ellipse(c, 0, 0, 2.2, 2.2, `${colour.core}99`); c.restore();
     }
     const mobileControls = typeof matchMedia === 'function' && matchMedia('(pointer:coarse), (max-width:600px)').matches;
     if (g.state === 'playing' && vw > 1000 && !mobileControls) {

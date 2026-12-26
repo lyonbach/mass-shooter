@@ -20,11 +20,12 @@ export const TEST_RANGE_MAP = {
   }
 };
 
+const LAST_TUNDRA_MAP = MAPS.findLast(map => map.layout === 'tundra');
 // BOREALIS needs its berth, so testing it swaps the forest for a frozen shore of the same size.
 const TEST_SHORE_MAP = {
-  ...MAPS.at(-1), seed: 60611,
+  ...LAST_TUNDRA_MAP, seed: 60611,
   environment: {
-    ...MAPS.at(-1).environment, ...BOREALIS.arena, sea: { ...BOREALIS.arena.sea, shore: .45 },
+    ...LAST_TUNDRA_MAP.environment, ...BOREALIS.arena, sea: { ...BOREALIS.arena.sea, shore: .45 },
     density: { rocks: .8, vegetation: 1.2, craters: 0, props: 0 }, landing: [.5, .72], compounds: [], groveCount: 5,
     roads: [testRangeRoad([[-.2, .88], [1.2, .88]])]
   }

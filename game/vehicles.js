@@ -774,14 +774,22 @@ class LynxVehicle extends MovingVehicle {
 
 // Banshee HVR: rides a skirt, so heading lags velocity and it slides around the target.
 class BansheeVehicle extends MovingVehicle {
-  constructor(stats){super(stats);this.hover=true;this.tracked=false;this.antenna=false;this.directionalArmor=false;}
+  constructor(stats){super(stats);this.hover=true;this.amphibious=true;this.tracked=false;this.antenna=false;this.directionalArmor=false;}
   initialize(e){e.orbitDirection=Math.random()<.5?-1:1;e.orbitFlip=3+Math.random()*4;e.vx=e.vy=0;e.wakeDistance=0;}
-  move(e,{target,enemies,dt,resolveMove,treadMarks,world,field}){
+  move(e,{target,enemies,dt,resolveMove,treadMarks,world,geometry,field}){
     const stats=this.stats,dx=target.x-e.x,dy=target.y-e.y,dist=Math.max(1,Math.hypot(dx,dy)),nx=dx/dist,ny=dy/dist;
-    e.orbitFlip-=dt;
+    const inField=insideField(e,{world,field}),wall=geometry?.platformNormal(e.x,e.y,150);
+    // Off screen it keeps one direction, so it gets all the way around a platform.
+    if(inField||!wall)e.orbitFlip-=dt;
     if(e.orbitFlip<=0){e.orbitDirection*=-1;e.orbitFlip=3+Math.random()*4;}
-    const radial=clamp((dist-stats.stopDistance)/120,-1,1),tangent=insideField(e,{world,field})?TUNDRA_UNITS.banshee.orbitSpeed:0;
+    const radial=clamp((dist-stats.stopDistance)/120,-1,1),tangent=inField?TUNDRA_UNITS.banshee.orbitSpeed:0;
     let tx=(nx*radial-ny*e.orbitDirection*tangent)*e.speed,ty=(ny*radial+nx*e.orbitDirection*tangent)*e.speed;
+    if(wall){
+      // Follow the platform's edge instead of pushing against it.
+      const into=Math.min(0,tx*wall.x+ty*wall.y),push=wall.near*.6*e.speed,along=into<0?e.orbitDirection*.9*e.speed:0;
+      tx+=wall.x*(push-into);ty+=wall.y*(push-into);
+      if(along){const slide=-tx*wall.y+ty*wall.x;tx+=-wall.y*(along-slide);ty+=wall.x*(along-slide);}
+    }
     for(const other of enemies){
       if(e===other||other.health<=0)continue;
       const d=distance(e,other),min=e.radius+other.radius+9;
@@ -799,7 +807,10 @@ class BansheeVehicle extends MovingVehicle {
     e.wakeDistance+=Math.hypot(e.x-previousX,e.y-previousY);
     if(e.wakeDistance>=22){
       e.wakeDistance%=22;
-      treadMarks.push({x:e.x,y:e.y,angle:Math.atan2(e.vy,e.vx),life:TREAD_MARK_LIFETIME*.6,maxLife:TREAD_MARK_LIFETIME*.6,kind:'hover'});
+      const wake=geometry?.afloat(e.x,e.y),life=wake?2.4:TREAD_MARK_LIFETIME*.6;
+      // Marks are drawn above the bridges, so none are left underneath one.
+      const covered=wake&&[[0,0],[-34,0],[34,0],[0,-34],[0,34]].some(([ox,oy])=>geometry.onBridge(e.x+ox,e.y+oy));
+      if(!covered)treadMarks.push({x:e.x,y:e.y,angle:Math.atan2(e.vy,e.vx),life,maxLife:life,kind:wake?'wake':'hover'});
       if(treadMarks.length>TREAD_MARK_LIMIT)treadMarks.shift();
     }
   }

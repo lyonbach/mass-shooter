@@ -66,7 +66,7 @@ animation loop. No settings are saved or applied to the game.
 
 ## Environment
 
-`environment.js` describes a battlefield independently of the game mode. `environmentFor(map)` merges base defaults, the layout defaults (`desert`, `forest`, `canyon`, `tundra`) and an optional `map.environment` override, so waves, missions and generators can all supply their own spec:
+`environment.js` describes a battlefield independently of the game mode. `environmentFor(map)` merges base defaults, the layout defaults (`desert`, `forest`, `canyon`, `tundra`, `ocean`) and an optional `map.environment` override, so waves, missions and generators can all supply their own spec:
 
 ```js
 { time: 'day|dawn|dusk|night', weather: { type: 'none|dust|fog|rain|overcast|blizzard', intensity: 0..1, wind: [x, y] },
@@ -81,7 +81,7 @@ Shared weather appearance is tuned in `environment.js` through `WEATHER_VISUALS`
 
 ### Biome content
 
-Each biome has its own folder under `biomes/`: `desert/`, `forest/`, `canyon/` and `tundra/`. Its `config.js` owns the default environment and main-road route; `props.js` owns custom prop definitions and placement settings. `biomes/shared/props.js` provides reusable crates, barrels, sandbags and the default placement mix. Rendering, collision checks, damage, lighting and weather stay shared. `levels.csv` still selects the layout and supplies per-level colors, lighting, weather and Wave pacing.
+Each biome has its own folder under `biomes/`: `desert/`, `forest/`, `canyon/`, `tundra/` and `ocean/`. Its `config.js` owns the default environment and main-road route; `props.js` owns custom prop definitions and placement settings. `biomes/shared/props.js` provides reusable crates, barrels, sandbags and the default placement mix. Rendering, collision checks, damage, lighting and weather stay shared. `levels.csv` still selects the layout and supplies per-level colors, lighting, weather and Wave pacing.
 
 Tundra uses dense seeded pine groves rather than uniform coverage, so heavy forest pockets alternate with open valleys and blizzard visibility. Frozen channels cut through snow banks, while collidable ridges create raised-looking barriers with wind-packed caps. The tundra atmosphere uses hundreds of fast diagonal snowflakes plus a pale veil; effects off disables this moving layer but keeps the snow-covered terrain.
 
@@ -161,7 +161,7 @@ Within 120 world units, automatic harpoons hook the nearest usable pickups, up t
 
 ## Wave tuning
 
-Edit the pacing columns in `levels.csv` and run `npm run build`. Each data row configures its corresponding Wave, starting at wave 1. Waves 1–15 use Desert, waves 16–30 use Forest with varied seeds, lighting and weather, Canyon covers waves 31–45, and Tundra covers waves 46–60.
+Edit the pacing columns in `levels.csv` and run `npm run build`. Each data row configures its corresponding Wave, starting at wave 1. Waves 1–15 use Desert, waves 16–30 use Forest with varied seeds, lighting and weather, Canyon covers waves 31–45, Tundra covers waves 46–60, and Ocean covers waves 61–75. The optional `site` column picks one of the biome's `sites` (Ocean: `coast`, `platforms`, `open`), and `weatherIntensity` (0 to 1, default 0.7) sets the weather strength; at sea, a `blizzard`'s strength also drives the waves, sleet and lightning.
 
 Each Wave receives a fresh random terrain seed, including on a new run or retry. This varies trees, props and terrain detail without modifying the CSV templates; biome order, roads, pond locations, lighting and enemy pacing still follow their configured layouts. The CSV seed remains available for fixed previews; Test Range has its own fixed seed. Mission generation keeps its separate seed handling.
 

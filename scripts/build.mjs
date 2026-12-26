@@ -127,19 +127,20 @@ for (const type of ['warpig', 'frmFighter']) {
 }
 const levelCsv = (await readFile(new URL('levels.csv', root), 'utf8')).trim().split(/\r?\n/);
 const levelColumns = levelCsv.shift().split(',');
-const expectedLevelColumns = 'name,layout,seed,color1,color2,color3,accent,time,weather,enemyCount,spawnInterval,spawnBatch,maxActive';
+const expectedLevelColumns = 'name,layout,seed,color1,color2,color3,accent,time,weather,enemyCount,spawnInterval,spawnBatch,maxActive,site,weatherIntensity';
 if (levelColumns.join(',') !== expectedLevelColumns) throw new Error('Invalid levels.csv header');
-const layouts = new Set(['desert', 'forest', 'canyon', 'tundra']), times = new Set(['day', 'dawn', 'dusk', 'night']), weathers = new Set(['none', 'dust', 'fog', 'rain', 'overcast', 'blizzard']), levels = [];
+const layouts = new Set(['desert', 'forest', 'canyon', 'tundra', 'ocean']), times = new Set(['day', 'dawn', 'dusk', 'night']), weathers = new Set(['none', 'dust', 'fog', 'rain', 'overcast', 'blizzard']), levels = [];
 for (const line of levelCsv) {
   const cells = line.split(',');
   if (cells.length !== levelColumns.length) throw new Error(`Invalid level row: ${line}`);
-  const [name, layout, seed, c1, c2, c3, accent, time, weather, ...pacing] = cells;
+  const [name, layout, seed, c1, c2, c3, accent, time, weather, count, interval, batch, active, site, weatherIntensity] = cells, pacing = [count, interval, batch, active];
   const colors = [c1, c2, c3, accent];
-  if (!name || !layouts.has(layout) || !colors.every(color => /^#[\da-f]{6}$/i.test(color)) || !Number.isInteger(Number(seed)) || Number(seed) < 0 || (time && !times.has(time)) || (weather && !weathers.has(weather)))
+  if (!name || !layouts.has(layout) || !colors.every(color => /^#[\da-f]{6}$/i.test(color)) || !Number.isInteger(Number(seed)) || Number(seed) < 0 || (time && !times.has(time)) || (weather && !weathers.has(weather)) ||
+    (site && !Object.hasOwn(BIOMES[layout].sites ?? {}, site)) || (weatherIntensity && !(Number(weatherIntensity) >= 0 && Number(weatherIntensity) <= 1)))
     throw new Error(`Invalid level row: ${line}`);
   const environment = {};
   if (time) environment.time = time;
-  if (weather) environment.weather = { type: weather, intensity: weather === 'none' ? 0 : .7 };
+  if (weather) environment.weather = { type: weather, intensity: weather === 'none' ? 0 : weatherIntensity ? Number(weatherIntensity) : .7 };
   let reinforcements;
   if (pacing.some(value => value.trim() !== '')) {
     const [count, interval, batchSize, maxActive] = pacing.map(Number);
@@ -149,7 +150,7 @@ for (const line of levelCsv) {
       throw new Error(`Invalid Wave pacing: ${line}`);
     reinforcements = { count, interval, batchSize, maxActive };
   }
-  levels.push({ name, layout, seed: Number(seed), colors: colors.slice(0, 3), accent, ...(Object.keys(environment).length ? { environment } : {}), ...(reinforcements ? { reinforcements } : {}) });
+  levels.push({ name, layout, ...(site ? { site } : {}), seed: Number(seed), colors: colors.slice(0, 3), accent, ...(Object.keys(environment).length ? { environment } : {}), ...(reinforcements ? { reinforcements } : {}) });
 }
 
 // Assert required level properties
@@ -235,7 +236,7 @@ await writeFile(new URL('vehicle-paint-data.js', root), `// Generated from vehic
 const audioFiles = ['audio/sound-data.js', 'audio/core/engine.js', 'audio/core/primitives.js', 'audio/core/effect.js',
   'audio/effects/gun-shot.js', 'audio/effects/enemy-shots.js', 'audio/effects/impacts.js', 'audio/effects/explosion.js',
   'audio/effects/rocket.js', 'audio/effects/ui.js', 'audio/effects/rotor.js', 'audio/effects/minigun.js', 'audio/effects/jet-engine.js', 'audio/effects/muskie.js', 'audio/effects/bastion.js', 'audio/effects/tundra.js', 'audio/music/index.js', 'audio/music/track-data.js', 'audio/music/player.js', 'audio/index.js'];
-const biomeFiles = ['biomes/shared/draw.js', 'biomes/shared/props.js', 'biomes/desert/props.js', 'biomes/desert/terrain.js', 'biomes/desert/effects.js', 'biomes/desert/vehicles.js', 'biomes/desert/config.js', 'biomes/forest/props.js', 'biomes/forest/vehicles.js', 'biomes/forest/terrain.js', 'biomes/forest/effects.js', 'biomes/forest/config.js', 'biomes/canyon/props.js', 'biomes/canyon/terrain.js', 'biomes/canyon/config.js', 'biomes/tundra/props.js', 'biomes/tundra/vehicles.js', 'biomes/tundra/terrain.js', 'biomes/tundra/effects.js', 'biomes/tundra/config.js', 'biomes/ocean/sea.js', 'biomes/ocean/ship.js', 'biomes/index.js'];
+const biomeFiles = ['biomes/shared/draw.js', 'biomes/shared/props.js', 'biomes/desert/props.js', 'biomes/desert/terrain.js', 'biomes/desert/effects.js', 'biomes/desert/vehicles.js', 'biomes/desert/config.js', 'biomes/forest/props.js', 'biomes/forest/vehicles.js', 'biomes/forest/terrain.js', 'biomes/forest/effects.js', 'biomes/forest/config.js', 'biomes/canyon/props.js', 'biomes/canyon/terrain.js', 'biomes/canyon/config.js', 'biomes/tundra/props.js', 'biomes/tundra/vehicles.js', 'biomes/tundra/terrain.js', 'biomes/tundra/effects.js', 'biomes/tundra/config.js', 'biomes/ocean/platform.js', 'biomes/ocean/sea.js', 'biomes/ocean/ship.js', 'biomes/ocean/effects.js', 'biomes/ocean/config.js', 'biomes/index.js'];
 const files = ['version-data.js', 'enemy-data.js', 'level-data.js', 'weapon-data.js', 'vehicle-paint-data.js', 'badge-data.js', 'i18n.js', 'core.js', ...biomeFiles, 'environment.js', 'terrain.js', ...audioFiles, 'audio.js', 'game/powerups.js', 'renderer.js', 'game/constants.js', 'game/test-range.js', 'game/vehicles.js', 'game/guns.js', 'game/mission-blueprint.js', 'game/mission-map.js', 'game/state.js', 'game/entities.js', 'game/waves.js', 'game/missions.js', 'game/loop.js', 'game/borealis.js', 'game/combat.js', 'game/upgrades.js', 'game/input.js', 'game/badges.js', 'game/scores.js', 'game/statistics.js', 'game.js'];
 const modules = [];
 for (const file of files) {

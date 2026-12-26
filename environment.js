@@ -43,14 +43,14 @@ const BASE = {
 // Merge order: base defaults, layout defaults, then the level's own overrides.
 export function environmentFor(map) {
   const biomeId = Object.hasOwn(BIOMES, map.tiles?.biome ?? map.layout) ? (map.tiles?.biome ?? map.layout) : 'desert';
-  const biome = BIOMES[biomeId], layout = biome.environment, paints = VEHICLE_PAINT_DATA[biomeId] || {};
+  const biome = BIOMES[biomeId], layout = { ...biome.environment, ...biome.sites?.[map.site] }, paints = VEHICLE_PAINT_DATA[biomeId] || {};
   const own = map.environment || {};
   const env = {
     ...BASE, ...layout, vehiclePaint: paints.default ? { ...layout.vehiclePaint, ...paints.default } : layout.vehiclePaint,
     drawGround: biome.drawGround, drawMissionGround: biome.drawMissionGround, drawAtmosphere: biome.drawAtmosphere, ...own,
     weather: { ...BASE.weather, ...layout.weather, ...own.weather },
     density: { ...BASE.density, ...layout.density, ...own.density },
-    groundRocks: map.tiles ? undefined : biome.groundRocks,
+    groundRocks: map.tiles || layout.groundRocks === null ? undefined : biome.groundRocks,
     dryBeds: map.tiles ? [] : own.dryBeds ?? layout.dryBeds ?? BASE.dryBeds,
     dryPonds: map.tiles ? [] : own.dryPonds ?? layout.dryPonds ?? BASE.dryPonds,
     propPlacement: { ...biome.props.placement, ...own.propPlacement }
@@ -59,8 +59,8 @@ export function environmentFor(map) {
     .map(([type, paint]) => [type, { ...env.vehiclePaint, ...paint }]));
   const main = { pts: biome.mainRoad, curve: true, width: 76, shoulder: 105, surface: '#343f3288', edge: '#9a96754a', centre: true, surfaceType: 'asphalt' };
   const secondary = { pts: [[.72, -.04], [.72, .4], [.84, .48]], curve: false, width: 39, shoulder: 53, surface: '#424c3877', edge: '#9a967530', centre: false, surfaceType: 'dirt' };
-  if (!own.roads) env.roads = [main, secondary];
-  if (map.layoutTurn !== undefined) varyWaveLayout(env, map.seed, map.layoutTurn);
+  if (!own.roads) env.roads = layout.roads ?? [main, secondary];
+  if (map.layoutTurn !== undefined && !env.fixedLayout) varyWaveLayout(env, map.seed, map.layoutTurn);
   env.time = TIME_OF_DAY[env.time] ? env.time : 'day';
   env.weather.type = WEATHER_TYPES.includes(env.weather.type) ? env.weather.type : 'none';
   env.weather.intensity = clamp(Number(env.weather.intensity) || 0, 0, 1);
@@ -239,7 +239,8 @@ export function environmentGeometry(env, W, H, seed = 1) {
   const basinGeometry = ([x, y, rx, ry, rotation]) => ({ x: x * W, y: y * H, rx: rx * W, ry: ry * W, rotation });
   const lakes = env.lakes.map(basinGeometry), dryPonds = (env.dryPonds ?? []).map(basinGeometry);
   // Any map can border the sea: `env.sea` switches on the shared ocean along its top edge.
-  const sea = env.sea ? seaGeometry(env.sea, W, H, seed) : null;
+  const storm = env.weather.type === 'blizzard' ? env.weather.intensity : env.weather.intensity * .25;
+  const sea = env.sea ? seaGeometry({ storm: env.fixedLayout ? storm : 0, ...env.sea }, W, H, seed) : null;
   const landing = { x: env.landing[0] * W, y: env.landing[1] * H };
   const segments = (paths, halfWidth) => paths.flatMap(path => path.points.slice(1).map((point, index) => ({
     points: [path.points[index], point], half: halfWidth(path)
@@ -305,7 +306,7 @@ export function environmentGeometry(env, W, H, seed = 1) {
     for (const river of riverIndex.near(x, y, margin)) if (riverSegmentContains(river, x, y, margin + 8)) return true;
     return avoidRoads && nearRoad(x, y, margin);
   };
-  const groundRocks = env.groundRocks?.(W, H, seed, (x, y, options) =>
+  const groundRocks = env.groundRocks?.(W, H, seed, (x, y, options) => Boolean(sea?.isSea(x, y, options?.margin)) ||
     blocked(x, y, { ...options, roads: false }) || nearRoad(x, y, options.margin + 32) ||
       dryPonds.some(pond => Math.hypot(pond.x - x, pond.y - y) < Math.max(pond.rx, pond.ry) * 1.15 + options.margin)) ?? [];
   const rockIndex = geometryBuckets(groundRocks.map(rock => {
@@ -323,13 +324,13 @@ export function environmentGeometry(env, W, H, seed = 1) {
         b.rock.faces.some(face => sweptPolygonHit(from, to, face, margin)))?.rock;
   };
   // Water that ground units cannot enter; bridge decks are walkable.
-  const onBridge = (x, y) => bridges.some(b => {
+  const onBridge = (x, y) => Boolean(sea?.onLink(x, y)) || bridges.some(b => {
     const cos = Math.cos(-b.angle), sin = Math.sin(-b.angle), dx = x - b.x, dy = y - b.y;
     return Math.abs(dx * cos - dy * sin) < b.length / 2 && Math.abs(dx * sin + dy * cos) < b.width / 2 + 4;
   });
   const inWater = (x, y, margin = 0) => {
     if (onBridge(x, y)) return false;
-    if (sea && y < sea.edge(x) + margin) return true;
+    if (sea?.isSea(x, y, margin) && !sea.onDeck(x, y, margin)) return true;
     for (const lake of lakes) {
       const cos = Math.cos(-lake.rotation), sin = Math.sin(-lake.rotation), dx = x - lake.x, dy = y - lake.y;
       const lx = (dx * cos - dy * sin) / (lake.rx + margin), ly = (dx * sin + dy * cos) / (lake.ry + margin);
@@ -337,12 +338,24 @@ export function environmentGeometry(env, W, H, seed = 1) {
     }
     return riverIndex.near(x, y, margin).some(river => riverSegmentContains(river, x, y, margin));
   };
+  // Hovercraft ride on water and pass under the sea bridges; only the oil platforms stop them.
+  const afloat = (x, y) => sea ? sea.isSea(x, y) && !sea.onDeck(x, y) : inWater(x, y);
+  const hoverBlocked = (x, y, margin = 0) => Boolean(sea?.onDeck(x, y, -margin)) ||
+    Boolean(sea?.decks.some(deck => deck.legs.some(leg => Math.abs(x - leg.x) < leg.size + margin && Math.abs(y - leg.y) < leg.size + margin)));
+  // Direction away from an oil platform closer than `reach`, with how near it is (0..1).
+  const platformNormal = (x, y, reach) => {
+    for (const deck of sea?.decks ?? []) {
+      const dx = x - deck.x, dy = y - deck.y, ox = Math.sign(dx) * Math.max(0, Math.abs(dx) - deck.w / 2), oy = Math.sign(dy) * Math.max(0, Math.abs(dy) - deck.h / 2), gap = Math.hypot(ox, oy);
+      if (gap > 0 && gap < reach) return { x: ox / gap, y: oy / gap, near: 1 - gap / reach };
+    }
+    return null;
+  };
   // World-space rectangles (centre, half size, rotation) used for ground collision.
   const buildings = compounds.flatMap(k => COMPOUND_BUILDINGS.map(([bx, by, bw, bh]) => {
     const cos = Math.cos(COMPOUND_TILT), sin = Math.sin(COMPOUND_TILT), mx = bx + bw / 2, my = by + bh / 2;
     return { x: k.x + (mx * cos - my * sin) * k.scale, y: k.y + (mx * sin + my * cos) * k.scale, hw: bw / 2 * k.scale, hh: bh / 2 * k.scale, angle: COMPOUND_TILT };
   }));
-  if (sea) buildings.push(...sea.cargo.map(({ x, y, w, h }) => ({ x, y, hw: w / 2, hh: h / 2, angle: 0 })));
+  if (sea) buildings.push(...[...sea.cargo, ...sea.solids].map(({ x, y, w, h }) => ({ x, y, hw: w / 2, hh: h / 2, angle: 0 })));
   const buildingIndex = geometryBuckets(buildings, b => {
     const cos = Math.abs(Math.cos(b.angle)), sin = Math.abs(Math.sin(b.angle));
     const width = cos * b.hw + sin * b.hh, height = sin * b.hw + cos * b.hh;
@@ -371,7 +384,7 @@ export function environmentGeometry(env, W, H, seed = 1) {
       return Math.hypot(dx, dy) < corner + margin || roads.some(road => distanceToPoints(road.points, x, y) < corridor + margin);
     };
     const add = (x, y, size) => {
-      if (blocked(x, y, { margin: size, allowMapEdge })) return;
+      if (sea?.isSea(x, y, size) || blocked(x, y, { margin: size, allowMapEdge })) return;
       const roll = r(), chance = env.forest?.broadleafChance;
       const kind = chance !== undefined && woods.includes('tree') && woods.includes('pine')
         ? (roll < chance ? 'tree' : 'pine') : woods[Math.floor(roll * woods.length)];
@@ -427,7 +440,7 @@ export function environmentGeometry(env, W, H, seed = 1) {
   }), 128);
   const treeAt = (x, y, margin = 0) => treeIndex.near(x, y, margin).find(tree => Math.hypot(tree.x - x, tree.y - y) < tree.radius + margin);
   const crownsNear = (x, y, margin = 0) => treeIndex.near(x, y, margin).filter(tree => Math.hypot(tree.x - x, tree.y - y) < tree.crown + margin);
-  return { sea, roads, rivers, lakes, dryBeds, dryPonds, compounds, landing, bridges, dryBridges, trees, buildings, groundRocks, blocked, inWater, inBuilding, onBridge, treeAt, crownsNear, rockHit };
+  return { sea, roads, rivers, lakes, dryBeds, dryPonds, compounds, landing, bridges, dryBridges, trees, buildings, groundRocks, blocked, inWater, afloat, hoverBlocked, platformNormal, inBuilding, onBridge, treeAt, crownsNear, rockHit };
 }
 
 function pickEnvironmentProp(pool, roll) {
@@ -474,6 +487,10 @@ export function generateProps(env, W, H, seed = 1, geometry = environmentGeometr
       place(type, x, y, a + Math.PI / 2);
       placeCompanions(type, x, y, a + Math.PI / 2);
     }
+  }
+  for (const deck of geometry.sea?.decks ?? []) for (const spot of deck.spots) {
+    const count = Math.round((1 + r() * 2) * density);
+    for (let i = 0; i < count; i++) place(pickEnvironmentProp(placement.compoundPool, r()), spot.x + (r() - .5) * 70, spot.y + (r() - .5) * 56);
   }
   const road = geometry.roads[0];
   if (road) {

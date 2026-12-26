@@ -143,7 +143,7 @@ export const translations = {
     'upgrade.engine.title': 'Turbine Upgrade', 'upgrade.engine.description': 'Movement speed +12%. Dash recharges faster.', 'upgrade.engine.detail': '+12% SPEED',
     'upgrade.rockets.title': 'Missile System', 'upgrade.rockets.description': 'One extra rocket. Rockets recharge 20% faster.', 'upgrade.rockets.detail': '+1 ROCKET CAPACITY',
     'upgrade.repair.title': 'Field Repairs', 'upgrade.repair.description': 'Fully repairs the hull.', 'upgrade.repair.detail': 'FULL REPAIR',
-    'map.desert': 'DESERT FRONT', 'map.forest': 'GREEN FOREST', 'map.canyon': 'RED ZONE', 'map.tundra': 'FROZEN FRONT'
+    'map.desert': 'DESERT FRONT', 'map.forest': 'GREEN FOREST', 'map.canyon': 'RED ZONE', 'map.tundra': 'FROZEN FRONT', 'map.ocean': 'BLACK OCEAN'
   },
   tr: {
     'mode.label': 'Oyun modu', 'mode.waves': 'DALGALAR', 'mode.missions': 'GÖREVLER / ÖN İZLEME',
@@ -287,7 +287,7 @@ export const translations = {
     'upgrade.engine.title': 'Türbin yükseltmesi', 'upgrade.engine.description': 'Hareket hızı %12 artar. Kaçış daha çabuk dolar.', 'upgrade.engine.detail': '+%12 HIZ',
     'upgrade.rockets.title': 'Füze sistemi', 'upgrade.rockets.description': 'Bir ek roket. Roketler %20 daha çabuk dolar.', 'upgrade.rockets.detail': '+1 ROKET KAPASİTESİ',
     'upgrade.repair.title': 'Saha bakımı', 'upgrade.repair.description': 'Gövdeyi tamamen onarır.', 'upgrade.repair.detail': 'TAM ONARIM',
-    'map.desert': 'ÇÖL HATTI', 'map.forest': 'YEŞİL ORMAN', 'map.canyon': 'KIZIL BÖLGE', 'map.tundra': 'DONMUŞ HAT'
+    'map.desert': 'ÇÖL HATTI', 'map.forest': 'YEŞİL ORMAN', 'map.canyon': 'KIZIL BÖLGE', 'map.tundra': 'DONMUŞ HAT', 'map.ocean': 'KARA OKYANUS'
   },
   de: {
     'mode.label': 'Spielmodus', 'mode.waves': 'WELLEN', 'mode.missions': 'MISSIONEN / VORSCHAU',
@@ -431,7 +431,7 @@ export const translations = {
     'upgrade.engine.title': 'Turbinen-Upgrade', 'upgrade.engine.description': 'Bewegungstempo +12%. Ausweichen lädt schneller.', 'upgrade.engine.detail': '+12% TEMPO',
     'upgrade.rockets.title': 'Raketensystem', 'upgrade.rockets.description': 'Eine zusätzliche Rakete. 20% schnelleres Nachladen.', 'upgrade.rockets.detail': '+1 RAKETENKAPAZITÄT',
     'upgrade.repair.title': 'Feldreparatur', 'upgrade.repair.description': 'Repariert die Hülle vollständig.', 'upgrade.repair.detail': 'VOLLREPARATUR',
-    'map.desert': 'WÜSTENFRONT', 'map.forest': 'GRÜNER WALD', 'map.canyon': 'ROTE ZONE', 'map.tundra': 'EISFRONT'
+    'map.desert': 'WÜSTENFRONT', 'map.forest': 'GRÜNER WALD', 'map.canyon': 'ROTE ZONE', 'map.tundra': 'EISFRONT', 'map.ocean': 'SCHWARZER OZEAN'
   },
   es: {
     'mode.label': 'Modo de juego', 'mode.waves': 'OLEADAS', 'mode.missions': 'MISIONES / AVANCE',
@@ -575,7 +575,7 @@ export const translations = {
     'upgrade.engine.title': 'Mejora de turbina', 'upgrade.engine.description': 'Velocidad +12%. La evasión se recarga antes.', 'upgrade.engine.detail': '+12% VELOCIDAD',
     'upgrade.rockets.title': 'Sistema de misiles', 'upgrade.rockets.description': 'Un cohete extra. Recarga un 20% más rápido.', 'upgrade.rockets.detail': '+1 COHETE',
     'upgrade.repair.title': 'Reparación de campo', 'upgrade.repair.description': 'Repara el casco por completo.', 'upgrade.repair.detail': 'REPARACIÓN TOTAL',
-    'map.desert': 'FRENTE DEL DESIERTO', 'map.forest': 'BOSQUE VERDE', 'map.canyon': 'ZONA ROJA', 'map.tundra': 'FRENTE HELADO'
+    'map.desert': 'FRENTE DEL DESIERTO', 'map.forest': 'BOSQUE VERDE', 'map.canyon': 'ZONA ROJA', 'map.tundra': 'FRENTE HELADO', 'map.ocean': 'OCÉANO NEGRO'
   },
   fr: {
     'mode.label': 'Mode de jeu', 'mode.waves': 'VAGUES', 'mode.missions': 'MISSIONS / APERÇU',
@@ -719,7 +719,7 @@ export const translations = {
     'upgrade.engine.title': 'Turbine améliorée', 'upgrade.engine.description': 'Vitesse +12%. L’esquive se recharge plus vite.', 'upgrade.engine.detail': '+12% VITESSE',
     'upgrade.rockets.title': 'Système de missiles', 'upgrade.rockets.description': 'Une roquette en plus. Recharge 20% plus rapide.', 'upgrade.rockets.detail': '+1 ROQUETTE',
     'upgrade.repair.title': 'Réparation de campagne', 'upgrade.repair.description': 'Répare entièrement la carlingue.', 'upgrade.repair.detail': 'RÉPARATION COMPLÈTE',
-    'map.desert': 'FRONT DU DÉSERT', 'map.forest': 'FORÊT VERTE', 'map.canyon': 'ZONE ROUGE', 'map.tundra': 'FRONT GELÉ'
+    'map.desert': 'FRONT DU DÉSERT', 'map.forest': 'FORÊT VERTE', 'map.canyon': 'ZONE ROUGE', 'map.tundra': 'FRONT GELÉ', 'map.ocean': 'OCÉAN NOIR'
   }
 };
 
