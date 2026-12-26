@@ -4,7 +4,7 @@ import { Renderer } from '../renderer.js';
 import { languages, setLocale, t } from '../i18n.js';
 import { WAVE_WORLD } from './constants.js';
 import { POWERUPS } from './powerups.js';
-import { TEST_RANGE_MAP, TEST_RANGE_SCREENS, sustainUnlimitedPowerup } from './test-range.js';
+import { testRangeMap, TEST_RANGE_SCREENS, sustainUnlimitedPowerup } from './test-range.js';
 import { MISSION_WORLD } from './mission-map.js';
 import { validateMissionBlueprint, MissionBlueprintError, MISSION_EDITOR_PLAY_KEY } from './mission-blueprint.js';
 
@@ -151,14 +151,14 @@ export function createState() {
             runtime.endStatisticsRun();
             game.waveCheckpoint = null;
             const previousMode = game.mode; game.mode = mode; game.practice = practice; game.testRange = mode === 'test' ? readTestRange() : null; game.mission = null;
-            if (game.testRange) game.map = TEST_RANGE_MAP;
+            if (game.testRange) game.map = testRangeMap(game.testRange.enemy);
             if (previousMode !== mode && mode !== 'missions') resize();
             const best = read(mode === 'missions' ? 'blackout.missions.best' : 'blackout.best', 0);
             game.best = typeof best === 'number' && Number.isFinite(best) ? Math.max(0, best) : 0;
             if (mode === 'missions') game.missionSeed = Math.floor(Math.random() * 4294967296);
             game.jetTraffic = { attacker: null, readyAt: 0 };
             game.jetWave = null;
-            game.player = newPlayer(); runtime.upgrades = game.testRange ? { ...game.testRange.upgrades } : {}; applyStartingUpgrades(); for (const key of ['enemies', 'bullets', 'particles', 'pickups', 'explosions', 'deathBursts', 'warnings', 'floaters', 'decals', 'props', 'treadMarks', 'wreckSmoke']) game[key] = []; game.time = 0; game.wave = practice ? runtime.startWave - 1 : 0; game.score = 0; game.kills = 0; game.combo = 0; game.comboTimer = 0; game.shake = 0; game.waveWait = -1; game.specialBossPending = false; game.bossDefeated = false; pointer.x = game.player.x; pointer.y = game.player.y - 150; pointer.screenX = null; pointer.screenY = null; runtime.updateCamera(0, true); runtime.startStatisticsRun(runId); setState('playing'); if (game.testRange) { game.wave = 1; game.plan = wavePlan(1, settings.difficulty); game.spawnRemaining = 0; game.spawnTimer = 0; sustainUnlimitedPowerup(game); renderer.setMap(game.map); runtime.buildProps(); renderer.mapLabel = t(`map.${game.map.layout}`); $('sector-name').textContent = renderer.mapLabel; $('wave').innerHTML = 'TEST RANGE'; sound.setMusicScene('waves', game.map.tiles?.biome ?? game.map.layout, game.wave); } else runtime.nextWave(); runtime.updateHud(); canvas.focus({ preventScroll: true });
+            game.player = newPlayer(); if (game.testRange && game.map.environment.sea) { game.player.x = game.world.width * game.map.environment.landing[0]; game.player.y = game.world.height * game.map.environment.landing[1]; } runtime.upgrades = game.testRange ? { ...game.testRange.upgrades } : {}; applyStartingUpgrades(); for (const key of ['enemies', 'bullets', 'particles', 'pickups', 'explosions', 'deathBursts', 'warnings', 'floaters', 'decals', 'props', 'treadMarks', 'wreckSmoke']) game[key] = []; game.time = 0; game.wave = practice ? runtime.startWave - 1 : 0; game.score = 0; game.kills = 0; game.combo = 0; game.comboTimer = 0; game.shake = 0; game.waveWait = -1; game.specialBossPending = false; game.bossDefeated = false; pointer.x = game.player.x; pointer.y = game.player.y - 150; pointer.screenX = null; pointer.screenY = null; runtime.updateCamera(0, true); runtime.startStatisticsRun(runId); setState('playing'); if (game.testRange) { game.wave = 1; game.plan = wavePlan(1, settings.difficulty); game.spawnRemaining = 0; game.spawnTimer = 0; sustainUnlimitedPowerup(game); renderer.setMap(game.map); runtime.buildProps(); renderer.mapLabel = t(`map.${game.map.layout}`); $('sector-name').textContent = renderer.mapLabel; $('wave').innerHTML = 'TEST RANGE'; sound.setMusicScene('waves', game.map.tiles?.biome ?? game.map.layout, game.wave); } else runtime.nextWave(); runtime.updateHud(); canvas.focus({ preventScroll: true });
             if (runId === null) runtime.announce(t('statistics.title'), t('statistics.unranked'), '', 6);
             if (game.testRange?.powerup && !game.testRange.unlimited) game.pickups.push({ type: game.testRange.powerup, x: clamp(game.player.x + 60, 40, game.world.width - 40), y: game.player.y, life: 25 });
         } finally { runtime.starting = false; }

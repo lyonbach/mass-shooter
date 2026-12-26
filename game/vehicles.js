@@ -1,4 +1,4 @@
-import { clamp, distance, turn, jetPassStage, ENEMIES, TUNDRA_UNITS, JET_FLIGHTS, ARTILLERY, COMMANDER, JETS, OTRERA, PENTHESILEA, QUARRY_CRAWLER, QUARRY_DOZER, KARI, kariStage, bastionSkidDistance, otreraPhase } from '../core.js';
+import { clamp, distance, turn, jetPassStage, ENEMIES, TUNDRA_UNITS, JET_FLIGHTS, ARTILLERY, COMMANDER, JETS, OTRERA, PENTHESILEA, QUARRY_CRAWLER, QUARRY_DOZER, KARI, BOREALIS, kariStage, bastionSkidDistance, otreraPhase } from '../core.js';
 import { TANK_TRACK_HALF_WIDTH, GOLIATH_TRACK_HALF_WIDTH, TREAD_MARK_SPACING, TREAD_MARK_LIFETIME, TREAD_MARK_LIMIT, JET_ATTACK_REST, JET_FLYBY_OFFSET, WINGMAN_ATTACK_DELAY } from './constants.js';
 
 function insideField(e,{world,field={left:0,top:60,right:world.width,bottom:world.height}}){
@@ -806,6 +806,42 @@ class BansheeVehicle extends MovingVehicle {
   draw(renderer,c,e,char,t,reduced){renderer.bansheeHull(c,e,char,t,reduced);}
 }
 
+// BOREALIS: never turns. Moored until it tears loose, then it patrols along the shore. Weapons are in game/borealis.js.
+class BorealisVehicle extends MovingVehicle {
+  constructor(stats){super(stats);this.tracked=false;this.antenna=false;this.directionalArmor=false;}
+  initialize(e){
+    e.angle=0;e.turret=0;e.vx=e.vy=0;e.anchorX=e.x;e.shipPhase=1;e.breakTimer=0;e.sailDirection=1;e.spotted=0;
+    e.shipParts=BOREALIS.parts.map(([id,kind,x,y,radius])=>({id,kind,x,y,radius,damage:0,disabled:false,flash:0,
+      shielded:kind==='hatch'||kind==='engine',aim:Math.PI/2,lock:{x:e.x+x,y:e.y+y,radius,type:e.type}}));
+    for(const part of e.shipParts){
+      const front=part.x>0;
+      if(part.kind==='gun')part.cooldown=front?2:4.2;
+      if(part.kind==='flak')Object.assign(part,{cooldown:front?1:2,rounds:0,intercept:0});
+      if(part.kind==='light')Object.assign(part,{spotX:part.lock.x+(front?160:-160),spotY:part.lock.y+280,tracking:false});
+      if(part.kind==='hatch')Object.assign(part,{state:'closed',door:0,timer:front?4:7});
+      if(part.kind==='deck')part.cooldown=BOREALIS.deck.first;
+    }
+    e.broadsideState='idle';e.broadsideTimer=BOREALIS.broadside.first;e.lastStandTimer=1.5;e.smokeTimer=0;
+  }
+  draw(renderer,c,e,char,t,reduced){renderer.borealis(c,e,t,reduced);}
+  move(e,{dt,world}){
+    const sail=BOREALIS.sail,previousX=e.x;
+    if(e.shipPhase>1){
+      if(e.breakTimer>0)e.breakTimer-=dt;
+      else{
+        const reach=Math.max(0,Math.min(sail.reach,world.width/2-BOREALIS.halfLength-60));
+        if((e.x-e.anchorX)*e.sailDirection>reach)e.sailDirection*=-1;
+        const goal=reach?e.sailDirection*(e.shipPhase===3?sail.damagedSpeed:sail.speed):0;
+        e.vx+=clamp(goal-e.vx,-sail.acceleration*dt,sail.acceleration*dt);e.x+=e.vx*dt;
+      }
+    }
+    for(const part of e.shipParts){
+      part.flash=Math.max(0,part.flash-dt);part.lock.x=e.x+part.x;part.lock.y=e.y+part.y;
+      if(part.spotX!==undefined)part.spotX+=e.x-previousX;
+    }
+  }
+}
+
 // Kári: hunts on wide drifting arcs; for a Gale it yaws its stern onto the target and runs both fans flat out.
 class KariVehicle extends MovingVehicle {
   constructor(stats){super(stats);this.hover=true;this.tracked=false;this.antenna=false;this.directionalArmor=false;}
@@ -1110,6 +1146,7 @@ export function createVehicle(type,specialBoss=false){
     case 'skiTank':return new LynxVehicle(stats);
     case 'hovercraft':return new BansheeVehicle(stats);
     case 'kari':return new KariVehicle(stats);
+    case 'borealis':return new BorealisVehicle(stats);
     case 'empDrone':return new StaticVehicle(stats);
     case 'warpig':case 'frmFighter':return new JetVehicle(stats);
     default:throw new RangeError(`Unknown vehicle type: ${type}`);

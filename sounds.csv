@@ -223,3 +223,14 @@ interceptor,thumpHz,170,0.05,,,hertz
 interceptor,thumpGain,0.4,0,,,gain
 interceptor,tearHz,4200,0.08,,,hertz
 interceptor,tearGain,0.6,0.1,,,gain
+shipHorn,duration,2.4,0,true,1,duration
+shipHorn,pitch,92,0,,,hertz
+shipHorn,hornGain,0.16,0,,,gain
+shipGun,duration,0.9,0.1,true,4,duration
+shipGun,boomHz,82,0.1,,,hertz
+shipGun,boomGain,0.6,0,,,gain
+shipGun,blastGain,0.45,0.1,,,gain
+iceBreak,duration,2.2,0,true,1,duration
+iceBreak,crackGain,0.4,0.1,,,gain
+iceBreak,groanHz,64,0.05,,,hertz
+iceBreak,groanGain,0.2,0,,,gain

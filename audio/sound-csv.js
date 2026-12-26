@@ -42,6 +42,9 @@ export const SOUND_PARAMETERS = {
     empCrackle: 'duration crackleGain humHz humGain',
     staticLock: 'pitch beepGain',
     kariGale: 'spool duration whineHz whineGain windGain',
+    shipHorn: 'duration pitch hornGain',
+    shipGun: 'duration boomHz boomGain blastGain',
+    iceBreak: 'duration crackGain groanHz groanGain',
     interceptor: 'duration crackGain thumpHz thumpGain tearHz tearGain'
 };
 

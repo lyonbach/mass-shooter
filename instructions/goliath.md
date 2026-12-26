@@ -1,6 +1,6 @@
 # Goliath
 
-**Type:** boss, giant tank · **Where:** Desert (waves 5 and 10), Canyon (40), Tundra (55 and 60)
+**Type:** boss, giant tank · **Where:** Desert, waves 5 and 10
 
 ## How it works
 

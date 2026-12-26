@@ -1,14 +1,15 @@
 import { environmentFor, environmentGeometry, generateProps, PROP_TYPES } from '../environment.js';
-import { TAU, clamp, distance, turn, predictIntercept, segmentHitsCircle, segmentCircleHitTime, armorDamageMultiplier, selectRocketTarget, isBossEnemy, ENEMIES, WEAPONS, COMMANDER, OTRERA, QUARRY_CRAWLER, otreraPhase, ROCKET_IGNITION_DELAY } from '../core.js';
+import { TAU, clamp, distance, turn, predictIntercept, segmentHitsCircle, segmentCircleHitTime, armorDamageMultiplier, selectRocketTarget, isBossEnemy, ENEMIES, WEAPONS, COMMANDER, OTRERA, QUARRY_CRAWLER, otreraPhase, ROCKET_IGNITION_DELAY, lobbedShellAt } from '../core.js';
 import { FLARE_RANGE, FLARE_COOLDOWN, FLARE_DEFLECTION_CHANCE, MISSILE_ALARM_INTERVAL, PLAYER_ACCELERATION, PLAYER_BANK_RESPONSE, PLAYER_DECELERATION, PLAYER_TOUCH_TURN_RATE, PLAYER_TURN_RATE, PLAYER_CANNON_TURN_RATE, ROCKET_RAIL_FORWARD, ROCKET_RAIL_OFFSET, ROCKET_NOZZLE_OFFSET, ROCKET_TRAIL_SPACING, ROCKET_TRAIL_LOW_SPACING, ROCKET_TRAIL_STEP_LIMIT, WRECK_SMOKE_TIME, WRECK_FIRE_TIME, WRECK_STOP_SPEED } from './constants.js';
 import { MUZZLE_FUME_OFFSET, HELICOPTER_FUME_INTERVAL, HELICOPTER_FUME_OFFSET, WEAPON_MUZZLE_TIME, LAUNCHER_IGNITION_TIME } from './constants.js';
 import { ENEMY_FIRE_MARGIN, ENEMY_ROCKET_FIRE_MARGIN, MAX_ENEMY_SHOOTERS, MISSILE_INTERCEPT_RADIUS, JET_FLARES, JET_ATTACK_REST, MUSKIE_FLARES, MUSKIE_INTERCEPTOR, MISSILE_INTERCEPTOR, INTERCEPTOR_LAUNCH_SOUND_DELAY, INTERCEPTOR_BLAST_SOUND_DELAY, TREAD_MARK_LIMIT } from './constants.js';
 import { POWERUPS, POWERUP_DROPS, basicRocketTubeOffset } from './powerups.js';
 import { corridorGoal, sustainUnlimitedPowerup } from './test-range.js';
 import { updateAirWingmen, updateJetFlights } from './vehicles.js';
-import { QUARRY_DOZER, PENTHESILEA, TUNDRA_UNITS, KARI, kariStage, selectTurbine } from '../core.js';
+import { QUARRY_DOZER, PENTHESILEA, TUNDRA_UNITS, KARI, BOREALIS, kariStage, selectTurbine } from '../core.js';
+import { createBorealis } from './borealis.js';
 
-const TUNDRA_RADIO_SIGHTINGS = { skiTank: 'skiTankSeen', hovercraft: 'hovercraftSeen', empDrone: 'empDroneSeen', kari: 'kariSeen' };
+const TUNDRA_RADIO_SIGHTINGS = { skiTank: 'skiTankSeen', hovercraft: 'hovercraftSeen', empDrone: 'empDroneSeen', kari: 'kariSeen', borealis: 'borealisSeen' };
 
 export { updateDroneVisual } from './vehicles.js';
 export function createCombat(runtime) {
@@ -282,6 +283,8 @@ export function createCombat(runtime) {
         runtime.startJetCrash(e, false);
     }
 
+    const ship = createBorealis(runtime, { burst, explosion, positionalAudio, radioCall, hitEnemy, launchInterceptor, interceptorTarget });
+
     function hitEnemy(e, damage, source = 'other', origin, shot, coreHit = false) {
         if (e.health <= 0 || e.escaped || (e.type === 'quarryCrawler' && (!e.coreExposed || !coreHit))) return;
         // Kári's hull is sealed until both fans are dead; the shot that grounds it does not carry over.
@@ -292,6 +295,8 @@ export function createCombat(runtime) {
             }
             return;
         }
+        // The ship only takes damage through its parts; see game/borealis.js.
+        if (e.shipParts && !coreHit) return;
         const damageTaken = damage * armorDamageMultiplier(e, origin);
         if (damageTaken === 0 && (e.type === 'quarryDozer' || e.unrestricted)) {
             const a = Math.atan2(origin.y - e.y, origin.x - e.x);
@@ -306,7 +311,7 @@ export function createCombat(runtime) {
         if (e.turbines && e.health <= 0) { separateFortress(e); return; }
         if (e.type === 'otrera' && !e.unrestricted && damageTaken > 0) e.repairAt = game.time + OTRERA.repairDelay;
         const ground = !flying(e), cannonWreck = ground && source === 'cannon' && e.health <= 0;
-        if (!cannonWreck) burst(e.x, e.y, '#ebd99c', 4, .5);
+        if (!cannonWreck && !e.shipParts) burst(e.x, e.y, '#ebd99c', 4, .5);
         if (e.specialBoss && e.health > 0) {
             const stage = e.health <= e.maxHealth / 3 ? 2 : e.health <= e.maxHealth * 2 / 3 ? 1 : 0;
             while ((e.damageStage || 0) < stage) {
@@ -342,6 +347,7 @@ export function createCombat(runtime) {
             const allowDrop = source !== 'muskie' && !(e.muskieDrone || e.kariDrone);
             if (crashes) runtime.startJetCrash(e, allowDrop);
             else if (e.type === 'quarryCrawler') startMuskieMeltdown(e);
+            else if (e.shipParts) ship.sink(e);
             else if (!carrier) {
                 if (cannonWreck && !e.specialBoss) runtime.destructionSound(e.x, e.y);
                 else if (e.type === 'empDrone') { explosion(e.x, e.y, stats.deathExplosion, .5, .8, 'emp'); burst(e.x, e.y, '#8fd8ff', 26, 1.1); }
@@ -375,10 +381,12 @@ export function createCombat(runtime) {
                     wreck.ammoExplosionTimer = .05;
                 }
                 game.decals.push(wreck); if (game.decals.length > 55) { const removed = game.decals.shift(); game.wreckSmoke = game.wreckSmoke.filter(source => source.wreck !== removed); }
-                const smoke = { x: e.x, y: e.y, life: WRECK_SMOKE_TIME, timer: 0, wreck };
-                game.wreckSmoke.push(smoke); runtime.emitWreckSmoke(smoke);
+                if (!e.shipParts) {
+                    const smoke = { x: e.x, y: e.y, life: WRECK_SMOKE_TIME, timer: 0, wreck };
+                    game.wreckSmoke.push(smoke); runtime.emitWreckSmoke(smoke);
+                }
             }
-            if (!crashes && allowDrop) runtime.dropPowerup(e, boss ? POWERUP_DROPS.boss : POWERUP_DROPS.enemy);
+            if (!crashes && allowDrop) runtime.dropPowerup(e.shipParts ? { ...e, y: game.geometry.sea.shore + 60 } : e, boss ? POWERUP_DROPS.boss : POWERUP_DROPS.enemy);
         } else sound.play('hit', { position: { x: e.x, y: e.y } });
     }
     function damagePlayer(amount, source = 'other') {
@@ -418,6 +426,8 @@ export function createCombat(runtime) {
             return Math.max(1.4, ...game.deathBursts.filter(b => b.style === 'muskieCore').map(b => b.delay + cloud.cloudLife),
                 ...game.explosions.filter(b => b.style === 'muskieCore').map(b => b.life));
         }
+        const ship = game.decals.find(d => d.shipParts);
+        if (ship) return Math.max(1.4, BOREALIS.sinkTime - ship.age);
         return game.decals.some(d => d.specialBoss) ? Math.max(1.4, ...game.deathBursts.map(b => b.delay + b.life)) : 1.4;
     }
 
@@ -552,7 +562,8 @@ export function createCombat(runtime) {
                 // Tight radius: a blast on the bow or deck must not wear the fans down.
                 if (gap < 50 + fan.lock.radius) damageKariFan(e, fan, b.damage * (1 - clamp(gap / 130, 0, .6)));
             }
-            if (d < 135 + e.radius) hitEnemy(e, b.damage * (1 - clamp(d / 230, 0, .65)), 'rocket', e === directTarget ? directOrigin : b, b.shot, e === coreTarget);
+            if (e.shipParts) { if (e.health > 0) ship.blast(e, b); }
+            else if (d < 135 + e.radius) hitEnemy(e, b.damage * (1 - clamp(d / 230, 0, .65)), 'rocket', e === directTarget ? directOrigin : b, b.shot, e === coreTarget);
         }
         game.bullets.forEach(other => { if (!other.friendly && distance(other, b) < 135) other.life = 0; });
     }
@@ -1004,6 +1015,18 @@ export function createCombat(runtime) {
         b.trailDistance = (previous + length) % spacing;
     }
 
+    // Faint white smoke hanging behind a tank shell.
+    function shellSmoke(shell, x0, y0, x1, y1, scale) {
+        const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const spacing = (settings.effects && !reduced ? 4.5 : 16) * scale, limit = settings.effects ? 600 : 160;
+        const length = Math.hypot(x1 - x0, y1 - y0), travel = shell.shellTravel || 0;
+        for (let at = spacing - travel % spacing; at <= length && game.particles.length < limit; at += spacing) {
+            const life = .325 + Math.random() * .1;
+            game.particles.push({ x: x0 + (x1 - x0) * at / length, y: y0 + (y1 - y0) * at / length, vx: (Math.random() - .5) * 6, vy: (Math.random() - .5) * 6, life, maxLife: life, smoke: true, shellSmoke: true, smokeVariant: Math.floor(Math.random() * 4), size: (4.4 + Math.random() * 1.2) * scale });
+        }
+        shell.shellTravel = travel + length;
+    }
+
     function enemyShotCover(ox, oy, b, coverProps) {
         let prop = null, time = Infinity;
         for (const candidate of coverProps) {
@@ -1238,6 +1261,7 @@ export function createCombat(runtime) {
                 if (e.health <= 0) continue;
             }
             if (e.kariFans) updateKari(e, dt, reduced);
+            if (e.shipParts) ship.updateBorealis(e, dt, reduced);
             updateEnemyFlares(e, dt);
             if (e.turbines || e.kariFans) updateBossInterceptor(e, dt);
             if (e.type === 'quarryCrawler') {
@@ -1251,7 +1275,7 @@ export function createCombat(runtime) {
                 if (game.state !== 'playing') return;
             }
             if (e.gun) e.gun.update(e, a, dt, p);
-            else if (e.type !== 'quarryCrawler') {
+            else if (e.type !== 'quarryCrawler' && !e.shipParts) {
                 e.turret = turn(e.turret, a, dt * stats.turretRate);
                 e.cooldown -= dt; e.charge = clamp(1 - e.cooldown / .7, 0, 1);
             }
@@ -1260,8 +1284,9 @@ export function createCombat(runtime) {
                 ? distance(e, p) <= e.gun.firingRange
                 : e.x > weaponField.left && e.x < weaponField.right && e.y > weaponField.top && e.y < weaponField.bottom;
             if (e.gun && e.movingVehicle.canFire(e) && inFiringRange) shooters.push(e);
-            tundraRadio(e, e.x > firingField.left && e.x < firingField.right && e.y > firingField.top && e.y < firingField.bottom);
-            if (!e.jetScout && e.type !== 'quarryDozer' && distance(e, p) < e.radius + 22) { if (e.movingVehicle.contactDetonation) hitEnemy(e, e.health); else damagePlayer(stats.contactDamage); }
+            const inFiringField = point => point.x > firingField.left && point.x < firingField.right && point.y > firingField.top && point.y < firingField.bottom;
+            tundraRadio(e, e.shipParts ? e.shipParts.some(part => inFiringField(part.lock)) : inFiringField(e));
+            if (!e.jetScout && e.type !== 'quarryDozer' && !e.shipParts && distance(e, p) < e.radius + 22) { if (e.movingVehicle.contactDetonation) hitEnemy(e, e.health); else damagePlayer(stats.contactDamage); }
             if (game.state !== 'playing') return;
         }
         shooters.sort((a, b) => distance(a, p) - distance(b, p));
@@ -1306,6 +1331,7 @@ export function createCombat(runtime) {
                     b.turbine = null;
                 }
                 if (b.turbine?.disabled) b.turbine = null;
+                if (b.target?.shipParts && (!b.turbine || b.turbine.shielded)) b.turbine = selectTurbine(b.target, b);
                 const target = decoy ?? b.turbine?.lock ?? b.target;
                 const speed = Math.min(WEAPONS.rocket.maxSpeed, Math.hypot(b.vx, b.vy) + WEAPONS.rocket.acceleration * stepDt);
                 const a = target ? turn(Math.atan2(b.vy, b.vx), Math.atan2(target.y - b.y, target.x - b.x), stepDt * WEAPONS.rocket.turnRate) : Math.atan2(b.vy, b.vx);
@@ -1354,16 +1380,22 @@ export function createCombat(runtime) {
                 b.y = oy + (b.y - oy) * cover.time;
             }
             if (b.kind === 'rocket' || b.kind === 'enemyRocket' || b.kind === 'enemyUnguidedRocket') rocketTrail(b, ox, oy, oldAngle);
+            else if (!b.friendly && (b.kind === 'shell' || b.kind === 'heavyShell')) shellSmoke(b, ox, oy, b.x, b.y, b.kind === 'heavyShell' ? 1.6 : b.shellScale ?? 1);
             if (b.friendly) {
                 if (b.decoyed && b.flareChecked) {
                     if (b.life <= 0 || distance(b, b.flareChecked) < 160) expireMissile(b);
                     continue;
                 }
-                let target = null, nearest = Infinity, coreHit = false, engineHit = null;
+                let target = null, nearest = Infinity, coreHit = false, engineHit = null, shipHit = null;
                 const padding = b.kind === 'rocket' ? 8 : 2;
                 // Sweep against jet motion too, so fast passes cannot skip through cannon rounds.
                 for (const e of game.enemies) {
                     if (e.health <= 0 || e.escaped) continue;
+                    if (e.shipParts) {
+                        const hit = ship.bulletHit(e, ox, oy, b, padding), d = hit && Math.hypot(b.x - ox, b.y - oy) * hit.time;
+                        if (hit && d < nearest) { target = e; nearest = d; shipHit = hit; engineHit = null; }
+                        continue;
+                    }
                     const fraction = dt > 0 ? stepDt / dt : 0;
                     const dx = e.movingVehicle.jet ? (e.x - e.previousX) * fraction : 0;
                     const dy = e.movingVehicle.jet ? (e.y - e.previousY) * fraction : 0;
@@ -1380,7 +1412,7 @@ export function createCombat(runtime) {
                         }
                         const d = Math.hypot(e.x - ox, e.y - oy);
                         if (d < nearest) {
-                            target = e; nearest = d; coreHit = hitsCore;
+                            shipHit = null; target = e; nearest = d; coreHit = hitsCore;
                             engineHit = turbine && (hull === null || turbine.time < hull || (e.kariFans && kariRearShot(e, ox, oy))) ? turbine : null;
                         }
                     }
@@ -1388,6 +1420,17 @@ export function createCombat(runtime) {
                 const prop = target ? null : game.props.find(q => !q.destroyed && segmentHitsCircle(ox, oy, b.x, b.y, q.x, q.y, q.radius + 2));
                 if (target) {
                     b.life = 0;
+                    if (target.shipParts) {
+                        b.x = ox + (b.x - ox) * shipHit.time; b.y = oy + (b.y - oy) * shipHit.time;
+                        if (b.kind === 'rocket') detonate(b);
+                        else {
+                            if (b.kind === 'gun') runtime.recordStatistics('cannonHits');
+                            if (shipHit.part) ship.damagePart(target, shipHit.part, b.damage * (b.incendiary ? 1.5 : 1), b.shot);
+                            else burst(b.x, b.y, '#dfe9ee', 4, .25);
+                        }
+                        if (game.state !== 'playing') return;
+                        continue;
+                    }
                     if (engineHit?.turbine.shielded) {
                         const { turbine, point } = engineHit;
                         if (!turbine.flash) sound.play('bastionShieldHit', positionalAudio(point));
@@ -1448,8 +1491,10 @@ export function createCombat(runtime) {
         game.enemies = game.enemies.filter(e => !e.escaped && (e.health > 0 || e.jetCrash));
         for (const mark of game.treadMarks) mark.life -= dt; game.treadMarks = game.treadMarks.filter(mark => mark.life > 0);
         for (const warning of game.warnings) {
+            const from = warning.shell && lobbedShellAt(warning);
             warning.life -= dt;
-            if (warning.life <= 0) { runtime.flakBurst(warning.x, warning.y); if (distance(warning, p) < warning.radius + 17) damagePlayer(warning.damage); if (game.state !== 'playing') return; }
+            if (from) { const to = lobbedShellAt(warning); shellSmoke(warning.shell, from.x, from.y, to.x, to.y, 1.7 + to.height * .6); }
+            if (warning.life <= 0) { if (warning.shell) ship.shellImpact(warning); else runtime.flakBurst(warning.x, warning.y); if (distance(warning, p) < warning.radius + 17) damagePlayer(warning.damage); if (game.state !== 'playing') return; }
         }
         game.warnings = game.warnings.filter(warning => warning.life > 0);
         runtime.updatePowerups(dt, move);

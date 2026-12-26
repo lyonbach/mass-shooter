@@ -38,3 +38,39 @@ export class KariGale extends SoundEffect {
         mechanicalNoise(voice, at + spool, blow, 900, 380, gain * this.n('windGain'), .08, .5);
     }
 }
+
+// BOREALIS horn: two detuned low reeds with an octave on top.
+export class ShipHorn extends SoundEffect {
+    static key = 'shipHorn';
+    render({ at, voice, gain, pitch = 1 }) {
+        const duration = this.n('duration'), freq = this.n('pitch') * pitch, level = gain * this.n('hornGain');
+        for (const [ratio, share, type] of [[1, 1, 'sawtooth'], [1.012, .8, 'sawtooth'], [1.5, .45, 'triangle'], [2, .35, 'square']])
+            new Tone(this.engine, { voice, time: at, duration, freq: freq * ratio, end: freq * ratio * .96, gain: level * share, type });
+        mechanicalNoise(voice, at, duration, 420, 300, level * .5, .1, .8);
+    }
+}
+
+// Naval gun: a sharp blast over a deep falling boom.
+export class ShipGun extends SoundEffect {
+    static key = 'shipGun';
+    render({ at, voice, gain, pitch = 1 }) {
+        const duration = this.n('duration'), boom = this.n('boomHz') * pitch;
+        new Noise(this.engine, { voice, time: at, duration: .09, frequency: 3600, gain: gain * this.n('blastGain') });
+        new Noise(this.engine, { voice, time: at, duration: duration * .7, frequency: 620, gain: gain * this.n('blastGain') * .8 });
+        new Tone(this.engine, { voice, time: at, duration, freq: boom, end: boom * .35, gain: gain * this.n('boomGain'), type: 'sine' });
+    }
+}
+
+// Shelf ice giving way around the hull: scattered cracks over a long metal groan.
+export class IceBreak extends SoundEffect {
+    static key = 'iceBreak';
+    render({ at, voice, gain }) {
+        const duration = this.n('duration'), crack = gain * this.n('crackGain'), groan = this.n('groanHz');
+        new Tone(this.engine, { voice, time: at, duration, freq: groan, end: groan * 1.7, gain: gain * this.n('groanGain'), type: 'sawtooth' });
+        mechanicalNoise(voice, at, duration, 700, 240, crack * .5, .15, .7);
+        for (let i = 0; i < 12; i++) {
+            const offset = (i / 12) ** 1.3 * duration;
+            new Noise(this.engine, { voice, time: at + offset, duration: .03 + Math.random() * .06, frequency: 1400 + Math.random() * 2600, gain: crack * (1 - offset / duration * .7) });
+        }
+    }
+}

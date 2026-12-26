@@ -86,9 +86,11 @@ export function createUpgrades(runtime) {
         : boss.type === 'penthesilea' ? 'hud.penthesilea'
         : boss.type === 'quarryCrawler' ? (boss.coreExposed ? 'hud.quarryCore' : 'hud.quarryCrawler')
         : boss.type === 'quarryDozer' ? (bastionShield(boss) ? 'hud.quarryDozer' : 'hud.quarryShieldDown')
+        : boss.shipParts ? `hud.borealis${boss.shipPhase}`
         : boss.kariFans ? (boss.kariFans.every(fan => fan.disabled) ? 'hud.kariGrounded' : 'hud.kari')
         : 'hud.boss';
       $('boss-label').textContent = boss.turbines ? t(label, { engines: boss.turbines.length - boss.lostEngines })
+        : boss.shipParts ? t(label, { weapons: boss.shipParts.filter(part => part.kind !== 'engine' && !part.disabled).length })
         : boss.kariFans ? t(label, { fans: boss.kariFans.filter(fan => !fan.disabled).length }) : t(label);
     }
   }

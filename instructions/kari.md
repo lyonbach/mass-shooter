@@ -1,6 +1,6 @@
 # Kári
 
-**Type:** boss, giant hovercraft · **Where:** Tundra, wave 50, on a big frozen lake
+**Type:** boss, giant hovercraft · **Where:** Tundra, waves 50 and 55, on a big frozen lake
 
 ## How it works
 

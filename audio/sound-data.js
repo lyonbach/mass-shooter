@@ -1279,5 +1279,72 @@ export const SOUND_DATA = {
       "spread": 0.1,
       "unit": "gain"
     }
+  },
+  "shipHorn": {
+    "spatial": true,
+    "maxVoices": 1,
+    "duration": {
+      "value": 2.4,
+      "spread": 0,
+      "unit": "duration"
+    },
+    "pitch": {
+      "value": 92,
+      "spread": 0,
+      "unit": "hertz"
+    },
+    "hornGain": {
+      "value": 0.16,
+      "spread": 0,
+      "unit": "gain"
+    }
+  },
+  "shipGun": {
+    "spatial": true,
+    "maxVoices": 4,
+    "duration": {
+      "value": 0.9,
+      "spread": 0.1,
+      "unit": "duration"
+    },
+    "boomHz": {
+      "value": 82,
+      "spread": 0.1,
+      "unit": "hertz"
+    },
+    "boomGain": {
+      "value": 0.6,
+      "spread": 0,
+      "unit": "gain"
+    },
+    "blastGain": {
+      "value": 0.45,
+      "spread": 0.1,
+      "unit": "gain"
+    }
+  },
+  "iceBreak": {
+    "spatial": true,
+    "maxVoices": 1,
+    "duration": {
+      "value": 2.2,
+      "spread": 0,
+      "unit": "duration"
+    },
+    "crackGain": {
+      "value": 0.4,
+      "spread": 0.1,
+      "unit": "gain"
+    },
+    "groanHz": {
+      "value": 64,
+      "spread": 0.05,
+      "unit": "hertz"
+    },
+    "groanGain": {
+      "value": 0.2,
+      "spread": 0,
+      "unit": "gain"
+    }
   }
 };

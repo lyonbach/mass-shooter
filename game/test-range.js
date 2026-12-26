@@ -1,4 +1,4 @@
-import { MAPS } from '../core.js';
+import { MAPS, BOREALIS } from '../core.js';
 import { POWERUPS } from './powerups.js';
 
 // World size in screens per axis: 2x2 screens of forest around a one-screen clearing.
@@ -19,6 +19,17 @@ export const TEST_RANGE_MAP = {
     clearing: { halfWidth: .25, halfHeight: .25, corridor: CORRIDOR_HALF_WIDTH }
   }
 };
+
+// BOREALIS needs its berth, so testing it swaps the forest for a frozen shore of the same size.
+const TEST_SHORE_MAP = {
+  ...MAPS.at(-1), seed: 60611,
+  environment: {
+    ...MAPS.at(-1).environment, ...BOREALIS.arena, sea: { ...BOREALIS.arena.sea, shore: .45 },
+    density: { rocks: .8, vegetation: 1.2, craters: 0, props: 0 }, landing: [.5, .72], compounds: [], groveCount: 5,
+    roads: [testRangeRoad([[-.2, .88], [1.2, .88]])]
+  }
+};
+export const testRangeMap = enemy => enemy === 'borealis' ? TEST_SHORE_MAP : TEST_RANGE_MAP;
 
 // Ground enemies queue in a random corridor, at the first free spot outside the camera view.
 export function corridorSpawnPoint(g, bounds, radius) {

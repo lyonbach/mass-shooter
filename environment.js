@@ -1,5 +1,6 @@
 import { seededRandom, clamp } from './core.js';
 import { BIOMES, PROP_TYPES } from './biomes/index.js';
+import { seaGeometry } from './biomes/ocean/sea.js';
 import { VEHICLE_PAINT_DATA } from './vehicle-paint-data.js';
 export { PROP_TYPES } from './biomes/index.js';
 
@@ -237,6 +238,8 @@ export function environmentGeometry(env, W, H, seed = 1) {
   const dryBeds = (env.dryBeds ?? []).flatMap(bed => watercourseGeometry(bed, W, H));
   const basinGeometry = ([x, y, rx, ry, rotation]) => ({ x: x * W, y: y * H, rx: rx * W, ry: ry * W, rotation });
   const lakes = env.lakes.map(basinGeometry), dryPonds = (env.dryPonds ?? []).map(basinGeometry);
+  // Any map can border the sea: `env.sea` switches on the shared ocean along its top edge.
+  const sea = env.sea ? seaGeometry(env.sea, W, H, seed) : null;
   const landing = { x: env.landing[0] * W, y: env.landing[1] * H };
   const segments = (paths, halfWidth) => paths.flatMap(path => path.points.slice(1).map((point, index) => ({
     points: [path.points[index], point], half: halfWidth(path)
@@ -292,6 +295,7 @@ export function environmentGeometry(env, W, H, seed = 1) {
     if (x < 0 || y < 0 || x > W || y > H) return true;
     if (!allowMapEdge && (x < 50 || y < 110 || x > W - 50 || y > H - 50)) return true;
     if (Math.hypot(x - landing.x, y - landing.y) < 135 + margin) return true;
+    if (sea?.reserved(x, y, margin)) return true;
     for (const compound of compoundIndex.near(x, y, margin)) if (Math.hypot(x - compound.x, y - compound.y) < 150 * compound.scale + margin) return true;
     for (const lake of lakes) {
       const cos = Math.cos(-lake.rotation), sin = Math.sin(-lake.rotation), dx = x - lake.x, dy = y - lake.y;
@@ -325,6 +329,7 @@ export function environmentGeometry(env, W, H, seed = 1) {
   });
   const inWater = (x, y, margin = 0) => {
     if (onBridge(x, y)) return false;
+    if (sea && y < sea.edge(x) + margin) return true;
     for (const lake of lakes) {
       const cos = Math.cos(-lake.rotation), sin = Math.sin(-lake.rotation), dx = x - lake.x, dy = y - lake.y;
       const lx = (dx * cos - dy * sin) / (lake.rx + margin), ly = (dx * sin + dy * cos) / (lake.ry + margin);
@@ -337,6 +342,7 @@ export function environmentGeometry(env, W, H, seed = 1) {
     const cos = Math.cos(COMPOUND_TILT), sin = Math.sin(COMPOUND_TILT), mx = bx + bw / 2, my = by + bh / 2;
     return { x: k.x + (mx * cos - my * sin) * k.scale, y: k.y + (mx * sin + my * cos) * k.scale, hw: bw / 2 * k.scale, hh: bh / 2 * k.scale, angle: COMPOUND_TILT };
   }));
+  if (sea) buildings.push(...sea.cargo.map(({ x, y, w, h }) => ({ x, y, hw: w / 2, hh: h / 2, angle: 0 })));
   const buildingIndex = geometryBuckets(buildings, b => {
     const cos = Math.abs(Math.cos(b.angle)), sin = Math.abs(Math.sin(b.angle));
     const width = cos * b.hw + sin * b.hh, height = sin * b.hw + cos * b.hh;
@@ -421,7 +427,7 @@ export function environmentGeometry(env, W, H, seed = 1) {
   }), 128);
   const treeAt = (x, y, margin = 0) => treeIndex.near(x, y, margin).find(tree => Math.hypot(tree.x - x, tree.y - y) < tree.radius + margin);
   const crownsNear = (x, y, margin = 0) => treeIndex.near(x, y, margin).filter(tree => Math.hypot(tree.x - x, tree.y - y) < tree.crown + margin);
-  return { roads, rivers, lakes, dryBeds, dryPonds, compounds, landing, bridges, dryBridges, trees, buildings, groundRocks, blocked, inWater, inBuilding, onBridge, treeAt, crownsNear, rockHit };
+  return { sea, roads, rivers, lakes, dryBeds, dryPonds, compounds, landing, bridges, dryBridges, trees, buildings, groundRocks, blocked, inWater, inBuilding, onBridge, treeAt, crownsNear, rockHit };
 }
 
 function pickEnvironmentProp(pool, roll) {

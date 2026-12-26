@@ -29,7 +29,7 @@ export const QUARRY_DOZER = {
   bursts: 4, gunX: 30, gunY: 9, rackX: 6, rackY: 13, ramRange: 540,
   opening: .36, salvo: .56, closing: .36, rocketInterval: .26, watch: 1,
   rocket: { speed: 215, maxSpeed: 520, acceleration: 140, turn: 2.5, life: 6, damage: 16 },
-  wave: 35, range: 260, windup: 1.05, chargeSpeed: 410, accelerationTime: .55,
+  range: 260, windup: 1.05, chargeSpeed: 410, accelerationTime: .55,
   boosterX: -47, boosterY: 21,
   brakeTime: .84, skidYaw: .12,
   capacity: 28, shieldAngle: Math.PI / 4, warning: .65, discharge: .8, overheat: 2.8,
@@ -38,7 +38,7 @@ export const QUARRY_DOZER = {
 // Kári: huge Tundra hovercraft. Fans are the weak points; turned on the player they blow a Gale.
 // Local hull units; the vehicle scale applies. Stage = fans lost (0, 1, 2).
 export const KARI = {
-  wave: 50, fans: [[-58, -25], [-58, 25]], fanRadius: 17, fanHealth: .14, liftFan: [-4, 0], liftRadius: 16, bayX: -37, interceptors: [[24, -25], [24, 25]], interceptorTube: 10, sponsons: [[6, -41], [6, 41]], barrel: 26,
+  fans: [[-58, -25], [-58, 25]], fanRadius: 17, fanHealth: .14, liftFan: [-4, 0], liftRadius: 16, bayX: -37, interceptors: [[24, -25], [24, 25]], interceptorTube: 10, sponsons: [[6, -41], [6, 41]], barrel: 26,
   sternX: -72, sweep: .3, sweepRate: 2.4, gunArc: [-.5, 2.7], spinUp: .7, spinDown: .5,
   orbitSpeed: .7,
   suction: { inner: 110, range: 230, slow: .5 },
@@ -52,6 +52,54 @@ export const KARI = {
     compounds: [[.13, .16, .62], [.87, .19, .58], [.14, .85, .55], [.86, .84, .6]]
   }
 };
+// BOREALIS: icebreaker warship moored on the frozen shore. Heading is always +x, land lies to +y; hull units are world pixels.
+// Phase 1 moored, phase 2 under way (after `breakaway` weapons are lost), phase 3 engine room exposed (after `breach`).
+export const BOREALIS = {
+  halfLength: 900, halfBeam: 150, offshore: 195,
+  parts: [
+    ['gunFront', 'gun', 560, 0, 46], ['hatchFront', 'hatch', 400, 0, 38], ['flakFront', 'flak', 290, 80, 26],
+    ['lightFront', 'light', 170, 100, 24], ['engine', 'engine', -190, 0, 58], ['lightAft', 'light', -300, 100, 24],
+    ['flakAft', 'flak', -380, 80, 26], ['hatchAft', 'hatch', -480, 0, 38], ['gunAft', 'gun', -610, 0, 46], ['deck', 'deck', -770, 0, 60]
+  ],
+  partHealth: { gun: .1, flak: .07, light: .04, hatch: .08, deck: .24, engine: .35 },
+  breakaway: 5, breach: 7, sinkTime: 7,
+  sail: { delay: 2.4, speed: 58, damagedSpeed: 24, acceleration: 22, reach: 700 },
+  light: { range: 950, speed: 235, trackSpeed: 205, catchRadius: 62, loseRadius: 120, alertTime: 3.5 },
+  gun: { range: 1080, reload: 4.6, alertReload: 2.8, flight: 1.25, blast: 82, damage: 22, scatter: 170, barrel: 90, spacing: 16, turn: 1.5, fireball: 64, muzzleBlast: 125, impactFireball: 1.35 },
+  flak: { range: 640, rounds: 14, interval: .075, pause: 2.6, alertPause: 1.5, speed: 600, damage: 3, spread: .09, turn: 3.6, interceptRange: 430, interceptTime: 2.8 },
+  hatch: { range: 1150, swing: 2.4, rackScale: 1.3, rest: 5.2, opening: .7, open: 2.8, closing: .6, missiles: 3, interval: .42, speed: 190, maxSpeed: 440, acceleration: 230, turn: 1.9, life: 5, damage: 14 },
+  deck: { range: 1200, first: 6, interval: 7.5, cap: 3 },
+  broadside: { first: 5, interval: 9, warning: 1.3, step: .09, speed: 400, damage: 13, life: 2.1, range: 760, ports: [-660, -550, -430, -300, -170, -40, 90, 220, 350, 480] },
+  lastStand: { interval: 2.6, rockets: 3, speed: 330, damage: 14, life: 3, spread: .3, range: 900 },
+  arena: {
+    sea: { shore: .25, quay: 1000 }, landing: [.5, .355], dryPonds: [], dryBeds: [], groveCount: 12,
+    compounds: [[.2, .5, .7], [.79, .53, .7], [.38, .76, .8], [.74, .84, .6]],
+    roads: [
+      { pts: [[-.06, .42], [.2, .4], [.32, .41], [.5, .42], [.68, .43], [.84, .4], [1.06, .43]], curve: true, width: 76, shoulder: 105, surface: '#343f3288', edge: '#9a96754a', centre: true, surfaceType: 'asphalt' },
+      { pts: [[.57, .42], [.57, .66], [.6, 1.05]], curve: false, width: 39, shoulder: 53, surface: '#424c3877', edge: '#9a967530', centre: false, surfaceType: 'dirt' }
+    ]
+  }
+};
+// Where a lobbed naval shell appears on screen: on its line to the warning circle, lifted towards the camera halfway.
+export function lobbedShellAt(warning, progress = clamp(1 - warning.life / warning.total, 0, 1)) {
+  const { x0, y0 } = warning.shell, height = Math.sin(progress * Math.PI);
+  return { x: x0 + (warning.x - x0) * progress, y: y0 + (warning.y - y0) * progress - 34 * height, height, progress };
+}
+// Half the hull width at a hull x position; 0 outside the hull.
+export function borealisHalfWidth(x) {
+  const { halfLength, halfBeam } = BOREALIS;
+  if (Math.abs(x) >= halfLength) return 0;
+  if (x > 470) return halfBeam * (1 - ((x - 470) / (halfLength - 470)) ** 2.1) ** .72;
+  if (x < -790) return halfBeam * (.74 + .26 * Math.sqrt(1 - ((-790 - x) / (halfLength - 790)) ** 2));
+  return halfBeam;
+}
+export function borealisContains(enemy, x, y, margin = 0) {
+  const width = borealisHalfWidth(x - enemy.x);
+  return width > 0 && Math.abs(y - enemy.y) < width + margin;
+}
+// Named bosses by wave. The schedule repeats with the map list; other boss waves use the regional boss.
+const NAMED_BOSSES = { 30: 'penthesilea', 35: 'quarryDozer', 40: 'quarryDozer', 45: 'quarryCrawler', 50: 'kari', 55: 'kari', 60: 'borealis' };
+export const namedBossForWave = wave => NAMED_BOSSES[(Math.max(1, wave) - 1) % MAPS.length + 1] ?? null;
 export const kariStage = enemy => enemy.kariFans ? enemy.kariFans.filter(fan => fan.disabled).length : 0;
 export function bastionSkidDistance(t) {
   return QUARRY_DOZER.chargeSpeed*QUARRY_DOZER.brakeTime*(.35*t*t+.1*t*t*t);
@@ -60,7 +108,7 @@ export function bastionShield(e) {
   return ['approach','watch','align','windup','push'].includes(e.dozerPhase);
 }
 // Muskie retains its original quarryCrawler ID for saved statistics.
-export const QUARRY_CRAWLER = { wave: 45, driveTime: 7, rechargeTime: 4, hatchTime: .55, stepTime: 1.65, plantPhase: .4, coreRadius: 19,
+export const QUARRY_CRAWLER = { driveTime: 7, rechargeTime: 4, hatchTime: .55, stepTime: 1.65, plantPhase: .4, coreRadius: 19,
   meltdown: { coreDelay: 1.45, cloudLife: 3.6, arcLife: 2.45, arcRange: 255, arcDamage: 30 },
   burnPoints: [[0, 0], [20, -16], [-21, 8], [-23, -20], [27, 12], [-19, 27], [15, -29], [-30, -5], [8, 21]],
   gait: { shoeOffset: 32, shoeTravel: 13, rear: -41, front: 40, shoeHalfWidth: 10, bellyShake: 9 },
@@ -72,13 +120,13 @@ export const QUARRY_CRAWLER = { wave: 45, driveTime: 7, rechargeTime: 4, hatchTi
     { kind: 'capacitorRockets', windup: .75, active: .48, range: 740, speed: 660, damage: 26, width: 14, halfSpan: 115, minFlightTime: 1 / 3 }
   ] };
 export const PENTHESILEA = {
-  wave: 30, turbines: [[42,-47],[0,-64],[-45,-47],[42,47],[0,64],[-45,47]],
+  turbines: [[42,-47],[0,-64],[-45,-47],[42,47],[0,64],[-45,47]],
   turbineRadius: 15, turbineHealth: .18, criticalLoss: 4, gunX: 24, gunY: 16, barrel: 19,
   shieldRadius: 19, transferWarning: .85, separationTime: 3.6, rotorStart: 1.6,
   gunPitch: .88, missiles: 6, missileDamage: 16, missileInterval: .23,
   flares: { range: 540, chance: .95, count: 4, interval: .09, life: .65 }
 };
-export const isBossEnemy = enemy => ['boss', 'otrera', 'penthesilea', 'quarryCrawler', 'quarryDozer', 'kari'].includes(enemy.type);
+export const isBossEnemy = enemy => ['boss', 'otrera', 'penthesilea', 'quarryCrawler', 'quarryDozer', 'kari', 'borealis'].includes(enemy.type);
 export const regionalBoss = map => (map.tiles?.biome ?? map.layout) === 'forest' ? 'otrera' : 'boss';
 export const LEGACY_JET_TYPES = { a10: 'warpig', f16: 'frmFighter' };
 export const JETS = {
@@ -123,13 +171,15 @@ export function selectRocketTarget(enemies, origin) {
   return target;
 }
 export function selectTurbine(enemy, origin, autoAim = false) {
-  const parts = enemy?.turbines ?? enemy?.kariFans;
+  const parts = enemy?.turbines ?? enemy?.kariFans ?? enemy?.shipParts;
   if (!parts) return null;
-  let closest = null, nearest = autoAim ? distance(enemy, origin) : Infinity;
+  // A ship is far too long to aim at its centre: always take the nearest exposed part.
+  const ship = Boolean(enemy.shipParts);
+  let closest = null, nearest = autoAim && !ship ? distance(enemy, origin) : Infinity;
   for (const turbine of parts) {
     if (turbine.disabled || turbine.shielded) continue;
     const gap = distance(turbine.lock, origin);
-    if (gap < nearest && (autoAim || gap <= turbine.lock.radius + 8)) {
+    if (gap < nearest && (autoAim || ship || gap <= turbine.lock.radius + 8)) {
       closest = turbine;
       nearest = gap;
     }

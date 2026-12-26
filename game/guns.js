@@ -27,7 +27,7 @@ export class Gun {
   fireShot(e,{g},angle){
     const stats=this.stats,speed=stats.projectileSpeed+Math.min(g.wave*stats.projectileSpeedPerWave,stats.projectileSpeedCap);
     const point=this.position(e,this.tip);
-    g.bullets.push({...point,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,life:stats.projectileLife,friendly:false,kind:this.projectileKind,damage:stats.projectileDamage,turn:stats.rocketTurn,acceleration:stats.rocketAcceleration,maxSpeed:stats.rocketMaxSpeed,trail:0,jetProjectile:Boolean(e.movingVehicle?.jet),minigunRound:Boolean(this.minigun)});
+    g.bullets.push({...point,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,life:stats.projectileLife,friendly:false,kind:this.projectileKind,damage:stats.projectileDamage,turn:stats.rocketTurn,acceleration:stats.rocketAcceleration,maxSpeed:stats.rocketMaxSpeed,trail:0,jetProjectile:Boolean(e.movingVehicle?.jet),minigunRound:Boolean(this.minigun),shellScale:this.shellScale});
   }
 
   interval(e,{g}){
@@ -68,6 +68,7 @@ export class GoliathGun extends Gun {
       projectileSpeedCap:stats.projectileSpeedCap*speedMultiplier,
       projectileLife:stats.projectileLife*rangeMultiplier/speedMultiplier
     },{recoil:4,flashSize:17});
+    this.shellScale=1.35;
     this.firingRange=stats.projectileSpeed*stats.projectileLife*rangeMultiplier;
   }
 
@@ -636,6 +637,7 @@ export function createGun(type,specialBoss=false){
     case 'artillery':return new ArtilleryGun(stats);
     case 'boss':return new GoliathGun(stats);
     case 'quarryCrawler':return null;
+    case 'borealis':return null;
     case 'quarryDozer':return new BastionGun(stats);
     case 'otrera':return new OtreraGun(stats);
     case 'penthesilea':return new PenthesileaGun(stats);

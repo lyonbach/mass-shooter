@@ -1,6 +1,6 @@
 # Bastion
 
-**Type:** boss, armored bulldozer · **Where:** Canyon, wave 35
+**Type:** boss, armored bulldozer · **Where:** Canyon, waves 35 and 40
 
 ## How it works
 

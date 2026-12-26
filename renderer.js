@@ -1,4 +1,4 @@
-import { TAU, TUNDRA_UNITS, seededRandom, clamp, selectRocketTarget, selectTurbine, jetPassStage, ENEMIES, COMMANDER, ARTILLERY, WEAPONS, JETS, OTRERA, PENTHESILEA, QUARRY_CRAWLER, QUARRY_DOZER, KARI, kariStage, bastionShield, bastionSkidDistance, isBossEnemy } from './core.js';
+import { TAU, TUNDRA_UNITS, seededRandom, clamp, selectRocketTarget, selectTurbine, jetPassStage, ENEMIES, COMMANDER, ARTILLERY, WEAPONS, JETS, OTRERA, PENTHESILEA, QUARRY_CRAWLER, QUARRY_DOZER, KARI, kariStage, bastionShield, bastionSkidDistance, isBossEnemy, BOREALIS, borealisContains, lobbedShellAt } from './core.js';
 import { environmentFor, environmentGeometry, TIME_OF_DAY, WEATHER_VISUALS, PROP_TYPES } from './environment.js';
 import { drawMissionTerrain, drawMissionRoads, drawMissionBridgeGround, drawMissionBridgeDetails, drawRoadWear, fillRiverStrip } from './terrain.js';
 import { WRECK_TRANSITION_TIME, WRECK_COAST_TIME, WRECK_FIRE_TIME, ROCKET_NOZZLE_OFFSET, AA_MUZZLE_TIME, AA_FLASH_TIME, LAUNCHER_IGNITION_TIME, WEAPON_MUZZLE_TIME, FLARE_COOLDOWN, MISSILE_INTERCEPTOR } from './game/constants.js';
@@ -7,6 +7,8 @@ import { createGun } from './game/guns.js';
 import { POWERUPS, PICKUP_HOOK_TIME, basicRocketTubeOffset } from './game/powerups.js';
 import { t } from './i18n.js';
 import { tpShadow, tpLiftedShadow } from './biomes/shared/draw.js';
+import { drawSea, drawSeaSurface } from './biomes/ocean/sea.js';
+import { drawBorealis, drawBorealisLights, drawBorealisWreck } from './biomes/ocean/ship.js';
 
 const path = (c, points, fill, stroke) => {
   c.beginPath(); points.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.closePath();
@@ -53,6 +55,7 @@ const SMOKE_STOPS = {
   flak: [[0, '#30342fd9'], [.45, '#42463eb0'], [1, '#30383000']],
   exhaust: [[0, '#e4d9bccc'], [.45, '#b5aa91aa'], [1, '#938c7900']],
   enemyExhaust: [[0, '#fff0d9e0'], [.45, '#d3b498b8'], [1, '#a9958500']],
+  shell: [[0, '#f6f9f95c'], [.45, '#e8eeee38'], [1, '#dfe6e600']],
   fume: [[0, '#c4c8c4d0'], [.5, '#b4b9b4ac'], [1, '#a8aea800']],
   tankFume: [[0, '#101310e8'], [.5, '#181c18c0'], [1, '#20242000']],
   gunFume: [[0, '#3a3e3ad8'], [.5, '#4a4f4aa8'], [1, '#575c5700']],
@@ -123,7 +126,7 @@ const WRECK_FIRE_POINTS = {
 };
 const TARGET_VEHICLE_NAMES = {
   rocketSemi: 'MISSILE LAUNCHER', rocketCarrier: 'ARM1', rocketCarrierHeavy: 'ARM2', boss: 'GOLIATH', otrera: OTRERA.name.toUpperCase(),
-  quarryCrawler: 'MUSKIE', quarryDozer: 'BASTION', penthesilea: 'PENTHESILEA', skiTank: 'LYNX SKT-2', empDrone: 'STATIC', hovercraft: 'BANSHEE HVR', kari: 'KÁRI'
+  quarryCrawler: 'MUSKIE', quarryDozer: 'BASTION', penthesilea: 'PENTHESILEA', skiTank: 'LYNX SKT-2', empDrone: 'STATIC', hovercraft: 'BANSHEE HVR', kari: 'KÁRI', borealis: 'BOREALIS'
 };
 
 export function wreckFireState(d) {
@@ -209,7 +212,7 @@ export class Renderer {
   smoke(c, p, alpha = 1) {
     const progress = clamp(1 - p.life / p.maxLife, 0, 1), radius = p.size * (.8 + progress * 1.5) * (p.screenSmoke ? SCREEN_SMOKE_RENDER.radius : 1);
     if (!(radius > 0)) return;
-    const kind = p.jetSmoke || p.propDust || (p.screenSmoke ? 'screen' : p.tankFume ? 'tankFume' : p.fume ? 'fume' : p.gunFume ? 'gunFume' : p.enemyExhaust ? 'enemyExhaust' : p.exhaust ? 'exhaust' : p.persistent ? 'wreck' : p.flakSmoke ? 'flak' : 'explosion');
+    const kind = p.jetSmoke || p.propDust || (p.screenSmoke ? 'screen' : p.shellSmoke ? 'shell' : p.tankFume ? 'tankFume' : p.fume ? 'fume' : p.gunFume ? 'gunFume' : p.enemyExhaust ? 'enemyExhaust' : p.exhaust ? 'exhaust' : p.persistent ? 'wreck' : p.flakSmoke ? 'flak' : 'explosion');
     if (p.smokeVariant === undefined) p.smokeVariant = Math.abs(Math.floor(p.x * 13 + p.y * 7)) % SMOKE_SHAPES.length;
     const variant = ((p.smokeVariant % SMOKE_SHAPES.length) + SMOKE_SHAPES.length) % SMOKE_SHAPES.length, key = `${kind}:${variant}`;
     let puff = this.smokePuffs.get(key);
@@ -298,6 +301,25 @@ export class Renderer {
     c.beginPath(); c.moveTo(-20, 0); c.lineTo(0, 0); c.stroke(); c.restore();
   }
   // The helicopter's glowing muzzle fire, scaled to a smaller weapon.
+  borealis(c, e, t, reduced) { drawBorealis(this, c, e, t, reduced); }
+  // A heavy naval shell on its way to the warning circle: rises towards the camera, then drops.
+  incomingShell(c, warning) {
+    const { x, y, height, progress } = lobbedShellAt(warning), next = lobbedShellAt(warning, progress + .02);
+    ellipse(c, x + 14 * height, y + 60 * height, 9, 4, '#10181f55');
+    c.save(); c.globalAlpha = .1 + .2 * progress; ellipse(c, warning.x, warning.y, warning.radius * progress, warning.radius * progress, '#ff8a3a'); c.restore();
+    this.tankShell(c, x, y, Math.atan2(next.y - y, next.x - x), 1.8 + height * .7, warning.shell.shellTravel);
+  }
+  // Tank fire: a white-hot tip with a short glowing trail. The white smoke behind it is made of particles.
+  tankShell(c, x, y, angle, scale, travel = 100) {
+    const reach = Math.min(1, travel / (15 * scale));
+    c.save(); c.translate(x, y); c.rotate(angle); c.scale(scale, scale);
+    c.save(); if (this.settings.effects) c.globalCompositeOperation = 'lighter';
+    for (const [length, width, color] of [[15, 2.9, '#ff5a1c38'], [11.5, 2.3, '#ff7a2670'], [7.5, 1.7, '#ffae4ec0']]) path(c, [[-length * reach, 0], [-2, -width], [2, -width * .7], [2, width * .7], [-2, width]], color);
+    if (this.settings.effects) { c.drawImage(this.playerGlowTexture(), -6.5, -6.5, 13, 13); c.globalAlpha *= .8; c.drawImage(this.playerGlowTexture(), -3.5, -3.5, 7, 7); }
+    c.restore();
+    path(c, [[-4 * reach, 0], [-1, -1.6], [2.4, -1.2], [4.6, 0], [2.4, 1.2], [-1, 1.6]], '#ffd98a'); ellipse(c, 1.2, 0, 2.3, 1.3, '#fffdf0');
+    c.restore();
+  }
   scaledMuzzleFire(c, life, tip, scale, flashTime) {
     c.save(); c.translate(tip, 0); c.scale(scale, scale); this.muzzleEffect(c, life, 0, 16, flashTime, true); c.restore();
   }
@@ -311,11 +333,11 @@ export class Renderer {
     c.restore();
   }
   bullet(c, b, color) {
-    if (!b.cannonRoundScale && (b.kind === 'enemyGun' || b.kind === 'enemyRifle' || b.kind === 'heavyShell')) {
-      const heavy = b.kind === 'heavyShell', rifle = b.kind === 'enemyRifle', length = heavy ? 26 : rifle ? 6 : 10, speed = Math.hypot(b.vx, b.vy) || 1;
-      c.strokeStyle = heavy ? '#ffbb6c' : '#f4f1ab'; c.lineWidth = heavy ? 5 : 2; c.lineCap = 'round';
+    if (!b.friendly && (b.kind === 'shell' || b.kind === 'heavyShell')) { this.tankShell(c, b.x, b.y, Math.atan2(b.vy, b.vx), b.kind === 'heavyShell' ? 1.6 : b.shellScale ?? 1, b.shellTravel); return; }
+    if (!b.cannonRoundScale && (b.kind === 'enemyGun' || b.kind === 'enemyRifle')) {
+      const length = b.kind === 'enemyRifle' ? 6 : 10, speed = Math.hypot(b.vx, b.vy) || 1;
+      c.strokeStyle = '#f4f1ab'; c.lineWidth = 2; c.lineCap = 'round';
       c.beginPath(); c.moveTo(b.x - b.vx / speed * length, b.y - b.vy / speed * length); c.lineTo(b.x, b.y); c.stroke();
-      if (heavy) ellipse(c, b.x, b.y, 5, 5, '#ffe1a5');
       return;
     }
     const cannon = b.friendly || b.cannonRoundScale > 0;
@@ -649,6 +671,7 @@ export class Renderer {
   }
   traceLine(c, points) { c.beginPath(); points.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); }
   drawWater(c, geo, detailBounds = { left: 0, top: 0, right: this.world.width, bottom: this.world.height }) {
+    if (geo.sea) drawSea(c, geo.sea, this.world.width, TIME_OF_DAY[this.env?.time]?.shadow ?? [6, 8]);
     for (const river of geo.rivers) fillRiverStrip(c, river, '#59684655', 1, 9);
     for (const river of geo.rivers) fillRiverStrip(c, river, WATER_SHALLOWS);
     for (const river of geo.rivers) {
@@ -1032,7 +1055,7 @@ export class Renderer {
     const active = new Set(targets);
     if (preview) targets.add(selectTurbine(preview, g.touch ? p : g.pointer, g.touch)?.lock ?? preview);
     if (!preview && !g.touch) {
-      const hovered = selectRocketTarget(g.enemies.filter(e => selectTurbine(e, g.pointer) || Math.hypot(e.x - g.pointer.x, e.y - g.pointer.y) <=
+      const hovered = selectRocketTarget(g.enemies.filter(e => e.shipParts ? borealisContains(e, g.pointer.x, g.pointer.y, 30) : selectTurbine(e, g.pointer) || Math.hypot(e.x - g.pointer.x, e.y - g.pointer.y) <=
         (e.movingVehicle?.jet ? Math.max(e.radius, 58 * e.movingVehicle.scale) : e.radius)), g.pointer);
       if (hovered) targets.add(selectTurbine(hovered, g.pointer)?.lock ?? hovered);
     }
@@ -3632,12 +3655,13 @@ export class Renderer {
       c.fillStyle = armor; c.fillRect(x, -11, 4, 22);
       c.fillStyle = light; c.fillRect(x, -11, 4, 1);
     }
-    for (const y of [-6, 0, 6]) {
+    for (const [tube, y] of [-6, 0, 6].entries()) {
       this.vehicleSurface(c, [[-20, y - 2.5], [30, y - 2.5], [30, y + 2.5], [-20, y + 2.5]], armor, undefined, char);
       c.fillStyle = light; c.fillRect(-19, y - 2.5, 48, 1);
       c.fillStyle = dark; c.fillRect(-18, y + 1.5, 47, 1); c.fillRect(-24, y - 2, 4, 4);
       ellipse(c, 30, y, 2.5, 2.8, light); ellipse(c, 30, y, 1.6, 2, '#15251c');
-      if (live && (y !== 0 || (!launching && e.cooldown < .7))) ellipse(c, 30, y, .8, 1.2, '#c9b17c');
+      const loaded = e.tubesFired === undefined ? y !== 0 || (!launching && e.cooldown < .7) : tube >= e.tubesFired;
+      if (live && loaded) ellipse(c, 30, y, .8, 1.2, '#c9b17c');
     }
     for (const x of [-18, -12, -6]) {
       c.fillStyle = char ? '#596250' : '#d9a164'; c.fillRect(x, -13, 3, 2);
@@ -3908,6 +3932,7 @@ export class Renderer {
     if (!e.wreck && e.health > 0 && e.health < e.maxHealth && !isBossEnemy(e)) { c.fillStyle = '#0f1b0eaa'; c.fillRect(e.x - 17, e.y - 35, 34, 3); c.fillStyle = '#e7b181'; c.fillRect(e.x - 17, e.y - 35, 34 * e.health / e.maxHealth, 3); }
   }
   wreck(c, d) {
+    if (d.shipParts) { drawBorealisWreck(this, c, d); return; }
     if (d.jetWreck) {
       if (this.geometry?.crownsNear(d.x, d.y).length) return;
       c.save();
@@ -4365,6 +4390,7 @@ export class Renderer {
     const terrainMargin = this.settings.shake ? g.shake || 0 : 0;
     this.drawTerrain(c, { left: camera.x - terrainMargin, top: camera.y - terrainMargin, right: camera.x + vw / zoom + terrainMargin, bottom: camera.y + vh / zoom + terrainMargin }, this.scale * zoom);
     this.riverCurrent(c, g, t);
+    drawSeaSurface(this, c, g, t);
     if (g.mission?.target && g.state === 'playing') {
       const x = g.mission.target[0] * W, y = g.mission.target[1] * H, radius = g.mission.radius;
       c.save(); c.strokeStyle = '#dbea9baa'; c.fillStyle = '#dbea9b0c'; c.lineWidth = 2;
@@ -4420,6 +4446,7 @@ export class Renderer {
     for (const p of g.particles) if (p.screenSmoke) this.screenSmoke(c, p, SCREEN_SMOKE_RENDER.behind);
     const reducedBossEffects = !this.settings.effects || matchMedia('(prefers-reduced-motion: reduce)').matches;
     for (const e of g.enemies) {
+      if (e.shipParts) drawBorealisLights(this, c, e, t);
       this.commanderSpotlight(c, e, g.player);
       const fadingWave = e.dozerPhase === 'overheat' && e.dozerTimer > QUARRY_DOZER.overheat - QUARRY_DOZER.waveFade;
       if (e.health > 0 && (e.dozerPhase === 'windup' || e.dozerPhase === 'warning' || e.dozerPhase === 'discharge' || fadingWave)) this.drawBastionAttack(c, e, reducedBossEffects);
@@ -4458,6 +4485,7 @@ export class Renderer {
       else this.bullet(c, b);
     }
     for (const warning of g.warnings || []) {
+      if (warning.shell) this.incomingShell(c, warning);
       c.save(); c.globalAlpha = .5 + .5 * Math.abs(Math.sin(t * 9)); c.strokeStyle = '#ffb46f'; c.lineWidth = 2; c.beginPath(); c.arc(warning.x, warning.y, warning.radius, 0, TAU); c.stroke();
       c.beginPath(); c.moveTo(warning.x - 8, warning.y); c.lineTo(warning.x + 8, warning.y); c.moveTo(warning.x, warning.y - 8); c.lineTo(warning.x, warning.y + 8); c.stroke(); c.restore();
     }
@@ -4507,6 +4535,8 @@ export class Renderer {
     if (g.state === 'playing' && !(g.player.empTime > 0)) for (const e of g.enemies) {
       if (e.health <= 0 || e.escaped || e.movingVehicle?.jet) continue;
       const left = camera.x, right = left + vw / zoom, top = camera.y, bottom = top + vh / zoom;
+      // A ship only needs a pointer while no part of its hull is in view.
+      if (e.shipParts && e.x + BOREALIS.halfLength > left && e.x - BOREALIS.halfLength < right && e.y + BOREALIS.halfBeam > top) continue;
       if (e.x < left + 15 || e.x > right - 15 || e.y < top + 15 || e.y > bottom - 15) {
         const x = clamp(e.x, left + 18, right - 18), y = clamp(e.y, top + 100 / zoom, bottom - 70 / zoom);
         c.save(); c.translate(x, y); c.rotate(Math.atan2(e.y - (top + vh / (2 * zoom)), e.x - (left + vw / (2 * zoom))));

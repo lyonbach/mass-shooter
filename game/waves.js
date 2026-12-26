@@ -1,4 +1,4 @@
-import { TAU, jetFlightChance, jetFlightTactic, enemyType, earlyJetEncounter, mapForWave, wavePlan, regionalBoss, MAPS, ENEMIES, COMMANDER, JETS, OTRERA, PENTHESILEA, QUARRY_CRAWLER, QUARRY_DOZER, KARI } from '../core.js';
+import { TAU, jetFlightChance, jetFlightTactic, enemyType, earlyJetEncounter, mapForWave, wavePlan, regionalBoss, MAPS, ENEMIES, COMMANDER, JETS, OTRERA, QUARRY_CRAWLER, KARI, BOREALIS, namedBossForWave } from '../core.js';
 import { SCREEN_SMOKE_CHANCE } from './constants.js';
 import { createVehicle, formJetFlight } from './vehicles.js';
 import { corridorSpawnPoint } from './test-range.js';
@@ -35,20 +35,26 @@ function nextWave(){
   if(!g.practice)runtime.saveWaveCheckpoint();
   beginWaveAttempt();
 }
+// The previous wave can end anywhere, including where the sea is now.
+function placeOnShore(){
+  const p=g.player,{landing}=g.geometry;
+  p.x=landing.x;p.y=landing.y;p.vx=p.vy=0;
+  Object.assign(g.pointer,{x:p.x,y:p.y-150});
+  runtime.updateCamera(0,true);
+}
 function beginWaveAttempt(){
   g.spawnRemaining=g.plan.count;g.spawnIndex=0;g.spawnTimer=2.4;g.waveWait=-1;
   runtime.startStatisticsWave();
   g.specialBossPending=g.plan.specialBoss;
+  const namedBoss=!g.mission&&g.plan.boss&&!g.plan.specialBoss?namedBossForWave(g.wave):null;
   // Kári fights over one big frozen lake with only a few trees around it.
-  if(!g.mission&&(g.map.tiles?.biome??g.map.layout)==='tundra'&&g.wave===KARI.wave&&g.plan.boss&&!g.plan.specialBoss)
-    g.map={...g.map,environment:{...g.map.environment,...KARI.arena}};
+  if(namedBoss==='kari')g.map={...g.map,environment:{...g.map.environment,...KARI.arena}};
+  // The shore keeps its orientation, because the ship needs its berth.
+  if(namedBoss==='borealis')g.map={...g.map,layoutTurn:undefined,environment:{...g.map.environment,...BOREALIS.arena}};
   g.decals=[];g.treadMarks=[];g.wreckSmoke=[];g.particles=g.particles.filter(particle=>!particle.smoke);renderer.setMap(g.map);runtime.buildProps();
+  if(namedBoss==='borealis')placeOnShore();
   renderer.mapLabel=t(`map.${g.map.layout}`);$('sector-name').textContent=renderer.mapLabel;
   $('wave').innerHTML=`${t('hud.wave')} <b>${pad(g.wave,2)}</b>`;
-  const biome=g.map.tiles?.biome??g.map.layout;
-  const namedBoss=biome==='forest'&&g.wave===PENTHESILEA.wave?'penthesilea':
-    biome==='canyon'?(g.wave===QUARRY_CRAWLER.wave?'quarryCrawler':g.wave===QUARRY_DOZER.wave?'quarryDozer':null):
-    biome==='tundra'&&g.wave===KARI.wave?'kari':null;
   const boss=g.plan.boss&&!g.plan.specialBoss?(namedBoss??regionalBoss(g.map)):null,otrera=boss==='otrera';
   if(otrera)g.plan.otreraArrival=g.kills+Math.ceil(g.plan.count*OTRERA.arrivalFraction);
   const immediateBoss=boss&&!otrera;
@@ -159,8 +165,12 @@ function spawnEnemy(forced,entrySide){
   const radius=specialBoss?COMMANDER.radius:stats.radius;
   const p=g.player,left=g.camera.x,top=g.camera.y;
   const width=g.viewport.width/g.camera.zoom,height=g.viewport.height/g.camera.zoom;let x,y;
-  const corridor=Boolean(g.testRange)&&!movingVehicle.airborne;
-  if(corridor){
+  const ship=type==='borealis',corridor=Boolean(g.testRange)&&!movingVehicle.airborne&&!ship;
+  if(ship){
+    const sea=g.geometry?.sea;
+    if(!sea||g.enemies.some(enemy=>enemy.shipParts)||g.decals.some(wreck=>wreck.type===type&&wreck.age<BOREALIS.sinkTime))return null;
+    x=g.world.width/2;y=sea.shore-BOREALIS.offshore;
+  }else if(corridor){
     const point=corridorSpawnPoint(g,enemySpawnBounds(radius),radius);
     if(!point)return null;
     ({x,y}=point);

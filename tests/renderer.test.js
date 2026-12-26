@@ -63,8 +63,8 @@ test('commander has four separate tracks and four independently recoiling barrel
   assert.notDeepEqual(moving.calls.filter(call=>call.name==='fillRect'&&call.fillStyle==='#a1a582').map(call=>call.args),idle.calls.filter(call=>call.name==='fillRect'&&call.fillStyle==='#a1a582').map(call=>call.args));
 });
 
-test('commander rounds distinguish shorter helicopter-style cannon streaks from large heavy shells',()=>{
-  const renderer=new Renderer({getContext:()=>context()},{effects:true});
+test('commander rounds distinguish shorter helicopter-style cannon streaks from large glowing heavy shells',()=>{
+  const renderer=new Renderer({getContext:()=>context()},{effects:false});
   const b={x:100,y:100,vx:100,vy:0,friendly:false};
   const small=context(),large=context();
   renderer.bullet(small,{...b,kind:'enemyGun'});renderer.bullet(large,{...b,kind:'heavyShell'});
@@ -72,9 +72,9 @@ test('commander rounds distinguish shorter helicopter-style cannon streaks from 
   assert.equal(small.calls.find(call=>call.name==='stroke').lineWidth,2);
   assert.equal(small.calls.find(call=>call.name==='stroke').strokeStyle,'#f4f1ab');
   assert.equal(small.calls.some(call=>call.name==='ellipse'),false);
-  assert.deepEqual(large.calls.find(call=>call.name==='moveTo').args,[74,100]);
-  assert.equal(large.calls.find(call=>call.name==='stroke').lineWidth,5);
-  assert.deepEqual(large.calls.find(call=>call.name==='ellipse').args.slice(0,4),[100,100,5,5]);
+  assert.deepEqual(large.calls.find(call=>call.name==='translate').args,[100,100]);
+  assert.deepEqual(large.calls.find(call=>call.name==='scale').args,[1.6,1.6]);
+  assert.equal(large.calls.some(call=>call.name==='stroke'),false);
 });
 
 test('heavy turret muzzle uses the helicopter flash and additive glow, cached and anchored to its recoiling barrel',()=>{
