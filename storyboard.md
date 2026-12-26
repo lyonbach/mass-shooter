@@ -9,7 +9,7 @@ Story missions on hand-authored maps alternate with wave chapters.
 1. Mission 1: FIRST LIGHT (desert airfield, dawn, tutorial)
 2. Desert wave chapter (Goliath waves 5 and 10, Goliath Commander wave 15 at night)
 3. Mission 2: STANDBY (appliance distribution warehouse)
-4. Forest waves (Otrera, Penthesilea)
+4. Forest waves (Otrera on waves 20 and 25, Penthesilea on wave 30)
 5. Mission 3: engineers' lab
 6. Tundra waves (Kari on waves 50 and 55, Borealis on wave 60)
 7. Ocean biome (approach to the platform, not yet in levels.csv)
@@ -32,6 +32,7 @@ Boss pattern per biome: small recurring bosses on the 5th and 10th level, a fina
 - The player's former identity may never be revealed; if so, it comes after the platform fight.
 - Platform opening line from OFFPEAK: "Ah, it is so nice to see one of my, ..., brethren."
 - The main Tundra boss is Borealis, an armored icebreaker warship at the frozen shore on wave 60.
+- Otrera is also an AI. Celine does not know this and only realizes it after Penthesilea falls on wave 30.
 
 ## Writing rule: pain is a quiet motif
 
@@ -75,6 +76,66 @@ Flow:
 The log may be short entries found at different spots instead of one long entry (open).
 
 Open: whether the Remnant requested the pack or Celine takes it independently.
+
+## Forest wave chapter (draft)
+
+Theme: the daughter protects the mother, kept as subtext. Celine never mentions the myth. Source concept: storyline_helper.md.
+
+Bosses (levels from levels.csv):
+
+- Otrera (waves 20 FOREST SHADOWS and 25 SILENT GROVE): attack helicopter.
+- Penthesilea (wave 30 LAST CROSSING, night and rain): six-turbine flying fortress. At the false victory it separates and Otrera climbs out of it (see storyline_helper.md). Celine says nothing during the separation.
+
+Core idea: Otrera is an AI with no pilot. Celine assumes a human pilot until wave 30. The player can notice earlier than she does.
+
+Clues before wave 30 (proposed):
+
+- The wave 20 wreck has an empty cockpit; Celine assumes the pilot ejected, and nobody is ever found.
+- Otrera never speaks on the net.
+- At wave 25 she repeats the exact dodge timing from wave 20, and her self-repair looks mechanical. Celine reads it as a good pilot with good habits.
+- Her canopy is dark and reflective, with no silhouette.
+
+After STANDBY Celine no longer says "they're all machines". She says "units" and "contacts".
+
+Beats and lines (proposed):
+
+Wave 16, intro:
+
+- "Forest sector. Canopy's thick and radar's noisy. Trust your eyes, Nighthawk."
+
+Wave 19, MISTY CROSSING (memory hint, the player cannot answer):
+
+- "You grew up near water, didn't you?" A pause. "Forget it. Eyes on the sky."
+
+Wave 20, Otrera:
+
+- Spawn: "Gunship. Our intel calls her Otrera."
+- When she dodges: "She doesn't fire while she dodges. Use it."
+- Debrief: "Pilot ejected. Probably in the treeline."
+
+Wave 25, Otrera:
+
+- Spawn: "Same bird, same pilot. She's patched it up."
+- Debrief: "That's two wrecks. Neither one had a body. Not good."
+
+Wave 28:
+
+- "Big signature to the north. Six engines. That's not a helicopter."
+
+Wave 30, Penthesilea:
+
+- Briefing: "Penthesilea. Flying fortress. Six turbines. Take out the engines." Otrera's name is not mentioned.
+- During the shield switching: "The shields move. Wait for the flicker."
+- Separation and the OTRERA / UNRESTRICTED boss bar: Celine is silent.
+- Debrief, slowly: "There's no one in that cockpit." Then: "There was never anyone in it." Then: "Otrera isn't a pilot. She's one of them."
+- The chapter's one pain hint: "It built a fortress around her. Why would a machine protect-" She stops and moves on.
+- Closing: "Lab tag on the docking frame. That's where we go next." This leads to Mission 3, the engineers' lab.
+
+Open:
+
+- Whether the player should get an extra reaction when the cockpit is seen empty.
+- Whether Celine gets one optional line about Penthesilea being Otrera's daughter in the old stories, or the subtext stays silent.
+- Whether the wave 19 memory hint is too early.
 
 ## Tundra wave chapter (draft)
 
@@ -142,3 +203,5 @@ The repo has a mission objective system (game/missions.js), boss spawns and a ba
 - Whether the Remnant requested the fake data pack
 - Where the engineers' memory file is found
 - Language and translation details for the AI line
+- Whether the Forest chapter's wave 19 memory hint stays
+- Whether the myth about Penthesilea being Otrera's daughter is ever spoken
