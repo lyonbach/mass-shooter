@@ -2,6 +2,11 @@ import { TAU, clamp, turn, ENEMIES, WEAPONS, ARTILLERY, COMMANDER, JETS, OTRERA,
 import { AA_MUZZLE_TIME, WEAPON_MUZZLE_TIME, LAUNCHER_IGNITION_TIME, PLAYER_CANNON_TURN_RATE } from './constants.js';
 import { POWERUPS, basicRocketTubeOffset } from './powerups.js';
 
+// Shockwave ring and flames at the barrel of a tank gun; visual only.
+function tankBlast(g,{x,y},angle,scale=1){
+  g.explosions.push({x,y,angle,size:24*scale,life:.26,maxLife:.26,style:'tankBlast'});
+}
+
 export class Gun {
   constructor(stats,{forward=0,side=0,tip=30,muzzleTip=33,recoil=2.5,flashSize=10}={}){
     this.stats=stats;this.forward=forward;this.side=side;this.tip=tip;this.muzzleTip=muzzleTip;this.recoil=recoil;this.flashSize=flashSize;
@@ -48,6 +53,7 @@ export class Gun {
 
   playShotEffects(e,runtime,audio){
     const point=this.position(e,this.muzzleTip);
+    if(this.projectileKind==='shell')tankBlast(runtime.g,this.position(e,this.tip),e.turret,this.shellScale);
     runtime.burst(point.x,point.y,'#f0c185',4,.3);runtime.sound.play(this.sound,audio.pan,audio.gain);
   }
 
@@ -263,6 +269,7 @@ export class CommanderGun extends Gun {
     if(e.shotsFired===(cannon?COMMANDER.cannonCount:COMMANDER.shellCount)){
       e.phase=cannon?'advance':'reload';e.cooldown=cannon?COMMANDER.advanceTime:COMMANDER.reloadTime;
     }else e.cooldown=cannon?WEAPONS.gun.cooldown:COMMANDER.shellInterval;
+    if(!cannon)tankBlast(g,point,angle,1.6);
     runtime.burst(point.x,point.y,'#ffd28b',cannon?6:14,cannon?.35:.65);
     sound.play(cannon?'shot':'enemy',audio.pan,audio.gain);
   }

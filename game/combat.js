@@ -1,7 +1,7 @@
 import { environmentFor, environmentGeometry, generateProps, PROP_TYPES } from '../environment.js';
 import { TAU, clamp, distance, turn, predictIntercept, segmentHitsCircle, segmentCircleHitTime, armorDamageMultiplier, selectRocketTarget, isBossEnemy, ENEMIES, WEAPONS, COMMANDER, OTRERA, QUARRY_CRAWLER, otreraPhase, ROCKET_IGNITION_DELAY, lobbedShellAt } from '../core.js';
 import { FLARE_RANGE, FLARE_COOLDOWN, FLARE_DEFLECTION_CHANCE, MISSILE_ALARM_INTERVAL, PLAYER_ACCELERATION, PLAYER_BANK_RESPONSE, PLAYER_DECELERATION, PLAYER_TOUCH_TURN_RATE, PLAYER_TURN_RATE, PLAYER_CANNON_TURN_RATE, ROCKET_RAIL_FORWARD, ROCKET_RAIL_OFFSET, ROCKET_NOZZLE_OFFSET, ROCKET_TRAIL_SPACING, ROCKET_TRAIL_LOW_SPACING, ROCKET_TRAIL_STEP_LIMIT, WRECK_SMOKE_TIME, WRECK_FIRE_TIME, WRECK_STOP_SPEED } from './constants.js';
-import { MUZZLE_FUME_OFFSET, HELICOPTER_FUME_INTERVAL, HELICOPTER_FUME_OFFSET, WEAPON_MUZZLE_TIME, LAUNCHER_IGNITION_TIME } from './constants.js';
+import { SHELL_MARK_LIFETIME, SHELL_MARK_LIMIT, MUZZLE_FUME_OFFSET, HELICOPTER_FUME_INTERVAL, HELICOPTER_FUME_OFFSET, WEAPON_MUZZLE_TIME, LAUNCHER_IGNITION_TIME } from './constants.js';
 import { ENEMY_FIRE_MARGIN, ENEMY_ROCKET_FIRE_MARGIN, MAX_ENEMY_SHOOTERS, MISSILE_INTERCEPT_RADIUS, JET_FLARES, JET_ATTACK_REST, MUSKIE_FLARES, MUSKIE_INTERCEPTOR, MISSILE_INTERCEPTOR, INTERCEPTOR_LAUNCH_SOUND_DELAY, INTERCEPTOR_BLAST_SOUND_DELAY, TREAD_MARK_LIMIT } from './constants.js';
 import { POWERUPS, POWERUP_DROPS, basicRocketTubeOffset } from './powerups.js';
 import { corridorGoal, sustainUnlimitedPowerup } from './test-range.js';
@@ -1015,13 +1015,24 @@ export function createCombat(runtime) {
         b.trailDistance = (previous + length) % spacing;
     }
 
+    // A shell lands: dirt and a scorched hole that fades away, or a splash over water. Visual only.
+    function shellGroundHit(x, y, size) {
+        if (x < 0 || x > game.world.width || y < 0 || y > game.world.height) return;
+        if (game.geometry?.inWater(x, y)) { burst(x, y, '#d5e8ec', 8, .35); return; }
+        burst(x, y, '#5d5142', 7, .4); burst(x, y, '#ffb566', 4, .3);
+        if (game.particles.length < (settings.effects ? 600 : 160)) game.particles.push({ x, y, vx: 0, vy: -8, life: .7, maxLife: .7, smoke: true, size: size * .9 });
+        if (game.geometry?.inBuilding(x, y, 0)) return;
+        game.shellMarks.push({ x, y, size, angle: Math.random() * TAU, seed: Math.random(), life: SHELL_MARK_LIFETIME, maxLife: SHELL_MARK_LIFETIME });
+        if (game.shellMarks.length > SHELL_MARK_LIMIT) game.shellMarks.shift();
+    }
+
     // Faint white smoke hanging behind a tank shell.
     function shellSmoke(shell, x0, y0, x1, y1, scale) {
         const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
         const spacing = (settings.effects && !reduced ? 4.5 : 16) * scale, limit = settings.effects ? 600 : 160;
         const length = Math.hypot(x1 - x0, y1 - y0), travel = shell.shellTravel || 0;
         for (let at = spacing - travel % spacing; at <= length && game.particles.length < limit; at += spacing) {
-            const life = .325 + Math.random() * .1;
+            const life = .16 + Math.random() * .05;
             game.particles.push({ x: x0 + (x1 - x0) * at / length, y: y0 + (y1 - y0) * at / length, vx: (Math.random() - .5) * 6, vy: (Math.random() - .5) * 6, life, maxLife: life, smoke: true, shellSmoke: true, smokeVariant: Math.floor(Math.random() * 4), size: (4.4 + Math.random() * 1.2) * scale });
         }
         shell.shellTravel = travel + length;
@@ -1483,18 +1494,19 @@ export function createCombat(runtime) {
             } else if (b.life <= 0 && (b.kind === 'enemyRocket' || b.kind === 'enemyUnguidedRocket') &&
                 b.x >= 0 && b.x <= W && b.y >= 0 && b.y <= H) {
                 expireMissile(b);
-            }
+            } else if (b.life <= 0 && (b.kind === 'shell' || b.kind === 'heavyShell')) shellGroundHit(b.x, b.y, b.kind === 'heavyShell' ? 14 : 9 * (b.shellScale ?? 1));
             if (!b.jetProjectile && !b.target?.movingVehicle.jet && (b.x < -90 || b.x > W + 90 || b.y < -90 || b.y > H + 90)) b.life = 0;
         }
         game.bullets = game.bullets.filter(b => b.life > 0);
         // Let the last aircraft finish falling before the wave can clear.
         game.enemies = game.enemies.filter(e => !e.escaped && (e.health > 0 || e.jetCrash));
         for (const mark of game.treadMarks) mark.life -= dt; game.treadMarks = game.treadMarks.filter(mark => mark.life > 0);
+        for (const mark of game.shellMarks) mark.life -= dt; game.shellMarks = game.shellMarks.filter(mark => mark.life > 0);
         for (const warning of game.warnings) {
             const from = warning.shell && lobbedShellAt(warning);
             warning.life -= dt;
             if (from) { const to = lobbedShellAt(warning); shellSmoke(warning.shell, from.x, from.y, to.x, to.y, 1.7 + to.height * .6); }
-            if (warning.life <= 0) { if (warning.shell) ship.shellImpact(warning); else runtime.flakBurst(warning.x, warning.y); if (distance(warning, p) < warning.radius + 17) damagePlayer(warning.damage); if (game.state !== 'playing') return; }
+            if (warning.life <= 0) { if (warning.shell) { ship.shellImpact(warning); shellGroundHit(warning.x, warning.y, warning.radius * .35); } else runtime.flakBurst(warning.x, warning.y); if (distance(warning, p) < warning.radius + 17) damagePlayer(warning.damage); if (game.state !== 'playing') return; }
         }
         game.warnings = game.warnings.filter(warning => warning.life > 0);
         runtime.updatePowerups(dt, move);

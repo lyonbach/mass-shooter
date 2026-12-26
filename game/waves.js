@@ -51,7 +51,7 @@ function beginWaveAttempt(){
   if(namedBoss==='kari')g.map={...g.map,environment:{...g.map.environment,...KARI.arena}};
   // The shore keeps its orientation, because the ship needs its berth.
   if(namedBoss==='borealis')g.map={...g.map,layoutTurn:undefined,environment:{...g.map.environment,...BOREALIS.arena}};
-  g.decals=[];g.treadMarks=[];g.wreckSmoke=[];g.particles=g.particles.filter(particle=>!particle.smoke);renderer.setMap(g.map);runtime.buildProps();
+  g.decals=[];g.treadMarks=[];g.shellMarks=[];g.wreckSmoke=[];g.particles=g.particles.filter(particle=>!particle.smoke);renderer.setMap(g.map);runtime.buildProps();
   if(namedBoss==='borealis')placeOnShore();
   renderer.mapLabel=t(`map.${g.map.layout}`);$('sector-name').textContent=renderer.mapLabel;
   $('wave').innerHTML=`${t('hud.wave')} <b>${pad(g.wave,2)}</b>`;

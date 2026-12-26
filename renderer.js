@@ -204,6 +204,19 @@ export class Renderer {
       ellipse(c, Math.cos(a) * rx * d, Math.sin(a) * ry * d, 1.6, 1.1, `rgba(255,${120 + i * 15},60,${glow * .85})`);
     }
   }
+  // Scorched shell hole with thrown-out dirt; embers cool first, then the whole mark fades.
+  shellMark(c, { x, y, size, angle, seed, life, maxLife }) {
+    const random = seededRandom(1 + Math.floor(seed * 100000)), glow = clamp(1 - (maxLife - life) / 1.6, 0, 1);
+    c.save(); c.translate(x, y); c.rotate(angle); c.globalAlpha = clamp(life / 5, 0, 1);
+    ellipse(c, 0, 0, size * 1.15, size, '#120f0c48');
+    for (let i = 0; i < 9; i++) {
+      const a = i / 9 * TAU + random() * .5, reach = size * (.95 + random() * .75), r = size * (.1 + random() * .16);
+      ellipse(c, Math.cos(a) * reach, Math.sin(a) * reach, r * 1.4, r, i % 3 ? '#15110d66' : '#4d43358c');
+    }
+    ellipse(c, 0, 0, size * .72, size * .6, '#3a3228b0'); ellipse(c, 0, 0, size * .55, size * .44, '#0d0b09d0');
+    if (glow > 0) { c.globalAlpha *= glow; ellipse(c, 0, 0, size * .42, size * .32, '#ff8a3ab0'); ellipse(c, 0, 0, size * .2, size * .15, '#ffe0a0'); }
+    c.restore();
+  }
   tankShade(c) {
     let shade = this.tankShades.get(c);
     if (!shade) { shade = c.createLinearGradient(0, -16, 0, 16); shade.addColorStop(0, '#ffffff25'); shade.addColorStop(.5, '#ffffff00'); shade.addColorStop(1, '#10181055'); this.tankShades.set(c, shade); }
@@ -311,13 +324,13 @@ export class Renderer {
   }
   // Tank fire: a white-hot tip with a short glowing trail. The white smoke behind it is made of particles.
   tankShell(c, x, y, angle, scale, travel = 100) {
-    const reach = Math.min(1, travel / (15 * scale));
+    const reach = Math.min(1, travel / (7.5 * scale));
     c.save(); c.translate(x, y); c.rotate(angle); c.scale(scale, scale);
     c.save(); if (this.settings.effects) c.globalCompositeOperation = 'lighter';
-    for (const [length, width, color] of [[15, 2.9, '#ff5a1c38'], [11.5, 2.3, '#ff7a2670'], [7.5, 1.7, '#ffae4ec0']]) path(c, [[-length * reach, 0], [-2, -width], [2, -width * .7], [2, width * .7], [-2, width]], color);
+    for (const [length, width, color] of [[7.5, 2.9, '#ff5a1c38'], [5.75, 2.3, '#ff7a2670'], [3.75, 1.7, '#ffae4ec0']]) path(c, [[-length * reach, 0], [-2, -width], [2, -width * .7], [2, width * .7], [-2, width]], color);
     if (this.settings.effects) { c.drawImage(this.playerGlowTexture(), -6.5, -6.5, 13, 13); c.globalAlpha *= .8; c.drawImage(this.playerGlowTexture(), -3.5, -3.5, 7, 7); }
     c.restore();
-    path(c, [[-4 * reach, 0], [-1, -1.6], [2.4, -1.2], [4.6, 0], [2.4, 1.2], [-1, 1.6]], '#ffd98a'); ellipse(c, 1.2, 0, 2.3, 1.3, '#fffdf0');
+    path(c, [[-3 * reach, 0], [-1, -1.6], [2.4, -1.2], [4.6, 0], [2.4, 1.2], [-1, 1.6]], '#ffd98a'); ellipse(c, 1.2, 0, 2.3, 1.3, '#fffdf0');
     c.restore();
   }
   scaledMuzzleFire(c, life, tip, scale, flashTime) {
@@ -419,6 +432,24 @@ export class Renderer {
     c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha *= .35 + .65 * clamp(p.muzzle / .045, 0, 1);
     c.drawImage(this.playerGlowTexture(), 42 - 48, -48, 96, 96); c.restore();
     c.drawImage(this.playerMuzzleTexture(), 40, -12, 50, 24);
+  }
+  // Tank gun firing: a small shockwave ring, flame tongues out of the barrel and two side jets.
+  tankBlast(c, e) {
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const progress = clamp(1 - e.life / e.maxLife, 0, 1), growth = reduced ? .5 : 1 - (1 - progress) ** 3, s = e.size;
+    c.save(); c.translate(e.x, e.y); c.rotate(e.angle);
+    c.globalAlpha = (1 - progress) * .7; c.strokeStyle = '#ffe6bf'; c.lineWidth = .6 + 1.8 * (1 - progress);
+    c.beginPath(); c.arc(0, 0, s * (.25 + growth * .75), 0, TAU); c.stroke();
+    const flame = Math.max(0, 1 - progress / .75), texture = this.weaponFlameTexture();
+    if (flame > 0) {
+      if (this.settings.effects) c.globalCompositeOperation = 'lighter';
+      c.globalAlpha = flame;
+      for (const [angle, length, width] of [[0, 1.25, .5], [-.38, .85, .32], [.38, .85, .32], [-1.45, .6, .26], [1.45, .6, .26]]) {
+        const reach = s * length * (.55 + growth * .45), thick = s * width * (.6 + flame * .4);
+        c.save(); c.rotate(angle); c.drawImage(texture, -reach * .15, -thick / 2, reach, thick); c.restore();
+      }
+    }
+    c.restore();
   }
   launcherIgnition(c, life, reduced = false) {
     const texture = this.weaponFlameTexture();
@@ -4427,6 +4458,7 @@ export class Renderer {
       }
       c.restore();
     }
+    for (const mark of g.shellMarks || []) this.shellMark(c, mark);
     this.drawSwayingTrees(c, g, t);
     for (const prop of g.props || []) this.prop(c, prop, t);
     for (const d of g.decals) {
@@ -4500,7 +4532,7 @@ export class Renderer {
       if (g.player.invulnerable > 0) { c.strokeStyle = '#dbea9b40'; c.lineWidth = 1; c.beginPath(); c.arc(g.player.x, g.player.y, 43, 0, TAU); c.stroke(); }
     }
     for (const p of g.particles) { if (p.screenSmoke) continue; if (p.smoke) { this.smoke(c, p, p.fume ? .15 : p.gunFume ? .4 : 1); } else if (p.flare) { this.flare(c, p); } else if (p.contactFlash) { this.missileImpact(c, p); } else if (p.flakFlash) { c.save(); c.globalAlpha = clamp(p.life / p.maxLife, 0, 1); const glow = c.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.size); glow.addColorStop(0, '#fff6d0ee'); glow.addColorStop(.4, '#ff9c4ca0'); glow.addColorStop(1, '#ff792600'); c.fillStyle = glow; c.fillRect(p.x - p.size, p.y - p.size, p.size * 2, p.size * 2); c.restore(); } else { c.globalAlpha = clamp(p.life / p.maxLife, 0, 1); c.strokeStyle = p.color; c.lineWidth = p.size; c.beginPath(); c.moveTo(p.x, p.y); c.lineTo(p.x - p.vx * .025, p.y - p.vy * .025); c.stroke(); c.globalAlpha = 1; } } c.globalAlpha = 1;
-    for (const e of g.explosions) { if (e.style === 'fuel') { this.fuelExplosion(c, e); continue; } if (e.style === 'emp') { this.empExplosion(c, e); continue; } if (e.style === 'muskieCore') { c.globalAlpha = 1; this.drawMuskieCoreCloud(c, e); continue; } const progress = 1 - e.life / e.maxLife; c.globalAlpha = (1 - progress) * .75; c.strokeStyle = '#ffcf8b'; c.lineWidth = 3 * (1 - progress); c.beginPath(); c.arc(e.x, e.y, e.size * progress, 0, TAU); c.stroke(); if (progress < .4) { const flash = c.createRadialGradient(e.x, e.y, 0, e.x, e.y, e.size * .6); flash.addColorStop(0, '#fff6c9aa'); flash.addColorStop(1, '#ffc06b00'); c.fillStyle = flash; c.fillRect(e.x - e.size, e.y - e.size, e.size * 2, e.size * 2); } } c.globalAlpha = 1;
+    for (const e of g.explosions) { if (e.style === 'fuel') { this.fuelExplosion(c, e); continue; } if (e.style === 'emp') { this.empExplosion(c, e); continue; } if (e.style === 'tankBlast') { this.tankBlast(c, e); continue; } if (e.style === 'muskieCore') { c.globalAlpha = 1; this.drawMuskieCoreCloud(c, e); continue; } const progress = 1 - e.life / e.maxLife; c.globalAlpha = (1 - progress) * .75; c.strokeStyle = '#ffcf8b'; c.lineWidth = 3 * (1 - progress); c.beginPath(); c.arc(e.x, e.y, e.size * progress, 0, TAU); c.stroke(); if (progress < .4) { const flash = c.createRadialGradient(e.x, e.y, 0, e.x, e.y, e.size * .6); flash.addColorStop(0, '#fff6c9aa'); flash.addColorStop(1, '#ffc06b00'); c.fillStyle = flash; c.fillRect(e.x - e.size, e.y - e.size, e.size * 2, e.size * 2); } } c.globalAlpha = 1;
     if (this.settings.arcadeBloom) {
       for (const e of g.explosions) this.arcadeGlow(c, e.x, e.y, e.size * 1.15, (e.life / e.maxLife) ** 3);
       for (const p of g.particles) if (p.flare) this.arcadeGlow(c, p.x, p.y, p.size * 5, p.life / p.maxLife);
