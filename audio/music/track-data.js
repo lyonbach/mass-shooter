@@ -17,6 +17,9 @@ export const MUSIC_TRACKS = {
     ],
     "tundra": [
       "audio/music/Enemy Waves.mp3"
+    ],
+    "ocean": [
+      "audio/music/Enemy Waves.mp3"
     ]
   }
 };

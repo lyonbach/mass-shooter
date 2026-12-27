@@ -1,4 +1,4 @@
-import { clamp, distance, turn, jetPassStage, ENEMIES, TUNDRA_UNITS, JET_FLIGHTS, ARTILLERY, COMMANDER, JETS, OTRERA, PENTHESILEA, QUARRY_CRAWLER, QUARRY_DOZER, KARI, kariStage, bastionSkidDistance, otreraPhase } from '../core.js';
+import { clamp, distance, turn, jetPassStage, ENEMIES, TUNDRA_UNITS, JET_FLIGHTS, ARTILLERY, COMMANDER, JETS, OTRERA, PENTHESILEA, QUARRY_CRAWLER, QUARRY_DOZER, KARI, BOREALIS, kariStage, bastionSkidDistance, otreraPhase } from '../core.js';
 import { TANK_TRACK_HALF_WIDTH, GOLIATH_TRACK_HALF_WIDTH, TREAD_MARK_SPACING, TREAD_MARK_LIFETIME, TREAD_MARK_LIMIT, JET_ATTACK_REST, JET_FLYBY_OFFSET, WINGMAN_ATTACK_DELAY } from './constants.js';
 
 function insideField(e,{world,field={left:0,top:60,right:world.width,bottom:world.height}}){
@@ -774,14 +774,22 @@ class LynxVehicle extends MovingVehicle {
 
 // Banshee HVR: rides a skirt, so heading lags velocity and it slides around the target.
 class BansheeVehicle extends MovingVehicle {
-  constructor(stats){super(stats);this.hover=true;this.tracked=false;this.antenna=false;this.directionalArmor=false;}
+  constructor(stats){super(stats);this.hover=true;this.amphibious=true;this.tracked=false;this.antenna=false;this.directionalArmor=false;}
   initialize(e){e.orbitDirection=Math.random()<.5?-1:1;e.orbitFlip=3+Math.random()*4;e.vx=e.vy=0;e.wakeDistance=0;}
-  move(e,{target,enemies,dt,resolveMove,treadMarks,world,field}){
+  move(e,{target,enemies,dt,resolveMove,treadMarks,world,geometry,field}){
     const stats=this.stats,dx=target.x-e.x,dy=target.y-e.y,dist=Math.max(1,Math.hypot(dx,dy)),nx=dx/dist,ny=dy/dist;
-    e.orbitFlip-=dt;
+    const inField=insideField(e,{world,field}),wall=geometry?.platformNormal(e.x,e.y,150);
+    // Off screen it keeps one direction, so it gets all the way around a platform.
+    if(inField||!wall)e.orbitFlip-=dt;
     if(e.orbitFlip<=0){e.orbitDirection*=-1;e.orbitFlip=3+Math.random()*4;}
-    const radial=clamp((dist-stats.stopDistance)/120,-1,1),tangent=insideField(e,{world,field})?TUNDRA_UNITS.banshee.orbitSpeed:0;
+    const radial=clamp((dist-stats.stopDistance)/120,-1,1),tangent=inField?TUNDRA_UNITS.banshee.orbitSpeed:0;
     let tx=(nx*radial-ny*e.orbitDirection*tangent)*e.speed,ty=(ny*radial+nx*e.orbitDirection*tangent)*e.speed;
+    if(wall){
+      // Follow the platform's edge instead of pushing against it.
+      const into=Math.min(0,tx*wall.x+ty*wall.y),push=wall.near*.6*e.speed,along=into<0?e.orbitDirection*.9*e.speed:0;
+      tx+=wall.x*(push-into);ty+=wall.y*(push-into);
+      if(along){const slide=-tx*wall.y+ty*wall.x;tx+=-wall.y*(along-slide);ty+=wall.x*(along-slide);}
+    }
     for(const other of enemies){
       if(e===other||other.health<=0)continue;
       const d=distance(e,other),min=e.radius+other.radius+9;
@@ -799,11 +807,50 @@ class BansheeVehicle extends MovingVehicle {
     e.wakeDistance+=Math.hypot(e.x-previousX,e.y-previousY);
     if(e.wakeDistance>=22){
       e.wakeDistance%=22;
-      treadMarks.push({x:e.x,y:e.y,angle:Math.atan2(e.vy,e.vx),life:TREAD_MARK_LIFETIME*.6,maxLife:TREAD_MARK_LIFETIME*.6,kind:'hover'});
+      const wake=geometry?.afloat(e.x,e.y),life=wake?2.4:TREAD_MARK_LIFETIME*.6;
+      // Marks are drawn above the bridges, so none are left underneath one.
+      const covered=wake&&[[0,0],[-34,0],[34,0],[0,-34],[0,34]].some(([ox,oy])=>geometry.onBridge(e.x+ox,e.y+oy));
+      if(!covered)treadMarks.push({x:e.x,y:e.y,angle:Math.atan2(e.vy,e.vx),life,maxLife:life,kind:wake?'wake':'hover'});
       if(treadMarks.length>TREAD_MARK_LIMIT)treadMarks.shift();
     }
   }
   draw(renderer,c,e,char,t,reduced){renderer.bansheeHull(c,e,char,t,reduced);}
+}
+
+// BOREALIS: never turns. Moored until it tears loose, then it patrols along the shore. Weapons are in game/borealis.js.
+class BorealisVehicle extends MovingVehicle {
+  constructor(stats){super(stats);this.tracked=false;this.antenna=false;this.directionalArmor=false;}
+  initialize(e){
+    e.angle=0;e.turret=0;e.vx=e.vy=0;e.anchorX=e.x;e.shipPhase=1;e.breakTimer=0;e.sailDirection=1;e.spotted=0;
+    e.shipParts=BOREALIS.parts.map(([id,kind,x,y,radius])=>({id,kind,x,y,radius,damage:0,disabled:false,flash:0,
+      shielded:kind==='hatch'||kind==='engine',aim:Math.PI/2,lock:{x:e.x+x,y:e.y+y,radius,type:e.type}}));
+    for(const part of e.shipParts){
+      const front=part.x>0;
+      if(part.kind==='gun')part.cooldown=front?2:4.2;
+      if(part.kind==='flak')Object.assign(part,{cooldown:front?1:2,rounds:0,intercept:0});
+      if(part.kind==='light')Object.assign(part,{spotX:part.lock.x+(front?160:-160),spotY:part.lock.y+280,tracking:false});
+      if(part.kind==='hatch')Object.assign(part,{state:'closed',door:0,timer:front?4:7});
+      if(part.kind==='deck')part.cooldown=BOREALIS.deck.first;
+    }
+    e.broadsideState='idle';e.broadsideTimer=BOREALIS.broadside.first;e.lastStandTimer=1.5;e.smokeTimer=0;
+  }
+  draw(renderer,c,e,char,t,reduced){renderer.borealis(c,e,t,reduced);}
+  move(e,{dt,world}){
+    const sail=BOREALIS.sail,previousX=e.x;
+    if(e.shipPhase>1){
+      if(e.breakTimer>0)e.breakTimer-=dt;
+      else{
+        const reach=Math.max(0,Math.min(sail.reach,world.width/2-BOREALIS.halfLength-60));
+        if((e.x-e.anchorX)*e.sailDirection>reach)e.sailDirection*=-1;
+        const goal=reach?e.sailDirection*(e.shipPhase===3?sail.damagedSpeed:sail.speed):0;
+        e.vx+=clamp(goal-e.vx,-sail.acceleration*dt,sail.acceleration*dt);e.x+=e.vx*dt;
+      }
+    }
+    for(const part of e.shipParts){
+      part.flash=Math.max(0,part.flash-dt);part.lock.x=e.x+part.x;part.lock.y=e.y+part.y;
+      if(part.spotX!==undefined)part.spotX+=e.x-previousX;
+    }
+  }
 }
 
 // Kári: hunts on wide drifting arcs; for a Gale it yaws its stern onto the target and runs both fans flat out.
@@ -1110,6 +1157,7 @@ export function createVehicle(type,specialBoss=false){
     case 'skiTank':return new LynxVehicle(stats);
     case 'hovercraft':return new BansheeVehicle(stats);
     case 'kari':return new KariVehicle(stats);
+    case 'borealis':return new BorealisVehicle(stats);
     case 'empDrone':return new StaticVehicle(stats);
     case 'warpig':case 'frmFighter':return new JetVehicle(stats);
     default:throw new RangeError(`Unknown vehicle type: ${type}`);

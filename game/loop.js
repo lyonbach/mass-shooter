@@ -1,3 +1,5 @@
+import { hullWarningLit } from './constants.js';
+
 export function createLoop(runtime){
   const {g,sound,renderer}=runtime;
   function frame(time){
@@ -11,6 +13,7 @@ export function createLoop(runtime){
       renderer.draw(g,dt,runtime.upgrades);
     }else sound.stopMissileExhaust?.();
     sound.updateMuskieGenerator?.(!document.hidden && g.state==='playing' ? g.enemies : []);
+    sound.updateHullWarning?.(!document.hidden && g.state==='playing' ? g.player.health/g.player.maxHealth : 0, hullWarningLit(g.time));
     requestAnimationFrame(frame);
   }
   return {frame};

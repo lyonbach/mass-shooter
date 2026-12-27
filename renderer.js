@@ -1,12 +1,14 @@
-import { TAU, TUNDRA_UNITS, seededRandom, clamp, selectRocketTarget, selectTurbine, jetPassStage, ENEMIES, COMMANDER, ARTILLERY, WEAPONS, JETS, OTRERA, PENTHESILEA, QUARRY_CRAWLER, QUARRY_DOZER, KARI, kariStage, bastionShield, bastionSkidDistance, isBossEnemy } from './core.js';
+import { TAU, TUNDRA_UNITS, seededRandom, clamp, selectRocketTarget, selectTurbine, jetPassStage, ENEMIES, COMMANDER, ARTILLERY, WEAPONS, JETS, OTRERA, PENTHESILEA, QUARRY_CRAWLER, QUARRY_DOZER, KARI, kariStage, bastionShield, bastionSkidDistance, isBossEnemy, BOREALIS, borealisContains, lobbedShellAt } from './core.js';
 import { environmentFor, environmentGeometry, TIME_OF_DAY, WEATHER_VISUALS, PROP_TYPES } from './environment.js';
 import { drawMissionTerrain, drawMissionRoads, drawMissionBridgeGround, drawMissionBridgeDetails, drawRoadWear, fillRiverStrip } from './terrain.js';
-import { WRECK_TRANSITION_TIME, WRECK_COAST_TIME, WRECK_FIRE_TIME, ROCKET_NOZZLE_OFFSET, AA_MUZZLE_TIME, AA_FLASH_TIME, LAUNCHER_IGNITION_TIME, WEAPON_MUZZLE_TIME, FLARE_COOLDOWN, MISSILE_INTERCEPTOR } from './game/constants.js';
+import { WRECK_TRANSITION_TIME, WRECK_COAST_TIME, WRECK_FIRE_TIME, ROCKET_NOZZLE_OFFSET, AA_MUZZLE_TIME, AA_FLASH_TIME, LAUNCHER_IGNITION_TIME, WEAPON_MUZZLE_TIME, FLARE_COOLDOWN, MISSILE_INTERCEPTOR, HULL_WARNING_LEVELS, HULL_ENGINE_LEVEL, hullWarningLit } from './game/constants.js';
 import { createVehicle } from './game/vehicles.js';
 import { createGun } from './game/guns.js';
 import { POWERUPS, PICKUP_HOOK_TIME, basicRocketTubeOffset } from './game/powerups.js';
 import { t } from './i18n.js';
 import { tpShadow, tpLiftedShadow } from './biomes/shared/draw.js';
+import { drawSea, drawSeaSurface } from './biomes/ocean/sea.js';
+import { drawBorealis, drawBorealisLights, drawBorealisWreck } from './biomes/ocean/ship.js';
 
 const path = (c, points, fill, stroke) => {
   c.beginPath(); points.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.closePath();
@@ -41,6 +43,9 @@ function drawPickupIcon(c, type, color) {
     c.fillRect(-8, -5, 16, 3);
   }
 }
+// Cockpit warning lights on a badly damaged helicopter: oil, turbine gas temperature, power turbine and gas generator speed.
+const HULL_WARNINGS = { OIL: '#ff4a30', 'CK TGT': '#ffb02e', 'LOW NP': '#ffb02e', 'LOW NG': '#ffb02e' };
+const ENGINE_WARNING = { labels: ['ENG1', 'ENG2'], color: '#ff4a30' };
 const INCENDIARY_FIRE_POINTS = [{ x: -7, y: -4, strength: .5 }, { x: 6, y: 4, strength: .45 }];
 const SCREEN_SMOKE_RENDER = { radius: 1.15, behind: .65, front: .45, stops: [[0, '#f8f9f4f2'], [.45, '#e8ebe6d0'], [1, '#d7dedb00']] };
 const SMOKE_STOPS = {
@@ -53,6 +58,7 @@ const SMOKE_STOPS = {
   flak: [[0, '#30342fd9'], [.45, '#42463eb0'], [1, '#30383000']],
   exhaust: [[0, '#e4d9bccc'], [.45, '#b5aa91aa'], [1, '#938c7900']],
   enemyExhaust: [[0, '#fff0d9e0'], [.45, '#d3b498b8'], [1, '#a9958500']],
+  shell: [[0, '#f6f9f95c'], [.45, '#e8eeee38'], [1, '#dfe6e600']],
   fume: [[0, '#c4c8c4d0'], [.5, '#b4b9b4ac'], [1, '#a8aea800']],
   tankFume: [[0, '#101310e8'], [.5, '#181c18c0'], [1, '#20242000']],
   gunFume: [[0, '#3a3e3ad8'], [.5, '#4a4f4aa8'], [1, '#575c5700']],
@@ -123,7 +129,7 @@ const WRECK_FIRE_POINTS = {
 };
 const TARGET_VEHICLE_NAMES = {
   rocketSemi: 'MISSILE LAUNCHER', rocketCarrier: 'ARM1', rocketCarrierHeavy: 'ARM2', boss: 'GOLIATH', otrera: OTRERA.name.toUpperCase(),
-  quarryCrawler: 'MUSKIE', quarryDozer: 'BASTION', penthesilea: 'PENTHESILEA', skiTank: 'LYNX SKT-2', empDrone: 'STATIC', hovercraft: 'BANSHEE HVR', kari: 'KÁRI'
+  quarryCrawler: 'MUSKIE', quarryDozer: 'BASTION', penthesilea: 'PENTHESILEA', skiTank: 'LYNX SKT-2', empDrone: 'STATIC', hovercraft: 'BANSHEE HVR', kari: 'KÁRI', borealis: 'BOREALIS'
 };
 
 export function wreckFireState(d) {
@@ -146,8 +152,19 @@ export function wreckFireState(d) {
 
 const TREE_SPRITE = { size: 64, pad: 1.12, resolution: 2, variants: 16, cell: 384 };
 
+const CROSSHAIR = {
+  // Player's choice (settings.crosshair). Green matches the interface.
+  green: { glow: '#b4e03c', edge: '#1a240e90', core: '#dbea9b' },
+  neon: { glow: '#1eff5a', edge: '#00380f70', core: '#6bff8e' },
+  white: { glow: '#ffffff', edge: '#10181090', core: '#f4f8f0' },
+  cyan: { glow: '#00c8ff', edge: '#00303c70', core: '#2ce4ff' },
+  red: { glow: '#ff1e14', edge: '#5c040060', core: '#ff3020' },
+  critical: { glow: '#ff1e14', edge: '#5c040033', core: '#ff3020' },
+  heat: { glow: '#ff8a00', edge: '#4a220055', core: '#ff9d1e' },
+  enemy: '#ff4a30', dash: '#4aa8ff', flare: '#ff7ade'
+};
 export class Renderer {
-  constructor(canvas, settings) { this.canvas = canvas; this.ctx = canvas.getContext('2d', { alpha: false }); this.settings = settings; this.smokePuffs = new Map(); this.tankShades = new WeakMap(); this.abilityHudStates = new WeakMap(); this.jetApproachStates = new WeakMap(); }
+  constructor(canvas, settings) { this.canvas = canvas; this.ctx = canvas.getContext('2d', { alpha: false }); this.settings = settings; this.smokePuffs = new Map(); this.tankShades = new WeakMap(); this.abilityHudStates = new WeakMap(); this.hullWarningOrders = new WeakMap(); this.jetApproachStates = new WeakMap(); }
   vehicleColor(tone, fallback, char = false) {
     const paint = this.activeVehiclePaint ?? this.env?.vehiclePaint;
     return !char && paint ? paint[tone] : fallback;
@@ -201,6 +218,19 @@ export class Renderer {
       ellipse(c, Math.cos(a) * rx * d, Math.sin(a) * ry * d, 1.6, 1.1, `rgba(255,${120 + i * 15},60,${glow * .85})`);
     }
   }
+  // Scorched shell hole with thrown-out dirt; embers cool first, then the whole mark fades.
+  shellMark(c, { x, y, size, angle, seed, life, maxLife }) {
+    const random = seededRandom(1 + Math.floor(seed * 100000)), glow = clamp(1 - (maxLife - life) / 1.6, 0, 1);
+    c.save(); c.translate(x, y); c.rotate(angle); c.globalAlpha = clamp(life / 5, 0, 1);
+    ellipse(c, 0, 0, size * 1.15, size, '#120f0c48');
+    for (let i = 0; i < 9; i++) {
+      const a = i / 9 * TAU + random() * .5, reach = size * (.95 + random() * .75), r = size * (.1 + random() * .16);
+      ellipse(c, Math.cos(a) * reach, Math.sin(a) * reach, r * 1.4, r, i % 3 ? '#15110d66' : '#4d43358c');
+    }
+    ellipse(c, 0, 0, size * .72, size * .6, '#3a3228b0'); ellipse(c, 0, 0, size * .55, size * .44, '#0d0b09d0');
+    if (glow > 0) { c.globalAlpha *= glow; ellipse(c, 0, 0, size * .42, size * .32, '#ff8a3ab0'); ellipse(c, 0, 0, size * .2, size * .15, '#ffe0a0'); }
+    c.restore();
+  }
   tankShade(c) {
     let shade = this.tankShades.get(c);
     if (!shade) { shade = c.createLinearGradient(0, -16, 0, 16); shade.addColorStop(0, '#ffffff25'); shade.addColorStop(.5, '#ffffff00'); shade.addColorStop(1, '#10181055'); this.tankShades.set(c, shade); }
@@ -209,7 +239,7 @@ export class Renderer {
   smoke(c, p, alpha = 1) {
     const progress = clamp(1 - p.life / p.maxLife, 0, 1), radius = p.size * (.8 + progress * 1.5) * (p.screenSmoke ? SCREEN_SMOKE_RENDER.radius : 1);
     if (!(radius > 0)) return;
-    const kind = p.jetSmoke || p.propDust || (p.screenSmoke ? 'screen' : p.tankFume ? 'tankFume' : p.fume ? 'fume' : p.gunFume ? 'gunFume' : p.enemyExhaust ? 'enemyExhaust' : p.exhaust ? 'exhaust' : p.persistent ? 'wreck' : p.flakSmoke ? 'flak' : 'explosion');
+    const kind = p.jetSmoke || p.propDust || (p.screenSmoke ? 'screen' : p.shellSmoke ? 'shell' : p.tankFume ? 'tankFume' : p.fume ? 'fume' : p.gunFume ? 'gunFume' : p.enemyExhaust ? 'enemyExhaust' : p.exhaust ? 'exhaust' : p.persistent ? 'wreck' : p.flakSmoke ? 'flak' : 'explosion');
     if (p.smokeVariant === undefined) p.smokeVariant = Math.abs(Math.floor(p.x * 13 + p.y * 7)) % SMOKE_SHAPES.length;
     const variant = ((p.smokeVariant % SMOKE_SHAPES.length) + SMOKE_SHAPES.length) % SMOKE_SHAPES.length, key = `${kind}:${variant}`;
     let puff = this.smokePuffs.get(key);
@@ -298,6 +328,25 @@ export class Renderer {
     c.beginPath(); c.moveTo(-20, 0); c.lineTo(0, 0); c.stroke(); c.restore();
   }
   // The helicopter's glowing muzzle fire, scaled to a smaller weapon.
+  borealis(c, e, t, reduced) { drawBorealis(this, c, e, t, reduced); }
+  // A heavy naval shell on its way to the warning circle: rises towards the camera, then drops.
+  incomingShell(c, warning) {
+    const { x, y, height, progress } = lobbedShellAt(warning), next = lobbedShellAt(warning, progress + .02);
+    ellipse(c, x + 14 * height, y + 60 * height, 9, 4, '#10181f55');
+    c.save(); c.globalAlpha = .1 + .2 * progress; ellipse(c, warning.x, warning.y, warning.radius * progress, warning.radius * progress, '#ff8a3a'); c.restore();
+    this.tankShell(c, x, y, Math.atan2(next.y - y, next.x - x), 1.8 + height * .7, warning.shell.shellTravel);
+  }
+  // Tank fire: a white-hot tip with a short glowing trail. The white smoke behind it is made of particles.
+  tankShell(c, x, y, angle, scale, travel = 100) {
+    const reach = Math.min(1, travel / (7.5 * scale));
+    c.save(); c.translate(x, y); c.rotate(angle); c.scale(scale, scale);
+    c.save(); if (this.settings.effects) c.globalCompositeOperation = 'lighter';
+    for (const [length, width, color] of [[7.5, 2.9, '#ff5a1c38'], [5.75, 2.3, '#ff7a2670'], [3.75, 1.7, '#ffae4ec0']]) path(c, [[-length * reach, 0], [-2, -width], [2, -width * .7], [2, width * .7], [-2, width]], color);
+    if (this.settings.effects) { c.drawImage(this.playerGlowTexture(), -6.5, -6.5, 13, 13); c.globalAlpha *= .8; c.drawImage(this.playerGlowTexture(), -3.5, -3.5, 7, 7); }
+    c.restore();
+    path(c, [[-3 * reach, 0], [-1, -1.6], [2.4, -1.2], [4.6, 0], [2.4, 1.2], [-1, 1.6]], '#ffd98a'); ellipse(c, 1.2, 0, 2.3, 1.3, '#fffdf0');
+    c.restore();
+  }
   scaledMuzzleFire(c, life, tip, scale, flashTime) {
     c.save(); c.translate(tip, 0); c.scale(scale, scale); this.muzzleEffect(c, life, 0, 16, flashTime, true); c.restore();
   }
@@ -311,11 +360,11 @@ export class Renderer {
     c.restore();
   }
   bullet(c, b, color) {
-    if (!b.cannonRoundScale && (b.kind === 'enemyGun' || b.kind === 'enemyRifle' || b.kind === 'heavyShell')) {
-      const heavy = b.kind === 'heavyShell', rifle = b.kind === 'enemyRifle', length = heavy ? 26 : rifle ? 6 : 10, speed = Math.hypot(b.vx, b.vy) || 1;
-      c.strokeStyle = heavy ? '#ffbb6c' : '#f4f1ab'; c.lineWidth = heavy ? 5 : 2; c.lineCap = 'round';
+    if (!b.friendly && (b.kind === 'shell' || b.kind === 'heavyShell')) { this.tankShell(c, b.x, b.y, Math.atan2(b.vy, b.vx), b.kind === 'heavyShell' ? 1.6 : b.shellScale ?? 1, b.shellTravel); return; }
+    if (!b.cannonRoundScale && (b.kind === 'enemyGun' || b.kind === 'enemyRifle')) {
+      const length = b.kind === 'enemyRifle' ? 6 : 10, speed = Math.hypot(b.vx, b.vy) || 1;
+      c.strokeStyle = '#f4f1ab'; c.lineWidth = 2; c.lineCap = 'round';
       c.beginPath(); c.moveTo(b.x - b.vx / speed * length, b.y - b.vy / speed * length); c.lineTo(b.x, b.y); c.stroke();
-      if (heavy) ellipse(c, b.x, b.y, 5, 5, '#ffe1a5');
       return;
     }
     const cannon = b.friendly || b.cannonRoundScale > 0;
@@ -397,6 +446,24 @@ export class Renderer {
     c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha *= .35 + .65 * clamp(p.muzzle / .045, 0, 1);
     c.drawImage(this.playerGlowTexture(), 42 - 48, -48, 96, 96); c.restore();
     c.drawImage(this.playerMuzzleTexture(), 40, -12, 50, 24);
+  }
+  // Tank gun firing: a small shockwave ring, flame tongues out of the barrel and two side jets.
+  tankBlast(c, e) {
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const progress = clamp(1 - e.life / e.maxLife, 0, 1), growth = reduced ? .5 : 1 - (1 - progress) ** 3, s = e.size;
+    c.save(); c.translate(e.x, e.y); c.rotate(e.angle);
+    c.globalAlpha = (1 - progress) * .7; c.strokeStyle = '#ffe6bf'; c.lineWidth = .6 + 1.8 * (1 - progress);
+    c.beginPath(); c.arc(0, 0, s * (.25 + growth * .75), 0, TAU); c.stroke();
+    const flame = Math.max(0, 1 - progress / .75), texture = this.weaponFlameTexture();
+    if (flame > 0) {
+      if (this.settings.effects) c.globalCompositeOperation = 'lighter';
+      c.globalAlpha = flame;
+      for (const [angle, length, width] of [[0, 1.25, .5], [-.38, .85, .32], [.38, .85, .32], [-1.45, .6, .26], [1.45, .6, .26]]) {
+        const reach = s * length * (.55 + growth * .45), thick = s * width * (.6 + flame * .4);
+        c.save(); c.rotate(angle); c.drawImage(texture, -reach * .15, -thick / 2, reach, thick); c.restore();
+      }
+    }
+    c.restore();
   }
   launcherIgnition(c, life, reduced = false) {
     const texture = this.weaponFlameTexture();
@@ -504,7 +571,7 @@ export class Renderer {
     this.drawVegetation(c, geo, env, r);
     this.drawDryBridges(c, geo.dryBridges);
     // Concrete landing area.
-    this.drawLanding(c, geo.landing);
+    if (!geo.sea?.open) this.drawLanding(c, geo.landing);
     for (const k of geo.compounds) this.compound(c, k.x, k.y, k.scale);
     this.drawLighting(c, env, W, H);
   }
@@ -649,6 +716,7 @@ export class Renderer {
   }
   traceLine(c, points) { c.beginPath(); points.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); }
   drawWater(c, geo, detailBounds = { left: 0, top: 0, right: this.world.width, bottom: this.world.height }) {
+    if (geo.sea) drawSea(c, geo.sea, this.world.width, TIME_OF_DAY[this.env?.time]?.shadow ?? [6, 8]);
     for (const river of geo.rivers) fillRiverStrip(c, river, '#59684655', 1, 9);
     for (const river of geo.rivers) fillRiverStrip(c, river, WATER_SHALLOWS);
     for (const river of geo.rivers) {
@@ -911,7 +979,7 @@ export class Renderer {
     if (env.time === 'night' || env.time === 'dusk') {
       const lamp = (x, y, r) => { const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, env.time === 'night' ? '#ffd98a88' : '#ffd98a44'); g.addColorStop(1, '#ffd98a00'); c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2); };
       for (const k of geo.compounds) for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) lamp(k.x + sx * 100 * k.scale, k.y + sy * 80 * k.scale, 70 * k.scale + 20);
-      const l = geo.landing; for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) lamp(l.x + sx * 80, l.y + sy * 75, 60);
+      const l = geo.landing; if (!geo.sea?.open) for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) lamp(l.x + sx * 80, l.y + sy * 75, 60);
     }
     const v = c.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .35, W / 2, H / 2, Math.hypot(W, H) * .55);
     v.addColorStop(0, '#00000000'); v.addColorStop(1, `rgba(4,8,6,${tod.vignette})`); c.fillStyle = v; c.fillRect(0, 0, W, H);
@@ -1032,7 +1100,7 @@ export class Renderer {
     const active = new Set(targets);
     if (preview) targets.add(selectTurbine(preview, g.touch ? p : g.pointer, g.touch)?.lock ?? preview);
     if (!preview && !g.touch) {
-      const hovered = selectRocketTarget(g.enemies.filter(e => selectTurbine(e, g.pointer) || Math.hypot(e.x - g.pointer.x, e.y - g.pointer.y) <=
+      const hovered = selectRocketTarget(g.enemies.filter(e => e.shipParts ? borealisContains(e, g.pointer.x, g.pointer.y, 30) : selectTurbine(e, g.pointer) || Math.hypot(e.x - g.pointer.x, e.y - g.pointer.y) <=
         (e.movingVehicle?.jet ? Math.max(e.radius, 58 * e.movingVehicle.scale) : e.radius)), g.pointer);
       if (hovered) targets.add(selectTurbine(hovered, g.pointer)?.lock ?? hovered);
     }
@@ -1108,6 +1176,138 @@ export class Renderer {
     c.fillText(label, lx, ly, viewport.width - 16);
     c.restore();
   }
+  // Curved segmented gauge beside the crosshair, filled from the bottom.
+  crosshairGauge(c, level, right, { glow, core, edge }, alpha) {
+    const segments = 10, reach = .85, radius = 34, lit = Math.ceil(level * segments), step = reach * 2 / segments;
+    const arcs = (from, to) => {
+      c.beginPath();
+      for (let i = from; i < to; i++) {
+        const low = reach - i * step - .025, high = low - step + .05;
+        const start = right ? high : Math.PI - low, end = right ? low : Math.PI - high;
+        c.moveTo(Math.cos(start) * radius, Math.sin(start) * radius); c.arc(0, 0, radius, start, end);
+      }
+    };
+    c.lineCap = 'butt';
+    arcs(lit, segments); c.lineWidth = 2.5; c.strokeStyle = `${core}38`; c.stroke();
+    arcs(0, lit);
+    for (const [width, style] of [[6, `${glow}20`], [4, edge], [2.5, `${core}${alpha}`]]) { c.lineWidth = width; c.strokeStyle = style; c.stroke(); }
+  }
+  // Swaps sides with the heat gauge near the left screen edge so the number stays readable.
+  crosshairHull(c, g, colour, mirrored, pulse) {
+    const level = clamp(g.player.health / g.player.maxHealth, 0, 1), critical = level <= .25;
+    const paint = critical ? CROSSHAIR.critical : colour;
+    c.save();
+    if (critical) c.globalAlpha = pulse;
+    this.crosshairGauge(c, level, mirrored, paint, critical ? 'ee' : 'a8');
+    c.font = `bold ${critical ? 15 : 12}px monospace`; c.textAlign = mirrored ? 'left' : 'right'; c.textBaseline = 'middle'; c.lineJoin = 'round';
+    const label = `${Math.ceil(level * 100)}%`, x = mirrored ? 42 : -42;
+    c.lineWidth = 4; c.strokeStyle = `${paint.glow}28`; c.strokeText(label, x, 0);
+    c.lineWidth = 2.5; c.strokeStyle = paint.edge; c.strokeText(label, x, 0);
+    c.fillStyle = `${paint.core}${critical ? 'ff' : 'c8'}`; c.fillText(label, x, 0);
+    c.restore();
+  }
+  crosshairWeapons(c, g, upgrades, colour, mirrored, above, pulse) {
+    const p = g.player, hot = p.overheated || p.heat > .9;
+    c.save();
+    if (hot) c.globalAlpha = pulse;
+    this.crosshairGauge(c, clamp(p.heat, 0, 1), !mirrored, CROSSHAIR.heat, hot ? 'ff' : 'c0');
+    c.restore();
+    const basic = p.basicRockets > 0, count = basic ? p.basicRockets : p.rockets, total = basic ? POWERUPS.basicRockets.ammo : p.maxRockets;
+    const recharge = WEAPONS.rocket.rechargeTime * Math.pow(WEAPONS.rocket.rechargeUpgradeFactor, upgrades.rockets || 0);
+    const width = 3, gap = basic ? 6 : 7, height = 9, top = above ? -51 : 40, ready = p.rocketCooldown > 0 ? .45 : .8;
+    const paint = basic ? POWERUPS.basicRockets.color : colour.core;
+    c.save();
+    for (let i = 0; i < total; i++) {
+      const x = (i - (total - 1) / 2) * gap - width / 2;
+      const fill = i < count ? 1 : !basic && i === count ? clamp(p.rocketTimer / recharge, 0, 1) : 0;
+      c.globalAlpha = 1; c.fillStyle = colour.edge; c.fillRect(x - .8, top - .8, width + 1.6, height + 1.6);
+      c.fillStyle = paint; c.globalAlpha = .22; c.fillRect(x, top, width, height);
+      c.globalAlpha = fill === 1 ? ready : .45; c.fillRect(x, top + height * (1 - fill), width, height * fill);
+    }
+    c.restore();
+    // Dash left of the pips, flares right: a ring that closes while recharging, then a solid dot.
+    const beside = total * gap / 2 + 10, dash = 3.5 * Math.pow(.87, upgrades.engine || 0), y = top + height / 2;
+    // Only Ace has manual flares; elsewhere they fire on their own.
+    for (const [x, waiting, color] of [[-beside, p.dashCooldown / dash, CROSSHAIR.dash], ...(this.settings.difficulty === 'hard' ? [[beside, p.flareCooldown / FLARE_COOLDOWN, CROSSHAIR.flare]] : [])]) {
+      c.save(); c.lineWidth = 1.5; c.strokeStyle = color;
+      if (waiting > 0) {
+        c.globalAlpha = .3; c.beginPath(); c.arc(x, y, 4, 0, TAU); c.stroke();
+        c.globalAlpha = .9; c.beginPath(); c.arc(x, y, 4, -Math.PI / 2, -Math.PI / 2 + TAU * clamp(1 - waiting, 0, 1)); c.stroke();
+      } else { c.globalAlpha = .85; ellipse(c, x, y, 3.2, 3.2, color); }
+      c.restore();
+    }
+  }
+  // Basic rockets are left out: the pips already count them. Exact times stay in the top bar.
+  crosshairPowerups(c, g, y) {
+    const p = g.player, active = [['shield', p.shieldTime], ['rapidFire', p.rapidFireTime], ['doubleCannon', p.doubleCannonTime],
+      ['incendiary', p.incendiaryTime], ['minigun', p.minigunTime]].filter(([, time]) => time > 0);
+    for (const [index, [type, time]] of active.entries()) {
+      const definition = POWERUPS[type];
+      c.save(); c.translate((index - (active.length - 1) / 2) * 25, y); c.scale(.55, .55); c.globalAlpha = .9;
+      ellipse(c, 0, 0, 18, 18, '#172013b0');
+      c.lineWidth = 3.5; c.strokeStyle = `${definition.color}55`; c.beginPath(); c.arc(0, 0, 18, 0, TAU); c.stroke();
+      c.strokeStyle = definition.color; c.beginPath(); c.arc(0, 0, 18, -Math.PI / 2, -Math.PI / 2 + TAU * clamp(time / definition.duration, 0, 1)); c.stroke();
+      drawPickupIcon(c, type, definition.color); c.restore();
+    }
+  }
+  // A random set of faults each time the hull drops below 30%; more light up as it gets worse, both engines last.
+  hullWarnings(c, g, x, y, reduced) {
+    const p = g.player, level = p.health / p.maxHealth;
+    if (level >= HULL_WARNING_LEVELS[0] || level <= 0) { this.hullWarningOrders.delete(p); return; }
+    let order = this.hullWarningOrders.get(p);
+    if (!order) {
+      order = Object.keys(HULL_WARNINGS);
+      for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+      this.hullWarningOrders.set(p, order);
+    }
+    const rows = [order.slice(0, HULL_WARNING_LEVELS.filter(limit => level < limit).length).map(label => [label, HULL_WARNINGS[label]])];
+    if (level < HULL_ENGINE_LEVEL) rows.push(ENGINE_WARNING.labels.map(label => [label, ENGINE_WARNING.color]));
+    c.save(); c.font = 'bold 10px monospace'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    for (const [row, lights] of rows.entries()) {
+      const widths = lights.map(([label]) => c.measureText(label).width + 8), gap = 4, top = y + row * (y < 0 ? -18 : 18);
+      let left = x - (widths.reduce((sum, width) => sum + width, 0) + gap * (lights.length - 1)) / 2;
+      for (const [i, [label, color]] of lights.entries()) {
+        const width = widths[i], lit = reduced || hullWarningLit(g.time);
+        c.globalAlpha = lit ? .95 : .3;
+        c.beginPath(); c.roundRect(left, top - 7, width, 14, 2.5); c.fillStyle = '#1c0d08c8'; c.fill();
+        c.lineWidth = 1; c.strokeStyle = `${color}90`; c.stroke();
+        c.fillStyle = color; c.fillText(label, left + width / 2, top + .5);
+        left += width + gap;
+      }
+    }
+    c.restore();
+  }
+  radarRange(g) { return Math.max(1200, Math.hypot(g.viewport.width, g.viewport.height) / (2 * g.camera.zoom) + 250); }
+  // One tick per enemy on the radar, pointing from the cursor toward it; nearer enemies are brighter. EMP blinds both.
+  crosshairEnemies(c, g) {
+    if (g.player.empTime > 0) return;
+    const range = this.radarRange(g);
+    c.save(); c.lineCap = 'butt';
+    for (const e of g.enemies) {
+      if (e.health <= 0 || e.escaped || Math.hypot(e.x - g.player.x, e.y - g.player.y) > range) continue;
+      const dx = e.x - g.pointer.x, dy = e.y - g.pointer.y, distance = Math.hypot(dx, dy), boss = isBossEnemy(e);
+      if (distance < Math.max(30, e.radius)) continue;
+      const ux = dx / distance, uy = dy / distance, outer = boss ? 30 : 28;
+      c.globalAlpha = clamp(1.1 - distance / 1400, .35, 1);
+      c.beginPath(); c.moveTo(ux * 24, uy * 24); c.lineTo(ux * outer, uy * outer);
+      c.lineWidth = boss ? 4.4 : 3.4; c.strokeStyle = '#10181066'; c.stroke();
+      c.lineWidth = boss ? 2.6 : 1.6; c.strokeStyle = CROSSHAIR.enemy; c.stroke();
+    }
+    c.restore();
+  }
+  crosshairHit(c, g) {
+    const mark = g.hitMark;
+    if (!mark) return;
+    const life = mark.destroyed ? .4 : .14, age = g.time - mark.time;
+    if (age < 0 || age >= life) return;
+    const from = mark.destroyed ? 14 + age * 10 : 14, to = from + (mark.destroyed ? 12 : 7), d = Math.SQRT1_2;
+    c.save(); c.lineCap = 'round'; c.globalAlpha = 1 - (age / life) ** 2; c.beginPath();
+    for (const sx of [-d, d]) for (const sy of [-d, d]) { c.moveTo(sx * from, sy * from); c.lineTo(sx * to, sy * to); }
+    c.lineWidth = mark.destroyed ? 4.5 : 3.5; c.strokeStyle = '#10181099'; c.stroke();
+    c.lineWidth = mark.destroyed ? 2.2 : 1.5; c.strokeStyle = mark.destroyed ? '#ffd84a' : '#ffffff'; c.stroke();
+    c.restore();
+  }
+  // Touch screens have no crosshair, so they keep these around the helicopter.
   contextualAbilities(c, g, upgrades) {
     const p = g.player, { camera } = g;
     const basic = p.basicRockets > 0, rockets = basic ? p.basicRockets : p.rockets, maxRockets = basic ? POWERUPS.basicRockets.ammo : p.maxRockets;
@@ -1125,7 +1325,6 @@ export class Renderer {
     if (p.heat <= 0) { state.heatVisible = false; state.cooling = false; }
     if (state.rockets !== rockets || state.basicRockets !== basic) state.rocketNoticeUntil = g.time + 1;
     state.rockets = rockets; state.basicRockets = basic;
-    if (this.settings.abilityHud === 'classic') return;
     const heatWarning = p.heat > .9;
     const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
     const dashDuration = 3.5 * Math.pow(.87, upgrades.engine || 0);
@@ -3632,12 +3831,13 @@ export class Renderer {
       c.fillStyle = armor; c.fillRect(x, -11, 4, 22);
       c.fillStyle = light; c.fillRect(x, -11, 4, 1);
     }
-    for (const y of [-6, 0, 6]) {
+    for (const [tube, y] of [-6, 0, 6].entries()) {
       this.vehicleSurface(c, [[-20, y - 2.5], [30, y - 2.5], [30, y + 2.5], [-20, y + 2.5]], armor, undefined, char);
       c.fillStyle = light; c.fillRect(-19, y - 2.5, 48, 1);
       c.fillStyle = dark; c.fillRect(-18, y + 1.5, 47, 1); c.fillRect(-24, y - 2, 4, 4);
       ellipse(c, 30, y, 2.5, 2.8, light); ellipse(c, 30, y, 1.6, 2, '#15251c');
-      if (live && (y !== 0 || (!launching && e.cooldown < .7))) ellipse(c, 30, y, .8, 1.2, '#c9b17c');
+      const loaded = e.tubesFired === undefined ? y !== 0 || (!launching && e.cooldown < .7) : tube >= e.tubesFired;
+      if (live && loaded) ellipse(c, 30, y, .8, 1.2, '#c9b17c');
     }
     for (const x of [-18, -12, -6]) {
       c.fillStyle = char ? '#596250' : '#d9a164'; c.fillRect(x, -13, 3, 2);
@@ -3908,6 +4108,7 @@ export class Renderer {
     if (!e.wreck && e.health > 0 && e.health < e.maxHealth && !isBossEnemy(e)) { c.fillStyle = '#0f1b0eaa'; c.fillRect(e.x - 17, e.y - 35, 34, 3); c.fillStyle = '#e7b181'; c.fillRect(e.x - 17, e.y - 35, 34 * e.health / e.maxHealth, 3); }
   }
   wreck(c, d) {
+    if (d.shipParts) { drawBorealisWreck(this, c, d); return; }
     if (d.jetWreck) {
       if (this.geometry?.crownsNear(d.x, d.y).length) return;
       c.save();
@@ -4365,6 +4566,7 @@ export class Renderer {
     const terrainMargin = this.settings.shake ? g.shake || 0 : 0;
     this.drawTerrain(c, { left: camera.x - terrainMargin, top: camera.y - terrainMargin, right: camera.x + vw / zoom + terrainMargin, bottom: camera.y + vh / zoom + terrainMargin }, this.scale * zoom);
     this.riverCurrent(c, g, t);
+    drawSeaSurface(this, c, g, t);
     if (g.mission?.target && g.state === 'playing') {
       const x = g.mission.target[0] * W, y = g.mission.target[1] * H, radius = g.mission.radius;
       c.save(); c.strokeStyle = '#dbea9baa'; c.fillStyle = '#dbea9b0c'; c.lineWidth = 2;
@@ -4382,6 +4584,13 @@ export class Renderer {
         c.scale(mark.scale ?? 1, mark.scale ?? 1); c.globalAlpha *= .6;
         ellipse(c, 0, 0, 15, 12, '#9aa7b030');
         c.fillStyle = '#56636c'; for (const y of [-11, -4, 5, 12]) c.fillRect(-9, y, 18, .5);
+      } else if (mark.kind === 'wake') {
+        const left = clamp(mark.life / mark.maxLife, 0, 1), spread = 13 + (1 - left) * 22, wobble = Math.sin(mark.x * .31 + mark.y * .17) * 7;
+        c.strokeStyle = '#eef8fa'; c.lineCap = 'butt';
+        c.globalAlpha = left * .1; c.lineWidth = spread * 1.7; c.beginPath(); c.moveTo(-11, 0); c.lineTo(11, 0); c.stroke();
+        c.lineCap = 'round'; c.globalAlpha = left * .42; c.lineWidth = 1 + left * 2.4;
+        c.beginPath(); for (const side of [-1, 1]) { c.moveTo(-13, side * (spread + 2)); c.lineTo(11, side * (spread - 2)); } c.stroke();
+        c.globalAlpha = left * .4; c.lineWidth = 1.5; c.beginPath(); c.moveTo(-8, wobble); c.lineTo(5, wobble - 1); c.moveTo(0, -wobble * .6); c.lineTo(9, -wobble * .6 + 1); c.stroke();
       } else if (mark.kind === 'hover') {
         c.scale(mark.scale ?? 1, mark.scale ?? 1);
         c.globalAlpha *= .3; ellipse(c, 0, 0, 16, 17, '#9aa7b0');
@@ -4401,6 +4610,7 @@ export class Renderer {
       }
       c.restore();
     }
+    for (const mark of g.shellMarks || []) this.shellMark(c, mark);
     this.drawSwayingTrees(c, g, t);
     for (const prop of g.props || []) this.prop(c, prop, t);
     for (const d of g.decals) {
@@ -4420,12 +4630,19 @@ export class Renderer {
     for (const p of g.particles) if (p.screenSmoke) this.screenSmoke(c, p, SCREEN_SMOKE_RENDER.behind);
     const reducedBossEffects = !this.settings.effects || matchMedia('(prefers-reduced-motion: reduce)').matches;
     for (const e of g.enemies) {
+      if (e.shipParts) drawBorealisLights(this, c, e, t);
       this.commanderSpotlight(c, e, g.player);
       const fadingWave = e.dozerPhase === 'overheat' && e.dozerTimer > QUARRY_DOZER.overheat - QUARRY_DOZER.waveFade;
       if (e.health > 0 && (e.dozerPhase === 'windup' || e.dozerPhase === 'warning' || e.dozerPhase === 'discharge' || fadingWave)) this.drawBastionAttack(c, e, reducedBossEffects);
     }
+    const seaLinks = this.geometry?.sea?.links;
     for (const e of g.enemies) {
-      this.enemy(c, e, t, g.player);
+      if (seaLinks?.length && e.movingVehicle?.amphibious) {
+        // Hovercraft slide under the sea bridges.
+        c.save(); c.beginPath(); c.rect(e.x - 160, e.y - 160, 320, 320);
+        for (const { x, y, vertical, length, width } of seaLinks) { const w = vertical ? width + 12 : length, h = vertical ? length : width + 12; c.rect(x - w / 2, y - h / 2, w, h); }
+        c.clip('evenodd'); this.enemy(c, e, t, g.player); c.restore();
+      } else this.enemy(c, e, t, g.player);
       if (e.crawlerAttack && e.health > 0) this.drawMuskieAttack(c, e, reducedBossEffects);
     }
     for (const p of g.particles) if (p.screenSmoke) this.screenSmoke(c, p, SCREEN_SMOKE_RENDER.front);
@@ -4458,6 +4675,7 @@ export class Renderer {
       else this.bullet(c, b);
     }
     for (const warning of g.warnings || []) {
+      if (warning.shell) this.incomingShell(c, warning);
       c.save(); c.globalAlpha = .5 + .5 * Math.abs(Math.sin(t * 9)); c.strokeStyle = '#ffb46f'; c.lineWidth = 2; c.beginPath(); c.arc(warning.x, warning.y, warning.radius, 0, TAU); c.stroke();
       c.beginPath(); c.moveTo(warning.x - 8, warning.y); c.lineTo(warning.x + 8, warning.y); c.moveTo(warning.x, warning.y - 8); c.lineTo(warning.x, warning.y + 8); c.stroke(); c.restore();
     }
@@ -4467,12 +4685,12 @@ export class Renderer {
       if (g.player.shieldTime > 0) {
         c.save(); c.strokeStyle = POWERUPS.shield.color; c.fillStyle = '#83d7ed0b'; c.lineWidth = 2;
         c.beginPath(); c.arc(g.player.x, g.player.y, 46, 0, TAU); c.fill(); c.stroke();
-        c.lineWidth = 4; c.beginPath(); c.arc(g.player.x, g.player.y, 46, -Math.PI / 2, -Math.PI / 2 + TAU * g.player.shieldTime / POWERUPS.shield.duration); c.stroke(); c.restore();
+        if (g.touch) { c.lineWidth = 4; c.beginPath(); c.arc(g.player.x, g.player.y, 46, -Math.PI / 2, -Math.PI / 2 + TAU * g.player.shieldTime / POWERUPS.shield.duration); c.stroke(); } c.restore();
       }
       if (g.player.invulnerable > 0) { c.strokeStyle = '#dbea9b40'; c.lineWidth = 1; c.beginPath(); c.arc(g.player.x, g.player.y, 43, 0, TAU); c.stroke(); }
     }
     for (const p of g.particles) { if (p.screenSmoke) continue; if (p.smoke) { this.smoke(c, p, p.fume ? .15 : p.gunFume ? .4 : 1); } else if (p.flare) { this.flare(c, p); } else if (p.contactFlash) { this.missileImpact(c, p); } else if (p.flakFlash) { c.save(); c.globalAlpha = clamp(p.life / p.maxLife, 0, 1); const glow = c.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.size); glow.addColorStop(0, '#fff6d0ee'); glow.addColorStop(.4, '#ff9c4ca0'); glow.addColorStop(1, '#ff792600'); c.fillStyle = glow; c.fillRect(p.x - p.size, p.y - p.size, p.size * 2, p.size * 2); c.restore(); } else { c.globalAlpha = clamp(p.life / p.maxLife, 0, 1); c.strokeStyle = p.color; c.lineWidth = p.size; c.beginPath(); c.moveTo(p.x, p.y); c.lineTo(p.x - p.vx * .025, p.y - p.vy * .025); c.stroke(); c.globalAlpha = 1; } } c.globalAlpha = 1;
-    for (const e of g.explosions) { if (e.style === 'fuel') { this.fuelExplosion(c, e); continue; } if (e.style === 'emp') { this.empExplosion(c, e); continue; } if (e.style === 'muskieCore') { c.globalAlpha = 1; this.drawMuskieCoreCloud(c, e); continue; } const progress = 1 - e.life / e.maxLife; c.globalAlpha = (1 - progress) * .75; c.strokeStyle = '#ffcf8b'; c.lineWidth = 3 * (1 - progress); c.beginPath(); c.arc(e.x, e.y, e.size * progress, 0, TAU); c.stroke(); if (progress < .4) { const flash = c.createRadialGradient(e.x, e.y, 0, e.x, e.y, e.size * .6); flash.addColorStop(0, '#fff6c9aa'); flash.addColorStop(1, '#ffc06b00'); c.fillStyle = flash; c.fillRect(e.x - e.size, e.y - e.size, e.size * 2, e.size * 2); } } c.globalAlpha = 1;
+    for (const e of g.explosions) { if (e.style === 'fuel') { this.fuelExplosion(c, e); continue; } if (e.style === 'emp') { this.empExplosion(c, e); continue; } if (e.style === 'tankBlast') { this.tankBlast(c, e); continue; } if (e.style === 'muskieCore') { c.globalAlpha = 1; this.drawMuskieCoreCloud(c, e); continue; } const progress = 1 - e.life / e.maxLife; c.globalAlpha = (1 - progress) * .75; c.strokeStyle = '#ffcf8b'; c.lineWidth = 3 * (1 - progress); c.beginPath(); c.arc(e.x, e.y, e.size * progress, 0, TAU); c.stroke(); if (progress < .4) { const flash = c.createRadialGradient(e.x, e.y, 0, e.x, e.y, e.size * .6); flash.addColorStop(0, '#fff6c9aa'); flash.addColorStop(1, '#ffc06b00'); c.fillStyle = flash; c.fillRect(e.x - e.size, e.y - e.size, e.size * 2, e.size * 2); } } c.globalAlpha = 1;
     if (this.settings.arcadeBloom) {
       for (const e of g.explosions) this.arcadeGlow(c, e.x, e.y, e.size * 1.15, (e.life / e.maxLife) ** 3);
       for (const p of g.particles) if (p.flare) this.arcadeGlow(c, p.x, p.y, p.size * 5, p.life / p.maxLife);
@@ -4501,12 +4719,14 @@ export class Renderer {
     this.damageStatic(c, g, t);
     this.empOverlay(c, g, t);
     this.whiteoutOverlay(c, g, t);
-    if (g.player.health > 0) this.activePowerups(c, g.player, camera, g.viewport, g.testRange?.unlimited ? g.testRange.powerup : null);
+    if (g.touch && g.player.health > 0) this.activePowerups(c, g.player, camera, g.viewport, g.testRange?.unlimited ? g.testRange.powerup : null);
     for (const f of g.floaters) { c.globalAlpha = clamp(f.life, 0, 1); c.font = `bold ${f.big ? 19 : 12}px monospace`; c.fillStyle = f.color; c.textAlign = 'center'; c.fillText(f.text, f.x, f.y); } c.globalAlpha = 1;
     // Enemy arrival indicators give the pilot time to react.
     if (g.state === 'playing' && !(g.player.empTime > 0)) for (const e of g.enemies) {
       if (e.health <= 0 || e.escaped || e.movingVehicle?.jet) continue;
       const left = camera.x, right = left + vw / zoom, top = camera.y, bottom = top + vh / zoom;
+      // A ship only needs a pointer while no part of its hull is in view.
+      if (e.shipParts && e.x + BOREALIS.halfLength > left && e.x - BOREALIS.halfLength < right && e.y + BOREALIS.halfBeam > top) continue;
       if (e.x < left + 15 || e.x > right - 15 || e.y < top + 15 || e.y > bottom - 15) {
         const x = clamp(e.x, left + 18, right - 18), y = clamp(e.y, top + 100 / zoom, bottom - 70 / zoom);
         c.save(); c.translate(x, y); c.rotate(Math.atan2(e.y - (top + vh / (2 * zoom)), e.x - (left + vw / (2 * zoom))));
@@ -4525,17 +4745,34 @@ export class Renderer {
     c.setTransform(this.scale, 0, 0, this.scale, 0, 0);
     if (g.state === 'playing' && g.player.health > 0) {
       this.jetApproaches(c, g);
-      this.contextualAbilities(c, g, upgrades);
+      if (g.touch) this.contextualAbilities(c, g, upgrades);
       this.missileLocks(c, g);
       this.missileWarnings(c, g);
     }
     if (g.state === 'playing' && !g.touch) {
-      const x = (g.pointer.x - camera.x) * zoom, y = (g.pointer.y - camera.y) * zoom; c.save(); c.translate(x, y); c.strokeStyle = '#f1f6c3bb'; c.lineWidth = 1; c.beginPath(); c.arc(0, 0, 12, 0, TAU); c.moveTo(-21, 0); c.lineTo(-7, 0); c.moveTo(7, 0); c.lineTo(21, 0); c.moveTo(0, -21); c.lineTo(0, -7); c.moveTo(0, 7); c.lineTo(0, 21); c.stroke(); ellipse(c, 0, 0, 1.5, 1.5, '#f6f7c5'); c.restore();
+      const x = (g.pointer.x - camera.x) * zoom, y = (g.pointer.y - camera.y) * zoom, colour = CROSSHAIR[this.settings.crosshair] ?? CROSSHAIR.green;
+      c.save(); c.translate(x, y); c.lineCap = 'round';
+      c.beginPath(); c.arc(0, 0, 12, 0, TAU);
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { c.moveTo(dx * 7, dy * 7); c.lineTo(dx * 21, dy * 21); }
+      // Wide soft strokes instead of a canvas shadow; they stay visible on snow and sand.
+      for (const [width, style] of [[6, `${colour.glow}1c`], [3, colour.edge], [1.4, `${colour.core}d0`]]) { c.lineWidth = width; c.strokeStyle = style; c.stroke(); }
+      ellipse(c, 0, 0, 1.6, 1.6, `${colour.core}c0`);
+      const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const pulse = reduced ? 1 : .8 + .2 * Math.cos(g.time * TAU * 2), mirrored = x < 90;
+      this.crosshairHull(c, g, colour, mirrored, pulse);
+      this.crosshairWeapons(c, g, upgrades, colour, mirrored, y > vh - 60, pulse);
+      this.crosshairPowerups(c, g, y < 90 ? 70 : y > vh - 60 ? -70 : -56);
+      this.hullWarnings(c, g, 0, y < 90 ? 94 : y > vh - 60 ? -94 : y > vh - 100 ? -80 : 66, reduced);
+      this.crosshairEnemies(c, g);
+      this.crosshairHit(c, g); c.restore();
+    } else if (g.state === 'playing') {
+      const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      this.hullWarnings(c, g, (g.player.x - camera.x) * zoom, (g.player.y - camera.y) * zoom + 84, reduced);
     }
     const mobileControls = typeof matchMedia === 'function' && matchMedia('(pointer:coarse), (max-width:600px)').matches;
     if (g.state === 'playing' && vw > 1000 && !mobileControls) {
       const x = 110, y = vh - 130, r = 64, sweep = t * 1.3 % TAU;
-      const radarRange = Math.max(1200, Math.hypot(vw, vh) / (2 * zoom) + 250), radarScale = (r - 7) / radarRange;
+      const radarRange = this.radarRange(g), radarScale = (r - 7) / radarRange;
       c.save(); c.translate(x, y);
       ellipse(c, 0, 0, r, r, '#111f1288');
       c.beginPath(); c.arc(0, 0, r, 0, TAU); c.clip();

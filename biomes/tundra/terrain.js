@@ -170,7 +170,7 @@ function drawSnowRipples(c, W, H, random, shade, windAngle, geometry) {
   c.lineCap = 'round';
   for (let patch = 0; patch < 90; patch++) {
     const x = random() * W, y = random() * H, radius = 90 + random() * 190;
-    if (geometry.blocked(x, y, { margin: radius * .4, allowMapEdge: true })) continue;
+    if (geometry.sea?.isSea(x, y) || geometry.blocked(x, y, { margin: radius * .4, allowMapEdge: true })) continue;
     const spacing = 9 + random() * 7, lines = Math.floor(radius * 1.6 / spacing);
     for (let i = 0; i < lines; i++) {
       const offset = (i / lines - .5) * radius * 1.6, half = Math.sqrt(Math.max(0, 1 - (offset / (radius * .8)) ** 2)) * radius * (.4 + random() * .45);
@@ -189,7 +189,7 @@ function drawSnowRipples(c, W, H, random, shade, windAngle, geometry) {
 function drawExposedGround(c, W, H, random, geometry) {
   for (let i = 0; i < 70; i++) {
     const x = random() * W, y = random() * H, size = 22 + random() * 60;
-    if (geometry.blocked(x, y, { margin: size })) continue;
+    if (geometry.sea?.isSea(x, y) || geometry.blocked(x, y, { margin: size })) continue;
     const blob = Array.from({ length: 8 }, (_, j) => {
       const a = j / 8 * TAU, d = size * (.55 + random() * .5);
       return [x + Math.cos(a) * d, y + Math.sin(a) * d * .7];

@@ -44,9 +44,6 @@
             <div class="header-branding">
                 <div class="header-mission">
                     <h1 id="mission-title">BLACKOUT<span>PROTOCOL</span><span class="title-dot">.</span></h1>
-                    <div class="mission-meta"><span data-i18n="mission.heading">AIR SUPERIORITY IS YOURS.</span>
-                        <p data-i18n="mission.note">Retreat is not an option.</p>
-                    </div>
                 </div>
             </div>
             <nav aria-label="Game controls">
@@ -169,24 +166,6 @@
                                     data-i18n="mission.sector">SECTOR
                                     07</span> · <span id="sector-name">DESERT FRONT</span></small></div>
                     </div>
-                    <div class="abilities" id="abilities" hidden>
-                        <div class="ability" id="heat-ability"><span data-i18n="hud.cannonHeat">CANNON HEAT</span> <b
-                                id="heat-status">0%</b>
-                            <div id="heat-meter" role="progressbar" aria-label="Cannon heat"
-                                data-i18n-aria="hud.cannonHeat" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-                                <i id="heat-fill"></i>
-                            </div>
-                        </div>
-                        <div class="ability" id="dash-ability"><kbd>SHIFT</kbd><span data-i18n="hud.dash">DASH</span> <b
-                                id="dash-status">READY</b><i id="dash-fill"></i></div>
-                        <div class="ability" id="rocket-ability"><kbd>E</kbd><span id="rocket-label"
-                                data-i18n="hud.rocket">ROCKET</span>
-                            <b id="rocket-status">3 / 3</b><i id="rocket-fill"></i>
-                        </div>
-                        <div class="ability" id="flare-ability"><kbd>F</kbd><span data-i18n="hud.flare">FLARES</span>
-                            <b id="flare-status">READY</b><i id="flare-fill"></i>
-                        </div>
-                    </div>
                 </div>
                 <div class="overlay" id="overlay">
                     <div class="intro" id="intro-panel">
@@ -244,6 +223,7 @@
                                         <option value="quarryCrawler">MUSKIE</option>
                                         <option value="quarryDozer">BASTION</option>
                                         <option value="kari">KÁRI</option>
+                                        <option value="borealis">BOREALIS</option>
                                         <option value="skiTank">LYNX SKT-2</option>
                                         <option value="empDrone">STATIC</option>
                                         <option value="hovercraft">BANSHEE HVR</option>
@@ -389,8 +369,7 @@
                 </div>
                 <div class="damage-flash" id="damage-flash"></div>
             </div>
-            <div class="frame-footer"><span><i></i>
-                    <span id="mission-status">AWAITING FLIGHT CLEARANCE</span></span>
+            <div class="frame-footer">
                 <span id="flight-time">FLIGHT 00:00</span>
                 <b id="pilot-label"></b>
             </div>
@@ -413,10 +392,13 @@
                     <use href="#i-cross" />
                 </svg></button></div>
         <div id="settings-content">
-            <label class="setting" for="ability-hud"><span data-i18n="settings.abilityHud">Ability indicators</span>
-                <select id="ability-hud">
-                    <option value="helicopter" data-i18n="settings.abilityHudHelicopter">Around helicopter</option>
-                    <option value="classic" data-i18n="settings.abilityHudClassic">Classic bottom HUD</option>
+            <label class="setting" for="crosshair-color"><span data-i18n="settings.crosshair">Crosshair color</span>
+                <select id="crosshair-color">
+                    <option value="green" data-i18n="crosshair.green">Green</option>
+                    <option value="neon" data-i18n="crosshair.neon">Neon green</option>
+                    <option value="white" data-i18n="crosshair.white">White</option>
+                    <option value="cyan" data-i18n="crosshair.cyan">Cyan</option>
+                    <option value="red" data-i18n="crosshair.red">Red</option>
                 </select>
             </label>
             <label class="setting" for="volume"><span data-i18n="settings.volume">Master volume</span><output

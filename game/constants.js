@@ -1,5 +1,6 @@
 export const WAVE_WORLD={width:12*400,height:12*400};
 export const TREAD_MARK_LIFETIME=20,TREAD_MARK_SPACING=14,TREAD_MARK_LIMIT=160;
+export const SHELL_MARK_LIFETIME=14,SHELL_MARK_LIMIT=40;
 export const PLAYER_ACCELERATION=3.5,PLAYER_DECELERATION=2.8,PLAYER_TURN_RATE=4,PLAYER_TOUCH_TURN_RATE=5,PLAYER_CANNON_TURN_RATE=16,PLAYER_BANK_RESPONSE=3;
 export const FLARE_RANGE=260,FLARE_COOLDOWN=2.2,FLARE_DEFLECTION_CHANCE=.85;
 export const JET_FLARES={range:420,count:2,interval:.2,cooldown:8,life:.85,chance:.7};
@@ -24,3 +25,6 @@ export const SCREEN_SMOKE_CHANCE=.25,SCREEN_SMOKE_INTERVAL=.22,SCREEN_SMOKE_LOW_
 export const AA_MUZZLE_TIME=.24,AA_FLASH_TIME=.08;
 export const LAUNCHER_IGNITION_TIME=.24;
 export const WEAPON_MUZZLE_TIME=.22;
+// Cockpit warning lights: hull fractions where each random light joins and where both engines do, and the shared flash.
+export const HULL_WARNING_LEVELS=[.3,.3,.2],HULL_ENGINE_LEVEL=.1;
+export const hullWarningLit=time=>time*1.4%1<.6;

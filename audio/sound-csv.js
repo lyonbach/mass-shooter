@@ -17,6 +17,7 @@ export const SOUND_PARAMETERS = {
     flare: 'snapGain pitch decay snapSubGain whooshGain tailGain',
     dash: 'noiseGain subGain',
     lowHealth: buzzerParams,
+    hullBeep: 'pitch duration beepGain', hullTone: 'pitch toneGain',
     alert: buzzerParams,
     missileAlert: buzzerParams, pickup: 'noteGain', upgrade: 'noteGain',
     wave: 'noteGain', ui: 'toneGain',
@@ -42,6 +43,9 @@ export const SOUND_PARAMETERS = {
     empCrackle: 'duration crackleGain humHz humGain',
     staticLock: 'pitch beepGain',
     kariGale: 'spool duration whineHz whineGain windGain',
+    shipHorn: 'duration pitch hornGain',
+    shipGun: 'duration boomHz boomGain blastGain',
+    iceBreak: 'duration crackGain groanHz groanGain',
     interceptor: 'duration crackGain thumpHz thumpGain tearHz tearGain'
 };
 

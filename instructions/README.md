@@ -31,3 +31,4 @@ How each enemy works and how to beat it.
 - [Bastion](bastion.md)
 - [Muskie](muskie.md)
 - [Kári](kari.md)
+- [BOREALIS](borealis.md)

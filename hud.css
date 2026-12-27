@@ -1,8 +1,6 @@
 .topbar { height: auto; min-height: 100px; gap: 24px; padding: 16px 0; flex-wrap: wrap; }
 .header-branding { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
 .header-mission h1 { font-size: clamp(22px, 2.3vw, 34px); margin-top: 0; }
-.header-mission .mission-meta { text-align: left; margin-top: 8px; font-size: 9px; }
-.header-mission .mission-meta p { margin-top: 4px; font-size: 10px; }
 @media (max-width: 800px) {
   .topbar { min-height: 72px; gap: 14px; }
   .header-branding { gap: 16px; }
@@ -111,10 +109,6 @@ dialog.large-dialog {
 .hull-reading > span, .wave-hud > span:last-child, .score-hud > span:last-child { font-size: 12px; }
 .wave-hud > strong { font-size: 36px; }
 .location { font-size: 13px; }
-.ability { min-width: 180px; padding: 14px 18px 18px; }
-.ability > span { font-size: 12px; }
-.ability b { font-size: 14px; }
-.ability kbd { font-size: 13px; }
 .location small { font-size: 11px; }
 
 .boss-hud > span {
@@ -162,10 +156,6 @@ dialog.large-dialog {
   .hull-reading small { font-size: 13px; }
   .hull-reading > span, .wave-hud > span:last-child, .score-hud > span:last-child { font-size: 10px; }
   .wave-hud > strong { font-size: 29px; }
-  .ability { min-width: 145px; }
-  .ability > span { font-size: 10px; }
-  .ability b { font-size: 13px; }
-  .ability kbd { font-size: 12px; }
 }
 
 @media (max-width: 520px) {
@@ -176,10 +166,6 @@ dialog.large-dialog {
   .hull-reading > span { flex-basis: 100%; margin-left: 0; margin-top: 3px; }
   .hull-reading > span, .wave-hud > span:last-child, .score-hud > span:last-child { font-size: 9px; letter-spacing: .02em; }
   .wave-hud > strong { font-size: 18px; }
-  .ability { min-width: 90px; }
-  .ability > span { font-size: 9px; }
-  .ability b { font-size: 12px; }
-  .ability kbd { font-size: 10px; }
   .boss-hud > span { font-size: 14px; }
   .combo span, .announcement > span, .announcement small { font-size: 10px; }
   .frame-bar, .frame-footer, .feed-right #feed-status { font-size: 9px; }
@@ -193,6 +179,9 @@ dialog.large-dialog {
   .manual-title > span, .control > span, .control small { font-size: 10px; }
 }
 
+/* With a mouse the hull gauge sits on the crosshair; the panel only keeps its space so the wave stays centred. */
+.hull { visibility: hidden; }
+@media (pointer: coarse), (max-width: 600px) { .hull { visibility: visible; } }
 .hull.critical { animation: hull-critical-flash 1s steps(2, end) infinite; }
 .hull.critical .hull-reading strong,
 .hull.critical .hull-reading > span { text-shadow: 0 0 6px #ff2020, 0 0 14px #ff2020; }

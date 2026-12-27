@@ -3,8 +3,9 @@ import { DESERT_BIOME } from './desert/config.js';
 import { FOREST_BIOME } from './forest/config.js';
 import { CANYON_BIOME } from './canyon/config.js';
 import { TUNDRA_BIOME } from './tundra/config.js';
+import { OCEAN_BIOME } from './ocean/config.js';
 
-export const BIOMES = { desert: DESERT_BIOME, forest: FOREST_BIOME, canyon: CANYON_BIOME, tundra: TUNDRA_BIOME };
+export const BIOMES = { desert: DESERT_BIOME, forest: FOREST_BIOME, canyon: CANYON_BIOME, tundra: TUNDRA_BIOME, ocean: OCEAN_BIOME };
 export const PROP_TYPES = { ...SHARED_PROP_TYPES };
 
 for (const [biome, config] of Object.entries(BIOMES)) {

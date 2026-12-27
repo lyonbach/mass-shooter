@@ -177,6 +177,11 @@ damage,sparkGain,0.3,0,,,gain
 damage,dustGain,0.3,0.5,,,gain
 damage,debrisGain,0.7,0,,,gain
 damage,crackGain,3,0,,,gain
+hullBeep,pitch,980,0,false,2,hertz
+hullBeep,duration,0.09,0,,,duration
+hullBeep,beepGain,0.05,0,,,gain
+hullTone,pitch,980,0,false,1,hertz
+hullTone,toneGain,0.03,0,,,gain
 lowHealth,startPitch,75,0,false,1,hertz
 lowHealth,endPitch,200,0,,,hertz
 lowHealth,buzzSpeed,1.5,0,,,hertz
@@ -223,3 +228,14 @@ interceptor,thumpHz,170,0.05,,,hertz
 interceptor,thumpGain,0.4,0,,,gain
 interceptor,tearHz,4200,0.08,,,hertz
 interceptor,tearGain,0.6,0.1,,,gain
+shipHorn,duration,2.4,0,true,1,duration
+shipHorn,pitch,92,0,,,hertz
+shipHorn,hornGain,0.16,0,,,gain
+shipGun,duration,0.9,0.1,true,4,duration
+shipGun,boomHz,82,0.1,,,hertz
+shipGun,boomGain,0.6,0,,,gain
+shipGun,blastGain,0.45,0.1,,,gain
+iceBreak,duration,2.2,0,true,1,duration
+iceBreak,crackGain,0.4,0.1,,,gain
+iceBreak,groanHz,64,0.05,,,hertz
+iceBreak,groanGain,0.2,0,,,gain

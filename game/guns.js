@@ -2,6 +2,11 @@ import { TAU, clamp, turn, ENEMIES, WEAPONS, ARTILLERY, COMMANDER, JETS, OTRERA,
 import { AA_MUZZLE_TIME, WEAPON_MUZZLE_TIME, LAUNCHER_IGNITION_TIME, PLAYER_CANNON_TURN_RATE } from './constants.js';
 import { POWERUPS, basicRocketTubeOffset } from './powerups.js';
 
+// Shockwave ring and flames at the barrel of a tank gun; visual only.
+function tankBlast(g,{x,y},angle,scale=1){
+  g.explosions.push({x,y,angle,size:24*scale,life:.26,maxLife:.26,style:'tankBlast'});
+}
+
 export class Gun {
   constructor(stats,{forward=0,side=0,tip=30,muzzleTip=33,recoil=2.5,flashSize=10}={}){
     this.stats=stats;this.forward=forward;this.side=side;this.tip=tip;this.muzzleTip=muzzleTip;this.recoil=recoil;this.flashSize=flashSize;
@@ -27,7 +32,7 @@ export class Gun {
   fireShot(e,{g},angle){
     const stats=this.stats,speed=stats.projectileSpeed+Math.min(g.wave*stats.projectileSpeedPerWave,stats.projectileSpeedCap);
     const point=this.position(e,this.tip);
-    g.bullets.push({...point,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,life:stats.projectileLife,friendly:false,kind:this.projectileKind,damage:stats.projectileDamage,turn:stats.rocketTurn,acceleration:stats.rocketAcceleration,maxSpeed:stats.rocketMaxSpeed,trail:0,jetProjectile:Boolean(e.movingVehicle?.jet),minigunRound:Boolean(this.minigun)});
+    g.bullets.push({...point,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,life:stats.projectileLife,friendly:false,kind:this.projectileKind,damage:stats.projectileDamage,turn:stats.rocketTurn,acceleration:stats.rocketAcceleration,maxSpeed:stats.rocketMaxSpeed,trail:0,jetProjectile:Boolean(e.movingVehicle?.jet),minigunRound:Boolean(this.minigun),shellScale:this.shellScale});
   }
 
   interval(e,{g}){
@@ -48,6 +53,7 @@ export class Gun {
 
   playShotEffects(e,runtime,audio){
     const point=this.position(e,this.muzzleTip);
+    if(this.projectileKind==='shell')tankBlast(runtime.g,this.position(e,this.tip),e.turret,this.shellScale);
     runtime.burst(point.x,point.y,'#f0c185',4,.3);runtime.sound.play(this.sound,audio.pan,audio.gain);
   }
 
@@ -68,6 +74,7 @@ export class GoliathGun extends Gun {
       projectileSpeedCap:stats.projectileSpeedCap*speedMultiplier,
       projectileLife:stats.projectileLife*rangeMultiplier/speedMultiplier
     },{recoil:4,flashSize:17});
+    this.shellScale=1.35;
     this.firingRange=stats.projectileSpeed*stats.projectileLife*rangeMultiplier;
   }
 
@@ -262,6 +269,7 @@ export class CommanderGun extends Gun {
     if(e.shotsFired===(cannon?COMMANDER.cannonCount:COMMANDER.shellCount)){
       e.phase=cannon?'advance':'reload';e.cooldown=cannon?COMMANDER.advanceTime:COMMANDER.reloadTime;
     }else e.cooldown=cannon?WEAPONS.gun.cooldown:COMMANDER.shellInterval;
+    if(!cannon)tankBlast(g,point,angle,1.6);
     runtime.burst(point.x,point.y,'#ffd28b',cannon?6:14,cannon?.35:.65);
     sound.play(cannon?'shot':'enemy',audio.pan,audio.gain);
   }
@@ -636,6 +644,7 @@ export function createGun(type,specialBoss=false){
     case 'artillery':return new ArtilleryGun(stats);
     case 'boss':return new GoliathGun(stats);
     case 'quarryCrawler':return null;
+    case 'borealis':return null;
     case 'quarryDozer':return new BastionGun(stats);
     case 'otrera':return new OtreraGun(stats);
     case 'penthesilea':return new PenthesileaGun(stats);

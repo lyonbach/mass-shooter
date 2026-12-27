@@ -66,7 +66,7 @@ animation loop. No settings are saved or applied to the game.
 
 ## Environment
 
-`environment.js` describes a battlefield independently of the game mode. `environmentFor(map)` merges base defaults, the layout defaults (`desert`, `forest`, `canyon`, `tundra`) and an optional `map.environment` override, so waves, missions and generators can all supply their own spec:
+`environment.js` describes a battlefield independently of the game mode. `environmentFor(map)` merges base defaults, the layout defaults (`desert`, `forest`, `canyon`, `tundra`, `ocean`) and an optional `map.environment` override, so waves, missions and generators can all supply their own spec:
 
 ```js
 { time: 'day|dawn|dusk|night', weather: { type: 'none|dust|fog|rain|overcast|blizzard', intensity: 0..1, wind: [x, y] },
@@ -81,7 +81,7 @@ Shared weather appearance is tuned in `environment.js` through `WEATHER_VISUALS`
 
 ### Biome content
 
-Each biome has its own folder under `biomes/`: `desert/`, `forest/`, `canyon/` and `tundra/`. Its `config.js` owns the default environment and main-road route; `props.js` owns custom prop definitions and placement settings. `biomes/shared/props.js` provides reusable crates, barrels, sandbags and the default placement mix. Rendering, collision checks, damage, lighting and weather stay shared. `levels.csv` still selects the layout and supplies per-level colors, lighting, weather and Wave pacing.
+Each biome has its own folder under `biomes/`: `desert/`, `forest/`, `canyon/`, `tundra/` and `ocean/`. Its `config.js` owns the default environment and main-road route; `props.js` owns custom prop definitions and placement settings. `biomes/shared/props.js` provides reusable crates, barrels, sandbags and the default placement mix. Rendering, collision checks, damage, lighting and weather stay shared. `levels.csv` still selects the layout and supplies per-level colors, lighting, weather and Wave pacing.
 
 Tundra uses dense seeded pine groves rather than uniform coverage, so heavy forest pockets alternate with open valleys and blizzard visibility. Frozen channels cut through snow banks, while collidable ridges create raised-looking barriers with wind-packed caps. The tundra atmosphere uses hundreds of fast diagonal snowflakes plus a pale veil; effects off disables this moving layer but keeps the snow-covered terrain.
 
@@ -126,9 +126,18 @@ Choose Çaylak, Pilot, or As before a new run. Sound volume, music, screen shake
 
 Smoke uses cached 64×64 gradient puffs (four palettes, three stable shapes). Missile exhaust is emitted from the nozzle every 12 world units, or 24 with low effects or reduced motion; player missiles leave no exhaust before ignition. Emission is capped at 24 puffs per missile update and shares the 650-particle (180 with low effects) budget, so exceptionally long steps or a full budget can leave gaps.
 
-## Ability indicators
+## Crosshair gauges
 
-Ability indicators default to translucent quarter-circle arcs around the helicopter: cannon heat below (appears above 75% and remains until fully cool), missile reload on the right, dash cooldown on the left, and flare cooldown above. Each arc has a distinct color and the same stroke weight as the shield indicator. Ready abilities remain hidden. Settings → Ability indicators switches between these arcs and the classic bottom HUD, including a flare cooldown meter; the selection is saved locally. Active power-up timers remain separate. The larger desktop radar has a translucent background and stays hidden when mobile movement controls are shown.
+With a mouse, every gauge sits on the crosshair. Its color is chosen in Settings: Green (default, the interface green), Neon green, White, Cyan or Red.
+
+- Left: hull gauge and percentage, red at 25% or less. Right: cannon heat. The two swap sides near the left screen edge.
+- Below: rocket pips, the next one filling as it recharges, with dash (blue) on their left and, on Ace, flares (pink) on their right. Each is a ring that closes while recharging and a solid dot when ready. The row moves above near the bottom edge.
+- Above: active power-ups with their remaining time as a ring. Exact times stay in the top bar.
+- Small red ticks inside the gauges point from the cursor toward each enemy within radar range of the helicopter, brighter when nearer and wider for bosses. EMP hides them, like the radar.
+- Below 30% hull, random cockpit warning lights flash under the pips: OIL (red), CK TGT, LOW NP and LOW NG (amber). Two at first, three below 20%; below 10% red ENG1 and ENG2 join them. All lights flash together, with one short beep per flash; below 10% the beep becomes a continuous tone. They do not affect flight and clear once the hull is repaired. Touch screens show them under the helicopter.
+- White diagonal ticks mark damage from the player's own shots; larger yellow ones a destroyed enemy or boss part. Burn damage and deflected shots show no mark.
+
+Touch screens have no crosshair. They keep the hull panel, power-up icons beside the helicopter, and quarter-circle arcs around it: cannon heat below (appears above 75% and remains until fully cool), missile reload on the right, dash cooldown on the left, and flare cooldown above. The desktop radar stays hidden when mobile movement controls are shown.
 
 ## Boss debrief
 
@@ -161,7 +170,7 @@ Within 120 world units, automatic harpoons hook the nearest usable pickups, up t
 
 ## Wave tuning
 
-Edit the pacing columns in `levels.csv` and run `npm run build`. Each data row configures its corresponding Wave, starting at wave 1. Waves 1–15 use Desert, waves 16–30 use Forest with varied seeds, lighting and weather, Canyon covers waves 31–45, and Tundra covers waves 46–60.
+Edit the pacing columns in `levels.csv` and run `npm run build`. Each data row configures its corresponding Wave, starting at wave 1. Waves 1–15 use Desert, waves 16–30 use Forest with varied seeds, lighting and weather, Canyon covers waves 31–45, Tundra covers waves 46–60, and Ocean covers waves 61–75. The optional `site` column picks one of the biome's `sites` (Ocean: `coast`, `platforms`, `open`), and `weatherIntensity` (0 to 1, default 0.7) sets the weather strength; at sea, a `blizzard`'s strength also drives the waves, sleet and lightning.
 
 Each Wave receives a fresh random terrain seed, including on a new run or retry. This varies trees, props and terrain detail without modifying the CSV templates; biome order, roads, pond locations, lighting and enemy pacing still follow their configured layouts. The CSV seed remains available for fixed previews; Test Range has its own fixed seed. Mission generation keeps its separate seed handling.
 

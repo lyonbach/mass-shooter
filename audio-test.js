@@ -17,6 +17,8 @@ const catalog = {
     dash: ['Dash', 'Combat', 'A short burst of acceleration.'],
     damage: ['Player damage', 'Combat', 'The cockpit damage cue.'],
     lowHealth: ['Low health', 'Signals', 'Three cockpit buzzes with equal-length pauses; speed controls the timing.'],
+    hullBeep: ['Hull warning beep', 'Signals', 'One short beep per flash of the cockpit warning lights, below 30% hull.'],
+    hullTone: ['Hull warning tone', 'Signals', 'Continuous tone below 10% hull. Stop manually or press Escape.'],
     missileAlert: ['Missile warning', 'Signals', 'Three cockpit buzzes like the low-health signal, with independently adjustable pitch, speed and layer gains.'],
     pickup: ['Pickup', 'Signals', 'Collectible arpeggio.'],
     wave: ['New wave', 'Signals', 'The next enemy wave announcement.'],

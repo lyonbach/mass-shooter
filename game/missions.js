@@ -45,7 +45,7 @@ export function createMissions(runtime) {
       ? { ...objective, enemy: regionalBoss(map) } : objective);
     g.mission = { seed, name: custom ? blueprint.name : null, objectives, objectiveIndex: -1, spawnTypes, random: seededRandom(seed ^ 0x51ed270b) };
     if (objectives.at(-1).enemy === 'otrera') g.mission.otreraArrival = g.kills + Math.ceil(g.plan.count * OTRERA.arrivalFraction);
-    g.map = map; g.decals = []; g.treadMarks = []; g.wreckSmoke = []; g.pickups = [];
+    g.map = map; g.decals = []; g.treadMarks = []; g.shellMarks = []; g.wreckSmoke = []; g.pickups = [];
     advanceObjective();
     g.particles = g.particles.filter(particle => !particle.smoke);
     renderer.mapLabel = g.mission.name ?? t('sortie.bridge');

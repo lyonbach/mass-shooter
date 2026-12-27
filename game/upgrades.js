@@ -1,7 +1,6 @@
 import { bastionShield, clamp, isBossEnemy, UPGRADES, DIFFICULTY_SCORE_MULTIPLIERS } from '../core.js';
 import { GAME_VERSION, GAME_REVISION } from '../version-data.js';
 import { POWERUPS, canUsePowerup } from './powerups.js';
-import { FLARE_COOLDOWN } from './constants.js';
 export function createUpgrades(runtime) {
   const { g, settings, sound, $, dialog, canvas, t, pad, clock, write, saveSettings } = runtime;
   function updatePilotLabel() {
@@ -28,7 +27,6 @@ export function createUpgrades(runtime) {
       const objective = runtime.missionObjective();
       if ($('mission-objective-text').textContent !== objective) $('mission-objective-text').textContent = objective;
       $('mission-seed').textContent = t('sortie.seed', { seed: g.mission.seed });
-      if (g.state === 'playing') $('mission-status').textContent = objective;
     }
     $('health').textContent = percent; $('health-fill').style.width = `${percent}%`; $('health-fill').style.background = percent <= 25 ? '#ff3b3b' : '#dbea9b';
     $('hull').classList.toggle('critical', percent <= 25);
@@ -36,22 +34,7 @@ export function createUpgrades(runtime) {
     $('score').textContent = pad(g.score); $('best').textContent = pad(Math.max(g.best, g.score));
     $('hostiles').textContent = g.state === 'ready' ? t('hud.scanning') : `${g.enemies.filter(e => e.health > 0 && !e.escaped).length + g.spawnRemaining} ${t('hud.hostiles')}`;
     $('flight-time').textContent = `${t('flight.label')} ${clock(g.time)}`;
-    $('dash-status').textContent = p.dashCooldown > 0 ? `${p.dashCooldown.toFixed(1)} s` : t('dash.ready');
-    $('dash-fill').style.width = `${(1 - p.dashCooldown / (3.5 * Math.pow(.87, runtime.upgrades.engine || 0))) * 100}%`;
-    $('dash-ability').classList.toggle('cooldown', p.dashCooldown > 0);
-    $('flare-status').textContent = p.flareCooldown > 0 ? `${p.flareCooldown.toFixed(1)} s` : t('dash.ready');
-    $('flare-fill').style.width = `${clamp(1 - p.flareCooldown / FLARE_COOLDOWN, 0, 1) * 100}%`;
-    $('flare-ability').classList.toggle('cooldown', p.flareCooldown > 0);
-    const basic = p.basicRockets > 0, rockets = basic ? p.basicRockets : p.rockets, maxRockets = basic ? POWERUPS.basicRockets.ammo : p.maxRockets;
-    $('rocket-label').textContent = t(basic ? 'powerup.basicRockets' : 'hud.rocket');
-    $('rocket-status').textContent = `${rockets} / ${maxRockets}`;
-    $('rocket-fill').style.width = `${basic ? rockets / maxRockets * 100 : p.rockets === p.maxRockets ? 100 : p.rocketTimer / runtime.rocketRecharge() * 100}%`;
-    $('rocket-ability').classList.toggle('cooldown', rockets === 0);
-    $('heat-status').textContent = p.overheated ? t('heat.cooling') : `${Math.round(p.heat * 100)}%`;
-    $('heat-fill').style.width = `${p.heat * 100}%`;
-    $('heat-ability').classList.toggle('overheated', p.overheated);
-    $('heat-meter').setAttribute('aria-valuenow', String(Math.round(p.heat * 100)));
-    $('heat-meter').setAttribute('aria-valuetext', p.overheated ? t('heat.cooling') : `${Math.round(p.heat * 100)}%`);
+    const basic = p.basicRockets > 0, rockets = basic ? p.basicRockets : p.rockets;
     $('touch-dash').disabled = p.dashCooldown > 0; $('touch-rocket').disabled = rockets === 0;
     $('touch-rocket').setAttribute('aria-label', t(basic ? 'powerup.basicRockets' : 'touch.rocket'));
     $('touch-flare').hidden = settings.difficulty !== 'hard'; $('touch-flare').disabled = p.flareCooldown > 0;
@@ -86,9 +69,11 @@ export function createUpgrades(runtime) {
         : boss.type === 'penthesilea' ? 'hud.penthesilea'
         : boss.type === 'quarryCrawler' ? (boss.coreExposed ? 'hud.quarryCore' : 'hud.quarryCrawler')
         : boss.type === 'quarryDozer' ? (bastionShield(boss) ? 'hud.quarryDozer' : 'hud.quarryShieldDown')
+        : boss.shipParts ? `hud.borealis${boss.shipPhase}`
         : boss.kariFans ? (boss.kariFans.every(fan => fan.disabled) ? 'hud.kariGrounded' : 'hud.kari')
         : 'hud.boss';
       $('boss-label').textContent = boss.turbines ? t(label, { engines: boss.turbines.length - boss.lostEngines })
+        : boss.shipParts ? t(label, { weapons: boss.shipParts.filter(part => part.kind !== 'engine' && !part.disabled).length })
         : boss.kariFans ? t(label, { fans: boss.kariFans.filter(fan => !fan.disabled).length }) : t(label);
     }
   }
@@ -168,9 +153,8 @@ export function createUpgrades(runtime) {
     for (const [id, key] of [['volume', 'volume'], ['music-volume', 'musicVolume']]) {
       $(id).value = settings[key] * 100; $(`${id}-value`).textContent = `${Math.round(settings[key] * 100)}%`;
     }
+    $('crosshair-color').value = settings.crosshair;
     ['music', 'shake', 'effects'].forEach(id => $(id).checked = settings[id]);
-    $('ability-hud').value = settings.abilityHud;
-    $('abilities').hidden = settings.abilityHud !== 'classic';
     $('sound-toggle').setAttribute('aria-pressed', String(settings.muted)); $('sound-toggle').setAttribute('aria-label', t(settings.muted ? 'nav.soundOn' : 'nav.soundOff')); $('sound-toggle').title = `${t(settings.muted ? 'nav.soundOn' : 'nav.soundOff')} (M)`;
     document.querySelectorAll('[data-difficulty]').forEach(button => {
       const selected = button.dataset.difficulty === settings.difficulty;
