@@ -25,3 +25,6 @@ export const SCREEN_SMOKE_CHANCE=.25,SCREEN_SMOKE_INTERVAL=.22,SCREEN_SMOKE_LOW_
 export const AA_MUZZLE_TIME=.24,AA_FLASH_TIME=.08;
 export const LAUNCHER_IGNITION_TIME=.24;
 export const WEAPON_MUZZLE_TIME=.22;
+// Cockpit warning lights: hull fractions where each random light joins and where both engines do, and the shared flash.
+export const HULL_WARNING_LEVELS=[.3,.3,.2],HULL_ENGINE_LEVEL=.1;
+export const hullWarningLit=time=>time*1.4%1<.6;

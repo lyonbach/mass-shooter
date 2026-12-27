@@ -156,11 +156,19 @@ export function createCombat(runtime) {
         return first;
     }
 
+    // Feedback on the crosshair for the player's own shots. A hit never cuts a longer "destroyed" mark short.
+    function markHit(destroyed) {
+        const last = game.hitMark, age = last ? game.time - last.time : Infinity;
+        if (!destroyed && last?.destroyed && age >= 0 && age < .4) return;
+        game.hitMark = { time: game.time, destroyed };
+    }
+
     function damageTurbine(e, hit, b) {
         const { turbine, point } = hit;
         e.threatened = turbine;
         e.threatUntil = game.time + 1.6;
         turbine.damage += b.damage;
+        markHit(turbine.damage >= e.maxHealth * PENTHESILEA.turbineHealth);
         burst(point.x, point.y, '#ffb664', 5, .4);
         if (turbine.damage < e.maxHealth * PENTHESILEA.turbineHealth) return;
         turbine.disabled = true;
@@ -181,6 +189,7 @@ export function createCombat(runtime) {
     function damageKariFan(e, fan, damage) {
         if (fan.disabled || e.health <= 0) return;
         fan.damage += damage; fan.flash = .12;
+        markHit(fan.damage >= e.maxHealth * KARI.fanHealth);
         burst(fan.lock.x, fan.lock.y, '#ffb664', 4, .35);
         if (fan.damage < e.maxHealth * KARI.fanHealth) return;
         fan.disabled = true;
@@ -284,7 +293,7 @@ export function createCombat(runtime) {
         runtime.startJetCrash(e, false);
     }
 
-    const ship = createBorealis(runtime, { burst, explosion, positionalAudio, radioCall, hitEnemy, launchInterceptor, interceptorTarget });
+    const ship = createBorealis(runtime, { burst, explosion, positionalAudio, radioCall, hitEnemy, markHit, launchInterceptor, interceptorTarget });
 
     function hitEnemy(e, damage, source = 'other', origin, shot, coreHit = false) {
         if (e.health <= 0 || e.escaped || (e.type === 'quarryCrawler' && (!e.coreExposed || !coreHit))) return;
@@ -309,6 +318,7 @@ export function createCombat(runtime) {
             return;
         }
         e.health -= damageTaken; e.hit = .12;
+        if (shot && source !== 'burn' && damageTaken > 0) markHit(e.health <= 0);
         if (e.turbines && e.health <= 0) { separateFortress(e); return; }
         if (e.type === 'otrera' && !e.unrestricted && damageTaken > 0) e.repairAt = game.time + OTRERA.repairDelay;
         const ground = !flying(e), cannonWreck = ground && source === 'cannon' && e.health <= 0;

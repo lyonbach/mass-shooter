@@ -126,9 +126,18 @@ Choose Çaylak, Pilot, or As before a new run. Sound volume, music, screen shake
 
 Smoke uses cached 64×64 gradient puffs (four palettes, three stable shapes). Missile exhaust is emitted from the nozzle every 12 world units, or 24 with low effects or reduced motion; player missiles leave no exhaust before ignition. Emission is capped at 24 puffs per missile update and shares the 650-particle (180 with low effects) budget, so exceptionally long steps or a full budget can leave gaps.
 
-## Ability indicators
+## Crosshair gauges
 
-Ability indicators default to translucent quarter-circle arcs around the helicopter: cannon heat below (appears above 75% and remains until fully cool), missile reload on the right, dash cooldown on the left, and flare cooldown above. Each arc has a distinct color and the same stroke weight as the shield indicator. Ready abilities remain hidden. Settings → Ability indicators switches between these arcs and the classic bottom HUD, including a flare cooldown meter; the selection is saved locally. Active power-up timers remain separate. The larger desktop radar has a translucent background and stays hidden when mobile movement controls are shown.
+With a mouse, every gauge sits on the crosshair. Its color is chosen in Settings: Green (default, the interface green), Neon green, White, Cyan or Red.
+
+- Left: hull gauge and percentage, red at 25% or less. Right: cannon heat. The two swap sides near the left screen edge.
+- Below: rocket pips, the next one filling as it recharges, with dash (blue) on their left and, on Ace, flares (pink) on their right. Each is a ring that closes while recharging and a solid dot when ready. The row moves above near the bottom edge.
+- Above: active power-ups with their remaining time as a ring. Exact times stay in the top bar.
+- Small red ticks inside the gauges point from the cursor toward each enemy within radar range of the helicopter, brighter when nearer and wider for bosses. EMP hides them, like the radar.
+- Below 30% hull, random cockpit warning lights flash under the pips: OIL (red), CK TGT, LOW NP and LOW NG (amber). Two at first, three below 20%; below 10% red ENG1 and ENG2 join them. All lights flash together, with one short beep per flash; below 10% the beep becomes a continuous tone. They do not affect flight and clear once the hull is repaired. Touch screens show them under the helicopter.
+- White diagonal ticks mark damage from the player's own shots; larger yellow ones a destroyed enemy or boss part. Burn damage and deflected shots show no mark.
+
+Touch screens have no crosshair. They keep the hull panel, power-up icons beside the helicopter, and quarter-circle arcs around it: cannon heat below (appears above 75% and remains until fully cool), missile reload on the right, dash cooldown on the left, and flare cooldown above. The desktop radar stays hidden when mobile movement controls are shown.
 
 ## Boss debrief
 

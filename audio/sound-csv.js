@@ -17,6 +17,7 @@ export const SOUND_PARAMETERS = {
     flare: 'snapGain pitch decay snapSubGain whooshGain tailGain',
     dash: 'noiseGain subGain',
     lowHealth: buzzerParams,
+    hullBeep: 'pitch duration beepGain', hullTone: 'pitch toneGain',
     alert: buzzerParams,
     missileAlert: buzzerParams, pickup: 'noteGain', upgrade: 'noteGain',
     wave: 'noteGain', ui: 'toneGain',

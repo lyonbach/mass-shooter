@@ -1,6 +1,7 @@
 import { createAudioEngine, Minigun, WarpigEngine, FrmFighterEngine, Rotor } from './audio/index.js';
 import { MusicPlayer } from './audio/music/player.js';
 import { MissileExhaust } from './audio/effects/rocket.js';
+import { HULL_WARNING_LEVELS, HULL_ENGINE_LEVEL } from './game/constants.js';
 
 // fireHz follows each gun's burst interval; gain 1 matches the player's own minigun.
 const HOVERCRAFT_MINIGUNS = {
@@ -42,6 +43,7 @@ export class SoundEngine {
     }
 
     configure() {
+        if (!this.active || this.settings.muted) this.engine.effect('hullTone').stop();
         this.engine.configure(this.separating ? { ...this.settings, music: false } : this.settings);
         if (!this.active || this.settings.muted) this.engine.effect('minigun').stop();
         if (!this.active || this.settings.muted) this.stopEnemyAircraft();
@@ -52,6 +54,7 @@ export class SoundEngine {
     }
     setActive(active) {
         this.active = Boolean(active);
+        if (!this.active) this.engine.effect('hullTone').stop();
         if (!this.active) this.engine.effect('minigun').stop();
         if (!this.active) this.stopEnemyAircraft();
         if (!this.active) this.stopMissileExhaust();
@@ -62,6 +65,14 @@ export class SoundEngine {
     updateMuskieGenerator(enemies) {
         const muskie = this.active && !this.settings.muted && enemies.find(e => e.type === 'quarryCrawler' && e.health > 0);
         this.engine.effect('muskieGenerator').update(muskie);
+    }
+    // level is the hull fraction; lit follows the flashing warning lights.
+    updateHullWarning(level, lit) {
+        const tone = this.engine.effect('hullTone'), flashed = lit && !this.hullLit;
+        this.hullLit = lit;
+        if (!this.active || this.settings.muted || level <= 0 || level >= HULL_ENGINE_LEVEL) tone.stop();
+        else tone.start();
+        if (this.active && flashed && level >= HULL_ENGINE_LEVEL && level < HULL_WARNING_LEVELS[0]) this.engine.play('hullBeep');
     }
     updateMinigun(spin, firing) {
         const effect = this.engine.effect('minigun');

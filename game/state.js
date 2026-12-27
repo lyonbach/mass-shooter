@@ -12,13 +12,13 @@ export function createState() {
     const $ = id => document.getElementById(id);
     const canvas = $('game'), arena = $('arena'), overlay = $('overlay'), dialog = $('settings-dialog');
     const panels = ['intro-panel', 'pause-panel', 'over-panel', 'boss-debrief-panel', 'upgrade-panel'];
-    const defaults = { volume: .6, musicVolume: .35, abilityHud: 'helicopter', muted: false, music: true, shake: !matchMedia('(prefers-reduced-motion: reduce)').matches, effects: true, difficulty: 'normal', language: 'en' };
+    const defaults = { volume: .6, musicVolume: .35, crosshair: 'green', muted: false, music: true, shake: !matchMedia('(prefers-reduced-motion: reduce)').matches, effects: true, difficulty: 'normal', language: 'en' };
     const read = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } };
     const stored = read('blackout.settings', {}), settings = { ...defaults };
     for (const key of ['muted', 'music', 'shake', 'effects']) if (typeof stored?.[key] === 'boolean') settings[key] = stored[key];
     if (typeof stored?.volume === 'number') settings.volume = clamp(stored.volume, 0, 1);
     if (Number.isFinite(stored?.musicVolume)) settings.musicVolume = clamp(stored.musicVolume, 0, 1);
-    if (['helicopter', 'classic'].includes(stored?.abilityHud)) settings.abilityHud = stored.abilityHud;
+    if (['green', 'neon', 'white', 'cyan', 'red'].includes(stored?.crosshair)) settings.crosshair = stored.crosshair;
     if (['easy', 'normal', 'hard'].includes(stored?.difficulty)) settings.difficulty = stored.difficulty;
     if (languages[stored?.language]) settings.language = stored.language;
     setLocale(settings.language);
@@ -55,7 +55,7 @@ export function createState() {
         renderer.resize(game.world, rect, game.map, game.viewport); runtime.refreshGeometry?.(); runtime.updateCamera(0, true);
     }
     function clearInput() { keys.clear(); pointer.down = false; runtime.gamePointer = null; runtime.firePointer = null; runtime.joystick = { x: 0, y: 0, id: null }; $('joystick-knob').style.transform = ''; }
-    function updateStateText() { $('feed-status').textContent = t(`status.${game.state}`); $('mission-status').textContent = t(`mission.${game.state}`); }
+    function updateStateText() { $('feed-status').textContent = t(`status.${game.state}`); }
     function setState(state, panel) { game.state = state; canvas.classList.toggle('game-over', state === 'over'); if (state === 'over') game.shake = 0; clearInput(); overlay.hidden = !panel; panels.forEach(id => $(id).hidden = id !== panel); $('pause').hidden = state !== 'playing'; $('touch-controls').hidden = state !== 'playing'; $('mission-objective').hidden = !game.mission || state !== 'playing'; $('bottom-hud').hidden = !['playing', 'ready'].includes(state); arena.classList.toggle('playing', state === 'playing'); sound.setActive(state === 'playing'); updateStateText(); if (state === 'ready' || state === 'over') sound.setMusicScene('menu'); }
     function focusPanel(id) { requestAnimationFrame(() => $(id).focus({ preventScroll: true })); }
     function announce(tag, title, note = '', duration = 2.5) { $('announcement-tag').textContent = tag; $('announcement-title').textContent = title; $('announcement-note').textContent = note; game.bannerTime = duration; $('announcement').classList.add('visible'); }

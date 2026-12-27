@@ -2,7 +2,7 @@ import { BOREALIS, borealisHalfWidth, clamp, distance, turn, predictIntercept, s
 import { WEAPON_MUZZLE_TIME } from './constants.js';
 
 // Weapons, damage and phases of the icebreaker BOREALIS. Sailing lives in BorealisVehicle.
-export function createBorealis(runtime, { burst, explosion, positionalAudio, radioCall, hitEnemy, launchInterceptor, interceptorTarget }) {
+export function createBorealis(runtime, { burst, explosion, positionalAudio, radioCall, hitEnemy, markHit, launchInterceptor, interceptorTarget }) {
     const { g: game, settings, sound } = runtime;
     const reach = (part, target) => distance(part.lock, target);
     const alive = (e, kind) => e.shipParts.filter(part => part.kind === kind && !part.disabled);
@@ -219,6 +219,7 @@ export function createBorealis(runtime, { burst, explosion, positionalAudio, rad
         if (e.health <= 0 || part.disabled || part.shielded) return;
         const total = partHealth(e, part);
         part.damage += damage; part.flash = .12;
+        if (shot) markHit(part.damage >= total);
         burst(part.lock.x + (Math.random() - .5) * part.radius, part.lock.y + (Math.random() - .5) * part.radius, '#ffb664', 4, .35);
         if (part.kind === 'engine') {
             const finished = part.damage >= total;

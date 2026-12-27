@@ -1002,6 +1002,39 @@ export const SOUND_DATA = {
       "unit": "gain"
     }
   },
+  "hullBeep": {
+    "spatial": false,
+    "maxVoices": 2,
+    "pitch": {
+      "value": 980,
+      "spread": 0,
+      "unit": "hertz"
+    },
+    "duration": {
+      "value": 0.09,
+      "spread": 0,
+      "unit": "duration"
+    },
+    "beepGain": {
+      "value": 0.05,
+      "spread": 0,
+      "unit": "gain"
+    }
+  },
+  "hullTone": {
+    "spatial": false,
+    "maxVoices": 1,
+    "pitch": {
+      "value": 980,
+      "spread": 0,
+      "unit": "hertz"
+    },
+    "toneGain": {
+      "value": 0.03,
+      "spread": 0,
+      "unit": "gain"
+    }
+  },
   "lowHealth": {
     "spatial": false,
     "maxVoices": 1,

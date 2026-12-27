@@ -253,21 +253,6 @@ h1>span:not(.title-dot) {
     color: var(--lime)
 }
 
-.mission-meta {
-    text-align: right;
-    font-size: 9px;
-    color: #b4bea2;
-    letter-spacing: .06em;
-    padding-bottom: 2px
-}
-
-.mission-meta p {
-    color: var(--muted);
-    font-size: 11px;
-    letter-spacing: 0;
-    margin-top: 7px
-}
-
 .game-frame {
     border: 1px solid #475039;
     background: #1b2118;
@@ -531,61 +516,6 @@ canvas {
 .crosshair-symbol {
     font-size: 26px;
     color: var(--lime)
-}
-
-.abilities {
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-    justify-content: flex-end
-}
-
-.ability {
-    position: relative;
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    background: #172013d9;
-    border: 1px solid #c8d69840;
-    padding: 10px 12px 13px;
-    overflow: hidden;
-    min-width: 128px
-}
-
-.ability>span {
-    font-size: 7px;
-    letter-spacing: .08em;
-    color: #9ca88a
-}
-
-.ability b {
-    display: block;
-    font-size: 9px;
-    color: var(--lime);
-    margin-top: 4px;
-    font-weight: 400
-}
-
-.ability>i {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    height: 2px;
-    width: 100%;
-    background: var(--lime);
-    transition: width .1s
-}
-
-.ability.cooldown {
-    opacity: .6
-}
-
-.ability kbd {
-    font-size: 8px;
-    border-color: #53613f;
-    color: #d6dfbb;
-    background: transparent;
-    padding: 4px
 }
 
 .overlay {
@@ -880,7 +810,7 @@ dialog h2 em {
 
 .frame-footer {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    grid-template-columns: auto minmax(0, 1fr);
     column-gap: 12px;
     font-size: 7px;
     height: 30px;
@@ -894,12 +824,6 @@ dialog h2 em {
     gap: 7px
 }
 
-.frame-footer #mission-status {
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis
-}
-
 .frame-footer #pilot-label {
     justify-self: end;
     min-width: 0;
@@ -908,13 +832,6 @@ dialog h2 em {
     white-space: nowrap;
     text-overflow: ellipsis;
     margin-left: 0
-}
-
-.frame-footer i {
-    height: 4px;
-    width: 4px;
-    background: var(--lime);
-    border-radius: 50%
 }
 
 .frame-footer b {
@@ -1450,36 +1367,6 @@ dialog .primary-button {
     opacity: .3
 }
 
-#heat-meter {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    height: 3px;
-    background: #1a2618
-}
-
-#heat-fill {
-    display: block;
-    height: 100%;
-    width: 0;
-    background: #f2b66f;
-    transition: width .1s
-}
-
-.ability.overheated {
-    border-color: #ff9b72;
-    color: #ffb586
-}
-
-.ability.overheated b {
-    color: #ff998b
-}
-
-.ability.overheated #heat-fill {
-    background: #ff8063
-}
-
 @media(min-width:1700px) {
     .arena {
         min-height: 600px
@@ -1611,10 +1498,6 @@ dialog .primary-button {
         height: 72px
     }
 
-    .mission-meta {
-        display: none
-    }
-
     .online {
         font-size: 8px;
         margin-right: 9px
@@ -1677,10 +1560,6 @@ dialog .primary-button {
 
     .location {
         display: none
-    }
-
-    .abilities {
-        margin-left: auto
     }
 
 }
@@ -1872,24 +1751,6 @@ dialog .primary-button {
         bottom: 15px;
         left: 13px;
         right: 13px
-    }
-
-    .ability {
-        min-width: 105px;
-        padding: 8px 9px 10px;
-        gap: 8px
-    }
-
-    .ability>span {
-        font-size: 6px
-    }
-
-    .ability b {
-        font-size: 8px
-    }
-
-    .ability kbd {
-        font-size: 6px
     }
 
     .frame-footer {
@@ -2148,19 +2009,6 @@ dialog .primary-button {
 
     .arena.playing .bottom-hud {
         bottom: 155px
-    }
-
-    .arena.playing .abilities {
-        gap: 7px
-    }
-
-    .arena.playing .ability {
-        min-width: 90px;
-        padding: 6px 9px 9px
-    }
-
-    .arena.playing .ability kbd {
-        display: none
     }
 
     .arena.playing .location {

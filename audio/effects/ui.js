@@ -1,4 +1,4 @@
-import { SoundEffect } from '../core/effect.js';
+import { SoundEffect, LoopingSound } from '../core/effect.js';
 import { Tone } from '../core/primitives.js';
 
 export class Arpeggio extends SoundEffect {
@@ -52,6 +52,36 @@ class BuzzerAlarm extends SoundEffect {
 
 export class LowHealthAlarm extends BuzzerAlarm {
     static key = 'lowHealth';
+}
+
+// Cockpit warning lights: one short beep per flash, then a steady tone when the helicopter is nearly lost.
+export class HullBeep extends SoundEffect {
+    static key = 'hullBeep';
+    render({ gain, at, voice }) {
+        const ctx = this.engine.ctx, oscillator = ctx.createOscillator(), envelope = ctx.createGain();
+        const duration = this.n('duration'), level = gain * this.n('beepGain'), ramp = Math.min(.005, duration / 4);
+        oscillator.type = 'square'; oscillator.frequency.value = this.n('pitch');
+        envelope.gain.setValueAtTime(0, at);
+        envelope.gain.linearRampToValueAtTime(level, at + ramp);
+        envelope.gain.setValueAtTime(level, at + duration - ramp);
+        envelope.gain.linearRampToValueAtTime(0, at + duration);
+        voice.track(oscillator, [oscillator, envelope]);
+        oscillator.connect(envelope); envelope.connect(voice.output);
+        oscillator.start(at); oscillator.stop(at + duration + .02);
+    }
+}
+
+export class HullTone extends LoopingSound {
+    static key = 'hullTone';
+    render({ gain, at, voice }) {
+        const ctx = this.engine.ctx, oscillator = ctx.createOscillator(), level = ctx.createGain();
+        oscillator.type = 'square'; oscillator.frequency.value = this.n('pitch');
+        level.gain.setValueAtTime(0, at);
+        level.gain.linearRampToValueAtTime(gain * this.n('toneGain'), at + .02);
+        voice.track(oscillator, [oscillator, level]);
+        oscillator.connect(level); level.connect(voice.output);
+        oscillator.start(at);
+    }
 }
 
 export class Alert extends BuzzerAlarm {
